@@ -33,7 +33,7 @@
 #include <synthesis/TransformMachines/CFCell.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <casacore/images/Images/ImageInterface.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/Utilities/Sort.h>
 #include <casacore/casa/Logging/LogOrigin.h>
 #include <msvis/MSVis/VisBuffer2.h>
@@ -95,7 +95,7 @@
 using namespace std;
 namespace casacore{
 
-    //    extern template class Array<casacore::CountedPtr<CFBuffer> >;
+    //    extern template class Array<std::shared_ptr<CFBuffer> >;
 }
 
 namespace casa {
@@ -151,8 +151,8 @@ using namespace casa::vi;
       // log_l << "CF Hits stats gathered: " << cfHitsStats << endl;
     };
     
-    casacore::CountedPtr<CFBuffer> clone();
-    void allocCells(const casacore::Cube<casacore::CountedPtr<CFCell> >& cells);
+    std::shared_ptr<CFBuffer> clone();
+    void allocCells(const casacore::Cube<std::shared_ptr<CFCell> >& cells);
     void setParams(const CFBuffer& other);
     //
     //============================= casacore::Functional Parts ============================
@@ -178,12 +178,12 @@ using namespace casa::vi;
     CFCell& getCFCell(const casacore::Double& freqVal, const casacore::Double& wValue, 
 		      const casacore::Int & muellerElement); 
     // muellerElement: (i,j) of the Mueller Matrix
-    casacore::CountedPtr<CFCell>& getCFCellPtr(const casacore::Double& freqVal, const casacore::Double& wValue, 
+    std::shared_ptr<CFCell>& getCFCellPtr(const casacore::Double& freqVal, const casacore::Double& wValue, 
 				     const casacore::Int & muellerElement); 
     CFCell& operator()(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k) {return *cfCells_p(i,j,k);}
     CFCell& getCFCell(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k);
 
-    casacore::CountedPtr<CFCell >& getCFCellPtr(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k);
+    std::shared_ptr<CFCell >& getCFCellPtr(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k);
     
     //=========================================================================
     casacore::Array<TT>& getCF(const casacore::Double& freqVal, const casacore::Double& wValue, 
@@ -191,14 +191,14 @@ using namespace casa::vi;
     {return *(getCFCell(freqVal, wValue, muellerElement).storage_p);}
     // muellerElement: (i,j) of the Mueller Matrix
     
-    casacore::CountedPtr<casacore::Array<TT> >& getCFPtr(const casacore::Double& freqVal, const casacore::Double& wValue, 
+    std::shared_ptr<casacore::Array<TT> >& getCFPtr(const casacore::Double& freqVal, const casacore::Double& wValue, 
 				     const casacore::Int & muellerElement) 
     {return getCFCellPtr(freqVal, wValue, muellerElement)->storage_p;}
     
     casacore::Array<TT>& getCF(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k)
     {return *(getCFCell(i,j,k).storage_p);}
     
-    casacore::CountedPtr<casacore::Array<TT> >& getCFPtr(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k)
+    std::shared_ptr<casacore::Array<TT> >& getCFPtr(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k)
     {return getCFCellPtr(i,j,k)->storage_p;}
     
     
@@ -363,14 +363,14 @@ using namespace casa::vi;
     // Used mostly for debugging, but might be useful for user
     // feedback/logging.
     //
-    void show(const char *Mesg=NULL,ostream &os=cerr);
+    void show(const char *Mesg=NULL,std::ostream &os=std::cerr);
     //
     // Returns true if the internal storage is not yet initialized.
     //
     casacore::Bool null() {return (cfCells_p.nelements() == 0);};
     bool isDirty() {return dirty_p==true;};
     
-    casacore::Cube<casacore::CountedPtr<CFCell> >& getStorage() {return cfCells_p;};
+    casacore::Cube<std::shared_ptr<CFCell> >& getStorage() {return cfCells_p;};
     void makePersistent(const char *dir, const char *cfName="",const bool useThreads=false);
     
     void primeTheCache();
@@ -424,7 +424,7 @@ using namespace casa::vi;
     // (like the Prolate Spheroidal) which can be held as a casacore::Vector of
     // values.
     //
-    casacore::Cube<casacore::CountedPtr<CFCell> > cfCells_p;// freqValues x wValues x muellerElements
+    casacore::Cube<std::shared_ptr<CFCell> > cfCells_p;// freqValues x wValues x muellerElements
     casacore::Vector<casacore::Double> wValues_p, freqValues_p;
     PolMapType muellerElements_p, muellerElementsIndex_p,conjMuellerElements_p,conjMuellerElementsIndex_p; 
     MuellerMatrixType muellerMask_p;

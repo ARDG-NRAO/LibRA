@@ -232,8 +232,8 @@ Record ImageProfileFitter::fit(Bool doDetailedResults) {
         ThrowIf(
             nUnknowns >= _subImage->shape()[_fitAxis],
             "There are not enough points ("
-            + String::toString(_subImage->shape()[_fitAxis])
-            + ") along the fit axis to fit " + String::toString(nUnknowns)
+            + std::to_string(_subImage->shape()[_fitAxis])
+            + ") along the fit axis to fit " + std::to_string(nUnknowns)
             + " unknowns"
         );
         if (_sigma.get()) {
@@ -395,19 +395,19 @@ void ImageProfileFitter::setPolyOrder(Int p) {
 }
 
 void ImageProfileFitter::setGoodAmpRange(const Double minv, const Double maxv) {
-    _goodAmpRange.set(
+    _goodAmpRange.reset(
         new std::pair<Double, Double>(min(minv, maxv), max(minv, maxv))
     );
 }
 
 void ImageProfileFitter::setGoodCenterRange(const Double minv, const Double maxv) {
-    _goodCenterRange.set(
+    _goodCenterRange.reset(
         new std::pair<Double, Double>(min(minv, maxv), max(minv, maxv))
     );
 }
 
 void ImageProfileFitter::setGoodFWHMRange(const Double minv, const Double maxv) {
-    _goodFWHMRange.set(
+    _goodFWHMRange.reset(
         new std::pair<Double, Double>(min(minv, maxv), max(minv, maxv))
     );
 }
@@ -514,7 +514,7 @@ void ImageProfileFitter::setAbscissaDivisor(Double d) {
             << "will have no effect in the fitting process." << LogIO::POST;
     }
     _abscissaDivisor = d;
-    _abscissaDivisorForDisplay = String::toString(d)
+    _abscissaDivisorForDisplay = casacore::ValueToString(d)
         + _getImage()->coordinates().worldAxisUnits()[_fitAxis];
 }
 
@@ -532,7 +532,7 @@ void ImageProfileFitter::setAbscissaDivisor(const Quantity& q) {
             << LogIO::POST;
     }
     _abscissaDivisor = q.getValue(fitAxisUnit);
-    _abscissaDivisorForDisplay = String::toString(q);
+    _abscissaDivisorForDisplay = casacore::ValueToString(q);
 }
 
 std::vector<OutputDestinationChecker::OutputStruct> ImageProfileFitter::_getOutputStruct() {
@@ -573,9 +573,9 @@ void ImageProfileFitter::_finishConstruction() {
     _isSpectralIndex = _nPLPCoeffs + _nLTPCoeffs > 0;
     ThrowIf(
         _fitAxis >= (Int)_getImage()->ndim(),
-        "Specified fit axis " + String::toString(_fitAxis)
+        "Specified fit axis " + std::to_string(_fitAxis)
         + " must be less than the number of image axes ("
-        + String::toString(_getImage()->ndim()) + ")"
+        + std::to_string(_getImage()->ndim()) + ")"
     )
     if (_fitAxis < 0) {
         if (! _getImage()->coordinates().hasSpectralAxis()) {
@@ -714,7 +714,7 @@ void ImageProfileFitter::_fitProfiles(Bool showProgress) {
     _nProfiles = fitterShape.product();
     std::shared_ptr<ProgressMeter> pProgressMeter;
     if (showProgress) {
-        ostringstream oss;
+        std::ostringstream oss;
         oss << "Fit profiles on axis " << _fitAxis+1;
         pProgressMeter.reset(
             new ProgressMeter(0, _nProfiles, oss.str())
@@ -734,7 +734,7 @@ void ImageProfileFitter::_fitProfiles(Bool showProgress) {
             goodPlanes = std::vector<Int>(_goodPlanes.size());
             std::transform(
                 _goodPlanes.begin(), _goodPlanes.end(), goodPlanes.begin(),
-                bind2nd(minus<Int>(), imageOff)
+                [imageOff](Int x) { return x - imageOff; }
             );
         }
         std::vector<Int>::iterator iter = goodPlanes.begin();
@@ -788,7 +788,7 @@ void ImageProfileFitter::_loopOverFits(
         && _residImage->pixelMask().isWritable()
         ? &(_residImage->pixelMask())
         : 0;
-    vector<IPosition> goodPos(0);
+    std::vector<IPosition> goodPos(0);
     SpectralList newEstimates = _nonPolyEstimates;
     ImageFit1D<Float> fitter = _sigma
         ? ImageFit1D<Float>(fitData, _sigma, _fitAxis)
@@ -813,9 +813,9 @@ void ImageProfileFitter::_loopOverFits(
             }
         }
     }
-    PtrHolder<const PolynomialSpectralElement> polyEl;
+    std::unique_ptr<const PolynomialSpectralElement> polyEl;
     if (_polyOrder >= 0) {
-        polyEl.set(new PolynomialSpectralElement(Vector<Double>(_polyOrder + 1, 0)));
+        polyEl.reset(new PolynomialSpectralElement(Vector<Double>(_polyOrder + 1, 0)));
         if (newEstimates.nelements() > 0) {
             newEstimates.add(*polyEl);
         }
@@ -939,7 +939,7 @@ void ImageProfileFitter::_updateModelAndResidual(
 
 Bool ImageProfileFitter::_setFitterElements(
     ImageFit1D<Float>& fitter, SpectralList& newEstimates,
-    const PtrHolder<const PolynomialSpectralElement>& polyEl,
+    const std::unique_ptr<const PolynomialSpectralElement>& polyEl,
     const std::vector<IPosition>& goodPos,
     const IPosition& fitterShape, const IPosition& curPos,
     uInt nOrigComps
@@ -969,7 +969,7 @@ Bool ImageProfileFitter::_setFitterElements(
                 _haveWarnedAboutGuessingGaussians = True;
             }
         }
-        if (polyEl.ptr()) {
+        if (polyEl.get()) {
             fitter.addElement(*polyEl);
         }
         else {
@@ -990,7 +990,7 @@ Bool ImageProfileFitter::_setFitterElements(
                 minDist2 += *iter * *iter;
             }
             for (
-                vector<IPosition>::const_reverse_iterator iter=goodPos.rbegin();
+                std::vector<IPosition>::const_reverse_iterator iter=goodPos.rbegin();
                 iter != goodPos.rend(); iter++
             ) {
                 IPosition diff = curPos - *iter;

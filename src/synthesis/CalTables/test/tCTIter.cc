@@ -47,7 +47,7 @@ Bool foundError = false;
 
 void doTest1 (Bool verbose=false) {
 
-  cout << "****----tCTIter doTest1()----****" << endl;
+  std::cout << "****----tCTIter doTest1()----****" << std::endl;
   
   // Make a testing NewCalTable (Table::Memory)
   uInt nFld(1), nAnt(10), nSpw(2), nObs(1), nScan(1),nTime(3);
@@ -61,13 +61,13 @@ void doTest1 (Bool verbose=false) {
 		   disk,false);
 
   // some sanity checks on the test NewCalTable
-  if (verbose) cout << "Table::Type: " << tnct.tableType() 
+  if (verbose) std::cout << "Table::Type: " << tnct.tableType() 
 		    << " (should be " << Table::Memory << ")"
-		    << endl;
+		    << std::endl;
   AlwaysAssert( (tnct.tableType() == Table::Memory), AipsError);
-  if (verbose) cout << "nrow = " << tnct.nrow() 
+  if (verbose) std::cout << "nrow = " << tnct.nrow() 
 		    << "  (should be " << nObs*nScan*nTime*nSpw*nAnt << ")"
-		    << endl;
+		    << std::endl;
   AlwaysAssert( (tnct.nrow()==nObs*nScan*nTime*nSpw*nAnt), AipsError);
   
   // Set up iteration
@@ -84,16 +84,16 @@ void doTest1 (Bool verbose=false) {
     nctiter.next();
   }
 
-  if (verbose) cout << "niter = " << niter 
+  if (verbose) std::cout << "niter = " << niter 
 		    << " (should be " << nAnt*nSpw << ")"
-		    << endl;
+		    << std::endl;
   AlwaysAssert( (niter==nAnt*nSpw), AipsError);
   
   // Test individual iterations
   nctiter.reset();
   Vector<NewCalTable> tablist(niter);
   Int iter=0;
-  if (verbose) cout << "Testing iteration." << endl;
+  if (verbose) std::cout << "Testing iteration." << std::endl;
   while (!nctiter.pastEnd()) {
     Int expectSpw(iter/nAnt);
     Int expectAnt(iter%nAnt);    
@@ -104,13 +104,13 @@ void doTest1 (Bool verbose=false) {
     tablist(iter)=tab;
 
     if (verbose) {
-      cout << iter 
+      std::cout << iter 
 	   << " nrow=" << nctiter.nrow()
 	   << " spw="<<thisspw
 	   << " (should be " << expectSpw << ")"
 	   << " ant1="<<thisant
 	   << " (should be " << expectAnt << ")"
-	   << endl;
+	   << std::endl;
     }
 
     AlwaysAssert( (thisspw==expectSpw) , AipsError);
@@ -122,7 +122,7 @@ void doTest1 (Bool verbose=false) {
   
 
   // Test recorded reference table contents
-  if (verbose) cout << "Testing iteration reference table contents:" << endl;
+  if (verbose) std::cout << "Testing iteration reference table contents:" << std::endl;
   for (uInt i=0;i<niter;++i) {
     Int expectSpw(i/nAnt);
     Int expectAnt(i%nAnt);
@@ -133,7 +133,7 @@ void doTest1 (Bool verbose=false) {
     Vector<Int> thisant=mc.antenna1().getColumn();
 
     if (verbose) {
-      cout << i << " "
+      std::cout << i << " "
 	   << "nrow=" << tablist(i).nrow() << " "
 	   << "spw=" << thisspw(0) 
 	   << " (should be " << expectSpw << ")"
@@ -141,7 +141,7 @@ void doTest1 (Bool verbose=false) {
 	   << " (should be " << expectAnt << ")"
 	//	   << "paramshape= " << mc.cparam().shape(0) << " "
 	//	   << "param= " << mc.cparam()(0) << " "
-	   << endl;
+	   << std::endl;
     }
 
     // Tests
@@ -155,7 +155,7 @@ void doTest1 (Bool verbose=false) {
 }
 void doTest2 (Bool verbose=false) {
   
-  cout << "****----tCTIter doTest2()----****" << endl;
+  std::cout << "****----tCTIter doTest2()----****" << std::endl;
 
 
   // Test (the writable) CTIter
@@ -174,18 +174,18 @@ void doTest2 (Bool verbose=false) {
 
 
   if (verbose)
-    cout << "OBS_ID col ok? " << boolalpha << tnct.tableDesc().isColumn(NCT::fieldName(NCT::OBSERVATION_ID)) << endl;
+    std::cout << "OBS_ID col ok? " << boolalpha << tnct.tableDesc().isColumn(NCT::fieldName(NCT::OBSERVATION_ID)) << std::endl;
   AlwaysAssert( tnct.tableDesc().isColumn(NCT::fieldName(NCT::OBSERVATION_ID)), AipsError);
 
   // some sanity checks on the test NewCalTable
-  if (verbose) cout << "Table::Type: " << tnct.tableType() 
-		    << " (should be " << Table::Memory << ")" << endl;
+  if (verbose) std::cout << "Table::Type: " << tnct.tableType() 
+		    << " (should be " << Table::Memory << ")" << std::endl;
   AlwaysAssert( (tnct.tableType() == Table::Memory), AipsError);
 
   Int nTotRow(tnct.nrow());
-  if (verbose) cout << "nrow = " << nTotRow
+  if (verbose) std::cout << "nrow = " << nTotRow
 		    << " (should be " << nObs*nScan*nTime*nSpw*nAnt << ")"
-		    << endl;
+		    << std::endl;
   AlwaysAssert( (tnct.nrow()==nObs*nScan*nTime*nSpw*nAnt), AipsError);
   
   // Set up iteration
@@ -202,16 +202,16 @@ void doTest2 (Bool verbose=false) {
     niter+=1;
     nctiter.next();
   }
-  if (verbose) cout << "niter = " << niter 
+  if (verbose) std::cout << "niter = " << niter 
 		    << " (should be " << nObs*nSpw*nAnt << ")"
-		    << endl;
+		    << std::endl;
   AlwaysAssert( (niter==nObs*nSpw*nAnt), AipsError)
   
   // Test individual iterations
   nctiter.reset();
   Vector<NewCalTable> tablist(niter);
   Int iter=0;
-  if (verbose) cout << "Testing iteration." << endl;
+  if (verbose) std::cout << "Testing iteration." << std::endl;
   while (!nctiter.pastEnd()) {
     Int expectObs(iter/(nAnt*nSpw));
     Int expectSpw((iter%(nAnt*nSpw))/nAnt);
@@ -227,7 +227,7 @@ void doTest2 (Bool verbose=false) {
     tablist(iter)=tab;
 
     if (verbose) {
-      cout << iter 
+      std::cout << iter 
 	   << " nrow=" << nctiter.nrow()
 	   << " (should be " << nTotRow/niter << ")"
 	   << " obs="<<thisobs
@@ -236,7 +236,7 @@ void doTest2 (Bool verbose=false) {
 	   << " (should be " << expectSpw << ")"
 	   << " ant1="<<thisant
 	   << " (should be " << expectAnt << ")"
-	   << endl;
+	   << std::endl;
     }
 
     AlwaysAssert( (nctiter.nrow()==Int(nTotRow/niter)) , AipsError);
@@ -257,7 +257,7 @@ void doTest2 (Bool verbose=false) {
   
 
   // Test recorded reference table contents
-  if (verbose) cout << "Testing iteration reference table contents:" << endl;
+  if (verbose) std::cout << "Testing iteration reference table contents:" << std::endl;
   for (uInt i=0;i<niter;++i) {
     Int expectObs(i/(nAnt*nSpw));
     Int expectSpw((i%(nAnt*nSpw))/nAnt);
@@ -270,8 +270,8 @@ void doTest2 (Bool verbose=false) {
     Vector<Int> thisant=mc.antenna1().getColumn();
 
     if (verbose) {
-      cout.precision(15);
-      cout << i << " "
+      std::cout.precision(15);
+      std::cout << i << " "
 	   << "nrow=" << tablist(i).nrow() << " "
 	   << " (should be " << nScan*nTime << ")"
 	   << " obs=" << thisobs(0) 
@@ -280,7 +280,7 @@ void doTest2 (Bool verbose=false) {
 	   << " (should be " << expectSpw << ")"
 	   << " ant1=" << thisant(0) 
 	   << " (should be " << expectAnt << ")"
-	   << endl;
+	   << std::endl;
     }
 
     // Tests
@@ -310,15 +310,15 @@ int main ()
     doTest2(CTITERTEST_VERBOSE);
 
   } catch (AipsError x) {
-    cout << "Unexpected exception: " << x.getMesg() << endl;
+    std::cout << "Unexpected exception: " << x.getMesg() << std::endl;
     exit(1);
   } catch (...) {
-    cout << "Unexpected unknown exception" << endl;
+    std::cout << "Unexpected unknown exception" << std::endl;
     exit(1);
   }
   if (foundError) {
     exit(1);
   }
-  cout << "OK" << endl;
+  std::cout << "OK" << std::endl;
   exit(0);
 };

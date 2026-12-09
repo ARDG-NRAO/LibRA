@@ -107,7 +107,7 @@ MTAspMatrixCleaner::~MTAspMatrixCleaner()
   destroyAspScales();
   destroyInitMasks();
   destroyInitScales();
-  if(!itsMask.null())
+  if(!(itsMask == nullptr))
     itsMask=0;
 }
 
@@ -134,10 +134,10 @@ Int MTAspMatrixCleaner::mtaspclean()
   Float tmpMaximumResidual = 0.0;
   Float minMaximumResidual = 1000.0;
   Float initRMSResidual = 1000.0;
-  float initModelFlux = -1.0;
+  [[maybe_unused]] float initModelFlux = -1.0;
 
   os << "Starting iteration"<< LogIO::POST;
-  vector<Float> tempScaleSizes;
+  std::vector<Float> tempScaleSizes;
   itsIteration = itsStartingIter; // 0
 
   Matrix<Float> itsScale0 = Matrix<Float>(gip);
@@ -326,7 +326,7 @@ Int MTAspMatrixCleaner::mtaspclean()
     {
       tmpMaximumResidual = itsPeakResidual;
       os << "Initial maximum residual is " << itsPeakResidual;
-      if( !itsMask.null() )
+      if( !(itsMask == nullptr) )
         os << " within the mask ";
 
       os << LogIO::POST;
@@ -510,7 +510,7 @@ Int MTAspMatrixCleaner::mtaspclean()
 
 
 // ALGLIB
-vector<Float> MTAspMatrixCleaner::getActiveSetAspen(const float peakres)
+std::vector<Float> MTAspMatrixCleaner::getActiveSetAspen(const float peakres)
 {
   LogIO os(LogOrigin("MTAspMatrixCleaner", "getActiveSetAspen()", WHERE));
 
@@ -593,8 +593,8 @@ vector<Float> MTAspMatrixCleaner::getActiveSetAspen(const float peakres)
   else
   {
     // the new aspen is always added to the active-set
-    vector<Float> tempx;
-    vector<IPosition> activeSetCenter;
+    std::vector<Float> tempx;
+    std::vector<IPosition> activeSetCenter;
 
     tempx.push_back(strengthOptimum);
     tempx.push_back(itsInitScaleSizes[optimumScale]);
@@ -778,7 +778,7 @@ Int MTAspMatrixCleaner::allocateMemory(casacore::Int nx,casacore::Int ny)
   blcDirty=IPosition(2/*itsDirty->shape().nelements()*/, 0);
   trcDirty=IPosition(2, nx -1, ny -1/*itsDirty->shape() - 1*/);
 
-  if(!itsMask.null())
+  if(!(itsMask == nullptr))
   
   {
     AlwaysAssert(itsMask->shape()(0) == nx, AipsError);
@@ -845,7 +845,7 @@ bool MTAspMatrixCleaner::setMTPsf(int order, Matrix<Float> & psf)
 
   if (order == 0)
   {
-    itsXfr=new Matrix<Complex>();
+    itsXfr.reset(new Matrix<Complex>());
     // itsXfr = std::make_unique<Matrix<Complex>>();
     itsXfr->assign(vecPsfFT_p[0]);
   }
@@ -861,7 +861,7 @@ Bool MTAspMatrixCleaner::setResidual(int order, Matrix<Float> & dirty)
   if (order == 0)
   {
     // itsDirty = std::make_unique<Matrix<Float>>(psfShape_p);
-    itsDirty=new Matrix<float>();
+    itsDirty.reset(new Matrix<float>());
     itsDirty->assign(vecDirty_p[0]); 
     //cout << "setResidual: vecDirty_p[0](256,231) " << (vecDirty_p[0])(256,231) << endl;
   }
@@ -1001,7 +1001,7 @@ Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPos
 
     if (stopnow)
     {
-      os << "Multi-Term Hessian has exact zeros on its main diagonal. Not proceeding further." << LogIO::WARN << endl;
+      os << "Multi-Term Hessian has exact zeros on its main diagonal. Not proceeding further." << LogIO::WARN << std::endl;
       os << "The Matrix [A] is : " << (matA_p[scale]) << LogIO::POST;
       return -1;
     }
@@ -1035,7 +1035,7 @@ Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPos
 
     if(stopnow)
     {
-      os << "Multi-Term Hessian has linearly-dependent rows/cols. Not proceeding further." << LogIO::WARN << endl;
+      os << "Multi-Term Hessian has linearly-dependent rows/cols. Not proceeding further." << LogIO::WARN << std::endl;
       os << "The Matrix [A] is : " << (matA_p[scale]) << LogIO::POST;
       return -1;
     }
@@ -1153,7 +1153,7 @@ void MTAspMatrixCleaner::checkMTConvergence(Int &converged, Float tmpMaximumResi
   if(/*!itsSwitchedToHogbom &&*/ fabs(itsPeakResidual) < threshold())
   {
     os << "Reached stopping threshold " << threshold()<< ". Peak residual " << itsPeakResidual ;
-    if( ! itsMask.null() ) {os << " (within mask) " ;}
+    if( ! (itsMask == nullptr) ) {os << " (within mask) " ;}
     os << LogIO::POST;
     converged = 1;
 

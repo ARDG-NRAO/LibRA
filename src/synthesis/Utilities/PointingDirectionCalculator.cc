@@ -86,8 +86,8 @@ NullLogger nulllogger;
 }
 
 #ifdef DIRECTIONCALC_DEBUG
-#define debuglog cout << "PointingDirectionCalculator::DEBUG "
-#define debugpost endl
+#define debuglog std::cout << "PointingDirectionCalculator::DEBUG "
+#define debugpost std::endl
 #else
 #define debuglog nulllogger
 #define debugpost 0
@@ -115,8 +115,8 @@ SCALAR_DIRECTION(encoder)
 // proper reference frame. Also, convertToCelestial must refer proper
 // reference frame.
 inline void performMovingSourceCorrection(
-        CountedPtr<MDirection::Convert> &convertToAzel,
-        CountedPtr<MDirection::Convert> &convertToCelestial,
+        std::shared_ptr<MDirection::Convert> &convertToAzel,
+        std::shared_ptr<MDirection::Convert> &convertToCelestial,
         Vector<Double> &direction) {
     // moving source handling
     // If moving source is specified, output direction list is always
@@ -135,8 +135,8 @@ inline void performMovingSourceCorrection(
 }
 
 inline void skipMovingSourceCorrection(
-        CountedPtr<MDirection::Convert> &/*convertToAzel*/,
-        CountedPtr<MDirection::Convert> &/*convertToCelestial*/,
+        std::shared_ptr<MDirection::Convert> &/*convertToAzel*/,
+        std::shared_ptr<MDirection::Convert> &/*convertToCelestial*/,
         Vector<Double> &/*direction*/) {
 
         debuglog << "MovingSourceCorrection <NO ACTION>" << debugpost;
@@ -177,7 +177,7 @@ PointingDirectionCalculator::PointingDirectionCalculator(
     sortColumns[0] = "ANTENNA1";
     sortColumns[1] = "TIME";
 
-    selectedMS_ = new MeasurementSet(originalMS_->sort(sortColumns));
+    selectedMS_.reset(new MeasurementSet(originalMS_->sort(sortColumns)));
     debuglog << "Calling init()" << debugpost;
     init();
 
@@ -234,45 +234,45 @@ void PointingDirectionCalculator::selectData(String const &antenna,
     sortColumns[1] = "TIME";
     if (exprNode.isNull()) {
         debuglog << "NULL selection" << debugpost;
-        selectedMS_ = new MeasurementSet(originalMS_->sort(sortColumns));
+        selectedMS_.reset(new MeasurementSet(originalMS_->sort(sortColumns)));
     } else {
         debuglog << "Sort of selection" << debugpost;
         MeasurementSet tmp = (*originalMS_)(exprNode);
-        selectedMS_ = new MeasurementSet(tmp.sort(sortColumns));
+        selectedMS_.reset(new MeasurementSet(tmp.sort(sortColumns)));
     }
     debuglog << "selectedMS_->nrow() = " << selectedMS_->nrow() << debugpost;
     if (selectedMS_->nrow() == 0) {
-        stringstream ss;
-        ss << "Selected MS is empty for given selection: " << endl;
+        std::stringstream ss;
+        ss << "Selected MS is empty for given selection: " << std::endl;
         if (!antenna.empty()) {
-            ss << "\tantenna \"" << antenna << "\"" << endl;
+            ss << "\tantenna \"" << antenna << "\"" << std::endl;
         }
         if (!spw.empty()) {
-            ss << "\tspw \"" << spw << "\"" << endl;
+            ss << "\tspw \"" << spw << "\"" << std::endl;
         }
         if (!field.empty()) {
-            ss << "\tfield \"" << field << "\"" << endl;
+            ss << "\tfield \"" << field << "\"" << std::endl;
         }
         if (!time.empty()) {
-            ss << "\ttime \"" << time << "\"" << endl;
+            ss << "\ttime \"" << time << "\"" << std::endl;
         }
         if (!scan.empty()) {
-            ss << "\tscan \"" << scan << "\"" << endl;
+            ss << "\tscan \"" << scan << "\"" << std::endl;
         }
         if (!feed.empty()) {
-            ss << "\tfeed \"" << feed << "\"" << endl;
+            ss << "\tfeed \"" << feed << "\"" << std::endl;
         }
         if (!intent.empty()) {
-            ss << "\tintent \"" << intent << "\"" << endl;
+            ss << "\tintent \"" << intent << "\"" << std::endl;
         }
         if (!observation.empty()) {
-            ss << "\tobservation \"" << observation << "\"" << endl;
+            ss << "\tobservation \"" << observation << "\"" << std::endl;
         }
         if (!uvrange.empty()) {
-            ss << "\tuvrange \"" << uvrange << "\"" << endl;
+            ss << "\tuvrange \"" << uvrange << "\"" << std::endl;
         }
         if (!msselect.empty()) {
-            ss << "\tmsselect \"" << msselect << "\"" << endl;
+            ss << "\tmsselect \"" << msselect << "\"" << std::endl;
         }
 
         throw AipsError(ss.str());
@@ -287,7 +287,7 @@ void PointingDirectionCalculator::configureMovingSourceCorrection() {
 #if 0   // Causes Crash //
     if (!movingSource_.null() || directionColumnName_.contains("OFFSET")) {
 #else   // FIXED //
-    if ( !movingSource_.null() && !directionColumnName_.contains("OFFSET") )
+    if ( !(movingSource_ == nullptr) && !(directionColumnName_.find("OFFSET") != std::string::npos) )
     {
 #endif
         debuglog << "configureMovingSourceCorrection::Perfrom." << debugpost;
@@ -301,9 +301,9 @@ void PointingDirectionCalculator::configureMovingSourceCorrection() {
 
 void PointingDirectionCalculator::setDirectionColumn(String const &columnName) {
     String columnNameUpcase = columnName;
-    columnNameUpcase.upcase();
+    casacore::ToUpperCaseInPlace(columnNameUpcase);
     if (!(originalMS_->pointing().tableDesc().isColumn(columnNameUpcase))) {
-        stringstream ss;
+        std::stringstream ss;
         ss << "Column \"" << columnNameUpcase
                 << "\" doesn't exist in POINTING table.";
         throw AipsError(ss.str());
@@ -347,7 +347,7 @@ void PointingDirectionCalculator::setDirectionColumn(String const &columnName) {
         initializeSplinefromPointingColumn(*originalMS_, accessorId_ );
 
     } else {
-        stringstream ss;
+        std::stringstream ss;
         ss << "Column \"" << columnNameUpcase << "\" is not supported.";
         throw AipsError(ss.str());
     }
@@ -387,8 +387,8 @@ void PointingDirectionCalculator::setFrame(String const frameType) {
     MDirection::Ref outReference(directionType_, referenceFrame_);
 
     // Conversion
-    directionConvert_ = new MDirection::Convert(nominalInputMeasure,
-            outReference);
+    directionConvert_.reset(new MDirection::Convert(nominalInputMeasure,
+            outReference));
     // Epoch
     const MEpoch *e = dynamic_cast<const MEpoch *>(referenceFrame_.epoch());
     const MPosition *p =
@@ -412,17 +412,17 @@ void PointingDirectionCalculator::setMovingSource(String const sourceName) {
 
 void PointingDirectionCalculator::setMovingSource(
         MDirection const &sourceDirection) {
-    movingSource_ = dynamic_cast<MDirection *>(sourceDirection.clone());
+    movingSource_.reset(dynamic_cast<MDirection *>(sourceDirection.clone()));
 
     // create conversion engine for moving source
     MDirection::Ref refAzel(MDirection::AZEL, referenceFrame_);
-    movingSourceConvert_ = new MDirection::Convert(*movingSource_, refAzel);
+    movingSourceConvert_.reset(new MDirection::Convert(*movingSource_, refAzel));
 
     configureMovingSourceCorrection();
 }
 
 void PointingDirectionCalculator::unsetMovingSource() {
-  if (!movingSource_.null()) {
+  if (!(movingSource_ == nullptr)) {
     movingSource_ = nullptr;
   }
 }
@@ -504,7 +504,7 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
     Int index = binarySearch(exactMatch, pointingTimeUTC_, currentTime,
             nrowPointing, 0);
     debuglog << "binarySearch result " << index << debugpost;
-    debuglog << "Time " << setprecision(16) << currentTime << " idx=" << index
+    debuglog << "Time " << std::setprecision(16) << currentTime << " idx=" << index
             << debugpost;
     //+
     // Check section on series of pointing data
@@ -548,7 +548,7 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
             } else if (index > (Int)(nrowPointing-1) ) {
                  uIndex = nrowPointing-1;
             } else  {
-                 stringstream ss; ss  << "BUGCHECK, never come here. "  << endl;
+                 std::stringstream ss; ss  << "BUGCHECK, never come here. "  << std::endl;
                  throw AipsError( ss.str() );
             }
 
@@ -557,7 +557,7 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
             //-
 
               if(getCurrentSplineObj() == nullptr){
-                  stringstream  ss; ss << "FAITAL ERROR: Invalid Current Spline Object pointer.";
+                  std::stringstream  ss; ss << "FAITAL ERROR: Invalid Current Spline Object pointer.";
                   throw AipsError(ss.str());
               }
               interpolated = getCurrentSplineObj()-> calculate(uIndex, dtime, antID );
@@ -579,7 +579,7 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
             Double t1 = pointingTimeUTC_[index];
             Double dt = t1 - t0;
 
-            debuglog << "Interpolate between " << setprecision(16) << index - 1
+            debuglog << "Interpolate between " << std::setprecision(16) << index - 1
                   << " (" << t0 << ") and " << index << " (" << t1 << ")"
                   << debugpost;
 
@@ -641,9 +641,9 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
 
 Vector<Double> PointingDirectionCalculator::getDirection(uInt i) {
     if (i >= selectedMS_->nrow()) {
-        stringstream ss;
+        std::stringstream ss;
         ss << "Out of range row index: " << i << " (nrow for selected MS "
-                << getNrowForSelectedMS() << ")" << endl;
+                << getNrowForSelectedMS() << ")" << std::endl;
         throw AipsError(ss.str());
     }
     debuglog << "start row " << i << debugpost;
@@ -711,7 +711,7 @@ void PointingDirectionCalculator::inspectAntenna() {
 }
 
 void PointingDirectionCalculator::initPointingTable(Int const antennaId) {
-    if (!pointingTable_.null() && !pointingColumns_.null()
+    if (!(pointingTable_ == nullptr) && !(pointingColumns_ == nullptr)
             && pointingTable_->nrow() > 0
             && pointingColumns_->antennaId()(0) == antennaId) {
         // no need to update
@@ -730,17 +730,17 @@ void PointingDirectionCalculator::initPointingTable(Int const antennaId) {
         assert(selected.nrow() > 0);
 #endif
         if (selected.nrow() == 0) {
-            stringstream ss;
+            std::stringstream ss;
             ss << "Internal Error: POINTING table has no entry for antenna "
-                    << antennaId << "." << endl;
+                    << antennaId << "." << std::endl;
             throw AipsError(ss.str());
         }
     }
     debuglog << "selected pointing rows " << selected.nrow() << debugpost;
-    pointingTable_ = new MSPointing(selected.sort("TIME"));
+    pointingTable_.reset(new MSPointing(selected.sort("TIME")));
 
     // attach columns
-    pointingColumns_ = new MSPointingColumns(*pointingTable_);
+    pointingColumns_.reset(new MSPointingColumns(*pointingTable_));
 
     // initialize pointingTimeUTC_
     uInt const nrowPointing = pointingTable_->nrow();
@@ -767,9 +767,9 @@ void PointingDirectionCalculator::resetAntennaPosition(Int const antennaId) {
     MSAntenna antennaTable = selectedMS_->antenna();
     uInt nrow = antennaTable.nrow();
     if (antennaId < 0 || (Int) nrow <= antennaId) {
-        stringstream ss;
+        std::stringstream ss;
         ss << "Internal Error: Invalid ANTENNA_ID is specified (" << antennaId
-                << ")." << endl;
+                << ")." << std::endl;
         throw AipsError(ss.str());
     } else if (antennaId != lastAntennaIndex_ || lastAntennaIndex_ == -1) {
         ScalarMeasColumn < MPosition
@@ -777,7 +777,7 @@ void PointingDirectionCalculator::resetAntennaPosition(Int const antennaId) {
         antennaPosition_ = antennaPositionColumn(antennaId);
         debuglog << "antenna position: "
                 << antennaPosition_.getRefString() << " "
-                << setprecision(16) << antennaPosition_.get("m").getValue() << debugpost;
+                << std::setprecision(16) << antennaPosition_.get("m").getValue() << debugpost;
         referenceFrame_.resetPosition(antennaPosition_);
 
         initPointingTable(antennaId);
@@ -809,7 +809,7 @@ void PointingDirectionCalculator::resetTime(Double const timestamp) {
 // AccessorId and accessor_ (function pointer)
 //-
 
-std::vector<string>   dirColList
+std::vector<std::string>   dirColList
 = { "DIRECTION","TARGET","POINTING_OFFSET","SOURCE_OFFSET","ENCODER" };
 
 std::vector<PointingDirectionCalculator::ACCESSOR> accList
@@ -820,7 +820,7 @@ std::vector<PointingDirectionCalculator::ACCESSOR> accList
 bool PointingDirectionCalculator::checkColumn(MeasurementSet const &ms,String const &columnName )
 {
     String columnNameUpcase = columnName;
-    columnNameUpcase.upcase();
+    casacore::ToUpperCaseInPlace(columnNameUpcase);
     if (true == (ms.pointing().tableDesc().isColumn(columnNameUpcase))) return true;
     else return false;
 }
@@ -843,8 +843,8 @@ bool PointingDirectionCalculator::initializeSplinefromPointingColumn(Measurement
     //-
     if( DirColNo >PointingDirectionCalculator::PtColID::nItems )
     {
-        stringstream ss;
-        ss << "Bugcheck. No column on Pointing Table." << endl;
+        std::stringstream ss;
+        ss << "Bugcheck. No column on Pointing Table." << std::endl;
         throw AipsError(ss.str());
         return false;  // Bad Param //
     }
@@ -892,8 +892,8 @@ bool PointingDirectionCalculator::initializeSplinefromPointingColumn(Measurement
     // Initialize Faiure.
     //-
 
-    stringstream ss;
-    ss << "FAILED:: No spline obj, atempted to make. No column on Pointing Table." << endl;
+    std::stringstream ss;
+    ss << "FAILED:: No spline obj, atempted to make. No column on Pointing Table." << std::endl;
     throw AipsError(ss.str());
 
 }
@@ -994,8 +994,8 @@ AntennaBoundary::AntennaBoundary(MeasurementSet const &ms)
             }
             else if (antennaList[i] < lastAnt )
             {
-                 stringstream ss;
-                 ss << "Bugcheck. Bad sort in creating antenna list." << endl;
+                 std::stringstream ss;
+                 ss << "Bugcheck. Bad sort in creating antenna list." << std::endl;
                  throw AipsError(ss.str());
             }
         }
@@ -1221,8 +1221,8 @@ casacore::Vector<casacore::Double> SplineInterpolation::calculate(uInt index,
     if(  index >= arraySize)
     {
         // Exception handling is to be here... //
-        stringstream ss;
-        ss << "Bugcheck. Requested Index is too large." << endl;
+        std::stringstream ss;
+        ss << "Bugcheck. Requested Index is too large." << std::endl;
         throw AipsError(ss.str());
     }
     // Coefficient //

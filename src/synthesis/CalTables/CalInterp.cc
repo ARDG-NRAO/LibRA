@@ -85,10 +85,10 @@ CalInterp::CalInterp(CalSet<Complex>& cs,
 
 {
 
-  if (verbose_) cout << "CalInterp::constructor" << endl;
+  if (verbose_) std::cout << "CalInterp::constructor" << std::endl;
 
-  if (verbose_) cout << " timeType_ = " << timeType_ << endl;
-  if (verbose_) cout << " freqType_ = " << freqType_ << endl;
+  if (verbose_) std::cout << " timeType_ = " << timeType_ << std::endl;
+  if (verbose_) std::cout << " freqType_ = " << freqType_ << std::endl;
 
   // Nominally, spwOK_ follows CalSet
   spwOK_ = cs_->spwOK();
@@ -125,7 +125,7 @@ CalInterp::CalInterp(CalSet<Complex>& cs,
 
 CalInterp::~CalInterp() {
 
-  if (verbose_) cout << "CalInterp::destructor" << endl;
+  if (verbose_) std::cout << "CalInterp::destructor" << std::endl;
   deflTimeC();
   deflFreqC();
   deflFreqA();
@@ -136,7 +136,7 @@ Bool CalInterp::interpolate(const Double& time,
 			    const Int& spw,
 			    const Vector<Double>& /*freq*/) {
 
-  if (verbose_) cout << endl << "CalInterp::interpolate()" << endl;
+  if (verbose_) std::cout << std::endl << "CalInterp::interpolate()" << std::endl;
 
   // TODO:
   //  - catch case where requested spw has no solutions
@@ -163,7 +163,7 @@ Bool CalInterp::interpolate(const Double& time,
 Bool CalInterp::interpTime(const Double& time) {
 
   // Interpolate in Time
-  if (verbose_) cout << "CalInterp::interpTime()" << endl;
+  if (verbose_) std::cout << "CalInterp::interpTime()" << std::endl;
 
   Bool newTime=false;         // assume no new calculations needed
 
@@ -185,14 +185,14 @@ Bool CalInterp::interpTime(const Double& time) {
     
   }
 
-  if (verbose_) cout << "   " << boolalpha 
+  if (verbose_) std::cout << "   " << boolalpha 
 		     << "newTime = " << newTime << " " 
 		     << "newSlot = " << newSlot << " " 
 		     << "currSlot() = " << currSlot() << " "
 		     << "fieldId = " << cs_->fieldId(currSpwMap())(currSlot()) << " "
 		     << "exactTime() = " << exactTime()  << " "
 		     << "nearestT() = " << nearestT()  << " "
-		     << endl;
+		     << std::endl;
 
   // newTime=true here if we need to re-calc time interp (*any* mode)
 
@@ -201,8 +201,8 @@ Bool CalInterp::interpTime(const Double& time) {
     if ( nearestT() || exactTime() ) {
       exactTime_=true;   // Behave as exact
 
-      if (verbose_) cout << "   "
-			 << "FOUND EXACT TIME!" << endl;
+      if (verbose_) std::cout << "   "
+			 << "FOUND EXACT TIME!" << std::endl;
       // Just reference CalSet parameter
       IPosition blc(4,0,0,0,currSlot());
       IPosition trc(4,nPar()-1,nChan()-1,nElem()-1,currSlot());
@@ -214,8 +214,8 @@ Bool CalInterp::interpTime(const Double& time) {
 
     } else {
 
-      if (verbose_) cout << "   "
-			 << "NON-EXACT TIME." << endl;
+      if (verbose_) std::cout << "   "
+			 << "NON-EXACT TIME." << std::endl;
 
       // Do non-trivial interpolation
       //      r_.resize(0,0,0);
@@ -225,8 +225,8 @@ Bool CalInterp::interpTime(const Double& time) {
     }
     
   if (verbose_) 
-    cout << " CalInterp addr: " << r_.data()
-	 << endl;
+    std::cout << " CalInterp addr: " << r_.data()
+	 << std::endl;
 
 
 
@@ -238,7 +238,7 @@ Bool CalInterp::interpTime(const Double& time) {
 
 void CalInterp::interpFreq(const Vector<Double>& freq) {
 
-  if (verbose_) cout << "CalInterp::interpFreq()" << endl;
+  if (verbose_) std::cout << "CalInterp::interpFreq()" << std::endl;
 
   // Only if more than one cal channel is freq interp (potentially) necessary 
   if (nChan() > 1) {
@@ -272,7 +272,7 @@ void CalInterp::interpFreq(const Vector<Double>& freq) {
 
 Bool CalInterp::findSlot(const Double& time) {
 
-  if (verbose_) cout << "CalInterp::findSlot()" << endl;
+  if (verbose_) std::cout << "CalInterp::findSlot()" << std::endl;
 
   Int slot(-1);
 
@@ -337,7 +337,7 @@ Bool CalInterp::findSlot(const Double& time) {
 
 void CalInterp::updTimeCoeff() {
 
-  if (verbose_) cout << "CalInterp::updTimeCoeff()" << endl;
+  if (verbose_) std::cout << "CalInterp::updTimeCoeff()" << std::endl;
 
   if ( currSlot() != lastlo() ) {
     lastlo()=currSlot();
@@ -416,7 +416,7 @@ void CalInterp::updTimeCoeff() {
 
 void CalInterp::interpTimeCalc(const Double& time) {
 
-  if (verbose_) cout << "CalInterp::interpTimeCalc()" << endl;
+  if (verbose_) std::cout << "CalInterp::interpTimeCalc()" << std::endl;
 
   // TODO:
   //  a. Use matrix math instead of loops?  (tOk() usage?)
@@ -479,11 +479,11 @@ void CalInterp::interpTimeCalc(const Double& time) {
   } // ielem
   
   if (verbose_) {
-    cout << "tA_ = " << tA_.nonDegenerate() << endl;
+    std::cout << "tA_ = " << tA_.nonDegenerate() << std::endl;
     if (timeType()=="linear") 
-      cout << "tP_ = " << tP_.nonDegenerate() << endl;
+      std::cout << "tP_ = " << tP_.nonDegenerate() << std::endl;
     else if (timeType()=="aipslin")
-      cout << "tC_ = " << tC_.nonDegenerate() << endl;
+      std::cout << "tC_ = " << tC_.nonDegenerate() << std::endl;
   }
 
 }
@@ -491,7 +491,7 @@ void CalInterp::interpTimeCalc(const Double& time) {
 
 void CalInterp::initFreqInterp(const Vector<Double> freq) {
 
-  if (verbose_) cout << "CalInterp::initFreqInterp()" << endl;
+  if (verbose_) std::cout << "CalInterp::initFreqInterp()" << std::endl;
 
   // Initialize freq interpolation if
   //  a. not yet initialized (first time thru), or,
@@ -572,7 +572,7 @@ void CalInterp::initFreqInterp(const Vector<Double> freq) {
 
 void CalInterp::calcAPC() {
 
-  if (verbose_) cout << "CalInterp::calcAPC()" << endl;
+  if (verbose_) std::cout << "CalInterp::calcAPC()" << std::endl;
 
   // re-package interpTimeCalc result for updFreqCoeff, as necessary
 
@@ -623,7 +623,7 @@ void CalInterp::calcAPC() {
 
 void CalInterp::updFreqCoeff() {
 
-  if (verbose_) cout << "CalInterp::updFreqCoeff()" << endl;
+  if (verbose_) std::cout << "CalInterp::updFreqCoeff()" << std::endl;
 
   // Resize Coefficient arrays (no-op if already correct size)
   ip4d()(2)=ip2d()(0)=nFreq();
@@ -692,7 +692,7 @@ void CalInterp::updFreqCoeff() {
 
 void CalInterp::interpFreqCalc() {
 
-  if (verbose_) cout << "CalInterp::interpFreqCalc()" << endl;
+  if (verbose_) std::cout << "CalInterp::interpFreqCalc()" << std::endl;
 
   // TODO:
   //  a. Use matrix math instead of loops?  (fOk(), ef() usage?)
@@ -749,7 +749,7 @@ void CalInterp::interpFreqCalc() {
   
 void CalInterp::finalize() {
 
-  if (verbose_) cout << "CalInterp::finalize()" << endl;
+  if (verbose_) std::cout << "CalInterp::finalize()" << std::endl;
 
   if (!exactTime()) {
     if (p.nelements() > 0 ) {

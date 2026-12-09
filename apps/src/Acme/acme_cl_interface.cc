@@ -41,7 +41,7 @@
 
 
 void UI(Bool restart, int argc, char **argv, bool interactive,
-	std::string& imageName, string& stats)
+	std::string& imageName, std::string& stats)
 {
   clSetPrompt(interactive);
 
@@ -64,7 +64,7 @@ void UI(Bool restart, int argc, char **argv, bool interactive,
   }
   catch (clError x)
     {
-      x << x << endl;
+      x << x << std::endl;
       if (x.Severity() == CL_FATAL) {throw;} // Re-throw instead of exit - allows proper exception handling
     }
 
@@ -85,7 +85,7 @@ int main(int argc, char **argv)
   bool restartUI = false;
   bool interactive = true;
   std::string imageName;
-  string stats="checkamp";
+  std::string stats="checkamp";
 
  RENTER:// UI re-entry point.
   try
@@ -100,7 +100,7 @@ int main(int argc, char **argv)
     }
   catch (clError& x)
     {
-      x << x.what() << endl;
+      x << x.what() << std::endl;
       restartUI=True;
     }
   //
@@ -111,7 +111,7 @@ int main(int argc, char **argv)
   //
   catch (AipsError& x)
     {
-      cerr << "###AipsError: " << x.getMesg() << endl;
+      std::cerr << "###AipsError: " << x.getMesg() << std::endl;
       restartUI=True;
       //      exit(0);
     }

@@ -107,7 +107,7 @@ Bool ImageSkyModel::updatemodel(ComponentList& compList)
 
 Bool ImageSkyModel::updatemodel(const Int thismodel, ImageInterface<Float>& image){
   if(nmodels_p < thismodel)
-    throw(AipsError("Programming error " + String::toString(thismodel) + " is larger than the number of models"));
+    throw(AipsError("Programming error " + std::to_string(thismodel) + " is larger than the number of models"));
   image_p[thismodel]=&image;
   AlwaysAssert(image_p[thismodel], AipsError);
   image_p[thismodel]->setUnits(Unit("Jy/pixel"));

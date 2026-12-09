@@ -19,7 +19,7 @@ StatImageCreator::StatImageCreator(
 
 void StatImageCreator::setRadius(const Quantity& radius) {
     ThrowIf(
-        ! (radius.getUnit().startsWith("pix") || radius.isConform("rad")),
+        ! (radius.getUnit().starts_with("pix") || radius.isConform("rad")),
         "radius units " + radius.getUnit() + " must be pixel or angular"
     );
     _xlen = radius;
@@ -30,11 +30,11 @@ void StatImageCreator::setRectangle(
     const Quantity& xLength, const Quantity& yLength
 ) {
     ThrowIf(
-        ! (xLength.getUnit().startsWith("pix") || xLength.isConform("rad")),
+        ! (xLength.getUnit().starts_with("pix") || xLength.isConform("rad")),
         "xLength units " + xLength.getUnit() + " must be pixel or angular"
     );
     ThrowIf(
-        ! (yLength.getUnit().startsWith("pix") || yLength.isConform("rad")),
+        ! (yLength.getUnit().starts_with("pix") || yLength.isConform("rad")),
         "xLength units " + yLength.getUnit() + " must be pixel or angular"
     );
     _xlen = xLength;
@@ -412,7 +412,7 @@ void StatImageCreator::_nominalChunkInfo(
 ) const {
     Double xPixLength = 0;
     const auto& csys = subimage->coordinates();
-    if (_xlen.getUnit().startsWith("pix")) {
+    if (_xlen.getUnit().starts_with("pix")) {
         xPixLength = _xlen.getValue();
     }
     else {
@@ -426,16 +426,16 @@ void StatImageCreator::_nominalChunkInfo(
     ThrowIf(
         xPixLength >= shape[_dirAxes[0]] - 4,
         "x region length is nearly as large as or larger than the subimage extent of "
-        + String::toString(shape[_dirAxes[0]]) + " pixels. Such a configuration is not supported"
+        + std::to_string(shape[_dirAxes[0]]) + " pixels. Such a configuration is not supported"
     );
     ThrowIf(
         xPixLength <= 0.5,
-        "x region length is only " + String::toString(xPixLength)
+        "x region length is only " + casacore::ValueToString(xPixLength)
         + " pixels. Such a configuration is not supported"
     );
     Double yPixLength = xPixLength;
     if (_ylen.getValue() > 0) {
-        if (_ylen.getUnit().startsWith("pix")) {
+        if (_ylen.getUnit().starts_with("pix")) {
             yPixLength = _ylen.getValue();
         }
         else {
@@ -449,11 +449,11 @@ void StatImageCreator::_nominalChunkInfo(
     ThrowIf(
         yPixLength >= shape[_dirAxes[1]] - 4,
         "y region length is nearly as large as or larger than the subimage extent of "
-        + String::toString(_dirAxes[1]) + " pixels. Such a configuration is not supported"
+        + std::to_string(_dirAxes[1]) + " pixels. Such a configuration is not supported"
     );
     ThrowIf(
         yPixLength <= 0.5,
-        "y region length is only " + String::toString(yPixLength)
+        "y region length is only " + casacore::ValueToString(yPixLength)
         + " pixels. Such a configuration is not supported"
     );
     IPosition templateShape(shape.size(), 1);
@@ -579,7 +579,7 @@ void StatImageCreator::setInterpAlgorithm(Interpolate2D::Method alg) {
         _interpName = "NEAREST";
         break;
     default:
-        ThrowCc("Unhandled interpolation method " + String::toString(alg));
+        ThrowCc("Unhandled interpolation method " + casacore::ValueToString(alg));
     }
     _interpolater = Interpolate2D(alg);
 }
@@ -587,59 +587,59 @@ void StatImageCreator::setInterpAlgorithm(Interpolate2D::Method alg) {
 void StatImageCreator::setStatType(StatisticsData::STATS s) {
     _statType = s;
     _statName = StatisticsData::toString(s);
-    _statName.upcase();
+    casacore::ToUpperCaseInPlace(_statName);
 }
 
 void StatImageCreator::setStatType(const String& s) {
     String m = s;
     StatisticsData::STATS stat;
-    m.downcase();
-    if (m.startsWith("i")) {
+    casacore::ToLowerCaseInPlace(m);
+    if (m.starts_with("i")) {
         stat = StatisticsData::INNER_QUARTILE_RANGE;
     }
-    else if (m.startsWith("max")) {
+    else if (m.starts_with("max")) {
         stat = StatisticsData::MAX;
     }
-    else if (m.startsWith("mea")) {
+    else if (m.starts_with("mea")) {
         stat = StatisticsData::MEAN;
     }
-    else if (m.startsWith("meda") || m.startsWith("mad") || m.startsWith("x")) {
+    else if (m.starts_with("meda") || m.starts_with("mad") || m.starts_with("x")) {
         stat = StatisticsData::MEDABSDEVMED;
     }
-    else if (m.startsWith("medi")) {
+    else if (m.starts_with("medi")) {
         stat = StatisticsData::MEDIAN;
     }
-    else if (m.startsWith("mi")) {
+    else if (m.starts_with("mi")) {
         stat = StatisticsData::MIN;
     }
-    else if (m.startsWith("n")) {
+    else if (m.starts_with("n")) {
         stat = StatisticsData::NPTS;
     }
-    else if (m.startsWith("q1")) {
+    else if (m.starts_with("q1")) {
         stat = StatisticsData::FIRST_QUARTILE;
     }
-    else if (m.startsWith("q3")) {
+    else if (m.starts_with("q3")) {
         stat = StatisticsData::THIRD_QUARTILE;
     }
-    else if (m.startsWith("r")) {
+    else if (m.starts_with("r")) {
         stat = StatisticsData::RMS;
     }
-    else if (m.startsWith("si") || m.startsWith("st")) {
+    else if (m.starts_with("si") || m.starts_with("st")) {
         stat = StatisticsData::STDDEV;
     }
-    else if (m.startsWith("sums")) {
+    else if (m.starts_with("sums")) {
         stat = StatisticsData::SUMSQ;
     }
-    else if (m.startsWith("sum")) {
+    else if (m.starts_with("sum")) {
         stat = StatisticsData::SUM;
     }
-    else if (m.startsWith("v")) {
+    else if (m.starts_with("v")) {
         stat = StatisticsData::VARIANCE;
     }
     else {
         ThrowCc("Statistic " + s + " not supported.");
     }
-    _doProbit = m.startsWith("x");
+    _doProbit = m.starts_with("x");
     setStatType(stat);
 }
 

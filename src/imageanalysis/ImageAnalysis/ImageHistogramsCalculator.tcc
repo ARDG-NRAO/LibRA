@@ -50,7 +50,7 @@ template <class T> ImageHistogramsCalculator<T>::~ImageHistogramsCalculator() {}
 template <class T> Record ImageHistogramsCalculator<T>::compute() const {
     auto log = this->_getLog();
     *log << LogOrigin(getClass(), __func__);
-    CountedPtr<ImageRegion> pRegionRegion, pMaskRegion;
+    std::shared_ptr<ImageRegion> pRegionRegion, pMaskRegion;
     auto image = this->_getImage();
     auto subImage = SubImageFactory<T>::createSubImageRO(
         pRegionRegion, pMaskRegion, *image,

@@ -34,7 +34,7 @@
 #include <casacore/scimath/Mathematics/NumericTraits.h>
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/casa/Quanta/Unit.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <components/ComponentModels/ComponentType.h>
 
 namespace casacore{
@@ -725,7 +725,7 @@ public:
 		     casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType>& in);
 
 private:
-  casacore::CountedPtr<FluxRep<T> > itsFluxPtr;
+  std::shared_ptr<FluxRep<T> > itsFluxPtr;
 };
 
 

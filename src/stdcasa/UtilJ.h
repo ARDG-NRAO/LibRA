@@ -303,7 +303,7 @@ public:
 private:
 
     double bytesPerMb_p;
-    string filename_p;
+    std::string filename_p;
     int pageSize_p;
     int64_t rssPages_p; // in pages
     int64_t vmPages_p; // in pages
@@ -616,9 +616,9 @@ unary (R (*f) (D)) { return UnaryFunctor<D, R> (f);}
 class Z {
 public:
 
-    string getName () const { return name_p;}
+    std::string getName () const { return name_p;}
 
-    string name_p;
+    std::string name_p;
 };
 
 

@@ -122,14 +122,14 @@ template<class T> void PixelValueManipulator<T>::setAxes(
     ThrowIf(
         axes.nelements() > ndim,
         "Too many axes, image only has "
-        + casacore::String::toString(ndim)
+        + std::to_string(ndim)
         + " dimensions"
     );
     if (! axes.empty()) {
         casacore::Vector<casacore::Int> t = axes.asVector();
         ThrowIf(
             max(t) >= (casacore::Int)ndim,
-            "image does not have axis " + casacore::String::toString(max(t))
+            "image does not have axis " + std::to_string(max(t))
         );
         ThrowIf(
             min(t) < 0, "Axis cannot be negative"
@@ -249,13 +249,13 @@ template<class T> Record PixelValueManipulator<T>::getProfile(
         auto imageName = this->_getImage()->name();
         std::ostringstream oss;
         oss << "#title: " << axisName
-            << " profile - " << imageName << endl;
+            << " profile - " << imageName << std::endl;
         if (! _regionName.empty()) {
-            oss << "#region : " << _regionName << endl;
+            oss << "#region : " << _regionName << std::endl;
         }
-        oss << "#xUnit " << xunit.getUnit() << endl;
-        oss << "#yUnit " << ret.asString("yUnit") << endl;
-        oss << "# " << imageName << endl << endl;
+        oss << "#xUnit " << xunit.getUnit() << std::endl;
+        oss << "#yUnit " << ret.asString("yUnit") << std::endl;
+        oss << "# " << imageName << std::endl << std::endl;
         casacore::Vector<T> data;
         ret.get("values", data);
         casacore::Vector<casacore::Bool> mask;
@@ -265,8 +265,8 @@ template<class T> Record PixelValueManipulator<T>::getProfile(
         auto miter = mask.begin();
         for (const auto& d : data) {
             if (*miter) {
-                oss << fixed << setprecision(7) << *citer
-                    << " " << setw(10) << d << endl;
+                oss << fixed << std::setprecision(7) << *citer
+                    << " " << std::setw(10) << d << std::endl;
             }
             ++miter;
             ++citer;
@@ -392,7 +392,7 @@ template<class T> casacore::Record* PixelValueManipulator<T>::getSlice(
     outRec->define("xpos", xPos);
     outRec->define("ypos", yPos);
     outRec->define("distance", distance);
-    outRec->define("axes", Vector<Int>(vector<uInt> {axis0, axis1}));
+    outRec->define("axes", Vector<Int>(std::vector<uInt> {axis0, axis1}));
     return outRec;
 }
 
@@ -755,11 +755,11 @@ template<class T> Bool PixelValueManipulator<T>::putRegion(
     for (casacore::uInt i = 0; i < dataDim; ++i) {
         if (dataShape[i] != latRegionShape[i]) {
             if (!(i == dataDim - 1 && dataShape[i] == 1)) {
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "Data array shape (" << dataShape
                     << ") including inc, does not"
                     << " match the shape of the region bounding box ("
-                    << latRegionShape << ")" << endl;
+                    << latRegionShape << ")" << std::endl;
                 ThrowCc(casacore::String(oss));
             }
         }
@@ -960,13 +960,13 @@ template<class T> casacore::Bool PixelValueManipulator<T>::set(
     if (setPixels) {
         // Get casacore::LatticeExprNode (tree) from parser
         // Convert the GlishRecord containing regions to a
-        // casacore::PtrBlock<const casacore::ImageRegion*>.
+        // casacore::Block<const casacore::ImageRegion*>.
         ThrowIf(
             pixels.empty(), "You must specify an expression"
         );
         casacore::Block<casacore::LatticeExprNode> temps;
         casacore::String exprName;
-        casacore::PtrBlock<const casacore::ImageRegion*> tempRegs;
+        casacore::Block<const casacore::ImageRegion*> tempRegs;
         makeRegionBlock(tempRegs, tempRegions);
         auto node = casacore::ImageExprParse::command(pixels, temps, tempRegs);
         // Delete the ImageRegions
@@ -1001,7 +1001,7 @@ template<class T> casacore::Bool PixelValueManipulator<T>::set(
 }
 
 template<class T> void PixelValueManipulator<T>::makeRegionBlock(
-    casacore::PtrBlock<const casacore::ImageRegion*>& regions,
+    casacore::Block<const casacore::ImageRegion*>& regions,
     const casacore::Record& Regions
 ) {
     auto n = regions.size();

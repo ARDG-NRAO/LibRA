@@ -279,8 +279,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void flush();
     void flush(casacore::ImageInterface<casacore::Float>& avgPB, casacore::String qualifier=casacore::String(""));
     casacore::Int loadAvgPB(casacore::ImageInterface<casacore::Float>& avgPB, casacore::String qualifier=casacore::String(""));
-    casacore::Int loadAvgPB(casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > & avgPB, casacore::String qualifier=casacore::String(""))
-    {if (avgPB.null()) avgPB = new casacore::TempImage<casacore::Float>(); return loadAvgPB(*avgPB,qualifier);};
+    casacore::Int loadAvgPB(std::shared_ptr<casacore::ImageInterface<casacore::Float> > & avgPB, casacore::String qualifier=casacore::String(""))
+    {if ((avgPB == nullptr)) avgPB.reset(new casacore::TempImage<casacore::Float>()); return loadAvgPB(*avgPB,qualifier);};
 
     // loadAvgPB calls the method below if WtImgPrefix was set.
     casacore::Int loadWtImage(casacore::ImageInterface<casacore::Float>& avgPB, casacore::String qualifier);

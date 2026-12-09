@@ -82,7 +82,7 @@ void CalLibraryParse::addDefaultMap(String key) {
 
 void CalLibraryParse::issueKeywordWarning(String key) {
     LogIO logIO;
-    stringstream ss;
+    std::stringstream ss;
     ss << "Cal Library: undefined keyword " << key << " will be ignored.";
     logIO << ss.str() << LogIO::WARN << LogIO::POST;
 }
@@ -139,11 +139,11 @@ void CalLibraryParse::addCaltable() {
             Bool calwt = caltableRec.asBool("calwt");
             caltableRec.removeField("calwt"); // this has to be last!
             calIndex = caltableRec.nfields();
-            caltableRec.defineRecord(String::toString(calIndex), paramRec_);
+            caltableRec.defineRecord(std::to_string(calIndex), paramRec_);
             caltableRec.define("calwt", calwt); // put it back in!
             callibRec_->defineRecord(caltableName_, caltableRec);
         } else {
-            caltableRec.defineRecord(String::toString(0), paramRec_);
+            caltableRec.defineRecord(std::to_string(0), paramRec_);
             caltableRec.define("calwt", calwt_);
             callibRec_->defineRecord(caltableName_, caltableRec);
         }

@@ -87,7 +87,7 @@ inline casacore::String toString(casacore::Vector<T> const &v) {
     delimiter = ",";
   }
   oss << "]";
-  return casacore::String(oss);
+  return oss.str();
 }
 
 inline casacore::String selectOnSourceAutoCorr(
@@ -102,7 +102,7 @@ casacore::MeasurementSet const &ms) {
   oss << "SELECT FROM $1 WHERE ANTENNA1 == ANTENNA2 && STATE_ID IN "
       << toString(stateIdList)
       << " ORDER BY FIELD_ID, ANTENNA1, FEED1, DATA_DESC_ID, TIME";
-  return casacore::String(oss);
+  return oss.str();
 }
 
 class DataColumnAccessor {
@@ -147,7 +147,7 @@ inline bool isEphemeris(casacore::String const &name) {
   auto *types = casacore::MDirection::allMyTypes(nall, nextra, typ);
   auto start_extra = nall - nextra;
   auto capital_name = name;
-  capital_name.upcase();
+  casacore::ToUpperCaseInPlace(capital_name);
 
   for (auto i = start_extra; i < nall; ++i) {
     if (capital_name == types[i]) {
@@ -231,15 +231,15 @@ void SDDoubleCircleGainCal::setSolve(const Record &solve) {
 }
 
 String SDDoubleCircleGainCal::solveinfo() {
-  ostringstream o;
+  std::ostringstream o;
   o << typeName() << ": " << calTableName() << " smooth="
-      << (smooth_ ? "True" : "False") << endl << " radius="
+      << (smooth_ ? "True" : "False") << std::endl << " radius="
       << central_disk_size_;
   if (central_disk_size_ == 0.0) {
     o << " (half of primary beam will be used)";
   }
-  o << endl;
-  return String(o);
+  o << std::endl;
+  return o.str();
 }
 
 void SDDoubleCircleGainCal::globalPostSolveTinker() {
@@ -342,7 +342,7 @@ void SDDoubleCircleGainCal::keepNCT() {
   GJones::keepNCT();
 
   if (prtlev()>4)
-    cout << " SDDoubleCircleGainCal::keepNCT" << endl;
+    std::cout << " SDDoubleCircleGainCal::keepNCT" << std::endl;
 
   // Set proper antenna id
   Vector<Int> a1(nAnt());
@@ -436,10 +436,10 @@ void SDDoubleCircleGainCal::selfSolveOne(SDBList &sdbs) {
     debuglog << "fld " << sdb.fieldId()
         << " ant " << sdb.antenna1()
         << " spw " << sdb.spectralWindow();
-    auto current_precision = cerr.precision();
-    cerr.precision(16);
+    auto current_precision = std::cerr.precision();
+    std::cerr.precision(16);
     debuglog << " time " << sdb.time() << debugpost;
-    cerr.precision(current_precision);
+    std::cerr.precision(current_precision);
   }
   AlwaysAssert(nSDB == 1, AipsError);
   // DebugAssert(nSDB == 1, AipsError);

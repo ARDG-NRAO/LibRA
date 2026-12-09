@@ -120,7 +120,7 @@ namespace casa{
       casacore::Int64 nDefined_p;
       std::map <casacore::String, casacore::Int> antDiam2IndexMap_p;
       casacore::Vector<casacore::Int> antIndexToDiamIndex_p;
-      casacore::Block<casacore::CountedPtr<PBMathInterface> > antMath_p;
+      casacore::Block<std::shared_ptr<PBMathInterface> > antMath_p;
       casacore::Int msId_p;
       casacore::Int actualConvIndex_p;
       casacore::Array<casacore::Complex> convFunc_p;
@@ -130,10 +130,10 @@ namespace casa{
       casacore::Int convSize_p; 
       casacore::String vpTable_p;
       casacore::Vector<casacore::Int> convSupport_p;
-      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convFunctions_p;
-      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convWeights_p;
-      casacore::Block<casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSizes_p;
-      casacore::Block <casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
+      casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convFunctions_p;
+      casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convWeights_p;
+      casacore::Block<std::shared_ptr<casacore::Vector<casacore::Int> > > convSizes_p;
+      casacore::Block <std::shared_ptr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
 
     };
 

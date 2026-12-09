@@ -119,7 +119,7 @@ Record RegionTextList::regionAsRecord() const {
     return getRegion()->toRecord("");
 }
 
-CountedPtr<const WCRegion> RegionTextList::getRegion() const {
+std::shared_ptr<const WCRegion> RegionTextList::getRegion() const {
     if (_composite) {
         return _composite;
     }
@@ -137,7 +137,7 @@ CountedPtr<const WCRegion> RegionTextList::getRegion() const {
     }
     const auto end = _union.cend();
     const auto foundDifference = std::find(_union.cbegin(), end, false) != end;
-    PtrBlock<const WCRegion *> unionRegions;
+    Block<const WCRegion *> unionRegions;
     if (! foundDifference) {
         // no complementary regions, just union the whole lot
         unionRegions.resize(_regions.size());
@@ -186,11 +186,11 @@ AsciiAnnotationFileLine RegionTextList::lineAt(
     return _lines[i];
 }
 
-ostream& RegionTextList::print(ostream& os) const {
-    const auto vString = String::toString(RegionTextParser::CURRENT_VERSION);
+std::ostream& RegionTextList::print(std::ostream& os) const {
+    const auto vString = std::to_string(RegionTextParser::CURRENT_VERSION);
     os << "#CRTFv" + vString
         << " CASA Region Text Format version "
-        << vString << endl;
+        << vString << std::endl;
     for (
         auto iter=_lines.cbegin();
         iter != _lines.cend(); iter++
@@ -198,7 +198,8 @@ ostream& RegionTextList::print(ostream& os) const {
         if (
             iter == _lines.cbegin()
             && iter->getType() == AsciiAnnotationFileLine::COMMENT
-            && iter->getComment().contains(
+            && std::regex_search(
+                iter->getComment(),
                 Regex(RegionTextParser::MAGIC.regexp() + "v[0-9]+")
             )
         ) {
@@ -206,7 +207,7 @@ ostream& RegionTextList::print(ostream& os) const {
             // our own here to avoid clashes with previous spec versions
             continue;
         }
-        os << *iter << endl;
+        os << *iter << std::endl;
     }
     return os;
 }

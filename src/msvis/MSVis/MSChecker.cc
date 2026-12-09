@@ -72,9 +72,9 @@ void MSChecker::checkReferentialIntegrity() const {
         ScalarColumn<Int>(_ms, colname).getColumn(data);
         ThrowIf(
             anyGE(data, nrows),
-            "Illegal " + colname + " value " + String::toString(max(data))
+            "Illegal " + colname + " value " + std::to_string(max(data))
             + " found in main table. " + tablename + " only has "
-            + String::toString(nrows) + " rows (IDs)"
+            + std::to_string(nrows) + " rows (IDs)"
         );
     }
 }

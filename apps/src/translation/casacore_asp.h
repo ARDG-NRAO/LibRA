@@ -202,10 +202,10 @@ void casacore_asp(std::string& imageName, std::string& modelImageName,
     const size_t ny = (size_t)matPsf.shape()(1);
     //std::cout << "nx = " << nx << " ny " << ny << std::endl;
     
-    vector<vector<float>> model(nx, vector<float> (ny, 0));
-    vector<vector<float>> psf(nx, vector<float> (ny, 0));
-    vector<vector<float>> residual(nx, vector<float> (ny, 0));
-    vector<vector<float>> mask(nx, vector<float> (ny, 1));
+    std::vector<std::vector<float>> model(nx, std::vector<float> (ny, 0));
+    std::vector<std::vector<float>> psf(nx, std::vector<float> (ny, 0));
+    std::vector<std::vector<float>> residual(nx, std::vector<float> (ny, 0));
+    std::vector<std::vector<float>> mask(nx, std::vector<float> (ny, 1));
     
     for (int j = 0; j < ny; j++)
     {

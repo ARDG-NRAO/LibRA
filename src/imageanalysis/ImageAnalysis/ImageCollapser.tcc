@@ -162,7 +162,7 @@ template<class T> void ImageCollapser<T>::_checkFlux(
         "Image has no direction coordinate." + cant
     );
     ThrowIf(
-        subImage->units().getName().contains("beam")
+        (subImage->units().getName().find("beam") != std::string::npos)
         && ! subImage->imageInfo().hasBeam(),
         "Image has no beam." + cant
     );
@@ -173,7 +173,7 @@ template<class T> void ImageCollapser<T>::_checkFlux(
         ThrowIf(
             ! anyTrue(dirAxes == axis)
             && subImage->shape()[axis] > 1,
-            "Specified axis " + String::toString(axis)
+            "Specified axis " + std::to_string(axis)
             + " is not a direction axis but has length > 1." + cant
         );
     }
@@ -242,13 +242,13 @@ template<class T> void ImageCollapser<T>::_doFluxUnits(
     // get the flux units right
      auto sbunit = subImage->units().getName();
      String unit;
-     if (sbunit.contains("K")) {
+     if (sbunit.find("K") != std::string::npos) {
          casacore::String areaUnit = "arcsec2";
          unit = sbunit + "." + areaUnit;
      }
      else {
          unit = "Jy";
-         if (sbunit.contains("/beam")) {
+         if (sbunit.find("/beam") != std::string::npos) {
              uInt iBeam = sbunit.find("/beam");
              unit = sbunit.substr(0, iBeam) + sbunit.substr(iBeam + 5);
          }
@@ -427,7 +427,7 @@ template<class T> void ImageCollapser<T>::_doLowPerf(
         if (
             ! stats.getConvertedStatistic(data, lattStatType, false)
         ) {
-            ostringstream oss;
+            std::ostringstream oss;
             oss << "Unable to calculate flux density: "
                 << stats.getMessages();
             ThrowCc(oss.str());
@@ -558,9 +558,9 @@ template<class T> void ImageCollapser<T>::_finishConstruction() {
     ) {
         ThrowIf(
             *iter >= this->_getImage()->ndim(),
-            "Specified zero-based axis (" + casacore::String::toString(*iter)
+            "Specified zero-based axis (" + std::to_string(*iter)
             + ") must be less than the number of axes in " + this->_getImage()->name()
-            + "(" + casacore::String::toString(this->_getImage()->ndim()) + ")"
+            + "(" + std::to_string(this->_getImage()->ndim()) + ")"
         );
     }
     _invert();

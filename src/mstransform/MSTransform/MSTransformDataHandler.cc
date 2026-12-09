@@ -126,7 +126,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(St
 	static String my_colNameStr = "";
 	static Vector<MS::PredefinedColumns> my_colNameVect;
 
-	col.upcase();
+	casacore::ToUpperCaseInPlace(col);
 	if(col == my_colNameStr && col != "")
 	{
 		return my_colNameVect;
@@ -140,7 +140,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(St
 
 	uInt nNames;
 
-	if(col.contains("ALL"))
+	if(col.find("ALL") != std::string::npos)
 	{
 		nNames = 3;
 		my_colNameVect.resize(nNames);
@@ -195,7 +195,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
 	// Data columns to pick up if present.
 	Vector<MS::PredefinedColumns> wanted;
 
-	col.upcase();
+	casacore::ToUpperCaseInPlace(col);
 
 	// This version of parseColumnNames does not reuse results of previous calls
 	// but always checks the given columns because it cannot be certain that msref
@@ -211,7 +211,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
 	// Are we choosy?
-	const bool doAny = col.contains("ALL") || col.contains("ANY");
+	const bool doAny = (col.find("ALL") != std::string::npos) || (col.find("ANY") != std::string::npos);
 
 	uInt nPoss;
 	if (doAny)
@@ -271,7 +271,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
 		}
 		else if (!doAny)
 		{
-			ostringstream ostr;
+			std::ostringstream ostr;
 			ostr << "Desired column (" << MS::columnName(wanted[i])
                              << ") not found in the input MS (" << msref.tableName()
                              << ").";
@@ -292,7 +292,7 @@ uInt MSTransformDataHandler::dataColStrToEnums(const String& col, Vector<MS::Pre
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 	String tmpNames(col);
 	Vector<String> tokens;
-	tmpNames.upcase();
+	casacore::ToUpperCaseInPlace(tmpNames);
 
 	// split name string into individual names
 	char * pch;
@@ -893,7 +893,7 @@ bool MSTransformDataHandler::makeMSBasicStructure(String& msname,
 	{
 		ret = false;
 		os 	<< LogIO::SEVERE
-			<< "Exception filling the sub-tables: " << ex.getMesg() << endl
+			<< "Exception filling the sub-tables: " << ex.getMesg() << std::endl
 			<< "Stack Trace: " << ex.getStackTrace()
 			<< LogIO::POST;
 	}
@@ -1103,7 +1103,7 @@ bool MSTransformDataHandler::makeSelection()
 
 		// jagonzal: Scanning the main table is extremely inefficient, and depends on TaQL
 		//           Therefore simply remove the negated antennas from getAntenna1List
-		vector<Int> antsSel;
+		std::vector<Int> antsSel;
 
 		// Get antennas selected on position 1
 		Vector<Int> ant1List = thisSelection.getAntenna1List();
@@ -2757,7 +2757,7 @@ bool MSTransformDataHandler::copyFeed()
 // -----------------------------------------------------------------------
 Int MSTransformDataHandler::getProcessorId(Int dataDescriptionId, String msname)
 {
-    ostringstream taql;
+    std::ostringstream taql;
     taql << "SELECT PROCESSOR_ID from " << msname;
     taql << " WHERE DATA_DESC_ID ==" << dataDescriptionId;
     taql << " LIMIT 1";
@@ -3219,7 +3219,7 @@ bool MSTransformDataHandler::copyGenericSubtables()
 	std::vector<String> ephemerides;
 	for (uInt i = 0; i < inkws.nfields(); ++i)
 	{
-		if (inkws.type(i) == TpTable && inkws.name(i).contains("EPHEM"))
+		if (inkws.type(i) == TpTable && (inkws.name(i).find("EPHEM") != std::string::npos))
 		{
 			ephemerides.push_back(inkws.name(i));
 		}

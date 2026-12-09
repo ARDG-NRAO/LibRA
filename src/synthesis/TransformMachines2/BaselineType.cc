@@ -87,10 +87,10 @@ namespace casa{
   
   };
 
-  vector< vector<double> > BaselineType::pairSort(const vector<int>& antArray, const vector<vector<double> >& poArray) 
+  std::vector< std::vector<double> > BaselineType::pairSort(const std::vector<int>& antArray, const std::vector<std::vector<double> >& poArray) 
   { 
     int n = antArray.size();
-    pair<int, vector<double> > pairt[antArray.size()]; 
+    std::pair<int, std::vector<double> > pairt[antArray.size()]; 
   
     // Storing the respective array 
     // elements in pairs. 
@@ -103,11 +103,11 @@ namespace casa{
     // Sorting the pair array. 
     sort(pairt, pairt + n); 
 
-    vector <vector<double> > tempPOArray;
+    std::vector <std::vector<double> > tempPOArray;
     tempPOArray.resize(poArray.size());
     tempPOArray[0].resize(poArray[0].size());
     tempPOArray[1].resize(poArray[1].size());
-    vector<double> tempvec;
+    std::vector<double> tempvec;
     for (int i = 0; i < n; i++)  
       {
 	tempvec = pairt[i].second;
@@ -119,7 +119,7 @@ namespace casa{
     
   } 
 
-  int BaselineType::returnIdx(const vector<int>& inpArray, const int& searchVal)
+  int BaselineType::returnIdx(const std::vector<int>& inpArray, const int& searchVal)
   {
 
     // cerr << "============================================" << endl;
@@ -145,7 +145,7 @@ namespace casa{
     //   }
   }
 
-  Vector<Vector<double> > BaselineType::stl2DVecToCasa2DVec (const vector<vector<double> >& stlVec)
+  Vector<Vector<double> > BaselineType::stl2DVecToCasa2DVec (const std::vector<std::vector<double> >& stlVec)
   {
     int xrange = stlVec.size();
     int yrange = stlVec[0].size();
@@ -162,8 +162,8 @@ namespace casa{
   }
 
 
-  Matrix<vector<int> > BaselineType::findAntennaGroups(const vi::VisBuffer2& vb, 
-						      const CountedPtr<PointingOffsets>& pointingOffsets_p, 
+  Matrix<std::vector<int> > BaselineType::findAntennaGroups(const vi::VisBuffer2& vb, 
+						      const std::shared_ptr<PointingOffsets>& pointingOffsets_p, 
 						      const double& sigmaDev)
     {
       if (doPointing_p==false) return antennaGroups_p;
@@ -178,16 +178,16 @@ namespace casa{
 	  totalGroups_p = 0;
 	  // const Int nRows = vb.nRows();
 	  cachedPointingOffsets_p.assign(pointingOffsets_p->pullPointingOffsets());
-	  vector< vector <double> > antDirPix_l = pointingOffsets_p->fetchAntOffsetToPix(vb, doPointing_p);
+	  std::vector< std::vector <double> > antDirPix_l = pointingOffsets_p->fetchAntOffsetToPix(vb, doPointing_p);
 	  cachedAntPointingOffsets_p.reference(stl2DVecToCasa2DVec(antDirPix_l));
 	  MVDirection vbdir=vb.direction1()(0).getValue();	
-	  vector<double> phaseDirPix_l = (pointingOffsets_p->toPix(vb,vbdir,vbdir)).tovector();
+	  std::vector<double> phaseDirPix_l = (pointingOffsets_p->toPix(vb,vbdir,vbdir)).tovector();
 
 	  // Step 1 the problem scale is smaller than what we want to solve.
 	  // so we find the unique antennas per VB for the join of antenna1 and antenna2.
 	  
-	  vector<int> uniqueAnt1, uniqueAnt2;
-	  vector<int>::iterator ant1Itr, ant2Itr;
+	  std::vector<int> uniqueAnt1, uniqueAnt2;
+	  std::vector<int>::iterator ant1Itr, ant2Itr;
 	  uniqueAnt1 = (vb.antenna1()).tovector();
 	  uniqueAnt2 = (vb.antenna2()).tovector();
 
@@ -198,7 +198,7 @@ namespace casa{
 	  
 	  
 
-	  vector< vector <double> > poAnt1(2), poAnt2(2);
+	  std::vector< std::vector <double> > poAnt1(2), poAnt2(2);
 	  for(unsigned int ii=0; ii<poAnt1.size();ii++)
 	    {
 	      poAnt1[ii].resize(poAnt1[ii].size(),0);
@@ -212,8 +212,8 @@ namespace casa{
 
 
 
-	  vector<double> pixSum(2,0), pixMean(2,0), pixVar(2,0), pixSigma(2,0), minPO(2,0), maxPO(2,0), minAntPO(2,0);
-	  vector<vector<double> > diffAntPointing_l(2), antGrdPointing_l(2), minDiffAntPointing_l(2);
+	  std::vector<double> pixSum(2,0), pixMean(2,0), pixVar(2,0), pixSigma(2,0), minPO(2,0), maxPO(2,0), minAntPO(2,0);
+	  std::vector<std::vector<double> > diffAntPointing_l(2), antGrdPointing_l(2), minDiffAntPointing_l(2);
 	  Vector<Vector<double> > casa_antGrdPointing_l(2);
 
 	  diffAntPointing_l[0].resize(poAnt1[0].size());
@@ -289,7 +289,7 @@ namespace casa{
 
 	  // cerr <<"Binsx : "<<binsx_p <<" Binsy : "<<binsy_p<<endl;
 	  antennaGroups_p.resize(binsx_p,binsy_p);
-	  Matrix<vector<float> > meanAntGrdPO_l(binsx_p,binsy_p);
+	  Matrix<std::vector<float> > meanAntGrdPO_l(binsx_p,binsy_p);
 	  meanAntGrdPO_l.resize(binsx_p,binsy_p);
 	  // cerr << "AntennaGroups_p shape : "<<antennaGroups_p.shape()<<endl;
 	  for(int ii=0; ii < binsx_p; ii++)
@@ -355,7 +355,7 @@ namespace casa{
 	  pointingOffsets_p->setAntGridPointingOffsets(casa_antGrdPointing_l);
 	  {
 	    LogIO log_l(LogOrigin("BaselineType", "findAntennaGroups"));
-	    ostringstream ostr;
+	    std::ostringstream ostr;
 		    
 	    for(int ii=0; ii<binsx_p; ii++)
 	      for(int jj=0; jj<binsy_p; jj++)
@@ -365,7 +365,7 @@ namespace casa{
 		    ostr <<"Antenna in bin " << totalGroups_p << " is : ";
 		    for (unsigned int kk=0;kk<antennaGroups_p(ii,jj).size();kk++)
 		      ostr <<antennaGroups_p(ii,jj).at(kk)<<" ";
-		    ostr << endl;
+		    ostr << std::endl;
 		  }
 	    log_l << ostr.str() << LogIO::POST;
 	  }
@@ -383,7 +383,7 @@ namespace casa{
     }
 
 
-  void BaselineType::cacheAntGroups(const Matrix<vector<int> > antennaGroups_p)
+  void BaselineType::cacheAntGroups(const Matrix<std::vector<int> > antennaGroups_p)
   {
     
     const int nx = antennaGroups_p.nrow(), ny = antennaGroups_p.ncolumn();
@@ -416,7 +416,7 @@ namespace casa{
     const Int nRows=vb.nRows(); 
     const Int nx = cachedAntennaGroups_p.nrow(), ny = cachedAntennaGroups_p.ncolumn();
     Int numAntGroups=0;
-    vector<int> mapAntType1, mapAntType2;
+    std::vector<int> mapAntType1, mapAntType2;
     const Vector<Int> antenna1 = vb.antenna1(), antenna2 = vb.antenna2();
 
     mapAntGrp_p.resize(nx,ny);
@@ -424,7 +424,7 @@ namespace casa{
     mapAntType2.resize(nRows);
     vbRow2BLMap_p.resize(nRows);
 
-    antPair_p.resize(nRows,make_pair(0,0));
+    antPair_p.resize(nRows,std::make_pair(0,0));
     // for (int kk=0; kk<nRows;kk++)
     //   {
     // 	antPair_p[kk].first = mapAntType1[kk];
@@ -432,7 +432,7 @@ namespace casa{
     //   }
 
     blNeedsNewPOPG_p.resize(nRows);
-    vector<int> uniqueBLType_p(nRows,0);
+    std::vector<int> uniqueBLType_p(nRows,0);
     for(int ii=0; ii<nRows;ii++)
       blNeedsNewPOPG_p[ii]=false;
 

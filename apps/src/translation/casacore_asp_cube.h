@@ -263,10 +263,10 @@ void casacore_asp_cube(std::string& imageName, std::string& modelImageName,
 
     for (int chanid = 0; chanid < numchan; chanid++)
     {
-        vector<vector<float>> model(nx, vector<float> (ny, 0));
-        vector<vector<float>> psf(nx, vector<float> (ny, 0));
-        vector<vector<float>> residual(nx, vector<float> (ny, 0));
-        vector<vector<float>> mask(nx, vector<float> (ny, 1));
+        std::vector<std::vector<float>> model(nx, std::vector<float> (ny, 0));
+        std::vector<std::vector<float>> psf(nx, std::vector<float> (ny, 0));
+        std::vector<std::vector<float>> residual(nx, std::vector<float> (ny, 0));
+        std::vector<std::vector<float>> mask(nx, std::vector<float> (ny, 1));
         float maxPsf = 0;
 
         for (int j = 0; j < ny; j++)

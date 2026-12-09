@@ -113,7 +113,7 @@ Quantity AnnEllipse::getPositionAngle() const {
 	return _convertedPositionAngle;
 }
 
-ostream& AnnEllipse::print(ostream &os) const {
+std::ostream& AnnEllipse::print(std::ostream &os) const {
 	_printPrefix(os);
 	os << "ellipse [["
 		<< _printDirection(_inputCenter[0].first, _inputCenter[0].second)

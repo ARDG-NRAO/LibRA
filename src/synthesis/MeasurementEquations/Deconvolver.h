@@ -353,7 +353,7 @@ private:
   casacore::LatticeConvolver<casacore::Float>* convolver_p;
   ResidualEquation<casacore::Lattice<casacore::Float> >* residEqn_p;
   LatConvEquation* latConvEqn_p;
-  casacore::CountedPtr <ImageMSCleaner> cleaner_p;
+  std::shared_ptr <ImageMSCleaner> cleaner_p;
   std::shared_ptr <ImageNACleaner> naCleaner_p;
 
   casacore::Bool scalesValid_p;

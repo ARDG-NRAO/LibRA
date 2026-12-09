@@ -94,10 +94,10 @@ bool isFieldIndex(const std::string &str) {
  */
 std::vector<int> stringToFieldIdxs(const std::string &str)
 {
-    stringstream stream(str);
-    vector<int> result;
+    std::stringstream stream(str);
+    std::vector<int> result;
     while(stream.good()) {
-        string token;
+        std::string token;
         getline(stream, token, ',' );
         token.erase(std::remove(token.begin(), token.end(), ' '), token.end());
         if (!isFieldIndex(token)) {
@@ -159,10 +159,10 @@ std::vector<unsigned int> stringToSPWIdxs(const std::string &spwStr,
                         spwStr + ". Not allowed in fitspec dictionaries");
     }
 
-    vector<unsigned int> result;
-    stringstream stream(spwStr);
+    std::vector<unsigned int> result;
+    std::stringstream stream(spwStr);
     while(stream.good()) {
-        string token;
+        std::string token;
         getline(stream, token, ',' );
         token.erase(std::remove(token.begin(), token.end(), ' '), token.end());
         if (!allowSemicolon && !isFieldIndex(token)) {
@@ -427,8 +427,8 @@ InFitSpecMap UVContSubTVI::parseConfiguration(const Record &configuration)
 			{
                             logger_p << LogIO::WARN << LogOrigin("UVContSubTVI", __FUNCTION__)
                                      << "Requested " <<  nThreads_p
-                                     << " OMP threads but maximum possible is " << omp_get_max_threads()<< endl
-                                     << "Setting number of OMP threads to " << omp_get_max_threads() << endl
+                                     << " OMP threads but maximum possible is " << omp_get_max_threads()<< std::endl
+                                     << "Setting number of OMP threads to " << omp_get_max_threads() << std::endl
                                      << "Check OMP_NUM_THREADS environmental variable and number of cores in your system"
                                      << LogIO::POST;
                             nThreads_p = omp_get_max_threads();
@@ -509,7 +509,7 @@ void UVContSubTVI::spwInputChecks(const MeasurementSet *msVii,
  *
  * @return Map from spw (int ID) -> vector of channel indices
  */
-unordered_map<int, vector<int>> UVContSubTVI::makeLineFreeChannelSelMap(std::string
+unordered_map<int, std::vector<int>> UVContSubTVI::makeLineFreeChannelSelMap(std::string
                                                                         spwChanStr) const
 {
     MSSelection mssel;
@@ -522,7 +522,7 @@ unordered_map<int, vector<int>> UVContSubTVI::makeLineFreeChannelSelMap(std::str
     // Create line-free channel map based on MSSelection channel ranges
     const auto spwchan = mssel.getChanList(msVii);
     const auto nSelections = spwchan.shape()[0];
-    unordered_map<int,vector<int>>  lineFreeChannelSelMap;
+    unordered_map<int,std::vector<int>>  lineFreeChannelSelMap;
     for (uInt selection_i=0; selection_i<nSelections; ++selection_i)
     {
         auto spw = spwchan(selection_i, 0);
@@ -570,7 +570,7 @@ void UVContSubTVI::populatePerFieldSpec(int fieldID,
 
     // Create line-free channel mask, spw->(channel_mask, fit_order)
     unordered_map<int, FitSpec> lineFreeChannelMaskMap;   // rename: fitSpecMap
-    for (auto const spwInp: spwInpChanIdxMap_p)
+    for (const auto& spwInp: spwInpChanIdxMap_p)
     {
         const auto spw = spwInp.first;
         if (lineFreeChannelMaskMap.find(spw) == lineFreeChannelMaskMap.end())
@@ -614,13 +614,13 @@ void UVContSubTVI::populatePerFieldSpec(int fieldID,
 void UVContSubTVI::fitSpecToPerFieldMap(const InFitSpecMap &fitspec)
 {
      // Process line-free channel specifications
-    for (const auto item: fitspec) {
+    for (const auto& item: fitspec) {
         unordered_map<int, FitSpec> fieldSpecMap;
         // Parse line-free channel selection using MSSelection syntax
         const auto fieldID = item.first;
         const auto &specs = item.second;
         bool noneFound = false;
-        for (const auto spwSpec : specs) {
+        for (const auto& spwSpec : specs) {
             const auto spwStr = spwSpec.first;
             const auto order = spwSpec.second;
             const auto fieldName = fieldTextFromId(fieldID);
@@ -1349,7 +1349,7 @@ template<class T> Complex UVContSubtractionDenoisingKernel<T>::kernelCore(	Vecto
 																		Vector<Float> &inputWeights,
 																		Vector<T> &outputVector)
 {	fitter_p.setWeightsAndFlags(inputWeights,inputFlags);
-    vector<T> coeff;
+    std::vector<T> coeff;
     Complex chisq;
     tie(coeff, chisq) = fitter_p.calcFitCoeff(inputVector);
 

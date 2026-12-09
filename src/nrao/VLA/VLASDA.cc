@@ -669,7 +669,7 @@ String VLASDA::calCode() const {
   itsRecord.seek(where);
   Char c;
   itsRecord >> c;
-  return String(c);
+  return String(1, c);
 }
 
 MDirection::Types VLASDA::epoch() const {

@@ -58,7 +58,7 @@ int SakuraDriver::num_instances_ = 0;
 // or Sakura is not initialized yet.
 SakuraDriver::SakuraDriver() {
   if (num_instances_ == 0 || !(SakuraUtils::IsSakuraInitialized())) {
-    std::cerr << "Initialize Sakura: num_instances_ = " << num_instances_ << endl;
+    std::cerr << "Initialize Sakura: num_instances_ = " << num_instances_ << std::endl;
     SakuraUtils::InitializeSakura();
   }
   num_instances_++;

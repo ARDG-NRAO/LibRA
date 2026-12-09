@@ -210,7 +210,7 @@ Vector<Double> SkyComponent::toPixel (const Unit& brightnessUnitIn,
 
 
 Bool SkyComponent::ok() const {
-  if (itsCompPtr.null()) {
+  if (!itsCompPtr) {
     LogIO logErr(LogOrigin("SkyComponent", "ok()"));
     logErr << LogIO::SEVERE << "Internal pointer is not pointing to anything"
            << LogIO::POST;
@@ -228,21 +228,21 @@ Bool SkyComponent::ok() const {
 String SkyComponent::summarize(
 	const DirectionCoordinate *const &dc, Bool longErrOnGreatCircle
 ) const {
-	ostringstream ldpar;
+	std::ostringstream ldpar;
 	if (shape().type()==ComponentType::LDISK) {
-		ldpar << " (limb-darkening exponent: "<<optionalParameters()(0) <<" )"<<endl;
+		ldpar << " (limb-darkening exponent: "<<optionalParameters()(0) <<" )"<<std::endl;
 	}
-	ostringstream summary;
-	summary << "SUMMARY OF COMPONENT " << label() << endl;
-	summary << "Shape: " << shape().ident() << ldpar.str() <<endl;
+	std::ostringstream summary;
+	summary << "SUMMARY OF COMPONENT " << label() << std::endl;
+	summary << "Shape: " << shape().ident() << ldpar.str() <<std::endl;
 	const Flux<Double> myFlux = flux();
 	Quantum<Vector<std::complex<double> > > fluxValue;
 	myFlux.value(fluxValue);
-	summary << "Flux density: " << fluxValue << " +/- " << myFlux.errors() << endl;
-	summary << "Spectral model: " << spectrum().ident() << endl;
+	summary << "Flux density: " << fluxValue << " +/- " << myFlux.errors() << std::endl;
+	summary << "Spectral model: " << spectrum().ident() << std::endl;
 	std::shared_ptr<Vector<Double>> pixCoords;
-	summary << "Position: " <<  positionToString(pixCoords, dc, longErrOnGreatCircle) << endl;
-	summary << "Size: " << endl << shape().sizeToString() << endl;
+	summary << "Position: " <<  positionToString(pixCoords, dc, longErrOnGreatCircle) << std::endl;
+	summary << "Size: " << std::endl << shape().sizeToString() << std::endl;
 	return summary.str();
 }
 
@@ -252,7 +252,7 @@ String SkyComponent::positionToString(
 ) const {
     pixelCoords.reset();
 	// FIXME essentially cut and paste of Gareth's python code. Needs work.
-	ostringstream position;
+	std::ostringstream position;
 	MDirection mdir = shape().refDirection();
 
 	Quantity lat = mdir.getValue().getLat("rad");
@@ -283,10 +283,10 @@ String SkyComponent::positionToString(
 		latString =  MVAngle(lat).string(MVAngle::ANGLE, 6+precision);
 	}
 	std::pair<String, String> labels = _axisLabels(dc);
-	position << "Position ---" << endl;
+	position << "Position ---" << std::endl;
 	position << "       --- " << labels.first << "   " << longString;
 	if (dLong.getValue() == 0) {
-		position << " (fixed)" << endl;
+		position << " (fixed)" << std::endl;
 	}
 	else {
 		Quantity timeError = longErrOnGreatCircle ? dLong/cos(lat) : dLong;
@@ -294,14 +294,14 @@ String SkyComponent::positionToString(
 			<< std::setprecision(precision) << timeError << " ("
 			<< dLong.getValue("arcsec") << " arcsec"
 			<< (longErrOnGreatCircle ? " along great circle" : "")
-			<< ")" << endl;
+			<< ")" << std::endl;
 	}
 	position << "       --- " << labels.second << " " << latString;
 	if (dLat.getValue() == 0) {
-		position << " (fixed)" << endl;
+		position << " (fixed)" << std::endl;
 	}
 	else {
-		position << " +/- " << dLat << endl;
+		position << " +/- " << dLat << std::endl;
 	}
 	if (dc) {
 		const Vector<String> units = dc->worldAxisUnits();
@@ -323,21 +323,21 @@ String SkyComponent::positionToString(
 			position << std::fixed <<  std::setprecision(precision);
 			position << "       --- " << labels.first << " " << (*pixelCoords)[0];
 			if (dLong.getValue() == 0) {
-				position << " (fixed)" << endl;
+				position << " (fixed)" << std::endl;
 			}
 			else {
-				position << " +/- " << longPixErr << " pixels" << endl;
+				position << " +/- " << longPixErr << " pixels" << std::endl;
 			}
 			position << "       --- " << labels.second << " " << (*pixelCoords)[1];
 			if (dLat.getValue() == 0) {
-				position << " (fixed)" << endl;
+				position << " (fixed)" << std::endl;
 			}
 			else {
-				position << " +/- " << latPixErr << " pixels" << endl;
+				position << " +/- " << latPixErr << " pixels" << std::endl;
 			}
 		}
 		else {
-			position << "unable to determine position in pixels:" << dc->errorMessage() << endl;
+			position << "unable to determine position in pixels:" << dc->errorMessage() << std::endl;
 		}
 	}
 	return position.str();
@@ -351,7 +351,7 @@ std::pair<String, String> SkyComponent::_axisLabels(
 		Vector<String> names = dc->worldAxisNames();
 		for (uInt i=0; i<2; i++) {
 			String label;
-			names[i].downcase();
+			casacore::ToLowerCaseInPlace(names[i]);
 			if (names[i] == "right ascension") {
 				label = "ra:";
 			}

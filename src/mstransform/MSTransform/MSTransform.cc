@@ -140,7 +140,7 @@ MSTransform::configure(Record config)
 	// The datacolumn must exist
 	if (config_p.isDefined("datacolumn")){
 		config_p.get("datacolumn", datacolumn_p);
-		datacolumn_p.upcase();
+		casacore::ToUpperCaseInPlace(datacolumn_p);
 		config_p.define("datacolumn", datacolumn_p);
 	}
 	else {
@@ -155,7 +155,7 @@ MSTransform::configure(Record config)
 	// TODO: should I check all the other parameters in the config_p Record?
 	// Which other parameters should be checked here?
 
-	ostringstream os;
+	std::ostringstream os;
 	config_p.print(os);
 	String str(os.str());
 	log_p << LogIO::DEBUG1 << " Configuration Record " << LogIO::POST;

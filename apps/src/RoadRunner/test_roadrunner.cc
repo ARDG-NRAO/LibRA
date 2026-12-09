@@ -41,15 +41,15 @@ TEST(RoadrunnerTest, UIFactory) {
   char arg1[] = "help=noprompt";
   char* argv[] = {arg0, arg1};
 
-  string MSNBuf,ftmName="awphpg",
+  std::string MSNBuf,ftmName="awphpg",
     cfCache, fieldStr="", spwStr="*", uvDistStr="", dataColumnName="data",
     imageName="test", modelImageName,cmplxGridName="", stokes="I",
     weighting="natural", sowImageExt,
     imagingMode="residual",rmode="norm";
 
-  string phaseCenter = "J2000 19h57m44.44s  040d35m46.3s";
+  std::string phaseCenter = "J2000 19h57m44.44s  040d35m46.3s";
 
-  string refFreqStr="3.0e9";
+  std::string refFreqStr="3.0e9";
   float cellSize=0.025;
   float robust=0.0;
   int NX=4000, nW=1;
@@ -61,7 +61,7 @@ TEST(RoadrunnerTest, UIFactory) {
   bool conjBeams= true;
   float pbLimit=1e-3;
   bool doSPWDataIter=false;
-  vector<float> posigdev = {300.0,300.0};
+  std::vector<float> posigdev = {300.0,300.0};
   bool interactive = false;
   cfCache="test";
   UI(restartUI, argc, (char **)argv, interactive,
@@ -85,7 +85,7 @@ TEST(RoadrunnerTest, UIThrow) {
   char arg1[] = "help=noprompt";
   char* argv[] = {arg0, arg1};
 
-  string MSNBuf,ftmName="awphpg",
+  std::string MSNBuf,ftmName="awphpg",
     cfCache, fieldStr="", spwStr="*", uvDistStr="", dataColumnName="data",
     imageName, modelImageName,cmplxGridName="",phaseCenter, stokes="I",
     refFreqStr="3.0e9", weighting="natural", sowImageExt,
@@ -102,7 +102,7 @@ TEST(RoadrunnerTest, UIThrow) {
   bool conjBeams= true;
   float pbLimit=1e-3;
   bool doSPWDataIter=false;
-  vector<float> posigdev = {300.0,300.0};
+  std::vector<float> posigdev = {300.0,300.0};
   bool interactive = false;
 
   try {
@@ -137,10 +137,10 @@ TEST(RoadrunnerTest, InitializeTest) {
 #if KOKKOS_VERSION < 50000
   // Test that LibHPG::global_initialized_kokkos_backends is available
   // outside the LibHPG scope
-  cerr << "RoadrunnerTest::InitializeTest: Kokkos backends from LibHPG::global_initialized_kokkos_backends: ";
+  std::cerr << "RoadrunnerTest::InitializeTest: Kokkos backends from LibHPG::global_initialized_kokkos_backends: ";
   for (auto b : LibHPG::global_initialized_kokkos_backends)
-    cerr << KokkosInterop::kokkos_backend_to_str(b) << " ";
-  cerr << endl;
+    std::cerr << KokkosInterop::kokkos_backend_to_str(b) << " ";
+  std::cerr << std::endl;
 #endif
   // Call the initialize() function -- THIS IS IN CORRECT USE OF AN RAII CLASS
   // bool ret = lib_hpg.initialize();
@@ -154,7 +154,7 @@ TEST(RoadrunnerTest, InitializeTest) {
 
 TEST(RoadrunnerTest, AppLevelSNRPSF_performance) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -169,14 +169,14 @@ TEST(RoadrunnerTest, AppLevelSNRPSF_performance) {
   //Step into AppLevelSNRPSF
   std::filesystem::current_path(testDir);
 
-   string MSNBuf="CYGTST.corespiral.ms";
-   string cfCache="4k_nosquint.cfc";
-   string imageName="htclean_gpu_newpsf.psf";
-   string cmplxGridName="htclean_gpu_newpsf_gridv";
-   string phaseCenter="J2000 19h57m44.44s  040d35m46.3s";
-   string weighting="natural";
-   string sowImageExt="sumwt";
-   string imagingMode="snrpsf";
+   std::string MSNBuf="CYGTST.corespiral.ms";
+   std::string cfCache="4k_nosquint.cfc";
+   std::string imageName="htclean_gpu_newpsf.psf";
+   std::string cmplxGridName="htclean_gpu_newpsf_gridv";
+   std::string phaseCenter="J2000 19h57m44.44s  040d35m46.3s";
+   std::string weighting="natural";
+   std::string sowImageExt="sumwt";
+   std::string imagingMode="snrpsf";
 
   float cellSize=0.025;
   float robust=-0.75;
@@ -185,13 +185,13 @@ TEST(RoadrunnerTest, AppLevelSNRPSF_performance) {
   bool conjBeams=false;
   float pbLimit=0.01;
   bool doSPWDataIter=true;
-  vector<float> posigdev = {0.0,0.0};
+  std::vector<float> posigdev = {0.0,0.0};
 
-  string ftmName="awphpg";
-  string fieldStr="", spwStr="*", uvDistStr="", dataColumnName="data";
-  string modelImageName="",stokes="I";
-  string refFreqStr="3.0e9";
-  string rmode="none";
+  std::string ftmName="awphpg";
+  std::string fieldStr="", spwStr="*", uvDistStr="", dataColumnName="data";
+  std::string modelImageName="",stokes="I";
+  std::string refFreqStr="3.0e9";
+  std::string rmode="none";
 
   bool WBAwp=true;
   bool doPointing=false;
@@ -257,7 +257,7 @@ TEST(RoadrunnerTest, AppLevelSNRPSF_performance) {
 
 TEST(RoadrunnerTest, AppLevelWeight) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -271,14 +271,14 @@ TEST(RoadrunnerTest, AppLevelWeight) {
   //Step into AppLevelWeight
   std::filesystem::current_path(testDir);
 
-   string MSNBuf="CYGTST.corespiral.ms";
-   string cfCache="4k_nosquint.cfc";
-   string imageName="htclean_gpu_newpsf.weight";
-   string cmplxGridName="htclean_gpu_newpsf_gridv";
-   string phaseCenter="J2000 19h57m44.44s  040d35m46.3s";
-   string weighting="natural";
-   string sowImageExt="sumwt";
-   string imagingMode="weight";
+   std::string MSNBuf="CYGTST.corespiral.ms";
+   std::string cfCache="4k_nosquint.cfc";
+   std::string imageName="htclean_gpu_newpsf.weight";
+   std::string cmplxGridName="htclean_gpu_newpsf_gridv";
+   std::string phaseCenter="J2000 19h57m44.44s  040d35m46.3s";
+   std::string weighting="natural";
+   std::string sowImageExt="sumwt";
+   std::string imagingMode="weight";
 
   float cellSize=0.025;
   float robust=-0.75;
@@ -287,13 +287,13 @@ TEST(RoadrunnerTest, AppLevelWeight) {
   bool conjBeams=false;
   float pbLimit=0.01;
   bool doSPWDataIter=true;
-  vector<float> posigdev = {0.0,0.0};
+  std::vector<float> posigdev = {0.0,0.0};
 
-  string ftmName="awphpg";
-  string fieldStr="", spwStr="*", uvDistStr="", dataColumnName="data";
-  string modelImageName="",stokes="I";
-  string refFreqStr="3.0e9";
-  string rmode="none";
+  std::string ftmName="awphpg";
+  std::string fieldStr="", spwStr="*", uvDistStr="", dataColumnName="data";
+  std::string modelImageName="",stokes="I";
+  std::string refFreqStr="3.0e9";
+  std::string rmode="none";
 
   bool WBAwp=true;
   bool doPointing=false;
@@ -333,7 +333,7 @@ TEST(RoadrunnerTest, AppLevelWeight) {
 TEST(RoadrunnerTest, Interface_rmode_plus2) {
   // Test if the rmode is set correctly in Roadrunner()
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -350,14 +350,14 @@ TEST(RoadrunnerTest, Interface_rmode_plus2) {
 
 
   // weighting=briggs robust=2 
-	string MSNBuf="CYGTST.corespiral.ms";
-   string cfCache="4k_nosquint.cfc";
-   string imageName="BriggsRobust+2.weight";
-   string cmplxGridName="";
-   string phaseCenter="J2000 19h57m44.44s  040d35m46.3s";
-   string weighting="briggs";
-   string sowImageExt="sumwt";
-   string imagingMode="weight";
+	std::string MSNBuf="CYGTST.corespiral.ms";
+   std::string cfCache="4k_nosquint.cfc";
+   std::string imageName="BriggsRobust+2.weight";
+   std::string cmplxGridName="";
+   std::string phaseCenter="J2000 19h57m44.44s  040d35m46.3s";
+   std::string weighting="briggs";
+   std::string sowImageExt="sumwt";
+   std::string imagingMode="weight";
 
   float cellSize=0.025;
   float robust=2;
@@ -366,13 +366,13 @@ TEST(RoadrunnerTest, Interface_rmode_plus2) {
   bool conjBeams=false;
   float pbLimit=0.01;
   bool doSPWDataIter=true;
-  vector<float> posigdev = {0.0,0.0};
+  std::vector<float> posigdev = {0.0,0.0};
 
-  string ftmName="awphpg";
-  string fieldStr="", spwStr="*", uvDistStr="", dataColumnName="data";
-  string modelImageName="",stokes="I";
-  string refFreqStr="3.0e9";
-  string rmode="";
+  std::string ftmName="awphpg";
+  std::string fieldStr="", spwStr="*", uvDistStr="", dataColumnName="data";
+  std::string modelImageName="",stokes="I";
+  std::string refFreqStr="3.0e9";
+  std::string rmode="";
 
   bool WBAwp=true;
   bool doPointing=false;
@@ -410,7 +410,7 @@ TEST(RoadrunnerTest, Interface_rmode_minus2) {
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   // Test if the rmode is set correctly in Roadrunner()
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -427,14 +427,14 @@ TEST(RoadrunnerTest, Interface_rmode_minus2) {
 
 
   // weighting=briggs robust=-2 
-  string MSNBuf="CYGTST.corespiral.ms";
-   string cfCache="4k_nosquint.cfc";
-   string imageName="BriggsRobust-2.weight";
-   string cmplxGridName="";
-   string phaseCenter="J2000 19h57m44.44s  040d35m46.3s";
-   string weighting="briggs";
-   string sowImageExt="sumwt";
-   string imagingMode="weight";
+  std::string MSNBuf="CYGTST.corespiral.ms";
+   std::string cfCache="4k_nosquint.cfc";
+   std::string imageName="BriggsRobust-2.weight";
+   std::string cmplxGridName="";
+   std::string phaseCenter="J2000 19h57m44.44s  040d35m46.3s";
+   std::string weighting="briggs";
+   std::string sowImageExt="sumwt";
+   std::string imagingMode="weight";
 
   float cellSize=0.025;
   float robust=-2;
@@ -443,13 +443,13 @@ TEST(RoadrunnerTest, Interface_rmode_minus2) {
   bool conjBeams=false;
   float pbLimit=0.01;
   bool doSPWDataIter=true;
-  vector<float> posigdev = {0.0,0.0};
+  std::vector<float> posigdev = {0.0,0.0};
 
-  string ftmName="awphpg";
-  string fieldStr="", spwStr="*", uvDistStr="", dataColumnName="data";
-  string modelImageName="",stokes="I";
-  string refFreqStr="3.0e9";
-  string rmode="";
+  std::string ftmName="awphpg";
+  std::string fieldStr="", spwStr="*", uvDistStr="", dataColumnName="data";
+  std::string modelImageName="",stokes="I";
+  std::string refFreqStr="3.0e9";
+  std::string rmode="";
 
   bool WBAwp=true;
   bool doPointing=false;

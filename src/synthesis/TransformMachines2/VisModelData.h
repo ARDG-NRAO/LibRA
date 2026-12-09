@@ -38,7 +38,6 @@
 namespace casacore{
 
   class MeasurementSet;
-  template <class T> class CountedPtr;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -236,8 +235,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void init(const VisBuffer& /*vb*/){throw(casacore::AipsError("Called the wrong version of VisModelData"));};
  private:
   void initializeToVis();
-  casacore::Vector<casacore::CountedPtr<ComponentList> >getCL(const casacore::Int msId, const casacore::Int fieldId, casacore::Int spw);
-  casacore::Vector<casacore::CountedPtr<FTMachine> >getFT(const casacore::Int msId, const casacore::Int fieldId, casacore::Int spw);
+  casacore::Vector<std::shared_ptr<ComponentList> >getCL(const casacore::Int msId, const casacore::Int fieldId, casacore::Int spw);
+  casacore::Vector<std::shared_ptr<FTMachine> >getFT(const casacore::Int msId, const casacore::Int fieldId, casacore::Int spw);
   static casacore::Bool addToRec(casacore::TableRecord& therec, const casacore::Vector<casacore::Int>& spws);
   //Version 2.0 
   static casacore::Bool addToRec(casacore::TableRecord& therec, const casacore::Matrix<casacore::Int>& combindex);
@@ -254,14 +253,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   static casacore::Int  firstSourceRowRecord(const casacore::Int field, const casacore::MeasurementSet& theMS, 
 				   casacore::TableRecord& rec);
   static void modifyDiskImagePath(casacore::Record& rec, const vi::VisBuffer2& vb);
-  void getMatchingMachines(casacore::Vector<casacore::CountedPtr<FTMachine> >& ft, casacore::Vector<casacore::CountedPtr<ComponentList> >& cl, const vi::VisBuffer2& vb);
+  void getMatchingMachines(casacore::Vector<std::shared_ptr<FTMachine> >& ft, casacore::Vector<std::shared_ptr<ComponentList> >& cl, const vi::VisBuffer2& vb);
    void updateHolders(const vi::VisBuffer2& vb, const std::vector<casacore::Int>& index);
   //get all the combinations of field, spw, scan, state in this visbuffer
   void getUniqueIndicesComb(const vi::VisBuffer2& vb, casacore::Vector< casacore::Vector<casacore::Int> >& retval);
-  casacore::Block<casacore::Vector<casacore::CountedPtr<ComponentList> > > clholder_p;
-  casacore::Block<casacore::Vector<casacore::CountedPtr<FTMachine> > > ftholder_p;
+  casacore::Block<casacore::Vector<std::shared_ptr<ComponentList> > > clholder_p;
+  casacore::Block<casacore::Vector<std::shared_ptr<FTMachine> > > ftholder_p;
   casacore::Block<casacore::Vector<casacore::Double> > flatholder_p;
-  casacore::CountedPtr<ComponentFTMachine> cft_p;
+  std::shared_ptr<ComponentFTMachine> cft_p;
   casacore::Cube<casacore::Int> ftindex_p;
   casacore::Cube<casacore::Int> clindex_p;
   //These 2 maps will hold the index of ftholder_p or clholder_p from key (field_id, spw_id, scan, state, msid)

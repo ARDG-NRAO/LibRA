@@ -127,7 +127,7 @@ VisBufferComponents2::name (VisBufferComponent2 id)
    // This method is called only occasionally for debugging so at this time a
    // brute-force implmentation is acceptable.
 
-    map<VisBufferComponent2,String> names;
+    std::map<VisBufferComponent2,String> names;
 
     names [VisBufferComponent2::AllBeamOffsetsZero] = "AllBeamOffsetsZero";
     names [VisBufferComponent2::AntennaMounts] = "AntennaMounts";

@@ -161,13 +161,13 @@ void StatWt::_constructVi(
     scs.push_back(MS::ARRAY_ID);
     scs.push_back(MS::DATA_DESC_ID);
     scs.push_back(MS::TIME);
-    if (! _combine.contains("scan")) {
+    if (! (_combine.find("scan") != std::string::npos)) {
         scs.push_back(MS::SCAN_NUMBER);
     }
-    if (! _combine.contains("state")) {
+    if (! (_combine.find("state") != std::string::npos)) {
         scs.push_back(MS::STATE_ID);
     }
-    if (! _combine.contains("field")) {
+    if (! (_combine.find("field") != std::string::npos)) {
         scs.push_back(MS::FIELD_ID);
     }
     Block<int> sort(scs.size());

@@ -38,18 +38,18 @@ StatWtColConfig::StatWtColConfig(
     const String& dataColumn, const variant& chanbin
 ) : _ms(ms), _selMS(selMS), _preview(preview), _dataColumn(dataColumn) {
     ThrowIf(_dataColumn.empty(), "data column cannot be empty");
-    _dataColumn.downcase();
+    casacore::ToLowerCaseInPlace(_dataColumn);
     ThrowIf (
         ! (
-            _dataColumn.startsWith("c")
-            || _dataColumn.startsWith("d")
-            || _dataColumn.startsWith("residual")
-            || _dataColumn.startsWith("residual_")
+            _dataColumn.starts_with("c")
+            || _dataColumn.starts_with("d")
+            || _dataColumn.starts_with("residual")
+            || _dataColumn.starts_with("residual_")
         ),
         "Unsupported value for data column: " + dataColumn
     );
-    _possiblyWriteSigma = _dataColumn.startsWith("d")
-        || _dataColumn.startsWith("residual_");
+    _possiblyWriteSigma = _dataColumn.starts_with("d")
+        || _dataColumn.starts_with("residual_");
     auto chanBinType = chanbin.type();
     ThrowIf(
         (chanBinType == variant::BOOLVEC && ! chanbin.toBoolVec().empty())

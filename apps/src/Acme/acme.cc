@@ -41,7 +41,7 @@
 namespace Acme
 {
 
-  void acme(std::string& imageName, const string& stats)
+  void acme(std::string& imageName, const std::string& stats)
   {
     //
     //---------------------------------------------------
@@ -59,9 +59,9 @@ namespace Acme
 	  {
 	    Table table(imageName,TableLock(TableLock::AutoNoReadLocking));
 	    TableInfo& info = table.tableInfo();
-	    string type = info.type();
+	    std::string type = info.type();
 	    if (type != "Image")
-	    	throw(AipsError(imageName + string(" is not an image!")));
+	    	throw(AipsError(imageName + std::string(" is not an image!")));
 	  }
 		//
 		// By this place in the program, all user error should be taken
@@ -72,7 +72,7 @@ namespace Acme
 		ImageInterface<Float> *targetImage;
 
 	    if (! librautils::imageExists(imageName))
-        	throw(AipsError(string("Image ") + imageName + string(" does not exist.")));
+        	throw(AipsError(std::string("Image ") + imageName + std::string(" does not exist.")));
 
 		targetPtr = ImageOpener::openImage (imageName);
 		targetImage = dynamic_cast<ImageInterface<Float>*>(targetPtr);

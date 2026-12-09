@@ -66,7 +66,7 @@ unsigned int
 makeHPGVisBuffer(HPGVisBufferBucket<HPGNPOL>& hpgVBBucket_p,
 		 casacore::Matrix<double>& sumwt,
 		 const casa::refim::VBStore& casaVBS,
-		 casacore::CountedPtr<casa::refim::VB2CFBMap> vb2CFBMap,
+		 std::shared_ptr<casa::refim::VB2CFBMap> vb2CFBMap,
 		 const unsigned nGridPol, const unsigned nGridChan,
 		 const unsigned nVisPol,
 		 unsigned startRow,  unsigned endRow,
@@ -135,7 +135,7 @@ makeHPGVisBuffer(HPGVisBufferBucket<HPGNPOL>& hpgVBBucket_p,
 			     !casaVBS.rowFlag_p(irow))
 	 )
 	{   
-	  CountedPtr<casa::refim::CFBuffer> cfb = (*vb2CFBMap)[irow];
+	  std::shared_ptr<casa::refim::CFBuffer> cfb = (*vb2CFBMap)[irow];
 	  for(unsigned ichan=startChan; ichan< endChan; ichan++)
 	    {
 	      if (if_flag_ignore_cond(useFlaggedData,
@@ -368,7 +368,7 @@ unsigned int
 makeHPGVisBuffer(std::vector<hpg::VisData<N>>& hpgVB,
 		 casacore::Matrix<double>& sumwt,
 		 const casa::refim::VBStore& casaVBS,
-		 casacore::CountedPtr<casa::refim::VB2CFBMap> vb2CFBMap,
+		 std::shared_ptr<casa::refim::VB2CFBMap> vb2CFBMap,
 		 const unsigned nGridPol, const unsigned nGridChan,
 		 const unsigned nVisPol,
 		 unsigned startRow,  unsigned endRow,
@@ -436,7 +436,7 @@ makeHPGVisBuffer(std::vector<hpg::VisData<N>>& hpgVB,
 			     !casaVBS.rowFlag_p(irow))
 	 )
 	{   
-	  CountedPtr<casa::refim::CFBuffer> cfb = (*vb2CFBMap)[irow];
+	  std::shared_ptr<casa::refim::CFBuffer> cfb = (*vb2CFBMap)[irow];
 	  for(unsigned ichan=startChan; ichan< endChan; ichan++)
 	    {
 	      if (if_flag_ignore_cond(useFlaggedData,

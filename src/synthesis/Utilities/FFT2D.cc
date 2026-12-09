@@ -43,7 +43,7 @@ void throw_programmer_error(Long nx_p, Long ny_p, Long x, Long y, const char *fi
                             int line)
 {
   AipsError exc;
-  ostringstream msg;
+  std::ostringstream msg;
   msg << "Programmer error: called FFT2D with wrong size. In " << file << ":" << line
       << ", with nx_p: " << nx_p << ", ny_p: " << ny_p << ", x: " << x << ", y: " << y
       << "\n Stack trace: " << exc.getStackTrace();

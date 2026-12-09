@@ -146,7 +146,7 @@ void MSUVBin::createOutputMS(const Int nrrow){
 	if(Table::isReadable(outMSName_p)){
 		Int oldnrows=recoverGridInfo(outMSName_p);
 		if(oldnrows != nrrow)
-			throw(AipsError("Number of grid points requested "+ String::toString(nrrow)+ " does not match "+String::toString(oldnrows)+ " in outputms"));
+			throw(AipsError("Number of grid points requested "+ std::to_string(nrrow)+ " does not match "+std::to_string(oldnrows)+ " in outputms"));
 		existOut_p=true;
 		return;
 	}
@@ -156,9 +156,9 @@ void MSUVBin::createOutputMS(const Int nrrow){
 	tileShape[0]=4; tileShape[1]=200; tileShape[2]=500;
         auto wtSpec = MSColumns(*mss_p[0]).weightSpectrum();
         //auto createdWeightSpectrumCols = !wtSpec.isNull() && wtSpec.isDefined(0);
-        outMsPtr_p = MSTransformDataHandler::setupMS(outMSName_p, nchan_p, npol_p,
+        outMsPtr_p.reset(MSTransformDataHandler::setupMS(outMSName_p, nchan_p, npol_p,
                                                      Vector<MS::PredefinedColumns>(1, MS::DATA),
-                                                     True, tileShape);
+                                                     True, tileShape));
 	outMsPtr_p->addRow(nrrow, true);
 	//cerr << "mss Info " << mss_p[0]->tableName() << "  " << mss_p[0]->nrow() <<endl;
 	MSTransformDataHandler::addOptionalColumns(mss_p[0]->spectralWindow(),
@@ -218,7 +218,7 @@ void MSUVBin::createOutputMS(const Int nrrow){
 
 }
 Int MSUVBin::recoverGridInfo(const String& msname){
-	outMsPtr_p=new MeasurementSet(msname, Table::Update);
+	outMsPtr_p.reset(new MeasurementSet(msname, Table::Update));
 	if(!outMsPtr_p->keywordSet().isDefined("MSUVBIN")){
 		throw(AipsError("The ms "+msname+" was not made with the UV binner"));
 	}
@@ -228,7 +228,7 @@ Int MSUVBin::recoverGridInfo(const String& msname){
 	rec.get("nchan", nchan_p);
 	rec.get("npol", npol_p);
 	LogIO os(LogOrigin("MSUVBin", "recoverInfo", WHERE));
-	os << "Output is a binned ms of "<< nx_p << " by " << ny_p << " with "<< npol_p << " pol and "<< nchan_p << " channel " << endl;
+	os << "Output is a binned ms of "<< nx_p << " by " << ny_p << " with "<< npol_p << " pol and "<< nchan_p << " channel " << std::endl;
 	CoordinateSystem *tempCoordsys;
 	tempCoordsys=CoordinateSystem::restore(rec, "csys");
 	if(tempCoordsys==NULL)
@@ -299,7 +299,7 @@ void MSUVBin::setTileCache()
 				Bool usesTiles=false;
 				String dataManType = RODataManAccessor (*outMsPtr_p, columns[k], true).dataManagerType ();
 				//cerr << "column " << columns[k] << " dataman "<< dataManType << endl;
-				usesTiles = dataManType.contains ("Tiled");
+				usesTiles = (dataManType.find("Tiled") != std::string::npos);
 				if(usesTiles){
 					ROTiledStManAccessor tacc (*outMsPtr_p, columns[k], true);
 					tacc.clearCaches (); //One tile only for now ...seems to work faster
@@ -386,10 +386,10 @@ Bool MSUVBin::fillNewBigOutputMS(){
 	/////////////////////////////////////////////////
 	Int usableNchan=Int(Double(HostInfo::memoryFree())*memFraction_p*1024.0/Double(npol_p)/Double(nx_p*ny_p)/(doW_p ? 16.0: 12.0));
 	if(usableNchan < nchan_p)
-	  cerr << "Maximum nchan per pass " << min(usableNchan, nchan_p) << endl;
+	  std::cerr << "Maximum nchan per pass " << min(usableNchan, nchan_p) << std::endl;
 	Int npass=nchan_p%usableNchan==0 ? nchan_p/usableNchan : nchan_p/usableNchan+1;
 	if(npass >1)
-	  cerr << "Due to lack of memory will be doing  " << npass << " passes through data"<< endl;
+	  std::cerr << "Due to lack of memory will be doing  " << npass << " passes through data"<< std::endl;
 	for (Int pass=0; pass < npass; ++pass){
 		Int startchan=pass*usableNchan;
 		Int endchan=pass==nchan_p/usableNchan ? nchan_p%usableNchan+ startchan-1 : (pass+1)*usableNchan -1 ;
@@ -453,7 +453,7 @@ Bool MSUVBin::fillNewBigOutputMS(){
 			//outMsPtr_p->addRow(nrrows, true);
 		}
 		if(npass > 1)
-		  cerr <<"Pass " << pass ;
+		  std::cerr <<"Pass " << pass ;
 		ProgressMeter pm(1.0, Double(nrrows),"Gridding data",
                          "", "", "", true);
 		Double rowsDone=0.0;
@@ -461,13 +461,13 @@ Bool MSUVBin::fillNewBigOutputMS(){
      for (iter.originChunks(); iter.moreChunks(); iter.nextChunk()){
 	for(iter.origin(); iter.more(); iter.next()){
 	  if(doFlag_p){
-	    cerr << " before " << ntrue(vb->flagCube()) << endl;
+	    std::cerr << " before " << ntrue(vb->flagCube()) << std::endl;
 	    Cube<Bool> datFlag=vb->flagCube();
 	    locateFlagFromGrid(*vb, datFlag,
 				 realWghtSpec,
 				flag, rowFlag, uvw, ant1,
 			       ant2, timeCen, startchan, endchan);
-	    cerr << " after " << ntrue(datFlag) << endl;
+	    std::cerr << " after " << ntrue(datFlag) << std::endl;
 	    iter.writeFlag(datFlag);
 
 	  }
@@ -2259,7 +2259,7 @@ void MSUVBin::fillFieldTable() {
 Bool MSUVBin::String2MDirection(const String& theString,
 		    MDirection& theMeas, const String msname){
 
-  istringstream istr(theString);
+  std::istringstream istr(theString);
   Int fieldid;
   istr >> fieldid;
   if(!istr.fail() && msname != ""){
@@ -2284,9 +2284,9 @@ Bool MSUVBin::String2MDirection(const String& theString,
       casacore::Quantity val2=qh.asQuantity();
       MDirection::Types tp;
       if(!MDirection::getType(tp, str[0])){
-    	  ostringstream oss;
+    	  std::ostringstream oss;
     	  oss << "Could not understand Direction frame...defaulting to J2000 " ;
-    	  cerr << oss.str() << endl;
+    	  std::cerr << oss.str() << std::endl;
     	  tp=MDirection::J2000;
       }
       theMeas=MDirection(val1,val2,  tp);
@@ -2324,10 +2324,10 @@ Bool MSUVBin::String2MDirection(const String& theString,
     	  for(Int k =0; k < numExtra; ++k){
     		  all[k]=*(allTypes+numAll-k-1);
     	  }
-    	  ostringstream oss;
+    	  std::ostringstream oss;
     	  oss << "Could not understand Direction string " <<str[0] << "\n"  ;
     	  oss << "Valid ones are " << all;
-    	  cerr << oss.str() <<  " or one of the valid known sources in the data repos" << endl;
+    	  std::cerr << oss.str() <<  " or one of the valid known sources in the data repos" << std::endl;
     	  theMeas=MDirection(val1, val2);
     	  return false;
       }
@@ -2805,11 +2805,11 @@ Int MSUVBin::sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
     Int nsep=0;
     // decide if its comma seperated or empty space seperated
     casacore::String sep;
-    if((nsep=oneStr.freq(",")) > 0){
+    if((nsep=casacore::SubStringCount(oneStr, ",")) > 0){
       sep=",";
     }
     else {
-      nsep=oneStr.freq(" ");
+      nsep=casacore::SubStringCount(oneStr, " ");
       sep=" ";
     }
     if(nsep == 0){

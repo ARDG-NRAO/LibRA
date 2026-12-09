@@ -76,8 +76,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     dotime_p=false;
     this->setBasePrivates(*subftm_p);
     canComputeResiduals_p = subftm_p->canComputeResiduals();
-    if(dbg_p) cout << "MTFT :: constructor with subftm : "<< subFTMname_p << endl;
-    if(dbg_p) cout << "can compute residuals : " << canComputeResiduals_p << endl;
+    if(dbg_p) std::cout << "MTFT :: constructor with subftm : "<< subFTMname_p << std::endl;
+    if(dbg_p) std::cout << "can compute residuals : " << canComputeResiduals_p << std::endl;
 
     sumwt_p=0.0; 
 
@@ -109,7 +109,7 @@ MultiTermFT& MultiTermFT::operator=(const MultiTermFT& other)
 	 
    dbg_p = other.dbg_p;
    dotime_p = other.dotime_p;
-     if(dbg_p) cout << "In MTFT operator= for " << other.subftm_p->name() << endl;
+     if(dbg_p) std::cout << "In MTFT operator= for " << other.subftm_p->name() << std::endl;
 
      if(this!=&other)
        {
@@ -121,9 +121,9 @@ MultiTermFT& MultiTermFT::operator=(const MultiTermFT& other)
 	 // Make the new instance of subftm_p here. 
 	 // Ideally, this should call "clone" of that ftm, so that the if/else stuff can all go away.
 	 if(other.subFTMname_p=="GridFT") 
-	   { subftm_p = new GridFT(static_cast<const GridFT&>(*other.subftm_p)); }
+	   { subftm_p.reset(new GridFT(static_cast<const GridFT&>(*other.subftm_p))); }
 	 else if(other.subFTMname_p=="WProjectFT") 
-	   { subftm_p = new WProjectFT(static_cast<const WProjectFT&>(*other.subftm_p)); }
+	   { subftm_p.reset(new WProjectFT(static_cast<const WProjectFT&>(*other.subftm_p))); }
 	 /*	 else if(other.subFTMname_p=="wbawp") 
 	   { subftm_p = new AWProjectWBFT(static_cast<const AWProjectWBFT&>(*other.subftm_p)); }
 	 else if(other.subFTMname_p=="nift") 
@@ -156,7 +156,7 @@ MultiTermFT& MultiTermFT::operator=(const MultiTermFT& other)
   MultiTermFT::~MultiTermFT()
   {
     //  if(dbg_p) cerr << "MTFT :: destructor for term " << thisterm_p << " - deletes subftm explicitly " << endl;
-    if(dbg_p) cout << "MTFT :: destructor for term " << thisterm_p << " - assumes automatic deletion of subftm " << endl;
+    if(dbg_p) std::cout << "MTFT :: destructor for term " << thisterm_p << " - assumes automatic deletion of subftm " << std::endl;
     //if(subftm_p) { delete subftm_p; subftm_p=0; }
   }
   
@@ -243,7 +243,7 @@ Bool MultiTermFT::restoreImagingWeights(VisBuffer &vb)
   void MultiTermFT::initializeToVis(ImageInterface<Complex>& iimage,
 				    const VisBuffer& vb)
   {
-    if(dbg_p) cout << "MTFT::initializeToVis for term " << thisterm_p << endl;
+    if(dbg_p) std::cout << "MTFT::initializeToVis for term " << thisterm_p << std::endl;
     subftm_p->initializeToVis(iimage,vb);
     time_get=0.0;
   }
@@ -264,9 +264,9 @@ void MultiTermFT::initMaps(const VisBuffer& vb){
   
   void MultiTermFT::finalizeToVis()
   {
-    if(dbg_p) cout << "MTFT::finalizeToVis for term " << thisterm_p <<endl;
+    if(dbg_p) std::cout << "MTFT::finalizeToVis for term " << thisterm_p <<std::endl;
     subftm_p->finalizeToVis();
-    if(dotime_p) cout << " taylor " << thisterm_p << "***************   get time : " << time_get << endl;
+    if(dotime_p) std::cout << " taylor " << thisterm_p << "***************   get time : " << time_get << std::endl;
   }
   
   
@@ -289,7 +289,7 @@ void MultiTermFT::initMaps(const VisBuffer& vb){
   void MultiTermFT::initializeToSky(ImageInterface<Complex>& iimage,
 				    Matrix<Float>& weight, const VisBuffer& vb)
   {
-    if(dbg_p) cout << "MTFT::initializeToSky for term " << thisterm_p << endl;
+    if(dbg_p) std::cout << "MTFT::initializeToSky for term " << thisterm_p << std::endl;
     
     subftm_p->initializeToSky(iimage,weight,vb);
     
@@ -312,13 +312,13 @@ void MultiTermFT::initMaps(const VisBuffer& vb){
   
   void MultiTermFT::finalizeToSky()
   {  
-    if(dbg_p) cout << "MTFT::finalizeToSky for term " << thisterm_p << endl;
+    if(dbg_p) std::cout << "MTFT::finalizeToSky for term " << thisterm_p << std::endl;
     
     subftm_p->finalizeToSky();
     
     //    cout << "***** sumwt : " << sumwt_p << endl;
     
-    if(dotime_p) cout << " taylor " << thisterm_p << "*************** can compute residual " << canComputeResiduals_p << " res time : " << time_res << "   put time  :" << time_put << endl;
+    if(dotime_p) std::cout << " taylor " << thisterm_p << "*************** can compute residual " << canComputeResiduals_p << " res time : " << time_res << "   put time  :" << time_put << std::endl;
   }
   
   //---------------------------------------------------------------------------------------------------
@@ -326,14 +326,14 @@ void MultiTermFT::initMaps(const VisBuffer& vb){
   //---------------------------------------------------------------------------------------------------
   ImageInterface<Complex>& MultiTermFT::getImage(Matrix<Float>& weights, Bool normalize) 
   {
-    if(dbg_p) cout << "MTFT :: getImage for term " << thisterm_p << endl;
+    if(dbg_p) std::cout << "MTFT :: getImage for term " << thisterm_p << std::endl;
     return subftm_p->getImage(weights,normalize);
   }
   
   //----------------------------------------------------------------------
   void MultiTermFT::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Float>& weights) 
   {
-    if(dbg_p) cout << "MTFT :: getWeightImage for term " << thisterm_p << endl;
+    if(dbg_p) std::cout << "MTFT :: getWeightImage for term " << thisterm_p << std::endl;
     subftm_p->getWeightImage(weightImage, weights);
   }
   
@@ -341,7 +341,7 @@ void MultiTermFT::initMaps(const VisBuffer& vb){
   void MultiTermFT::makeImage(FTMachine::Type type, VisSet& vs,
 			      ImageInterface<Complex>& theImage,  Matrix<Float>& weight) 
   {
-    if(dbg_p) cout << "MTFT :: makeImage for term " << thisterm_p << endl;
+    if(dbg_p) std::cout << "MTFT :: makeImage for term " << thisterm_p << std::endl;
     subftm_p->makeImage(type, vs, theImage, weight);
   }
   
@@ -350,7 +350,7 @@ void MultiTermFT::initMaps(const VisBuffer& vb){
   //---------------------------------------------------------------------------------------------------
 Bool MultiTermFT::toRecord(String& error, RecordInterface& outRec, Bool withImage, const String diskimage) 
   {
-    if(dbg_p) cout << "MTFT :: toRecord for term " << thisterm_p << endl;
+    if(dbg_p) std::cout << "MTFT :: toRecord for term " << thisterm_p << std::endl;
     Bool retval = true;
     //no image is held in this machine so no image need to be saved
     // the subftm holds the image
@@ -360,9 +360,9 @@ Bool MultiTermFT::toRecord(String& error, RecordInterface& outRec, Bool withImag
     Record subFTContainer;
     String elimage="";
     if(diskimage != ""){
-      elimage=diskimage+String("_")+ String::toString(rand());
+      elimage=diskimage+String("_")+ std::to_string(rand());
       while(Table::isReadable(elimage))
-	    elimage=diskimage+String("_")+ String::toString(rand());
+	    elimage=diskimage+String("_")+ std::to_string(rand());
     }
     subftm_p->toRecord(error, subFTContainer,withImage, elimage);
     
@@ -390,8 +390,8 @@ Bool MultiTermFT::toRecord(String& error, RecordInterface& outRec, Bool withImag
       return false;
 
     Record subFTMRec=inRec.asRecord("subftm");
-    subftm_p=VisModelData::NEW_FT(subFTMRec);
-    if (subftm_p.null())
+    subftm_p.reset(VisModelData::NEW_FT(subFTMRec));
+    if ((subftm_p == nullptr))
       return false;
     
     

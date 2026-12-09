@@ -57,13 +57,13 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  void AppRC::init(const string& filename, const Bool addPID,
+  void AppRC::init(const std::string& filename, const Bool addPID,
 		   const Bool deleteFile) 
   {
     addPID_p=addPID; deleteFile_p=deleteFile;
     if (rc_p == NULL)
       {
-	ostringstream tt; 
+	std::ostringstream tt; 
 	tt << filename;
 	if (addPID_p) 
 	  {
@@ -84,14 +84,14 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  string AppRC::get(const string& name) 
+  std::string AppRC::get(const std::string& name) 
   {return rc_p->get(name);}
   //
   //--------------------------------------------------------------
   //
-  string AppRC::get(const string& name, Int& val) 
+  std::string AppRC::get(const std::string& name, Int& val) 
   {
-    string strVal=rc_p->get(name); 
+    std::string strVal=rc_p->get(name); 
     if (strVal != "")
       val=atoi(strVal.c_str());
     return strVal;
@@ -99,9 +99,9 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  string AppRC::get(const string& name, Float& val) 
+  std::string AppRC::get(const std::string& name, Float& val) 
   {
-    string strVal=rc_p->get(name); 
+    std::string strVal=rc_p->get(name); 
     if (strVal != "")
       val=(Float)atof(strVal.c_str());
     return strVal;
@@ -109,9 +109,9 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  string AppRC::get(const string& name, Double& val) 
+  std::string AppRC::get(const std::string& name, Double& val) 
   {
-    string strVal=rc_p->get(name); 
+    std::string strVal=rc_p->get(name); 
     if (strVal != "")
       val=(Double)atof(strVal.c_str());
     return strVal;
@@ -119,42 +119,42 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  void AppRC::put(const string& name, const string& val) 
+  void AppRC::put(const std::string& name, const std::string& val) 
   {rc_p->put(name,val);}
   //
   //--------------------------------------------------------------
   //
-  void AppRC::put(const string& name, const Int& val) 
+  void AppRC::put(const std::string& name, const Int& val) 
   {
-    ostringstream tt; tt << val;
+    std::ostringstream tt; tt << val;
     put(name,tt.str());
   }
   //
   //--------------------------------------------------------------
   //
-  void AppRC::put(const string& name, const Float& val) 
+  void AppRC::put(const std::string& name, const Float& val) 
   {
-    ostringstream tt; tt << val;
+    std::ostringstream tt; tt << val;
     put(name,tt.str());
   }
   //
   //--------------------------------------------------------------
   //
-  void AppRC::put(const string& name, const Double& val) 
+  void AppRC::put(const std::string& name, const Double& val) 
   {
-    ostringstream tt; tt << val;
+    std::ostringstream tt; tt << val;
     put(name,tt.str());
  
  }
  
-  Double AppRC::getMemoryAvailable(string envVarName)
+  Double AppRC::getMemoryAvailable(std::string envVarName)
   {
     AppRC myRC;
-    string def_rc_val=myRC.get("system.resources.memory");
+    std::string def_rc_val=myRC.get("system.resources.memory");
     Double memval=-1.0;
     if(def_rc_val.size() >0){
       //This is in MB usually
-      stringstream(def_rc_val) >> memval;     
+      std::stringstream(def_rc_val) >> memval;     
       memval*=1e6;
     }
     if(memval < 0.0){

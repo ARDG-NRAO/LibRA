@@ -243,7 +243,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsAddedModel=false;
   }
 
-  Long SynthesisDeconvolver::estimateRAM(const vector<int>& imsize){
+  Long SynthesisDeconvolver::estimateRAM(const std::vector<int>& imsize){
 
     Long mem=0;
     /* This does not work
@@ -530,8 +530,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if( ! itsImages ) itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
       
       //      SDMaskHandler masker;
-      String strthresh = String::toString(threshold)+"Jy";
-      String strcycthresh = String::toString(cyclethreshold)+"Jy";
+      String strthresh = casacore::ValueToString(threshold)+"Jy";
+      String strcycthresh = casacore::ValueToString(cyclethreshold)+"Jy";
 
       if( itsMaskString.length()>0 ) {
 	  itsMaskHandler->fillMask( itsImages, itsMaskString );
@@ -812,9 +812,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      mergeReturnRecord(retval, returnRecord, chanRangeProcessed[0]);
             if(retval.nfields() >0)
               //cerr << "deconv remainder rank " << rank << " successful " << endl;
-              cerr << "";
+              std::cerr << "";
             else
-              cerr << "deconv remainder rank " << rank << " failed " << endl;
+              std::cerr << "deconv remainder rank " << rank << " failed " << std::endl;
 
             rank = casa::applicator.nextProcessDone(cmc, allDone);
             if(casa::applicator.isSerial())

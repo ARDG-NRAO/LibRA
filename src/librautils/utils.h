@@ -150,7 +150,7 @@ namespace librautils
     {
         // Regular expression to match the token "normalized" as a word.
         std::regex rx(R"(\bnormalized\b)");
-        string type, subType;
+        std::string type, subType;
         getImageType(im, type, subType);
 
         std::smatch m;
@@ -162,7 +162,7 @@ namespace librautils
     template <class T>
     void setNormalized(PagedImage<T> &im)
     {
-        string type, subType;
+        std::string type, subType;
         getImageType(im, type, subType);
         im.table().tableInfo().setSubType(subType + " normalized");
         im.table().flushTableInfo();
@@ -258,7 +258,7 @@ namespace librautils
     }
 
     template <class T>
-    void addImages(ImageInterface<T> &target, const vector<string> &partImageNames, const string &imExt, const bool &reset_target, LogIO &logio)
+    void addImages(ImageInterface<T> &target, const std::vector<std::string> &partImageNames, const std::string &imExt, const bool &reset_target, LogIO &logio)
     {
         if (reset_target)
             resetImage(target);

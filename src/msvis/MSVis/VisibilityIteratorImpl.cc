@@ -56,6 +56,7 @@
 #include <limits>
 #include <memory>
 #include <cmath>
+#include <format>
 
 using std::make_pair;
 
@@ -72,7 +73,7 @@ SubChunkPair::noMoreData ()
 String
 SubChunkPair::toString () const
 {
-    return String::format ("(%d,%d)", first, second);
+    return std::format("({},{})", first, second);
 }
 
 VisibilityIteratorReadImpl::VisibilityIteratorReadImpl ()
@@ -610,7 +611,7 @@ VisibilityIteratorReadImpl::getTopoFreqs ()
         Double dv = velocity_p.vInc_p.getValue ();
 
         if (aips_debug) {
-            cout << "obsVel=" << obsVel << endl;
+            std::cout << "obsVel=" << obsVel << std::endl;
         }
 
         for (Int i = 0; i < velocity_p.nVelChan_p; i++) {
@@ -935,7 +936,7 @@ VisibilityIteratorReadImpl::usesTiledDataManager (const String & columnName,
     if (! noData){
         String dataManType = RODataManAccessor (theMs, columnName, true).dataManagerType ();
 
-        usesTiles = dataManType.contains ("Tiled");
+        usesTiles = (dataManType.find("Tiled") != std::string::npos);
     }
 
     return usesTiles;
@@ -1594,7 +1595,7 @@ VisibilityIteratorReadImpl::visibility (Matrix<CStokesVector> & vis,
     Bool deleteIt;
     Complex * pcube = cache_p.visCube_p.getStorage (deleteIt);
     if (deleteIt) {
-        cerr << "Problem in ROVisIter::visibility - deleteIt true" << endl;
+        std::cerr << "Problem in ROVisIter::visibility - deleteIt true" << std::endl;
     }
     // Here we cope in a limited way with cases where not all 4
     // polarizations are present: if only 2, assume XX,YY or RR,LL
@@ -1712,8 +1713,8 @@ VisibilityIteratorReadImpl::feed_paCalculate (Double time, MSDerivedValues & msd
 
         if (aips_debug && iant == 0) {
 
-            cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
-                    " has PA = " << feedpa (iant) * 57.28 << endl;
+            std::cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
+                    " has PA = " << feedpa (iant) * 57.28 << std::endl;
         }
     }
 
@@ -1754,8 +1755,8 @@ VisibilityIteratorReadImpl::parang0Calculate (Double time, MSDerivedValues & msd
     Float parang0 = msd.parAngle ();
 
     if (aips_debug)
-        cout << "At time: " << MVTime (mEpoch.getValue ()) <<
-             " PA = " << parang0 * 57.28 << " deg" << endl;
+        std::cout << "At time: " << MVTime (mEpoch.getValue ()) <<
+             " PA = " << parang0 * 57.28 << " deg" << std::endl;
 
     return parang0;
 }
@@ -1804,8 +1805,8 @@ VisibilityIteratorReadImpl::parangCalculate (Double time, MSDerivedValues & msd,
         parang (iant) = msd.parAngle ();
 
         if (aips_debug && iant == 0) {
-            cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
-                 " has PA = " << parang (iant) * 57.28 << endl;
+            std::cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
+                 " has PA = " << parang (iant) * 57.28 << std::endl;
         }
     }
 
@@ -1855,8 +1856,8 @@ VisibilityIteratorReadImpl::azelCalculate (Double time, MSDerivedValues & msd, V
         azel (iant) = msd.azel ();
         if (aips_debug) {
             if (iant == 0)
-                cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
-                     " has AzEl = " << azel (iant).getAngle ("deg") << endl;
+                std::cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
+                     " has AzEl = " << azel (iant).getAngle ("deg") << std::endl;
         }
     }
 }
@@ -1900,8 +1901,8 @@ VisibilityIteratorReadImpl::azel0Calculate (Double time, MSDerivedValues & msd,
     azel0 = msd.azel ();
 
     if (aips_debug) {
-        cout << "At time: " << MVTime (mEpoch.getValue ()) <<
-             " AzEl = " << azel0.getAngle ("deg") << endl;
+        std::cout << "At time: " << MVTime (mEpoch.getValue ()) <<
+             " AzEl = " << azel0.getAngle ("deg") << std::endl;
     }
 
 }
@@ -2566,7 +2567,7 @@ VisibilityIteratorReadImpl::getSpwInFreqRange (Block<Vector<Int> > & spw,
     }
 }
 
-vector<MeasurementSet>
+std::vector<MeasurementSet>
 VisibilityIteratorReadImpl::getMeasurementSets () const
 {
     return measurementSets_p;
@@ -2930,7 +2931,7 @@ VisibilityIteratorReadImpl::slurp () const
                     //cout << "IGNORING...." << dm_name << endl;
                 }
             } else {
-                cerr << "Data manager info has unexpected shape! " << sub << endl;
+                std::cerr << "Data manager info has unexpected shape! " << sub << std::endl;
             }
         }
     }
@@ -3412,7 +3413,7 @@ VisibilityIteratorWriteImpl::putModel(const RecordInterface& rec, Bool iscompone
   chansel.column(2)=nchan;
   chansel.column(3)=incr;
 
-  CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+  std::shared_ptr<VisModelDataI> visModelData(VisModelDataI::create());
 
   //visModelData->putModelI (getReadImpl()->ms (), rec, fields, spws, starts, nchan, incr,
   //                           iscomponentlist, incremental);
@@ -3437,13 +3438,13 @@ VisibilityIteratorWriteImpl::writeBack (VisBuffer * vb)
          dirtyComponent ++) {
 
         ThrowIf (backWriters_p.find (* dirtyComponent) == backWriters_p.end (),
-                 String::format ("No writer defined for VisBuffer component %d", * dirtyComponent));
+                 std::format("No writer defined for VisBuffer component {}", static_cast<int>(*dirtyComponent)));
         BackWriter * backWriter = backWriters_p [ * dirtyComponent];
 
         try {
             (* backWriter) (this, vb);
         } catch (AipsError & e) {
-            Rethrow (e, String::format ("Error while writing back VisBuffer component %d", * dirtyComponent));
+            Rethrow (e, std::format("Error while writing back VisBuffer component {}", static_cast<int>(*dirtyComponent)));
         }
     }
 }

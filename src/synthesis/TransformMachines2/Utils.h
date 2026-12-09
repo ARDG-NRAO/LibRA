@@ -72,7 +72,7 @@ casacore::Matrix<T> filterByFirstColumn(const casacore::Matrix<T>& matrix,
 
   casacore::Matrix<T> mssFreqSelVB;
   mssFreqSelVB.resize(filteredMatrix.size(),4);
-  for(int i=0;i<filteredMatrix.size();i++)
+  for(size_t i=0;i<filteredMatrix.size();i++)
     {
       mssFreqSelVB.row(i)=casacore::Vector<double>(filteredMatrix[i]);
     }

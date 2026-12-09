@@ -123,7 +123,7 @@ private:
   //# copies all the filters from the specified set to the current one.
   void copyFilters(const VLAFilterSet& other);
 
-  casacore::PtrBlock<VLAFilter*> itsFilters;
+  casacore::Block<VLAFilter*> itsFilters;
 };
 
 inline casacore::uInt VLAFilterSet::nelements() const {

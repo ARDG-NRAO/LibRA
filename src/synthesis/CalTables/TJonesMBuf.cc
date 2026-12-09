@@ -256,8 +256,8 @@ Bool TJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 
       // Check if the polynomial mode needs to be updated
       String currMode = polyMode()(row);
-      if ((currMode.contains("AMP") && sPolyMode.contains("PHAS")) ||
-	  (currMode.contains("PHAS") && sPolyMode.contains("AMP"))) {
+      if (((currMode.find("AMP") != std::string::npos) && (sPolyMode.find("PHAS") != std::string::npos)) ||
+	  ((currMode.find("PHAS") != std::string::npos) && (sPolyMode.find("AMP") != std::string::npos))) {
 	polyMode()(row) = "A&P";
       } else {
 	polyMode()(row) = sPolyMode;

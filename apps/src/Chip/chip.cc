@@ -43,7 +43,7 @@ namespace Chip
   void chip(std::vector<std::string>& imageName, std::string& outputImage,
 	    const bool overWrite,
 	    const bool resetOutputImage,
-	    const string& stats)
+	    const std::string& stats)
   {
     //
     //---------------------------------------------------
@@ -75,10 +75,10 @@ namespace Chip
 	  {
 	    Table table(name,TableLock(TableLock::AutoNoReadLocking));
 	    TableInfo& info = table.tableInfo();
-	    string type=info.type();
-	    string subType = info.subType();
+	    std::string type=info.type();
+	    std::string subType = info.subType();
 	    if (type != "Image")
-	      logio << name+string(" is not an image!") << LogIO::EXCEPTION;
+	      logio << name+std::string(" is not an image!") << LogIO::EXCEPTION;
 	  }
 	//
 	// By this place in the program, all user error should be taken
@@ -87,7 +87,7 @@ namespace Chip
 
 	CoordinateSystem imCSys;
 	IPosition imShape;
-	CountedPtr<PagedImage<float>> targetImage;
+	std::shared_ptr<PagedImage<float>> targetImage;
 
 	// Construct the target image based on the first image in the
 	// imageName list if overWrite=false.  Else expect and open
@@ -99,14 +99,14 @@ namespace Chip
 	    PagedImage<float> partImage(imageName[0]);
 	    imCSys = partImage.coordinates();
 	    imShape = partImage.shape();
-	    targetImage = new PagedImage<float>(imShape,imCSys,outputImage);
+	    targetImage.reset(new PagedImage<float>(imShape,imCSys,outputImage));
 	  }
 	else
-	  targetImage=new PagedImage<float>(outputImage);
+	  targetImage.reset(new PagedImage<float>(outputImage));
 	
-	vector<string> inputImageNames=imageName;
-	string imageExt("");
-	vector<string> subVec={imageName[0]};
+	std::vector<std::string> inputImageNames=imageName;
+	std::string imageExt("");
+	std::vector<std::string> subVec={imageName[0]};
 	librautils::addImages(*targetImage,
 			     subVec,
 			     imageExt,

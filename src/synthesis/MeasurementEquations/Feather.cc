@@ -59,7 +59,7 @@
 #include <casacore/coordinates/Coordinates/CoordinateUtil.h>
 #include <casacore/coordinates/Coordinates/Projection.h>
 #include <casacore/coordinates/Coordinates/ObsInfo.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 #include <components/ComponentModels/GaussianDeconvolver.h>
 
@@ -92,15 +92,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   void Feather::setSDImage(const ImageInterface<Float>& SDImage){
     LogIO os(LogOrigin("Feather", "setSDImage()", WHERE));
-    if(highIm_p.null())
+    if((highIm_p == nullptr))
       throw(AipsError("High res image has to be defined before SD image"));
     ImageInfo lowInfo=SDImage.imageInfo();
     lBeam_p=lowInfo.restoringBeam();
     if(lBeam_p.isNull())
       throw(AipsError("No Single dish restoring beam info in image"));
     CoordinateSystem csyslow=SDImage.coordinates();
-    CountedPtr<ImageInterface<Float> > sdcopy;
-    sdcopy=new TempImage<Float>(SDImage.shape(), csyslow);
+    std::shared_ptr<ImageInterface<Float> > sdcopy;
+    sdcopy.reset(new TempImage<Float>(SDImage.shape(), csyslow));
     (*sdcopy).copyData(SDImage);
     ImageUtilities::copyMiscellaneous(*sdcopy, SDImage);
     if(SDImage.getDefaultMask() != "")
@@ -116,7 +116,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       ImageUtilities::addDegenerateAxes (os, copyPtr, *sdcopy, "",
 					 false, false,"I", false, false,
 					 true);
-      sdcopy=CountedPtr<ImageInterface<Float> >(copyPtr.get(), false);
+      sdcopy=std::shared_ptr<ImageInterface<Float>>(copyPtr.get(), [](ImageInterface<Float>*){});
       
     }
     if(CoordinateUtil::findSpectralAxis(csyslow) <0){
@@ -125,9 +125,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 false, true,
 					 "", false, false,
 					 true);
-      sdcopy=CountedPtr<ImageInterface<Float> >(copyPtr2.get(), false);
+      sdcopy=std::shared_ptr<ImageInterface<Float>>(copyPtr2.get(), [](ImageInterface<Float>*){});
     }
-    lowIm_p=new TempImage<Float>(highIm_p->shape(), csysHigh_p);
+    lowIm_p.reset(new TempImage<Float>(highIm_p->shape(), csysHigh_p));
     // regrid the single dish image
     {
       Vector<Int> dirAxes=CoordinateUtil::findDirectionAxes(csysHigh_p);
@@ -149,8 +149,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     */
     
-    if(lowImOrig_p.null()){
-      lowImOrig_p=new TempImage<Float>(lowIm_p->shape(), lowIm_p->coordinates(),0);
+    if((lowImOrig_p == nullptr)){
+      lowImOrig_p.reset(new TempImage<Float>(lowIm_p->shape(), lowIm_p->coordinates(),0));
       lowImOrig_p->copyData(*lowIm_p);
       lBeamOrig_p=lBeam_p;
     }   
@@ -190,7 +190,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(hBeam_p.isNull())
       throw(AipsError("No high-resolution restoring beam info in image"));
     csysHigh_p=INTImage.coordinates();
-    CountedPtr<ImageInterface<Float> > intcopy=new TempImage<Float>(INTImage.shape(), csysHigh_p);
+    std::shared_ptr<ImageInterface<Float> > intcopy(new TempImage<Float>(INTImage.shape(), csysHigh_p));
     (*intcopy).copyData(INTImage);
     ImageUtilities::copyMiscellaneous(*intcopy, INTImage);
     if(INTImage.getDefaultMask() != "")
@@ -205,7 +205,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       ImageUtilities::addDegenerateAxes (os, copyPtr, *intcopy, "",
 					 false, false,"I", false, false,
 					 true);
-      intcopy=CountedPtr<ImageInterface<Float> >(copyPtr.get(), false);
+      intcopy=std::shared_ptr<ImageInterface<Float>>(copyPtr.get(), [](ImageInterface<Float>*){});
       
     }
     if(CoordinateUtil::findSpectralAxis(csysHigh_p) <0){
@@ -214,11 +214,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 false, true,
 					 "", false, false,
 					 true);
-      intcopy=CountedPtr<ImageInterface<Float> >(copyPtr2.get(), false);
+      intcopy=std::shared_ptr<ImageInterface<Float>>(copyPtr2.get(), [](ImageInterface<Float>*){});
     }
 
 
-    highIm_p=new TempImage<Float>(intcopy->shape(), csysHigh_p);
+    highIm_p.reset(new TempImage<Float>(intcopy->shape(), csysHigh_p));
     
     highIm_p->copyData(*intcopy);
     ImageUtilities::copyMiscellaneous(*highIm_p, *intcopy);
@@ -375,9 +375,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(cweightApplied_p)
       return;
     calcCWeightImage();
-    if(highIm_p.null())
+    if((highIm_p == nullptr))
       throw(AipsError("No high resolution image set"));
-    cwHighIm_p=new TempImage<Complex>(highIm_p->shape(), highIm_p->coordinates() );
+    cwHighIm_p.reset(new TempImage<Complex>(highIm_p->shape(), highIm_p->coordinates() ));
     StokesImageUtil::From(*cwHighIm_p, *highIm_p);
     LatticeFFT::cfft2d( *cwHighIm_p );
     Vector<Int> extraAxes(cwHighIm_p->shape().nelements()-2);
@@ -413,7 +413,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void Feather::calcCWeightImage(){
     if(cweightCalced_p)
       return;
-    if(highIm_p.null())
+    if((highIm_p == nullptr))
       throw(AipsError("No Interferometer image was defined"));
     IPosition myshap(highIm_p->shape());
     Vector<Int> dirAxes;
@@ -423,7 +423,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	myshap(k)=1;
     }
       
-    cwImage_p=new TempImage<Complex>(myshap, highIm_p->coordinates());
+    cwImage_p.reset(new TempImage<Complex>(myshap, highIm_p->coordinates()));
     {
       TempImage<Float> lowpsf(myshap, cwImage_p->coordinates());
       lowpsf.set(0.0);

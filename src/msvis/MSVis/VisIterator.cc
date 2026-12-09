@@ -563,7 +563,7 @@ ROVisIteratorImpl::setTileCache()
         dataManType="";
       }
 
-      if(dataManType.contains("Tiled") &&
+      if((dataManType.find("Tiled") != std::string::npos) &&
          !String(cdesc.dataManagerGroup()).empty()){
         try {
           ROTiledStManAccessor tacc=ROTiledStManAccessor(thems,

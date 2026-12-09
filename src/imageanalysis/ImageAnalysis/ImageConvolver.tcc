@@ -197,7 +197,7 @@ void ImageConvolver<T>::makeMask(casacore::ImageInterface<T>& out, casacore::Log
          os << casacore::LogIO::NORMAL << "Created mask `" << maskName << "'" << casacore::LogIO::POST;
       }
    } else {
-      os << casacore::LogIO::WARN << "Cannot make requested mask for this type of image" << endl;
+      os << casacore::LogIO::WARN << "Cannot make requested mask for this type of image" << std::endl;
    }
 }
 

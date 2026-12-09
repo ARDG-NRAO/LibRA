@@ -172,7 +172,7 @@ void Asp2py(
 
 
   // InitScaleXfrs and InitScaleMasks should already be set
-  vector<Float> itsScaleSizes;
+  std::vector<Float> itsScaleSizes;
   itsScaleSizes.clear();
   itsScaleSizes = itsCleaner.getActiveSetAspen(startpeakresidual);
   itsScaleSizes.push_back(0.0); // put 0 scale

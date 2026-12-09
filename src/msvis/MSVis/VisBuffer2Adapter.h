@@ -15,14 +15,15 @@
 #include <stdcasa/UtilJ.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <msvis/MSVis/VisibilityIteratorImpl2.h>
+#include <format>
 
 using casa::utilj::toStdError;
 
 #define IllegalOperation() \
-    Throw (casacore::String::format ("Illegal operation: %s", __func__));
+    Throw (std::format("Illegal operation: {}", __func__));
 
 #define CheckWritability() \
-    ThrowIf (vb2Rw_p == 0, casacore::String::format ("VB is not writable in %s", __func__));
+    ThrowIf (vb2Rw_p == 0, std::format("VB is not writable in {}", __func__));
 
 namespace casa {
 

@@ -42,7 +42,7 @@ template<class T> void ImageHistory<T>::addHistory(
     auto& sink = log.sink();
     for (const auto& el: history) {
         auto x = el.second;
-        x.trim();
+        casacore::TrimInPlace(x);
         if (! x.empty()) {
             LogMessage msg(el.second, el.first);
             sink.postLocally(msg);
@@ -64,7 +64,7 @@ template<class T> void ImageHistory<T>::addHistory(
     auto& sink = log.sink();
     for(const auto& line: history) {
         auto x = line;
-        x.trim();
+        casacore::TrimInPlace(x);
         if (! x.empty()) {
             LogMessage msg(line, lor);
             sink.postLocally(msg);
@@ -74,7 +74,7 @@ template<class T> void ImageHistory<T>::addHistory(
 
 template<class T> void ImageHistory<T>::addHistory(
     const casacore::String& origin,
-    const std::vector<string>& history
+    const std::vector<std::string>& history
 ) {
     std::vector<casacore::String> x;
     for( casacore::String h: history ) {
@@ -136,7 +136,7 @@ template<class T> std::vector<String> ImageHistory<T>::get(
 template <class T> std::vector<std::pair<casacore::String, casacore::String>> 
 ImageHistory<T>::getApplicationHistory(
     const casacore::LogOrigin& origin, const casacore::String& taskname,
-    const vector<casacore::String>& paramNames, const vector<casac::variant>& paramValues,
+    const std::vector<casacore::String>& paramNames, const std::vector<casac::variant>& paramValues,
     const casacore::String& imageName
 ) {
     ThrowIf(
@@ -148,8 +148,8 @@ ImageHistory<T>::getApplicationHistory(
     x.second = "Ran " + taskname + " on " + imageName;
     std::vector<std::pair<casacore::String, casacore::String>> appHistory;
     appHistory.push_back(x);
-    vector<std::pair<casacore::String, casac::variant>> inputs;
-    vector<casacore::String>::const_iterator end = paramNames.end();
+    std::vector<std::pair<casacore::String, casac::variant>> inputs;
+    std::vector<casacore::String>::const_iterator end = paramNames.end();
     auto begin = paramNames.cbegin();
     auto value = paramValues.cbegin();
     //auto end = paramNames.cend();
@@ -174,11 +174,11 @@ ImageHistory<T>::getApplicationHistory(
     return appHistory;
 }
 
-template<class T> vector<string> ImageHistory<T>::getAsStdStrings(
+template<class T> std::vector<std::string> ImageHistory<T>::getAsStdStrings(
         casacore::Bool list
 ) const {
-    vector<casacore::String> hist = get(list);
-    vector<string> x;
+    std::vector<casacore::String> hist = get(list);
+    std::vector<std::string> x;
     for( casacore::String s: hist ) {
         x.push_back(s.c_str());
     }

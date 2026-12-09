@@ -44,7 +44,7 @@ void UI(Bool restart, int argc, char **argv, bool interactive,
 	std::vector<std::string>& imageName, std::string& outputImage,
 	bool& overWrite,
 	bool& resetOutputImage,
-	string& stats)
+	std::string& stats)
 {
   clSetPrompt(interactive);
 
@@ -69,7 +69,7 @@ void UI(Bool restart, int argc, char **argv, bool interactive,
     }
   catch (clError x)
     {
-      x << x << endl;
+      x << x << std::endl;
       if (x.Severity() == CL_FATAL) {throw;} // Re-throw instead of exit - allows proper exception handling
     }
   if ((imageName.size()==0) || ((imageName.size()==1) && (imageName[0]=="")))
@@ -88,13 +88,13 @@ int main(int argc, char **argv)
   //---------------------------------------------------
   //
   std::vector<std::string> imageName;
-  string outputImage="";
+  std::string outputImage="";
   bool resetImages=false;
   bool restartUI=false;
   bool interactive = true;
   bool overWrite=false;
   bool resetOutputImage=true;
-  string stats="none";
+  std::string stats="none";
 
  RENTER:// UI re-entry point.
   try
@@ -111,7 +111,7 @@ int main(int argc, char **argv)
     }
   catch (clError& x)
     {
-      x << x.what() << endl;
+      x << x.what() << std::endl;
       restartUI=True;
     }
   //
@@ -122,7 +122,7 @@ int main(int argc, char **argv)
   //
   catch (AipsError& x)
     {
-      cerr << "###AipsError: " << x.getMesg() << endl;
+      std::cerr << "###AipsError: " << x.getMesg() << std::endl;
       restartUI=True;
       //      exit(0);
     }

@@ -179,10 +179,10 @@ namespace casa{
       if (!hpg::is_value(g))
 	{
 	  log_l << "Error in hpg::create<N>(): Current setting of NPROCS (="<< NProcs << ") env. variable will require "
-		<< NProcs+1 << "x the value in the following message." << endl
+		<< NProcs+1 << "x the value in the following message." << std::endl
 		<< hpg::get_error(g).message()
 		<< LogIO::EXCEPTION;
-	  throw(std::runtime_error(string("Error in hpg::create<N>()")));
+	  throw(std::runtime_error(std::string("Error in hpg::create<N>()")));
 	}
 
       //hpgGridder_p = new hpg::Gridder(hpg::get_value(std::move(g)));
@@ -565,7 +565,7 @@ namespace casa{
   //-----------------------------------------------------------------------------------
   // Template implementation for DataToGrid
   //
-  std::tuple<bool, CountedPtr<CFBuffer>>
+  std::tuple<bool, std::shared_ptr<CFBuffer>>
   AWVisResamplerHPG::initializeHPG(VBStore&vbs, const IPosition& gridShape)
   {
     //
@@ -582,7 +582,7 @@ namespace casa{
 
     Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
     Double fIncr, wIncr;
-    CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[0];
+    std::shared_ptr<CFBuffer> cfb = (*vb2CFBMap_p)[0];
     //
     // This loads the all-importnat conjMNDx and mNdx maps
     //
@@ -695,7 +695,7 @@ namespace casa{
     
     auto ret = initializeHPG(vbs, grid.shape());
     bool do_degrid = std::get<0>(ret);
-    CountedPtr<CFBuffer> cfb = std::get<1>(ret);
+    std::shared_ptr<CFBuffer> cfb = std::get<1>(ret);
     casacore::Vector<casacore::Vector<casacore::Double> > pointingOffsets = cfb->getPointingOffset();
 
     int nGridPol = grid.shape()[2];
@@ -778,7 +778,7 @@ namespace casa{
     
     auto ret = initializeHPG(vbs, grid.shape());
     bool do_degrid = std::get<0>(ret);
-    CountedPtr<CFBuffer> cfb = std::get<1>(ret);
+    std::shared_ptr<CFBuffer> cfb = std::get<1>(ret);
     casacore::Vector<casacore::Vector<casacore::Double> > pointingOffsets = cfb->getPointingOffset();
 
     int nGridPol = grid.shape()[2];
@@ -841,7 +841,7 @@ namespace casa{
 
     if (!visDataBucketFull)
       {
-	cerr << "VisData bucket not yet full. " << hpgVB_p.size() << " " << hpgVBNRows << endl;
+	std::cerr << "VisData bucket not yet full. " << hpgVB_p.size() << " " << hpgVBNRows << std::endl;
       }
     if (hpgVBList_p.size() >= maxVBList_p)
       {

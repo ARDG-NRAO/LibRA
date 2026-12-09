@@ -11,6 +11,7 @@
 #include <msvis/MSVis/ViImplementation2.h>
 #include <cassert>
 #include <sstream>
+#include <format>
 
 namespace casa {
 
@@ -150,11 +151,11 @@ public:
         const VisBufferImpl2 * vb = getVb();
 
         ThrowIf (! vb->isAttached (),
-                 casacore::String::format ("Can't fill VisBuffer component %s: Not attached to VisibilityIterator",
+                 std::format("Can't fill VisBuffer component {}: Not attached to VisibilityIterator",
                                  VisBufferComponents2::name (getComponent()).c_str()));
 
         ThrowIf (! IsComputed && ! vb->isFillable (),
-                 casacore::String::format ("Cannot fill VisBuffer component %s: %s",
+                 std::format("Cannot fill VisBuffer component {}: {}",
                                  VisBufferComponents2::name (getComponent()).c_str(),
                                  vb->getFillErrorMessage ().c_str()));
 
@@ -1293,7 +1294,7 @@ public:
     casacore::Vector<casacore::Vector<casacore::IPosition>> validVectorShapes_p;
     ViImplementation2 * vi_p; // [use]
     mutable VisModelDataI * visModelData_p;
-    casacore::CountedPtr <WeightScaling> weightScaling_p;
+    std::shared_ptr <WeightScaling> weightScaling_p;
 };
 
 

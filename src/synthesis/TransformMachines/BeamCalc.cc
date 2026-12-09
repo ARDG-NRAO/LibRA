@@ -346,9 +346,9 @@ namespace casa{
 	BeamCalcGeometries_p[i].astigm_0 = antParTab.getCell("ASTIGM_0", i).asDouble();
 	BeamCalcGeometries_p[i].astigm_45 = antParTab.getCell("ASTIGM_45", i).asDouble();
 	if(verbose){
-	  cout << "i name bandMinFreq_p bandMaxFreq_p sub_h feedpos feedpos feedpos subangle legwidth legfoot legapex"
-	       << " Rhole Rant reffreq taperpoly taperpoly taperpoly taperpoly taperpoly ntaperpoly astigm0 astigm45" << endl;
-	  cout << i << " " << BeamCalcGeometries_p[i].name << " " << bandMinFreq_p[i] << " " << bandMaxFreq_p[i]
+	  std::cout << "i name bandMinFreq_p bandMaxFreq_p sub_h feedpos feedpos feedpos subangle legwidth legfoot legapex"
+	       << " Rhole Rant reffreq taperpoly taperpoly taperpoly taperpoly taperpoly ntaperpoly astigm0 astigm45" << std::endl;
+	  std::cout << i << " " << BeamCalcGeometries_p[i].name << " " << bandMinFreq_p[i] << " " << bandMaxFreq_p[i]
 	       << " " << BeamCalcGeometries_p[i].sub_h
 	       << " " << BeamCalcGeometries_p[i].feedpos[0] << " " << BeamCalcGeometries_p[i].feedpos[1]
 	       << " " << BeamCalcGeometries_p[i].feedpos[2]
@@ -358,7 +358,7 @@ namespace casa{
 	       << " " << BeamCalcGeometries_p[i].taperpoly[0] << " " << BeamCalcGeometries_p[i].taperpoly[1]
 	       << " " << BeamCalcGeometries_p[i].taperpoly[2] << " " << BeamCalcGeometries_p[i].taperpoly[3]
 	       << " " << BeamCalcGeometries_p[i].taperpoly[4] << " " << BeamCalcGeometries_p[i].ntaperpoly
-	       << " " << BeamCalcGeometries_p[i].astigm_0 << " " << BeamCalcGeometries_p[i].astigm_45 << endl;
+	       << " " << BeamCalcGeometries_p[i].astigm_0 << " " << BeamCalcGeometries_p[i].astigm_45 << std::endl;
 	}
       }
 
@@ -410,7 +410,7 @@ namespace casa{
 	return i;
       }
     }
-    ostringstream mesg;
+    std::ostringstream mesg;
     mesg << obsName << "/" << bandName << "/" << antType << "/" << freq << "(Hz) combination not recognized.";
     throw(SynthesisError(mesg.str()));
 
@@ -2050,7 +2050,7 @@ namespace casa{
       else if (whichPoln==Stokes::LL)
 	{tmp=ap->aperture->getAt(pos);ap->aperture->putAt(tmp+ll,pos);}
       else {
-	SynthesisError err(String("BeamCalc::computePixelValues: Cannot handle Stokes ")+String(whichPoln));
+	SynthesisError err(String("BeamCalc::computePixelValues: Cannot handle Stokes ")+std::to_string(whichPoln));
 	throw(err);
       }
 
@@ -2116,7 +2116,7 @@ namespace casa{
       pos(2)=2;
     }
     else {
-      SynthesisError err(String("BeamCalc::calculateApertureLinPol: Cannot handle Stokes ")+String(whichPoln));
+      SynthesisError err(String("BeamCalc::calculateApertureLinPol: Cannot handle Stokes ")+std::to_string(whichPoln));
       throw(err);
     }
 

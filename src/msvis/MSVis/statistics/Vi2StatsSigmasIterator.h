@@ -41,10 +41,15 @@ namespace casa {
 // are converted from sigmas according to 1/(sigma^2) (except for sigma == 0).
 //
 template<class T>
-class Vi2StatsSigmasIterator
-	: public std::iterator<std::input_iterator_tag,casacore::Float> {
+class Vi2StatsSigmasIterator {
 
 public:
+	using iterator_category = std::input_iterator_tag;
+	using value_type = casacore::Float;
+	using difference_type = std::ptrdiff_t;
+	using pointer = casacore::Float*;
+	using reference = casacore::Float&;
+
 	Vi2StatsSigmasIterator& operator++();
 
 	Vi2StatsSigmasIterator operator++(int);

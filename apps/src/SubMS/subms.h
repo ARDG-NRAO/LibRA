@@ -49,15 +49,15 @@ using namespace casacore;
  * @param spwStr The spectral window string to select specific spectral windows.
  * @param uvDistStr The UV distance string to select specific UV distances.
  */
-void SubMS_func(const string& MSNBuf="", const string& OutMSBuf="",
-		const string& WhichColStr="data", const bool& deepCopy=false,
-		const string& fieldStr="*",const string& timeStr="",
-		const string& spwStr="*", const string& baselineStr="",
-		const string& scanStr="", const string& arrayStr="",
-		const string& uvdistStr="",const string& taqlStr="",
+void SubMS_func(const std::string& MSNBuf="", const std::string& OutMSBuf="",
+		const std::string& WhichColStr="data", const bool& deepCopy=false,
+		const std::string& fieldStr="*",const std::string& timeStr="",
+		const std::string& spwStr="*", const std::string& baselineStr="",
+		const std::string& scanStr="", const std::string& arrayStr="",
+		const std::string& uvdistStr="",const std::string& taqlStr="",
 		const float integ=-1, const int chanStep=1,
-		const string& combineStr="", const string& corrStr="",
-		const string& intentStr="", const string& obsStr="");
+		const std::string& combineStr="", const std::string& corrStr="",
+		const std::string& intentStr="", const std::string& obsStr="");
 
 
 /**
@@ -86,11 +86,11 @@ void SubMS_func(const string& MSNBuf="", const string& OutMSBuf="",
  * @param intentStr A string reference to store the scan intent selection.
  * @param obsStr A string reference to store the observation ID selection.
  */
-void UI(bool restart, int argc, char **argv, bool interactive, string& MSNBuf, string& OutMSBuf,
-	string& WhichColStr,int& deepCopy,string& fieldStr, string& timeStr,
-	string& spwStr, string& baselineStr,string& scanStr, string& arrayStr,
-	string& uvdistStr,string& taqlStr,float& integ,int& chanStep,string& combineStr,
-	string& corrStr,string& intentStr,string& obsStr);
+void UI(bool restart, int argc, char **argv, bool interactive, std::string& MSNBuf, std::string& OutMSBuf,
+	std::string& WhichColStr,int& deepCopy,std::string& fieldStr, std::string& timeStr,
+	std::string& spwStr, std::string& baselineStr,std::string& scanStr, std::string& arrayStr,
+	std::string& uvdistStr,std::string& taqlStr,float& integ,int& chanStep,std::string& combineStr,
+	std::string& corrStr,std::string& intentStr,std::string& obsStr);
 
 
 #endif

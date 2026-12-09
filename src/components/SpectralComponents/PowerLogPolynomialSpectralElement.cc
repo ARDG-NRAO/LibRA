@@ -105,9 +105,9 @@ SpectralElement* PowerLogPolynomialSpectralElement::clone() const {
 	return new PowerLogPolynomialSpectralElement(*this);
 }
 
-ostream &operator<<(ostream& os, const PowerLogPolynomialSpectralElement& elem) {
-	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
-	ostringstream function;
+std::ostream &operator<<(std::ostream& os, const PowerLogPolynomialSpectralElement& elem) {
+	os << SpectralElement::fromType((elem.getType())) << " element: " << std::endl;
+	std::ostringstream function;
 	function << "p0";
 	uInt n = elem.get().size();
 	for (uInt i=1; i<n; i++) {
@@ -124,10 +124,10 @@ ostream &operator<<(ostream& os, const PowerLogPolynomialSpectralElement& elem) 
 			function << ")";
 		}
 	}
-	os << "  Function:    " << function.str() << endl;
+	os << "  Function:    " << function.str() << std::endl;
 	const Vector<Double> p = elem.get();
 	for (uInt i=0; i<p.size(); i++) {
-		os << "p" << i << ": " << p[i] << endl;
+		os << "p" << i << ": " << p[i] << std::endl;
 	}
 	return os;
 }

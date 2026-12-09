@@ -48,7 +48,7 @@ String VLADiskInput::getTodaysFile(int relDay){
   int LeapSeconds = LEAP_SECONDS;
   time_t curTime, holdTime;          /* time vars */
   struct tm *tmTime;                 /* time structure */
-  ostringstream  aDate;
+  std::ostringstream  aDate;
   curTime = time(&holdTime) + LeapSeconds + relDay*86400;
   tmTime = gmtime(&curTime);
   oldDay = tmTime->tm_yday;
@@ -275,7 +275,7 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
   const uInt maxBytesToSearch = 5*1024*1024;
   Short n = 0 ;
   m = 0;
-  cerr << "AA File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
+  std::cerr << "AA File position is " << itsFile->seek(0, ByteIO::Current) << " " << std::endl;
   {
     uInt bytesSearched = 0;
     // Search for the correct sequence number or give up after a while.
@@ -296,7 +296,7 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
       // std::cerr << this->bytesRead() << " " << this->totalBytes() << std::endl;
       Int bytesRead = 
 	itsFile->read(VLAArchiveInput::HeaderSize, recordPtr, false);
-      cerr << "BB File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
+      std::cerr << "BB File position is " << itsFile->seek(0, ByteIO::Current) << " " << std::endl;
       if (bytesRead < static_cast<Int>(VLAArchiveInput::HeaderSize)) {
 	itsMemIO->clear();
 	return false;
@@ -340,7 +340,7 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
     uChar* recordPtr = itsMemIO->setBuffer(bytesToRead);
     // cerr << "Bytes to read " << bytesToRead << endl;
     const Int bytesRead = itsFile->read(bytesToRead, recordPtr, false);
-    cerr << "CC File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
+    std::cerr << "CC File position is " << itsFile->seek(0, ByteIO::Current) << " " << std::endl;
     if (bytesRead < bytesToRead) {
       itsMemIO->clear();
       return false;
@@ -358,7 +358,7 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
     uChar* recordPtr = itsMemIO->setBuffer(bytesToCopy+offset);
     // cerr << "Bytes to copy " << bytesToCopy << endl;
     Int bytesRead = itsFile->read(bytesToCopy, recordPtr+offset, false);
-    cerr << "DD File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
+    std::cerr << "DD File position is " << itsFile->seek(0, ByteIO::Current) << " " << std::endl;
     if (bytesRead < bytesToCopy) {
       itsMemIO->clear();
       return false;

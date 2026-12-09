@@ -469,7 +469,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
     }
   }
   
-  else if(imageMode_p.contains("FREQ")) {
+  else if(imageMode_p.find("FREQ") != std::string::npos) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -519,7 +519,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	 << mfImageStep_p.get("GHz").getValue() 
 	 << "GHz, frequency frame = "
          << MFrequency::showType(mfreqref)
-         << endl;
+         << std::endl;
       os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
          << "Rest frequency is "  // Loglevel INFO
 	 << MFrequency(Quantity(restFreq, "Hz")).get("GHz").getValue()
@@ -601,7 +601,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	 << MFrequency(Quantity(chanFreq(0), "Hz")).get("GHz").getValue()
 	 << ", channel increment = "
 	 << MFrequency(Quantity(finc, "Hz")).get("GHz").getValue() 
-	 << "GHz" << endl;
+	 << "GHz" << std::endl;
       os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
          << "Rest frequency is "  // Loglevel INFO
 	 << MFrequency(Quantity(restFreq, "Hz")).get("GHz").getValue()
@@ -611,7 +611,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
     // Spectral channels resampled at equal increments in optical velocity
     // Here we compute just the first two channels and use increments for
     // the others
-    else if (imageMode_p=="VELOCITY" || imageMode_p.contains("RADIO")) {
+    else if (imageMode_p=="VELOCITY" || (imageMode_p.find("RADIO") != std::string::npos)) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -619,12 +619,12 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	return false;
       }
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Image spectral coordinate:"<< imageNchan_p 
 	    << " channels, starting at radio velocity " << mImageStart_p
-	    << "  stepped by " << mImageStep_p << endl;
+	    << "  stepped by " << mImageStep_p << std::endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos); // Loglevel INFO
+           << oos.str(); // Loglevel INFO
       }
      
       MFrequency::Types mfreqref=MFrequency::LSRK;
@@ -652,26 +652,26 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
       					  refChan, restFreq);
      
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Reference Frequency = "
 	    << MFrequency(Quantity(chanFreq(0), "Hz")).get("GHz")
 	    << ", spectral increment = "
 	    << MFrequency(Quantity(finc, "Hz")).get("GHz") 
 	    << ", frequency frame = "
             << MFrequency::showType(mfreqref)
-            << endl; 
+            << std::endl; 
 	oos << "Rest frequency is " 
 	    << MFrequency(Quantity(restFreq, "Hz")).get("GHz").getValue()
-	    << " GHz" << endl;
-	os << LogIO::NORMAL << String(oos) << LogIO::POST; // Loglevel INFO
+	    << " GHz" << std::endl;
+	os << LogIO::NORMAL << oos.str() << LogIO::POST; // Loglevel INFO
       }
       
     }
     // Since optical/relativistic velocity is non-linear in frequency, we have to
     // pass in all the frequencies. For radio velocity we can use 
     // a linear axis.
-    else if (imageMode_p=="OPTICALVELOCITY" || imageMode_p.contains("OPTICAL") || imageMode_p.contains("TRUE") 
-	     || imageMode_p.contains("BETA") ||  imageMode_p.contains("RELATI") ) {
+    else if (imageMode_p=="OPTICALVELOCITY" || (imageMode_p.find("OPTICAL") != std::string::npos) || (imageMode_p.find("TRUE") != std::string::npos) 
+	     || (imageMode_p.find("BETA") != std::string::npos) ||  (imageMode_p.find("RELATI") != std::string::npos) ) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -679,12 +679,12 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	return false;
       }
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Image spectral coordinate: "<< imageNchan_p 
 	    << " channels, starting at optical velocity " << mImageStart_p
-	    << "  stepped by " << mImageStep_p << endl;
+	    << "  stepped by " << mImageStep_p << std::endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos); // Loglevel INFO
+           << oos.str(); // Loglevel INFO
       }
       
       // Use this next line when non-linear is working
@@ -706,14 +706,14 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
       }
 
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Reference Frequency = "
 	    //<< MFrequency(Quantity(freqs(0), "Hz")).get("GHz")
 	    << MFrequency(Quantity(chanFreq(0), "Hz")).get("GHz")
 	    << " Ghz, " 
-            <<" frequency frame= "<<MFrequency::showType(imfreqref)<<endl;
+            <<" frequency frame= "<<MFrequency::showType(imfreqref)<<std::endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos) << LogIO::POST; // Loglevel INFO
+           << oos.str() << LogIO::POST; // Loglevel INFO
       }
     }
     else {
@@ -741,7 +741,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
   if (polType(0)!="X" && polType(0)!="Y" &&
       polType(0)!="R" && polType(0)!="L") {
     os << LogIO::WARN << "Unknown stokes types in feed table: ["
-       << polType(0) << ", " << polType(1) << "]" << endl
+       << polType(0) << ", " << polType(1) << "]" << std::endl
        << "Results open to question!" << LogIO::POST;
   }
   
@@ -1015,7 +1015,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
     }
   }
   
-  else if(imageMode_p.contains("FREQ")) {
+  else if(imageMode_p.find("FREQ") != std::string::npos) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -1044,7 +1044,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	 << mfImageStep_p.get("GHz").getValue() 
 	 << "GHz, frequency frame = "
          << MFrequency::showType(mfreqref)
-         << endl;
+         << std::endl;
       os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
          << "Rest frequency is "  // Loglevel INFO
 	 << MFrequency(Quantity(restFreq, "Hz")).get("GHz").getValue()
@@ -1146,7 +1146,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	 << MFrequency(Quantity(freqs(0), "Hz")).get("GHz").getValue()
 	 << ", channel increment = "
 	 << MFrequency(Quantity(finc, "Hz")).get("GHz").getValue() 
-	 << "GHz" << endl;
+	 << "GHz" << std::endl;
       os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
          << "Rest frequency is "  // Loglevel INFO
 	 << MFrequency(Quantity(restFreq, "Hz")).get("GHz").getValue()
@@ -1156,7 +1156,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
     // Spectral channels resampled at equal increments in optical velocity
     // Here we compute just the first two channels and use increments for
     // the others
-    else if (imageMode_p=="VELOCITY" || imageMode_p.contains("RADIO")) {
+    else if (imageMode_p=="VELOCITY" || (imageMode_p.find("RADIO") != std::string::npos)) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -1164,12 +1164,12 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	return false;
       }
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Image spectral coordinate:"<< imageNchan_p 
 	    << " channels, starting at radio velocity " << mImageStart_p
-	    << "  stepped by " << mImageStep_p << endl;
+	    << "  stepped by " << mImageStep_p << std::endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos); // Loglevel INFO
+           << oos.str(); // Loglevel INFO
       }
       Vector<Double> freqs(2);
       freqs=0.0;
@@ -1202,26 +1202,26 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 					  restFreq);
      
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Reference Frequency = "
 	    << MFrequency(Quantity(freqs(0), "Hz")).get("GHz")
 	    << ", spectral increment = "
 	    << MFrequency(Quantity(freqs(1)-freqs(0), "Hz")).get("GHz") 
 	    << ", frequency frame = "
             << MFrequency::showType(mfreqref)
-            << endl; 
+            << std::endl; 
 	oos << "Rest frequency is " 
 	    << MFrequency(Quantity(restFreq, "Hz")).get("GHz").getValue()
-	    << " GHz" << endl;
-	os << LogIO::NORMAL << String(oos) << LogIO::POST; // Loglevel INFO
+	    << " GHz" << std::endl;
+	os << LogIO::NORMAL << oos.str() << LogIO::POST; // Loglevel INFO
       }
       
     }
     // Since optical/relativistic velocity is non-linear in frequency, we have to
     // pass in all the frequencies. For radio velocity we can use 
     // a linear axis.
-    else if (imageMode_p=="OPTICALVELOCITY" || imageMode_p.contains("OPTICAL") || imageMode_p.contains("TRUE") 
-	     || imageMode_p.contains("BETA") ||  imageMode_p.contains("RELATI") ) {
+    else if (imageMode_p=="OPTICALVELOCITY" || (imageMode_p.find("OPTICAL") != std::string::npos) || (imageMode_p.find("TRUE") != std::string::npos) 
+	     || (imageMode_p.find("BETA") != std::string::npos) ||  (imageMode_p.find("RELATI") != std::string::npos) ) {
       if(imageNchan_p==0) {
 	this->unlock();
 	os << LogIO::SEVERE << "Must specify number of channels" 
@@ -1229,12 +1229,12 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	return false;
       }
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Image spectral coordinate: "<< imageNchan_p 
 	    << " channels, starting at optical velocity " << mImageStart_p
-	    << "  stepped by " << mImageStep_p << endl;
+	    << "  stepped by " << mImageStep_p << std::endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos); // Loglevel INFO
+           << oos.str(); // Loglevel INFO
       }
       Vector<Double> freqs(imageNchan_p);
       freqs=0.0;
@@ -1243,7 +1243,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	MRadialVelocity mRadVel=mImageStart_p;
 	MDoppler mdoppler;
 	for (Int chan=0;chan<imageNchan_p;++chan) {
-	  if(imageMode_p.contains("OPTICAL")){
+	  if(imageMode_p.find("OPTICAL") != std::string::npos){
 	    mdoppler=MDoppler(mRadVel.getValue().get(), MDoppler::OPTICAL);
 	  } 
 	  else{
@@ -1282,13 +1282,13 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
       //				       freqs(1)-freqs(0), refChan,
       //				        restFreq);
       {
-	ostringstream oos;
+	std::ostringstream oos;
 	oos << "Reference Frequency = "
 	    << MFrequency(Quantity(freqs(0), "Hz")).get("GHz")
 	    << " Ghz, " 
-            <<" frequency frame= "<<MFrequency::showType(imfreqref)<<endl;
+            <<" frequency frame= "<<MFrequency::showType(imfreqref)<<std::endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos) << LogIO::POST; // Loglevel INFO
+           << oos.str() << LogIO::POST; // Loglevel INFO
       }
     }
     else {
@@ -1317,7 +1317,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
   if (polType(0)!="X" && polType(0)!="Y" &&
       polType(0)!="R" && polType(0)!="L") {
     os << LogIO::WARN << "Unknown stokes types in feed table: ["
-       << polType(0) << ", " << polType(1) << "]" << endl
+       << polType(0) << ", " << polType(1) << "]" << std::endl
        << "Results open to question!" << LogIO::POST;
   }
   
@@ -1503,43 +1503,43 @@ Vector<Int> Imager::decideNPolPlanes(Bool checkwithMS)
 
 String Imager::state() 
 {
-  ostringstream os;
+  std::ostringstream os;
   
   try {
     this->lock();
-    os << "General: " << endl;
-    os << "  MeasurementSet is " << ms_p->tableName() << endl;
+    os << "General: " << std::endl;
+    os << "  MeasurementSet is " << ms_p->tableName() << std::endl;
     if(beamValid_p) {
       os << "  Beam fit: " << beam_p(0,0).getMajor("arcsec") << " by "
 	 << beam_p(0,0).getMinor("arcsec") << " (arcsec) at pa "
-	 << beam_p(0,0).getPA(Unit("deg")) << " (deg) " << endl;
+	 << beam_p(0,0).getPA(Unit("deg")) << " (deg) " << std::endl;
     }
     else {
-      os << "  Beam fit is not valid" << endl;
+      os << "  Beam fit is not valid" << std::endl;
     }
     
     MSColumns msc(*ms_p);
     MDirection mDesiredCenter;
     if(setimaged_p) {
       os << "Image definition settings: "
-	"(use setimage in Function Group <setup> to change)" << endl;
+	"(use setimage in Function Group <setup> to change)" << std::endl;
       os << "  nx=" << nx_p << ", ny=" << ny_p
 	 << ", cellx=" << mcellx_p << ", celly=" << mcelly_p
-	 << ", Stokes axes : " << stokes_p << endl;
+	 << ", Stokes axes : " << stokes_p << std::endl;
       Int widthRA=20;
       Int widthDec=20;
       if(doShift_p) {
 	os << "  doshift is true: Image phase center will be as specified "
-	   << endl;
+	   << std::endl;
       }
       else {
 	os << "  doshift is false: Image phase center will be that of field "
-	   << fieldid_p << " :" << endl;
+	   << fieldid_p << " :" << std::endl;
       }
       
       if(shiftx_p.get().getValue()!=0.0||shifty_p.get().getValue()!=0.0) {
 	os << "  plus the shift: longitude: " << shiftx_p
-	   << " / cos(latitude) : latitude: " << shifty_p << endl;
+	   << " / cos(latitude) : latitude: " << shifty_p << std::endl;
       }
       
       MVAngle mvRa=phaseCenter_p.getAngle().getValue()(0);
@@ -1549,10 +1549,10 @@ String Imager::state()
       os.width(widthRA);  os << mvRa(0.0).string(MVAngle::TIME,8);
       os.width(widthDec); os << mvDec.string(MVAngle::DIG2,8);
       os << "     " << MDirection::showType(phaseCenter_p.getRefPtr()->getType())
-	 << endl;
+	 << std::endl;
       
       if(distance_p.get().getValue()!=0.0) {
-	os << "  Refocusing to distance " << distance_p << endl;
+	os << "  Refocusing to distance " << distance_p << std::endl;
       }
       
       if(imageMode_p=="MFS") {
@@ -1560,29 +1560,29 @@ String Imager::state()
 	for (uInt i=0;i<spectralwindowids_p.nelements();++i) {
 	  os << spectralwindowids_p(i) << " ";
 	}
-	os << endl;
+	os << std::endl;
       }
       
       else {
 	os << "  Image mode is " << imageMode_p
 	   << "  Image number of spectral channels ="
-	   << imageNchan_p << endl;
+	   << imageNchan_p << std::endl;
       }
       
     }
     else {
       os << "Image: parameters not yet set (use setimage "
-	"in Function Group <setup> )" << endl;
+	"in Function Group <setup> )" << std::endl;
     }
     
     os << "Data selection settings: (use setdata in Function Group <setup> "
-      "to change)" << endl;
+      "to change)" << std::endl;
     if(dataMode_p=="none") {
       if(mssel_p->nrow() == ms_p->nrow()){
-	os << "  All data selected" << endl;
+	os << "  All data selected" << std::endl;
       }
       else{
-        os << " Number of rows of data selected= " << mssel_p->nrow() << endl;
+        os << " Number of rows of data selected= " << mssel_p->nrow() << std::endl;
       }
     }
     else {
@@ -1600,12 +1600,12 @@ String Imager::state()
 	  os << datafieldids_p(i) << " ";
 	}
       }
-      os << endl;
+      os << std::endl;
     }
     os << "Options settings: (use setoptions in Function Group <setup> "
-      "to change) " << endl;
+      "to change) " << std::endl;
     os << "  Gridding cache has " << cache_p << " complex pixels, in tiles of "
-       << tile_p << " pixels on a side" << endl;
+       << tile_p << " pixels on a side" << std::endl;
     os << "  Gridding convolution function is ";
     
     if(gridfunction_p=="SF") {
@@ -1620,16 +1620,16 @@ String Imager::state()
     else {
       os << "Unknown type : " << gridfunction_p;
     }
-    os << endl;
+    os << std::endl;
     
     if(doVP_p) {
-      os << "  Primary beam correction is enabled" << endl;
+      os << "  Primary beam correction is enabled" << std::endl;
       //       Table vpTable( vpTableStr_p );   could fish out info and summarize
     }
     else {
-      os << "  No primary beam correction will be made " << endl;
+      os << "  No primary beam correction will be made " << std::endl;
     }
-    os << "  Image plane padding : " << padding_p << endl;
+    os << "  Image plane padding : " << padding_p << std::endl;
     
     this->unlock();
   } catch (AipsError &x) {
@@ -1638,7 +1638,7 @@ String Imager::state()
        << LogIO::EXCEPTION;
 
   } 
-  return String(os);
+  return os.str();
 }
 
 
@@ -1992,14 +1992,14 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 
     Double availablemem=Double(HostInfo::memoryFree())*1024.0;
     Bool nomemory=false;
-    Block<CountedPtr< TempImage<Float> > > tempfluximage(modelNames.nelements());
+    Block<std::shared_ptr< TempImage<Float> > > tempfluximage(modelNames.nelements());
     //The convolution needs in ram 3 complex x-y planes ...lets multiply it by 5 for safety
     if((availablemem < Double(nx_p*ny_p)*15.0*8.0 ) && (ft_p->name() != "MosaicFT") && !(doWideBand_p && ntaylor_p>1)){
       // very large for convolution ...destroy Skyequations to release memory
       // need to fix the convolution to be leaner
       for (Int thismodel=0;thismodel<Int(restoredNames.nelements()); 
 	   ++thismodel) {
-	tempfluximage[thismodel]=new TempImage<Float>(sm_p->fluxScale(thismodel).shape(), sm_p->fluxScale(thismodel).coordinates(), 10.0);
+	tempfluximage[thismodel].reset(new TempImage<Float>(sm_p->fluxScale(thismodel).shape(), sm_p->fluxScale(thismodel).coordinates(), 10.0));
 	(tempfluximage[thismodel])->copyData(sm_p->fluxScale(thismodel));
       }
       destroySkyEquation();
@@ -2124,7 +2124,7 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 	       << thismodel << ", cannot restore image" << LogIO::POST;
 	  }
 	  
-	  if(!(residuals_p[thismodel].null()) && residuals_p[thismodel]->ok()){
+	  if(!((residuals_p[thismodel] == nullptr)) && residuals_p[thismodel]->ok()){
 	    residuals_p[thismodel]->table().relinquishAutoLocks(true);
 	    residuals_p[thismodel]->table().unlock();
 	    //detaching residual so that other processes can use it
@@ -2400,7 +2400,7 @@ Bool Imager::createFTMachine()
            || (!qgwidth_p.getUnit().empty()||qgwidth_p.getUnit()=="pixel")
            || (!qjwidth_p.getUnit().empty()||qjwidth_p.getUnit()=="pixel"))) {
         os << LogIO::WARN 
-           << "The " << gridfunction_p << " gridding doesn't support non-square grid." << endl
+           << "The " << gridfunction_p << " gridding doesn't support non-square grid." << std::endl
            << "Result may be wrong." << LogIO::POST;
       } 
       Float truncate, gwidth, jwidth;
@@ -2583,7 +2583,7 @@ Bool Imager::createFTMachine()
     // pick up the setPAIncrement() method of PBWProjectFT without
     // this
     //
-    os << LogIO::NORMAL << "Setting PA increment to " << parAngleInc_p.getValue("deg") << " deg" << endl;
+    os << LogIO::NORMAL << "Setting PA increment to " << parAngleInc_p.getValue("deg") << " deg" << std::endl;
     ((nPBWProjectFT *)ft_p)->setPAIncrement(parAngleInc_p);
 
     if (doPointing) 
@@ -2676,10 +2676,10 @@ Bool Imager::createFTMachine()
     /*
     // Make the re-gridder components.  Here, make the basic
     // re-sampler.
-    CountedPtr<VisibilityResamplerBase> visResamplerCtor = new VisibilityResampler();
+    std::shared_ptr<VisibilityResamplerBase> visResamplerCtor = new VisibilityResampler();
     // Make the multi-threaded re-sampler and supply the basic
     // re-sampler used in the worklet threads.
-    CountedPtr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
+    std::shared_ptr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
 											       visResamplerCtor);
     */
     // Now make the FTMachine
@@ -2727,9 +2727,9 @@ Bool Imager::createFTMachine()
 	os << LogIO::NORMAL << "Performing WBAW-Projection" << LogIO::POST; // Loglevel PROGRESS
       }
 
-    CountedPtr<ATerm> apertureFunction = createTelescopeATerm(*ms_p, aTermOn_p);
-    CountedPtr<PSTerm> psTerm = new PSTerm();
-    CountedPtr<WTerm> wTerm = new WTerm();
+    std::shared_ptr<ATerm> apertureFunction(createTelescopeATerm(*ms_p, aTermOn_p));
+    std::shared_ptr<PSTerm> psTerm(new PSTerm());
+    std::shared_ptr<WTerm> wTerm(new WTerm());
     
     //
     // Selectively switch off CFTerms.
@@ -2740,23 +2740,23 @@ Bool Imager::createFTMachine()
     //
     // Construct the CF object with appropriate CFTerms.
     //
-    CountedPtr<ConvolutionFunction> awConvFunc;
-    //    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP_p);
+    std::shared_ptr<ConvolutionFunction> awConvFunc;
+    //    awConvFunc.reset(new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP_p));
     // if ((ftmachine_p=="mawproject") || (mTermOn_p))
-    //   awConvFunc = new AWConvFuncEPJones(apertureFunction,psTerm,wTerm,wbAWP_p);
+    //   awConvFunc.reset(new AWConvFuncEPJones(apertureFunction,psTerm,wTerm,wbAWP_p));
     // else
-      awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP_p);
+      awConvFunc.reset(new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP_p));
 
     //
     // Construct the appropriate re-sampler.
     //
-    CountedPtr<VisibilityResamplerBase> visResampler = new AWVisResampler();
-    //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
+    std::shared_ptr<VisibilityResamplerBase> visResampler(new AWVisResampler());
+    //    std::shared_ptr<VisibilityResamplerBase> visResampler(new VisibilityResampler());
 
     //
     // Construct and initialize the CF cache object.
     //
-    CountedPtr<CFCache> cfcache = new CFCache();
+    std::shared_ptr<CFCache> cfcache(new CFCache());
     cfcache->setCacheDir(cfCacheDirName_p.data());
     cfcache->initCache2();
 
@@ -2875,7 +2875,7 @@ String Imager::tangentPoint()
 {
   MVAngle mvRa=phaseCenter_p.getAngle().getValue()(0);
   MVAngle mvDec=phaseCenter_p.getAngle().getValue()(1);
-  ostringstream oos;
+  std::ostringstream oos;
   oos << "     ";
   Int widthRA=20;
   Int widthDec=20;
@@ -2884,7 +2884,7 @@ String Imager::tangentPoint()
   oos.width(widthDec); oos << mvDec.string(MVAngle::DIG2,8);
   oos << "     "
       << MDirection::showType(phaseCenter_p.getRefPtr()->getType());
-  return String(oos);
+  return oos.str();
 }
 
 Bool Imager::removeTable(const String& tablename) {
@@ -2944,8 +2944,8 @@ Bool Imager::updateSkyModel(const Vector<String>& model,
       }
     }
     images_p[thismodel]=0;
-    images_p[thismodel]=new PagedImage<Float>(model(thismodel));
-    AlwaysAssert(!images_p[thismodel].null(), AipsError);
+    images_p[thismodel].reset(new PagedImage<Float>(model(thismodel)));
+    AlwaysAssert(!(images_p[thismodel] == nullptr), AipsError);
     sm_p->updatemodel(thismodel, *images_p[thismodel]);
   } 
   if((complist !="") && Table::isReadable(complist)){
@@ -3031,7 +3031,7 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
     if (polType(0)!="X" && polType(0)!="Y" &&
         polType(0)!="R" && polType(0)!="L") {
        os << LogIO::WARN << "Unknown stokes types in feed table: ["
-       << polType(0) << ", " << polType(1) << "]" << endl
+       << polType(0) << ", " << polType(1) << "]" << std::endl
        << "Results open to question!" << LogIO::POST;
     }
   
@@ -3110,8 +3110,8 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
 	}
       }
       images_p[model]=0;
-      images_p[model]=new PagedImage<Float>(image(model));
-      AlwaysAssert(!images_p[model].null(), AipsError);
+      images_p[model].reset(new PagedImage<Float>(image(model)));
+      AlwaysAssert(!(images_p[model] == nullptr), AipsError);
 
       //Determining the number of XFR
       Int numOfXFR=nmodels_p+1;
@@ -3132,8 +3132,8 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
  
       fluxMasks_p[model]=0;
       if(fluxMask(model)!=""&&Table::isReadable(fluxMask(model))) {
-	fluxMasks_p[model]=new PagedImage<Float>(fluxMask(model));
-	AlwaysAssert(!fluxMasks_p[model].null(), AipsError);
+	fluxMasks_p[model].reset(new PagedImage<Float>(fluxMask(model)));
+	AlwaysAssert(!(fluxMasks_p[model] == nullptr), AipsError);
         if(!sm_p->addFluxMask(model, *fluxMasks_p[model])) {
 	  os << LogIO::SEVERE << "Error adding flux mask " << model
 	     << " : " << fluxMask(model) << LogIO::POST;
@@ -3261,24 +3261,23 @@ Bool Imager::addResiduals(const Vector<String>& imageNames) {
     if(imageNames(thismodel)!="") {
       residuals_p[thismodel]=0;
       if(Table::isWritable(imageNames(thismodel))){
-	residuals_p[thismodel]=new PagedImage<Float>(imageNames(thismodel));
+	residuals_p[thismodel].reset(new PagedImage<Float>(imageNames(thismodel)));
 	if(!(residuals_p[thismodel]->shape()).isEqual(images_p[thismodel]->shape())){
 	  residuals_p[thismodel]=0;
 	  removeTable(imageNames(thismodel));
 	}
       }
-      if(residuals_p[thismodel].null()){
+      if((residuals_p[thismodel] == nullptr)){
 	if(Table::isReadable(imageNames(thismodel)))
 	   removeTable(imageNames(thismodel));
-	residuals_p[thismodel]=
-	  new PagedImage<Float> (TiledShape(images_p[thismodel]->shape(), 
+	residuals_p[thismodel].reset(new PagedImage<Float> (TiledShape(images_p[thismodel]->shape(), 
 					    images_p[thismodel]->niceCursorShape()),
 			       images_p[thismodel]->coordinates(),
-				 imageNames(thismodel));
-	AlwaysAssert(!residuals_p[thismodel].null(), AipsError);
+				 imageNames(thismodel)));
+	AlwaysAssert(!(residuals_p[thismodel] == nullptr), AipsError);
 	residuals_p[thismodel]->setUnits(Unit("Jy/beam"));
       }
-      if(residuals_p[thismodel].null()) 
+      if((residuals_p[thismodel] == nullptr)) 
 	retval=false;
     }
     else{
@@ -3316,16 +3315,16 @@ void Imager::destroySkyEquation()
   for (Int model=0;model<Int(nmodels_p); ++model) {
     //As these are CountedPtrs....just assigning them to NULL 
     //get the objects out of context
-    if(!images_p[model].null())  
+    if(!(images_p[model] == nullptr))  
       images_p[model]=0;
     
-    if(!masks_p[model].null()) 
+    if(!(masks_p[model] == nullptr)) 
       masks_p[model]=0;
  
-   if(!fluxMasks_p[model].null()) 
+   if(!(fluxMasks_p[model] == nullptr)) 
      fluxMasks_p[model]=0;
     
-   if(!residuals_p[model].null()) 
+   if(!(residuals_p[model] == nullptr)) 
      residuals_p[model]=0;
   }
   
@@ -3345,12 +3344,12 @@ Bool Imager::assertDefinedImageParameters() const
 
 Bool Imager::valid() const {
   LogIO os(LogOrigin("imager", "if(!valid()) return false", WHERE));
-  if(ms_p.null()) {
+  if((ms_p == nullptr)) {
     os << LogIO::SEVERE << "Program logic error: MeasurementSet pointer ms_p not yet set"
        << LogIO::POST;
     return false;
   }
-  if(mssel_p.null()) {
+  if((mssel_p == nullptr)) {
     os << LogIO::SEVERE << "Program logic error: MeasurementSet pointer mssel_p not yet set"
        << LogIO::POST;
     return false;
@@ -3380,8 +3379,8 @@ Bool Imager::addMasksToSkyEquation(const Vector<String>& mask, const Vector<Bool
     masks_p[model]=0;
     */
       if(mask(model)!=""&&Table::isReadable(mask(model))) {
-	masks_p[model]=new PagedImage<Float>(mask(model));
-	AlwaysAssert(!masks_p[model].null(), AipsError);
+	masks_p[model].reset(new PagedImage<Float>(mask(model)));
+	AlwaysAssert(!(masks_p[model] == nullptr), AipsError);
         if(!sm_p->addMask(model, *masks_p[model])) {
 	  os << LogIO::SEVERE << "Error adding mask " << model
 	     << " : " << mask(model) << LogIO::POST;
@@ -3456,7 +3455,7 @@ Imager::openSubTables()
         historytab_p=Table(ms_p->historyTableName(),
                            TableLock(TableLock::UserNoReadLocking), Table::Update);
 
-        hist_p= new MSHistoryHandler(*ms_p, "imager");
+        hist_p.reset(new MSHistoryHandler(*ms_p, "imager"));
     }
 
     return true;
@@ -3533,15 +3532,15 @@ Bool Imager::unlock(){
       weathertab_p.unlock();
   }
   for (Int thismodel=0;thismodel<Int(images_p.nelements());++thismodel) {
-    if ((images_p.nelements() > uInt(thismodel)) && (!images_p[thismodel].null())) {
+    if ((images_p.nelements() > uInt(thismodel)) && (!(images_p[thismodel] == nullptr))) {
       images_p[thismodel]->table().relinquishAutoLocks(true);
       images_p[thismodel]->table().unlock();
     }
-    if ((residuals_p.nelements()> uInt(thismodel)) && (!residuals_p[thismodel].null())) {
+    if ((residuals_p.nelements()> uInt(thismodel)) && (!(residuals_p[thismodel] == nullptr))) {
       residuals_p[thismodel]->table().relinquishAutoLocks(true);
       residuals_p[thismodel]->table().unlock();
     }
-    if ((masks_p.nelements()> uInt(thismodel)) && (!masks_p[thismodel].null())) {
+    if ((masks_p.nelements()> uInt(thismodel)) && (!(masks_p[thismodel] == nullptr))) {
       masks_p[thismodel]->table().relinquishAutoLocks(true);
       masks_p[thismodel]->table().unlock();
     }
@@ -3853,7 +3852,7 @@ void Imager::writeHistory(LogIO& os){
   try{
 
     os.postLocally();
-    if(!hist_p.null())
+    if(!(hist_p == nullptr))
       hist_p->addMessage(os);
   }catch (AipsError &x) {
     oslocal << LogIO::SEVERE << "Caught exception: " << x.getMesg()
@@ -3866,7 +3865,7 @@ void Imager::writeCommand(LogIO& os){
   LogIO oslocal(LogOrigin("Imager", "writeCommand"));
   try{
     os.postLocally();
-    if(!hist_p.null())
+    if(!(hist_p == nullptr))
       hist_p->cliCommand(os);
   }catch (AipsError &x) {
     oslocal << LogIO::SEVERE << "Caught exception: " << x.getMesg()
@@ -4040,9 +4039,9 @@ void Imager::transferHistory(LoggerHolder& imagelog, MSHistoryColumns& msHis){
 	    uInt nmessages = time_col.nrow();
 	    for (uInt i=0; i < nmessages; i++) {
 	      try{
-		ostringstream oos;
+		std::ostringstream oos;
 		oos << cli_col(i);
-		LogMessage msg1(String("CLI_COMM: " + String(oos) + "; MESSAGE: " +message_col(i)), LogOrigin(origin_col(i)), prio.find(priority_col(i)) != prio.end() ? prio[priority_col(i)] :LogMessage::NORMAL);
+		LogMessage msg1(String("CLI_COMM: " + oos.str() + "; MESSAGE: " +message_col(i)), LogOrigin(origin_col(i)), prio.find(priority_col(i)) != prio.end() ? prio[priority_col(i)] :LogMessage::NORMAL);
 		msg1.messageTime( MVTime(Quantity(time_col(i), "s")).getTime());
 	   
 		/*	String tmp=frmtTime(time_col(i));
@@ -4121,7 +4120,7 @@ Bool Imager::makeEmptyImage(CoordinateSystem& coords, String& name, Int fieldID)
 String Imager::frmtTime(const Double time) {
   MVTime mvtime(Quantity(time, "s"));
   Time t=mvtime.getTime();
-  ostringstream os;
+  std::ostringstream os;
   os << t;
   return os.str();
 }
@@ -4270,8 +4269,8 @@ void Imager::setMosaicFTMachine(Bool useDoublePrec){
     if((kpb==PBMath::ACA) ||  (kpb==PBMath::ALMA)){
       String useimage="false";
       Aipsrc::find(useimage, "alma.vp.image", "false");
-      useimage.downcase();
-      if(useimage.contains("true")){
+      casacore::ToLowerCaseInPlace(useimage);
+      if(useimage.find("true") != std::string::npos){
 	pbtype=PBMathInterface::IMAGE;
 
       }
@@ -4282,7 +4281,7 @@ void Imager::setMosaicFTMachine(Bool useDoublePrec){
     else{
       vpTableStr_p="";
     }
-    CountedPtr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, vpTableStr_p);
+    std::shared_ptr<SimplePBConvFunc> mospb(new HetArrayConvFunc(pbtype, vpTableStr_p));
 	
     static_cast<MosaicFT &>(*ft_p).setConvFunc(mospb);
   }
@@ -4334,53 +4333,53 @@ Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
   Bool reversevec(false);
   Bool descendfreq(false);
   
-  if (imageMode_p.contains("RADIO")) {
+  if (imageMode_p.find("RADIO") != std::string::npos) {
     veltype="radio";
     mode="velocity";
     start=dQuantitytoString(mImageStart_p.get("m/s"));
     width=dQuantitytoString(mImageStep_p.get("m/s"));
-    if (!width.contains(casacore::Regex("^-"))) {
+    if (!std::regex_search(width, casacore::Regex("^-"))) {
       //positive vel. width (descending frequencies) 
       //reversevec=true;
       descendfreq=true;
     }
   }
-  else if (imageMode_p.contains("OPTICAL")) {
+  else if (imageMode_p.find("OPTICAL") != std::string::npos) {
     veltype="optical";
     mode="velocity";
     start=dQuantitytoString(mImageStart_p.get("m/s"));
     width=dQuantitytoString(mImageStep_p.get("m/s"));
     //cerr<<"optical vel width USED="<<width<<endl;
-    if (!width.contains(casacore::Regex("^-"))) {
+    if (!std::regex_search(width, casacore::Regex("^-"))) {
       //positive vel. width (descending frequencies)
       //reversevec=true;
       descendfreq=true;
     }
   }
-  else if (imageMode_p.contains("FREQ")) {
+  else if (imageMode_p.find("FREQ") != std::string::npos) {
     veltype="radio";
     mode="frequency";
     start=dQuantitytoString(mfImageStart_p.get("Hz"));
     width=dQuantitytoString(mfImageStep_p.get("Hz"));
-    if (width.contains(casacore::Regex("^-"))) {
+    if (std::regex_search(width, casacore::Regex("^-"))) {
       //reversevec=true;
       descendfreq=true;
     }
   }
-  else if (imageMode_p.contains("CHANNEL")) {
+  else if (imageMode_p.find("CHANNEL") != std::string::npos) {
     veltype="radio";
     mode="channel";
-    start=String::toString(imageStart_p);
-    width=String::toString(imageStep_p);
-    if (width.contains(casacore::Regex("^-"))) {
+    start=std::to_string(imageStart_p);
+    width=std::to_string(imageStep_p);
+    if (std::regex_search(width, casacore::Regex("^-"))) {
       // means here going to lower chan index
       descendfreq=true;
     }
   }
-  else if (imageMode_p.contains("MFS")) {
+  else if (imageMode_p.find("MFS") != std::string::npos) {
     veltype="radio";
     mode="mfs";
-    start=String::toString(imageStart_p);
+    start=std::to_string(imageStart_p);
   }
  
   restfreq = dQuantitytoString(Quantity(restFreq,"Hz"));
@@ -4482,7 +4481,7 @@ Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
     if (imgridfreqs(0)-imgridfreqs(1)>0) isDescendingNewData=true;
     //reverse frequency vector? 
     //evaluate reversing condition differ for chan mode from other modes
-    if(mode.contains("channel")) {
+    if(mode.find("channel") != std::string::npos) {
       if ((descendfreq && !isDescendingNewData && !isDescendingData) |
           (descendfreq && isDescendingNewData && isDescendingData) |
           (!descendfreq && !isDescendingNewData && isDescendingData)) {
@@ -4573,9 +4572,9 @@ Bool Imager::getMapExtent(const MeasurementSet &ms, const String &referenceFrame
         Bool doMovingSourceCorrection = (status == true &&
                 MDirection::N_Types < refType &&
                 refType < MDirection::N_Planets);
-        Bool isOffsetColumn = (pointingColumn.contains("OFFSET")
-                || pointingColumn.contains("Offset")
-                || pointingColumn.contains("offset"));
+        Bool isOffsetColumn = ((pointingColumn.find("OFFSET") != std::string::npos)
+                || (pointingColumn.find("Offset") != std::string::npos)
+                || (pointingColumn.find("offset") != std::string::npos));
         if (doMovingSourceCorrection) {
             //cout << "need moving source correction" << endl;
             calc.setMovingSource(movingSource);
@@ -4737,21 +4736,21 @@ Bool Imager::pointingSampling(const String &referenceFrame,
   //   //                            skyPosThreshold_p);
   //   //   }
   //   useDoublePrecGrid=false;
-  //   CountedPtr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
-  //   CountedPtr<PSTerm> psTerm = new PSTerm();
-  //   CountedPtr<WTerm> wTerm = new WTerm();
+  //   std::shared_ptr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
+  //   std::shared_ptr<PSTerm> psTerm(new PSTerm());
+  //   std::shared_ptr<WTerm> wTerm(new WTerm());
   //   //    psTerm->setOpCode(CFTerms::NOOP);
-  //   CountedPtr<ConvolutionFunction> awConvFunc;
-  //   if (ftmachine_p=="wbawp") awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm);
-  //   else                      awConvFunc = new AWConvFuncEPJones(apertureFunction,psTerm,wTerm);
+  //   std::shared_ptr<ConvolutionFunction> awConvFunc;
+  //   if (ftmachine_p=="wbawp") awConvFunc.reset(new AWConvFunc(apertureFunction,psTerm,wTerm));
+  //   else                      awConvFunc.reset(new AWConvFuncEPJones(apertureFunction,psTerm,wTerm));
 
-  //   CountedPtr<VisibilityResamplerBase> visResampler = new AWVisResampler();
+  //   std::shared_ptr<VisibilityResamplerBase> visResampler(new AWVisResampler());
 
-  //   //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
+  //   //    std::shared_ptr<VisibilityResamplerBase> visResampler(new VisibilityResampler());
 
-  //   // CountedPtr<VisibilityResamplerBase> mthVisResampler = 
-  //   //   new MultiThreadedVisibilityResampler(useDoublePrecGrid, visResampler);
-  //   CountedPtr<CFCache> cfcache = new CFCache();
+  //   // std::shared_ptr<VisibilityResamplerBase> mthVisResampler(
+  //   //   new MultiThreadedVisibilityResampler(useDoublePrecGrid, visResampler));
+  //   std::shared_ptr<CFCache> cfcache(new CFCache());
   //   cfcache->setCacheDir(cfCacheDirName_p.data());
   //   cerr << "cfcache->initCache2()" << endl;
   //   cfcache->initCache2();
@@ -4832,18 +4831,18 @@ Bool Imager::pointingSampling(const String &referenceFrame,
   //     // 	  gvp_p = new VPSkyJones(*ms_p, true, parAngleInc_p, squintType_p,
   //     // 				 skyPosThreshold_p);
   //     // 	}
-  //     //      CountedPtr<ATerm> evlaAperture = new EVLAAperture();
+  //     //      std::shared_ptr<ATerm> evlaAperture(new EVLAAperture());
   //     useDoublePrecGrid=false;
-  //     CountedPtr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
-  //     CountedPtr<PSTerm> psTerm = new PSTerm();
-  //     CountedPtr<WTerm> wTerm = new WTerm();
+  //     std::shared_ptr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
+  //     std::shared_ptr<PSTerm> psTerm(new PSTerm());
+  //     std::shared_ptr<WTerm> wTerm(new WTerm());
   //     psTerm->setOpCode(CFTerms::NOOP);
-  //     CountedPtr<ConvolutionFunction> awConvFunc=new AWConvFunc(apertureFunction,psTerm,wTerm);
-  //     CountedPtr<VisibilityResamplerBase> visResampler = new AWVisResampler();
-  //     //      CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
-  //     // CountedPtr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
-  //     // 												 visResampler);
-  //     CountedPtr<CFCache> cfcache=new CFCache();
+  //     std::shared_ptr<ConvolutionFunction> awConvFunc(new AWConvFunc(apertureFunction,psTerm,wTerm));
+  //     std::shared_ptr<VisibilityResamplerBase> visResampler(new AWVisResampler());
+  //     //      std::shared_ptr<VisibilityResamplerBase> visResampler(new VisibilityResampler());
+  //     // std::shared_ptr<VisibilityResamplerBase> mthVisResampler(new MultiThreadedVisibilityResampler(useDoublePrecGrid,
+  //     // 												 visResampler));
+  //     std::shared_ptr<CFCache> cfcache(new CFCache());
   //     cfcache->setCacheDir(cfCacheDirName_p.data());
   //     cfcache->initCache2();
   //     ft_p = new AWProjectFT(wprojPlanes_p, cache_p/2,

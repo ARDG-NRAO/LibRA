@@ -74,7 +74,7 @@ Vector<MDirection> AnnPolyline::getCorners() const {
 	return getConvertedDirections();
 }
 
-ostream& AnnPolyline::print(ostream &os) const {
+std::ostream& AnnPolyline::print(std::ostream &os) const {
 	_printPrefix(os);
 	os << "poly [";
 	for (uInt i=0; i<_origXPos.size(); i++) {
@@ -88,7 +88,7 @@ ostream& AnnPolyline::print(ostream &os) const {
 	return os;
 }
 
-void AnnPolyline::worldVertices(vector<Quantity>& x, vector<Quantity>& y) const {
+void AnnPolyline::worldVertices(std::vector<Quantity>& x, std::vector<Quantity>& y) const {
 	const CoordinateSystem csys = getCsys();
 	const IPosition dirAxes = _getDirectionAxes();
 	String xUnit = csys.worldAxisUnits()[dirAxes[0]];
@@ -102,8 +102,8 @@ void AnnPolyline::worldVertices(vector<Quantity>& x, vector<Quantity>& y) const 
 	}
 }
 
-void AnnPolyline::pixelVertices(vector<Double>& x, vector<Double>& y) const {
-	vector<Quantity> xx, xy;
+void AnnPolyline::pixelVertices(std::vector<Double>& x, std::vector<Double>& y) const {
+	std::vector<Quantity> xx, xy;
 	worldVertices(xx, xy);
 
 	const CoordinateSystem csys = getCsys();

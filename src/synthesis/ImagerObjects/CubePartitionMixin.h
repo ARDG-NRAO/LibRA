@@ -47,12 +47,12 @@ class CubePartitionMixin
 	: public T {
 
 public:
-	void concat_images(const string &type) {
+	void concat_images(const std::string &type) {
 		casacore::LogIO log(casacore::LogOrigin("CubePartitionMixin", "concat_images", WHERE));
 		if (worker_rank >= 0) {
 			const std::string image_types[] =
 				{"image", "psf", "model", "residual", "mask", "pb", "weight"};
-			string cwd(getcwd(nullptr, 0));
+			std::string cwd(getcwd(nullptr, 0));
 			// wait until all ranks have completed file modifications
 			MPI_Barrier(worker_comm);
 			// round-robin allocation of image concatenation tasks to worker

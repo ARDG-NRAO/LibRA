@@ -49,7 +49,7 @@ public:
   {
     if (eod) return eod;
     std::unique_lock<std::mutex> lok(CF_mut);
-    if (!CF_ready) cerr << "...........Main thread waiting for CFReady..........." << CF_ready << " " << eod << endl;
+    if (!CF_ready) std::cerr << "...........Main thread waiting for CFReady..........." << CF_ready << " " << eod << std::endl;
     CF_cv.wait(lok, [this]{return CF_ready||eod;});
     //CF_ready = false;
     return eod;

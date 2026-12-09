@@ -164,10 +164,10 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
       
       os << "Model " << model+1 << ": Estimated size of the PSF mainlobe = " 
 	 << (Int)(elbeam0.getMajor("arcsec")/incr[0]+0.5) << " X " << (Int)(elbeam0.getMinor("arcsec")/incr[1] + 0.5) << " pixels" 
-	 << endl;
+	 << std::endl;
       os << "Model " << model+1 << ": PSF Peak, min, max sidelobe = "
 	 << psfmax(model) << ", " << psfmin(model) << ", " <<
-	psfmaxouter(model) << endl;
+	psfmaxouter(model) << std::endl;
       if(abs(psfmin(model))>maxSidelobe) maxSidelobe=abs(psfmin(model));
       if(psfmaxouter(model) > maxSidelobe) maxSidelobe= psfmaxouter(model );
     }
@@ -229,7 +229,7 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
     for (model=0;model<numberOfModels();model++) {
       os << LogIO::NORMAL         // Loglevel INFO
          << "Model " << model+1 << ": max, min residuals = "
-	 << max(resmax[model]) << ", " << min(resmin[model]) << endl;
+	 << max(resmax[model]) << ", " << min(resmin[model]) << std::endl;
     }
     os << LogIO::POST;
 
@@ -433,7 +433,7 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
     for (model=0;model<numberOfModels();model++) {
       os << LogIO::NORMAL    // Loglevel INFO
          << "Model " << model+1 << ": max, min residuals = "
-	 << max(resmax[model]) << ", " << min(resmin[model]) << endl;
+	 << max(resmax[model]) << ", " << min(resmin[model]) << std::endl;
     }
   }
   else {

@@ -142,12 +142,12 @@ ImageInterface<Complex>& MosaicFTNew::getImage(Matrix<Float>& weights,
       
       //Don't need the double-prec grid anymore...
       griddedData2.resize();
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
       lattice=arrayLattice;
 
     }
     else{
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
       lattice=arrayLattice;
       LatticeFFT::cfft2d(*lattice,false);
     }
@@ -222,8 +222,8 @@ ImageInterface<Complex>& MosaicFTNew::getImage(Matrix<Float>& weights,
     }
   }
   
-  if(!arrayLattice.null()) arrayLattice=0;
-  if(!lattice.null()) lattice=0;
+  if(!(arrayLattice == nullptr)) arrayLattice=0;
+  if(!(lattice == nullptr)) lattice=0;
   griddedData.resize();
   image->clearCache();
   return *image;

@@ -69,7 +69,7 @@ ViImplementation2 * FiltrationTVIFactory::createVi() const {
   default:
   {
     // unsupported type, throw exception
-    throw AipsError(String("Invalid FilteringType for FiltrationTVI: ")+String::toString(type_indicator));
+    throw AipsError(String("Invalid FilteringType for FiltrationTVI: ")+std::to_string(type_indicator));
     break;
   }
   }

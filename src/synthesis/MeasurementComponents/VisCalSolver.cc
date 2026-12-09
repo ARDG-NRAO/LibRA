@@ -75,17 +75,17 @@ VisCalSolver::VisCalSolver() :
   optstep_(true),
   prtlev_(VCS_PRTLEV)
 {
-  if (prtlev()>0) cout << "VCS::VCS()" << endl;
+  if (prtlev()>0) std::cout << "VCS::VCS()" << std::endl;
 }
 
 VisCalSolver::~VisCalSolver() 
 {  
-  if (prtlev()>0) cout << "VCS::~VCS()" << endl;
+  if (prtlev()>0) std::cout << "VCS::~VCS()" << std::endl;
 }
 
 Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffer& svb) {
 
-  if (prtlev()>1) cout << "VCS::solve(,,)" << endl;
+  if (prtlev()>1) std::cout << "VCS::solve(,,)" << std::endl;
 
   /*
   LogSink logsink;
@@ -121,18 +121,18 @@ Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffer& svb) {
 
   if (oktosolve) {
     
-    if (prtlev()>1) cout << "First guess:" << endl
-			 << "amp = " << amplitude(par()) << endl
+    if (prtlev()>1) std::cout << "First guess:" << std::endl
+			 << "amp = " << amplitude(par()) << std::endl
 			 << "pha = " << phase(par()) 
-			 << endl;
+			 << std::endl;
 
     // Iterate solution
     Int iter(0);
     Bool done(false);
     while (!done) {
       
-      if (prtlev()>2) cout << " Beginning iteration " << iter 
-			   << "---------------------------------" << endl;
+      if (prtlev()>2) std::cout << " Beginning iteration " << iter 
+			   << "---------------------------------" << std::endl;
       
       // Differentiate the VB and get current Chi2
       differentiate();
@@ -201,9 +201,9 @@ Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffer& svb) {
 	done=true;
 
 	if (prtlev()>0) {
-	  cout << "Iterations =" << iter << endl;
-	  cout << "par()=" << par() << endl;
-	  cout << "srcPar()=" << srcPar() << endl;
+	  std::cout << "Iterations =" << iter << std::endl;
+	  std::cout << "par()=" << par() << std::endl;
+	  std::cout << "srcPar()=" << srcPar() << std::endl;
 	}
 
 
@@ -227,7 +227,7 @@ Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffer& svb) {
       
       // Escape iteration loop via iteration limit
       if (iter==maxIter()) {
-	cout << "Reached iteration limit: " << iter << " iterations.  " << endl;
+	std::cout << "Reached iteration limit: " << iter << " iterations.  " << std::endl;
 	//	cout << " good pars = " << ntrue(parOK())
 	//	     << "  steps = " << steplist
 	//	     << endl;
@@ -240,7 +240,7 @@ Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffer& svb) {
     
   }
   else {
-    cout << " Insufficient unflagged antennas to proceed with this solve." << endl;
+    std::cout << " Insufficient unflagged antennas to proceed with this solve." << std::endl;
   }
 
   return false;
@@ -250,7 +250,7 @@ Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffer& svb) {
 // New VisBuffGroupAcc version
 Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffGroupAcc& vbga) {
 
-  if (prtlev()>1) cout << "VCS::solve(,,VBGA)" << endl;
+  if (prtlev()>1) std::cout << "VCS::solve(,,VBGA)" << std::endl;
 
   /*
   LogSink logsink;
@@ -283,18 +283,18 @@ Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffGroupAcc& 
 
   if (oktosolve) {
     
-    if (prtlev()>1) cout << "First guess:" << endl
-			 << "amp = " << amplitude(par()) << endl
+    if (prtlev()>1) std::cout << "First guess:" << std::endl
+			 << "amp = " << amplitude(par()) << std::endl
 			 << "pha = " << phase(par()) 
-			 << endl;
+			 << std::endl;
 
     // Iterate solution
     Int iter(0);
     Bool done(false);
     while (!done) {
       
-      if (prtlev()>2) cout << " Beginning iteration " << iter 
-			   << "---------------------------------" << endl;
+      if (prtlev()>2) std::cout << " Beginning iteration " << iter 
+			   << "---------------------------------" << std::endl;
       
       // Differentiate the VB and get current Chi2
       differentiate2();
@@ -363,9 +363,9 @@ Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffGroupAcc& 
 	done=true;
 
 	if (prtlev()>0) {
-	  cout << "Iterations =" << iter << endl;
-	  cout << "par()=" << par() << endl;
-	  cout << "srcPar()=" << srcPar() << endl;
+	  std::cout << "Iterations =" << iter << std::endl;
+	  std::cout << "par()=" << par() << std::endl;
+	  std::cout << "srcPar()=" << srcPar() << std::endl;
 	}
 
 
@@ -389,7 +389,7 @@ Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffGroupAcc& 
       
       // Escape iteration loop via iteration limit
       if (iter==maxIter()) {
-	cout << "Reached iteration limit: " << iter << " iterations.  " << endl;
+	std::cout << "Reached iteration limit: " << iter << " iterations.  " << std::endl;
 	//	cout << " good pars = " << ntrue(parOK())
 	//	     << "  steps = " << steplist
 	//	     << endl;
@@ -402,7 +402,7 @@ Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffGroupAcc& 
     
   }
   else {
-    cout << " Insufficient unflagged antennas to proceed with this solve." << endl;
+    std::cout << " Insufficient unflagged antennas to proceed with this solve." << std::endl;
   }
 
   return false;
@@ -411,7 +411,7 @@ Bool VisCalSolver::solve(VisEquation& ve, SolvableVisCal& svc, VisBuffGroupAcc& 
   
 void VisCalSolver::initSolve() {
     
-  if (prtlev()>2) cout << " VCS::initSolve()" << endl;
+  if (prtlev()>2) std::cout << " VCS::initSolve()" << std::endl;
 
   // Get total number of cal parameters from svc info
   nCalPar()=svc().nTotalPar();
@@ -423,7 +423,7 @@ void VisCalSolver::initSolve() {
   nTotalPar()=nCalPar()+nSrcPar();
 
   if (prtlev()>2)
-    cout << "  Total parameters in solve: " << nTotalPar() << endl;
+    std::cout << "  Total parameters in solve: " << nTotalPar() << std::endl;
 
   // Chi2 and weights
   chiSq()=0.0;
@@ -480,7 +480,7 @@ void VisCalSolver::initSolve() {
 
 void VisCalSolver::residualate() {
 
-  if (prtlev()>2) cout << "  VCS::residualate()" << endl;
+  if (prtlev()>2) std::cout << "  VCS::residualate()" << std::endl;
 
   // Delegate to VisEquation
   //  ve().residuals(svb(),R(),Rflag());
@@ -494,7 +494,7 @@ void VisCalSolver::residualate() {
 
 void VisCalSolver::residualate2() {
 
-  if (prtlev()>2) cout << "  VCS::residualate()" << endl;
+  if (prtlev()>2) std::cout << "  VCS::residualate()" << std::endl;
 
   // Delegate to VisEquation
   //  ve().residuals(svb(),R(),Rflag());
@@ -509,7 +509,7 @@ void VisCalSolver::residualate2() {
 
 void VisCalSolver::differentiate() {
 
-  if (prtlev()>2) cout << "  VCS::differentiate()" << endl;
+  if (prtlev()>2) std::cout << "  VCS::differentiate()" << std::endl;
 
   // Delegate to VisEquation
   ve().diffResiduals(svb(),R(),dR(),Rflg());
@@ -522,15 +522,15 @@ void VisCalSolver::differentiate() {
   }
 
   if (prtlev()>6) {  // R, dR
-    cout << "   R= " << R() << endl;
-    cout << "   dR=" << dR() << endl;
+    std::cout << "   R= " << R() << std::endl;
+    std::cout << "   dR=" << dR() << std::endl;
   }
 
 }
 
 void VisCalSolver::differentiate2() {
 
-  if (prtlev()>2) cout << "  VCS::differentiate(VBGA version)" << endl;
+  if (prtlev()>2) std::cout << "  VCS::differentiate(VBGA version)" << std::endl;
 
   // Delegate to VisEquation
   for (Int ibuf=0;ibuf<vbga().nBuf();++ibuf)
@@ -546,7 +546,7 @@ void VisCalSolver::differentiate2() {
 
 void VisCalSolver::chiSquare() {
 
-  if (prtlev()>2) cout << "   VCS::chiSquare()" << endl;
+  if (prtlev()>2) std::cout << "   VCS::chiSquare()" << std::endl;
 
   // NB: Assumes R() is up-to-date
 
@@ -639,7 +639,7 @@ void VisCalSolver::chiSquare() {
 
 void VisCalSolver::chiSquare2() {
 
-  if (prtlev()>2) cout << "   VCS::chiSquare(CVB version)" << endl;
+  if (prtlev()>2) std::cout << "   VCS::chiSquare(CVB version)" << std::endl;
 
   // NB: Assumes R() is up-to-date
 
@@ -723,7 +723,7 @@ void VisCalSolver::chiSquare2() {
 
 Bool VisCalSolver::converged() {
 
-  if (prtlev()>2) cout << "    VCS::converged()" << endl;
+  if (prtlev()>2) std::cout << "    VCS::converged()" << std::endl;
 
   // Change in chi2
   dChiSq() = chiSq()-lastChiSq();
@@ -750,12 +750,12 @@ Bool VisCalSolver::converged() {
     }
 
     if (prtlev()>0)
-      cout << "     Good: chiSq=" << chiSq()
+      std::cout << "     Good: chiSq=" << chiSq()
 	   << " dChiSq=" << dChiSq()
 	   << " fChiSq=" << dChiSq()/chiSq()
 	   << " cvrgcnt=" << cvrgcount_
 	   << " lambda=" << lambda()
-	   << endl;
+	   << std::endl;
      
   }
   else {
@@ -772,12 +772,12 @@ Bool VisCalSolver::converged() {
     }
 
     if (prtlev()>0)
-      cout << "     Bad:  chiSq=" << chiSq()
+      std::cout << "     Bad:  chiSq=" << chiSq()
 	   << " dChiSq=" << dChiSq()
 	   << " fChiSq=" << dChiSq()/chiSq()
 	   << " cvrgcnt=" << cvrgcount_
 	   << " lambda=" << lambda()
-	   << endl;
+	   << std::endl;
 
 
   }
@@ -790,7 +790,7 @@ Bool VisCalSolver::converged() {
 
 void VisCalSolver::accGradHess() {
 
-  if (prtlev()>2) cout << "     VCS::accGradHess()" << endl;
+  if (prtlev()>2) std::cout << "     VCS::accGradHess()" << std::endl;
 
   grad()=0.0;
   hess()=0.0;
@@ -930,8 +930,8 @@ void VisCalSolver::accGradHess() {
   }
 
   if (prtlev()>4) {  // grad, hess
-    cout << "      grad= " << grad() << endl;
-    cout << "      hess= " << hess() << endl;
+    std::cout << "      grad= " << grad() << std::endl;
+    std::cout << "      hess= " << hess() << std::endl;
   }
 
 
@@ -977,7 +977,7 @@ void VisCalSolver::accGradHess() {
 
 void VisCalSolver::accGradHess2() {
 
-  if (prtlev()>2) cout << "     VCS::accGradHess(CVB version)" << endl;
+  if (prtlev()>2) std::cout << "     VCS::accGradHess(CVB version)" << std::endl;
 
   grad()=0.0;
   hess()=0.0;
@@ -1107,8 +1107,8 @@ void VisCalSolver::accGradHess2() {
     }
     
     if (prtlev()>4) {  // grad, hess
-      cout << "      grad= " << grad() << endl;
-      cout << "      hess= " << hess() << endl;
+      std::cout << "      grad= " << grad() << std::endl;
+      std::cout << "      hess= " << hess() << std::endl;
     }    
 
   } // ibuf
@@ -1116,7 +1116,7 @@ void VisCalSolver::accGradHess2() {
 
 void VisCalSolver::revert() {
 
-  if (prtlev()>2) cout << "     VCS::revert()" << endl;
+  if (prtlev()>2) std::cout << "     VCS::revert()" << std::endl;
 
   // Recall the last decent parameter set
   //  TBD: the OK flag?
@@ -1127,7 +1127,7 @@ void VisCalSolver::revert() {
 
 void VisCalSolver::solveGradHess() {
 
-  if (prtlev()>2) cout << "      VCS::solveGradHess()" << endl;
+  if (prtlev()>2) std::cout << "      VCS::solveGradHess()" << std::endl;
 
   // TBD: explicit option to avoid lmfact?
   // TBD: pointer (or MaskedArray?) optimization?
@@ -1169,7 +1169,7 @@ void VisCalSolver::solveGradHess() {
 
 void VisCalSolver::updatePar() {
 
-  if (prtlev()>2) cout << "       VCS::updatePar()" << endl;
+  if (prtlev()>2) std::cout << "       VCS::updatePar()" << std::endl;
 
   //  if (prtlev()>4) cout << "        old =" << par() << endl;
 
@@ -1184,9 +1184,9 @@ void VisCalSolver::updatePar() {
   svc().updatePar(dCalPar(),dSrcPar());
 
   if (prtlev()>4) 
-    cout << "        new =" << endl
-	 << "amp = " << amplitude(par()) << endl
-	 << "pha = " << phase(par()) << endl;
+    std::cout << "        new =" << std::endl
+	 << "amp = " << amplitude(par()) << std::endl
+	 << "pha = " << phase(par()) << std::endl;
 
 }
 
@@ -1396,19 +1396,19 @@ void VisCalSolver::getErrors() {
 
   if (false) {
 
-    cout << "ChiSq  = " << chiSq() << endl;
-    cout << "ChiSqV = " << chiSqV() << endl;
-    cout << "sumWt  = " << sumWt() << endl;
-    cout << "nWt    = " << nWt()
+    std::cout << "ChiSq  = " << chiSq() << std::endl;
+    std::cout << "ChiSqV = " << chiSqV() << std::endl;
+    std::cout << "sumWt  = " << sumWt() << std::endl;
+    std::cout << "nWt    = " << nWt()
 	 << "; nTotalPar() = " << nTotalPar() 
 	 << "; nParOK = " << ntrue(parOK())
 	 << "; nDOF = " << nDOF 
-	 << endl;
+	 << std::endl;
     
-    cout << "rChiSq = " << k2 << endl;
-    cout << "max(dpar) = " << max(amplitude(dpar())) << endl;
-    cout << "Amplitudes = " << amplitude(par()) << endl;
-    cout << "Errors = " << mean(parErr()(parOK())) << endl;
+    std::cout << "rChiSq = " << k2 << std::endl;
+    std::cout << "max(dpar) = " << max(amplitude(dpar())) << std::endl;
+    std::cout << "Amplitudes = " << amplitude(par()) << std::endl;
+    std::cout << "Errors = " << mean(parErr()(parOK())) << std::endl;
     
   }
 }

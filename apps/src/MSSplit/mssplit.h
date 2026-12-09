@@ -52,7 +52,7 @@ void showTableCache();
  * @brief Prints the list of baselines in the given MeasurementSet.
  * @param ms The MeasurementSet to print baselines from.
  */
-void printBaselineList(Matrix<Int> list, ostream& os);
+void printBaselineList(Matrix<Int> list, std::ostream& os);
 
 //
 //-------------------------------------------------------------------------
@@ -77,11 +77,11 @@ void printInfo(casacore::MSSelection& msSelection);
  * @param spwStr The spectral window string to select specific spectral windows.
  * @param uvDistStr The UV distance string to select specific UV distances.
  */
-void MSSplit_func(const string& MSNBuf="", const string& OutMSBuf="", const bool& deepCopy=0, const string& fieldStr="",
-		 const string& timeStr="", const string &spwStr="", const string& baselineStr="",
-		 const string& uvdistStr="", const string& taqlStr="", const string& scanStr="",
-		 const string& arrayStr="", const string& polnStr="", const string& stateObsModeStr="",
-		 const string& observationStr="");
+void MSSplit_func(const std::string& MSNBuf="", const std::string& OutMSBuf="", const bool& deepCopy=0, const std::string& fieldStr="",
+		 const std::string& timeStr="", const std::string &spwStr="", const std::string& baselineStr="",
+		 const std::string& uvdistStr="", const std::string& taqlStr="", const std::string& scanStr="",
+		 const std::string& arrayStr="", const std::string& polnStr="", const std::string& stateObsModeStr="",
+		 const std::string& observationStr="");
 
 
 
@@ -110,9 +110,9 @@ void MSSplit_func(const string& MSNBuf="", const string& OutMSBuf="", const bool
  * @throws AipsError if the input table name is not set.
  */
 void UI(Bool restart, int argc, char **argv, bool interactive, 
-	string& MSNBuf, string& OutMSBuf, bool& deepCopy,
-	string& fieldStr, string& timeStr, string& spwStr, string& baselineStr,
-	string& scanStr, string& arrayStr, string& uvdistStr,string& taqlStr, string& polnStr,
-	string& stateObsModeStr, string& observationStr);
+	std::string& MSNBuf, std::string& OutMSBuf, bool& deepCopy,
+	std::string& fieldStr, std::string& timeStr, std::string& spwStr, std::string& baselineStr,
+	std::string& scanStr, std::string& arrayStr, std::string& uvdistStr,std::string& taqlStr, std::string& polnStr,
+	std::string& stateObsModeStr, std::string& observationStr);
 
 #endif

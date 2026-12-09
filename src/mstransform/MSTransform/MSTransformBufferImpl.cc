@@ -64,7 +64,7 @@ MSTransformBufferImpl::MSTransformBufferImpl(MSTransformManager *manager)
 	dy_p = 0;
 
 	// NONE datacol handling
-	if (manager_p->datacolumn_p.contains("NONE"))
+	if (manager_p->datacolumn_p.find("NONE") != std::string::npos)
 	{
 		noneDataCol_p = true;
 	}
@@ -313,7 +313,7 @@ const Vector<Int> & MSTransformBufferImpl::fieldId () const
 
 		fieldIdTransformed_p = manager_p->transformReindexableVector(	manager_p->getVisBuffer()->fieldId(),
 																		fieldId_p,
-																		!manager_p->timespan_p.contains("field"),
+																		!(manager_p->timespan_p.find("field") != std::string::npos),
 																		manager_p->inputOutputFieldIndexMap_p);
 		fieldIdOk_p = true;
 	}
@@ -338,7 +338,7 @@ const Vector<Int> & MSTransformBufferImpl::stateId () const
 
 		stateIdTransformed_p = manager_p->transformReindexableVector(	manager_p->getVisBuffer()->stateId(),
 																		stateId_p,
-																		!manager_p->timespan_p.contains("state"),
+																		!(manager_p->timespan_p.find("state") != std::string::npos),
 																		manager_p->inputOutputScanIntentIndexMap_p);
 		stateIdOk_p = true;
 	}
@@ -414,7 +414,7 @@ const Vector<Int> & MSTransformBufferImpl::scan () const
 
 		scanTransformed_p = manager_p->transformNotReindexableVector(	manager_p->getVisBuffer()->scan(),
 																		scan_p,
-																		!manager_p->timespan_p.contains("scan"));
+																		!(manager_p->timespan_p.find("scan") != std::string::npos));
 		scanOk_p = true;
 	}
 
@@ -1437,7 +1437,7 @@ Vector<Int> MSTransformBufferImpl::getChannelNumbersSelected (Int outputChannelI
 		// If there is no chan. selection for this SPW create a dummy selection
 		if (manager_p->inputOutputChanIndexMap_p.find(inputSpw) == manager_p->inputOutputChanIndexMap_p.end())
 		{
-			manager_p->inputOutputChanIndexMap_p[inputSpw] = vector<Int>(manager_p->getVisBuffer()->nChannels(),0);
+			manager_p->inputOutputChanIndexMap_p[inputSpw] = std::vector<Int>(manager_p->getVisBuffer()->nChannels(),0);
 			for (Int idx=0;idx<manager_p->getVisBuffer()->nChannels();idx++)
 			{
 				manager_p->inputOutputChanIndexMap_p[inputSpw].at(idx) = idx;

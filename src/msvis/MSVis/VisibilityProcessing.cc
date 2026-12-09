@@ -20,6 +20,7 @@
 #include <limits>
 #include <memory>
 #include <numeric>
+#include <format>
 
 using namespace casacore;
 using namespace casa;
@@ -58,8 +59,8 @@ namespace vpf {
 
 SplitterVp::SplitterVp (const String & name,
                         const String & inputName,
-                        const vector<String> & outputNames)
-: VisibilityProcessor (name, vector<String> (1, inputName), outputNames)
+                        const std::vector<String> & outputNames)
+: VisibilityProcessor (name, std::vector<String> (1, inputName), outputNames)
 {
     ThrowIf (inputName.size() != 1, "Exactly one input is required.");
     ThrowIf (outputNames.size () < 1, "At least one output is required.");
@@ -108,7 +109,7 @@ SplitterVp::validateImpl ()
 {
     throwIfAnyInputsUnconnected ();
     ThrowIf (getOutputs (true).empty(),
-             String::format ("SplitterVp %s has no outputs connected.", getFullName().c_str()));
+             std::format("SplitterVp {} has no outputs connected.", getFullName().c_str()));
 }
 
 
@@ -146,7 +147,7 @@ SubchunkIndex::getSubchunkNumber () const
 String
 SubchunkIndex::toString() const
 {
-    return String::format ("(%d,%d,%d)", chunkNumber_p, subChunkNumber_p, iteration_p);
+    return std::format("({},{},{})", chunkNumber_p, subChunkNumber_p, iteration_p);
 }
 
 VisibilityProcessorStub::ProcessingResult
@@ -190,8 +191,8 @@ VisibilityProcessor::VisibilityProcessor ()
 
 
 VisibilityProcessor::VisibilityProcessor (const String & name,
-                                          const vector<String> & inputNames,
-                                          const vector<String> & outputNames,
+                                          const std::vector<String> & inputNames,
+                                          const std::vector<String> & outputNames,
                                           Bool makeIoPorts)
 : container_p (NULL),
   name_p (name),
@@ -207,14 +208,14 @@ VisibilityProcessor::VisibilityProcessor (const String & name,
 }
 
 void
-VisibilityProcessor::throwIfAnyInputsUnconnected (const vector<String> & exceptThese) const
+VisibilityProcessor::throwIfAnyInputsUnconnected (const std::vector<String> & exceptThese) const
 {
     VpPorts inputs = getInputs ();
 
     VpPorts unconnectedPorts = portsUnconnected (inputs, & VpPort::isConnectedInput, exceptThese);
 
     ThrowIf (! unconnectedPorts.empty(),
-             String::format ("Vp '%s' has unconnected inputs: %s",
+             std::format("Vp '{}' has unconnected inputs: {}",
                      getName().c_str(),
                      unconnectedPorts.toString().c_str()));
 }
@@ -222,19 +223,19 @@ VisibilityProcessor::throwIfAnyInputsUnconnected (const vector<String> & exceptT
 void
 VisibilityProcessor::throwIfAnyInputsUnconnectedExcept (const String & name) const
 {
-    throwIfAnyInputsUnconnected (vector<String> (1, name));
+    throwIfAnyInputsUnconnected (std::vector<String> (1, name));
 }
 
 
 void
-VisibilityProcessor::throwIfAnyOutputsUnconnected (const vector<String> & exceptThese) const
+VisibilityProcessor::throwIfAnyOutputsUnconnected (const std::vector<String> & exceptThese) const
 {
     VpPorts outputs = getOutputs ();
 
     VpPorts unconnectedPorts = portsUnconnected (outputs, & VpPort::isConnectedOutput, exceptThese);
 
     ThrowIf (! unconnectedPorts.empty(),
-             String::format ("Vp '%s' has unconnected outputs: %s",
+             std::format("Vp '{}' has unconnected outputs: {}",
                      getName().c_str(),
                      unconnectedPorts.toString().c_str()));
 }
@@ -242,7 +243,7 @@ VisibilityProcessor::throwIfAnyOutputsUnconnected (const vector<String> & except
 void
 VisibilityProcessor::throwIfAnyOutputsUnconnectedExcept (const String & name) const
 {
-    throwIfAnyOutputsUnconnected (vector<String> (1, name));
+    throwIfAnyOutputsUnconnected (std::vector<String> (1, name));
 }
 
 
@@ -259,14 +260,14 @@ VisibilityProcessor::throwIfAnyPortsUnconnected () const
 
     if (! unconnectedInputs.empty () || ! unconnectedOutputs.empty()){
 
-        String message = String::format ("Vp '%s' has");
+        String message = std::format("Vp '{}' has", getName().c_str());
 
 
         if (! unconnectedInputs.empty()){
 
             // String::format up the inputs portion of the message, if applicable
 
-            message += String::format (" unconnected inputs: %s",
+            message += std::format(" unconnected inputs: {}",
                                 unconnectedInputs.toString().c_str());
         }
 
@@ -275,10 +276,10 @@ VisibilityProcessor::throwIfAnyPortsUnconnected () const
             // String::format up the inputs portion of the message, if applicable.
             // Determine the appropriate text to join up the previous text.
 
-            string conjunction = (unconnectedInputs.empty()) ? ""
+            std::string conjunction = (unconnectedInputs.empty()) ? ""
                                                              : "\n and";
 
-             message += String::format ("%s has unconnected outputs: %s",
+             message += std::format("{} has unconnected outputs: {}",
                                 conjunction.c_str (),
                                 unconnectedOutputs.toString().c_str());
         }
@@ -294,7 +295,7 @@ VisibilityProcessor::throwIfAnyPortsUnconnected () const
 
 VpPorts
 VisibilityProcessor::portsUnconnected (const VpPorts & ports, Bool (VpPort::* isConnected) () const,
-                                       const vector<String> & except) const
+                                       const std::vector<String> & except) const
 {
     VpPorts unconnectedPorts;
 
@@ -324,17 +325,17 @@ VisibilityProcessor::chunkStart (const SubchunkIndex & sci)
 
 
 VpPorts
-VisibilityProcessor::definePorts (const vector<String> & portNames, VpPort::Type type, const String & typeName)
+VisibilityProcessor::definePorts (const std::vector<String> & portNames, VpPort::Type type, const String & typeName)
 {
 
     VpPorts vpPorts;
 
-    for (vector<String>::const_iterator portName = portNames.begin();
+    for (std::vector<String>::const_iterator portName = portNames.begin();
          portName != portNames.end();
          portName ++){
 
         ThrowIf (vpPorts.contains (* portName),
-                 String::format ("VisibilityProcessor %s already has an %s port '%s'",
+                 std::format("VisibilityProcessor {} already has an {} port '{}'",
                          getName().c_str(), typeName.c_str(), portName->c_str()));
 
         vpPorts.push_back (VpPort (this, * portName, type));
@@ -351,7 +352,7 @@ VisibilityProcessor::doProcessing (ProcessingType processingType,
 {
 
     vpEngine_p = vpEngine;
-    pair<Int,Int> originalViPosition = getVi()->getSubchunkId ();
+    std::pair<Int,Int> originalViPosition = getVi()->getSubchunkId ();
 
     if (processingType == Subchunk && subchunkIndex != SubchunkIndex::Invalid){
         nSubchunks_p ++;
@@ -370,14 +371,14 @@ VisibilityProcessor::doProcessing (ProcessingType processingType,
 
         vpEngine_p = 0;
 
-        Rethrow (e, String::format ("Error in doProcessing of VP '%s': %s on %s", getName().c_str(),
+        Rethrow (e, std::format("Error in doProcessing of VP '{}': {} on {}", getName().c_str(),
                             toString (processingType).c_str(), subchunkIndex.toString().c_str()));
     }
 
-    pair<Int,Int> currentViPosition = getVi()->getSubchunkId ();
+    std::pair<Int,Int> currentViPosition = getVi()->getSubchunkId ();
 
     ThrowIf (currentViPosition != originalViPosition,
-             String::format ("VisibilityIterator moved during processing in VP '%s'", getName().c_str()));
+             std::format("VisibilityIterator moved during processing in VP '{}'", getName().c_str()));
 
     vpEngine_p = 0;
 
@@ -414,10 +415,9 @@ VisibilityProcessor::getInputs (Bool connectedOnly) const
     if (connectedOnly){
 
         // Copy over the inputs that are input connected.
-        // Need to negate predicate to get the right results --STL is strange sometimes.
 
-        remove_copy_if (vpInputs_p.begin(), vpInputs_p.end(), back_inserter (result),
-                        not1 (mem_fun_ref (& VpPort::isConnectedInput)));
+        std::copy_if (vpInputs_p.begin(), vpInputs_p.end(), back_inserter (result),
+                        [](const VpPort & p) { return p.isConnectedInput(); });
     }
     else{
         result = vpInputs_p;
@@ -430,7 +430,7 @@ VpPort
 VisibilityProcessor::getInput (const String & name) const
 {
     ThrowIf (! vpInputs_p.contains (name),
-             String::format ("Vp '%s' has no input port '%s'", getName().c_str(), name.c_str()));
+             std::format("Vp '{}' has no input port '{}'", getName().c_str(), name.c_str()));
 
     return vpInputs_p.get (name);
 }
@@ -439,7 +439,7 @@ VpPort &
 VisibilityProcessor::getInputRef (const String & name)
 {
     ThrowIf (! vpInputs_p.contains (name),
-             String::format ("Vp '%s' has no input port '%s'", getName().c_str(), name.c_str()));
+             std::format("Vp '{}' has no input port '{}'", getName().c_str(), name.c_str()));
 
     return vpInputs_p.getRef (name);
 }
@@ -467,7 +467,7 @@ VpPort
 VisibilityProcessor::getOutput (const String & name) const
 {
     ThrowIf (! vpOutputs_p.contains (name),
-             String::format ("Vp '%s' has no output port '%s'", getName().c_str(), name.c_str()));
+             std::format("Vp '{}' has no output port '{}'", getName().c_str(), name.c_str()));
 
     return vpOutputs_p.get (name);
 }
@@ -476,7 +476,7 @@ VpPort &
 VisibilityProcessor::getOutputRef (const String & name)
 {
     ThrowIf (! vpOutputs_p.contains (name),
-             String::format ("Vp '%s' has no output port '%s'", getName().c_str(), name.c_str()));
+             std::format("Vp '{}' has no output port '{}'", getName().c_str(), name.c_str()));
 
     return vpOutputs_p.getRef (name);
 }
@@ -489,10 +489,9 @@ VisibilityProcessor::getOutputs (Bool connectedOnly) const
     if (connectedOnly){
 
         // Copy over the outputs that are output connected.
-        // Need to negate predicate to get the right results --STL is strange sometimes.
 
-        remove_copy_if (vpOutputs_p.begin(), vpOutputs_p.end(), back_inserter (result),
-                        not1 (mem_fun_ref (& VpPort::isConnectedOutput)));
+        std::copy_if (vpOutputs_p.begin(), vpOutputs_p.end(), back_inserter (result),
+                        [](const VpPort & p) { return p.isConnectedOutput(); });
     }
     else{
         result = vpOutputs_p;
@@ -536,7 +535,7 @@ VisibilityProcessor::setContainer (const VpContainer * container)
     assert (container != NULL);
 
     ThrowIf (container_p != NULL,
-             String::format ("Attempting to add VisibiltyProcessor '%s' into '%s'; previously added to '%s'",
+             std::format("Attempting to add VisibiltyProcessor '{}' into '{}'; previously added to '{}'",
                      getName().c_str(), container->getFullName().c_str(), container_p->getFullName().c_str()));
 
     container_p = container;
@@ -556,7 +555,7 @@ VisibilityProcessor::validate ()
     validateImpl ();
 }
 
-VpContainer::VpContainer (const String & name, const vector<String> & inputs, const vector<String> & outputs)
+VpContainer::VpContainer (const String & name, const std::vector<String> & inputs, const std::vector<String> & outputs)
 : VisibilityProcessor (name, inputs, outputs, true)
 {}
 
@@ -564,7 +563,7 @@ void
 VpContainer::add (VisibilityProcessor * vp)
 {
     ThrowIf (contains (vp),
-             String::format ("Visibility processor %s already in container %s",
+             std::format("Visibility processor {} already in container {}",
                             vp->getName().c_str(), getName().c_str()));
 
     vp->setContainer (this);
@@ -581,7 +580,7 @@ VpContainer::chunkStart (const SubchunkIndex & sci)
         }
     }
     catch (AipsError & e){
-        Rethrow (e, String::format ("Error during chunkStart for container '%s' VP '%s'",
+        Rethrow (e, std::format("Error during chunkStart for container '{}' VP '{}'",
                             getName().c_str(), (*i)->getName().c_str()));
     }
 }
@@ -600,7 +599,7 @@ VpContainer::connect (VisibilityProcessor * sourceVp, const String &  sourcePort
     connect (sourceVp, sourcePortName, this, sinkPortName);
 }
 
-pair<VpPort, VpPort>
+std::pair<VpPort, VpPort>
 VpContainer::validateConnectionPorts (VisibilityProcessor * sourceVp,
                                       const String &  sourcePortName,
                                       VisibilityProcessor * sinkVp,
@@ -609,22 +608,22 @@ VpContainer::validateConnectionPorts (VisibilityProcessor * sourceVp,
     // Does the owning VP really support these ports?
 
     ThrowIf (sourceVp != this && ! sourceVp->getOutputs ().contains (sourcePortName),
-             String::format ("Visibility processor %s in %s does not have output %s",
+             std::format("Visibility processor {} in {} does not have output {}",
                      sourceVp->getName().c_str(), getName().c_str(),
                      sourcePortName.c_str()));
 
     ThrowIf (sourceVp == this && ! getInputs().contains (sourcePortName),
-             String::format ("Visibility processor container %s in %s does not have input %s",
+             std::format("Visibility processor container {} in {} does not have input {}",
                      sourceVp->getName().c_str(), getName().c_str(),
                      sourcePortName.c_str()));
 
     ThrowIf (sinkVp != this && ! sinkVp->getInputs ().contains (sinkPortName),
-             String::format ("Visibility processor %s in %s does not have input %s",
+             std::format("Visibility processor {} in {} does not have input {}",
                      sinkVp->getName().c_str(), getName().c_str(),
                      sinkPortName.c_str()));
 
     ThrowIf (sinkVp == this && ! getOutputs().contains (sinkPortName),
-             String::format ("Visibility processor container %s in %s does not have output %s",
+             std::format("Visibility processor container {} in {} does not have output {}",
                      sinkVp->getName().c_str(), getName().c_str(),
                      sinkPortName.c_str()));
 
@@ -636,14 +635,14 @@ VpContainer::validateConnectionPorts (VisibilityProcessor * sourceVp,
                                        : sourceVp->getOutput (sourcePortName);
 
     ThrowIf (utilj::containsKey (source, network_p),
-             String::format ("Output %s already in use for visibility processor %s in %s",
+             std::format("Output {} already in use for visibility processor {} in {}",
                      source.getName().c_str(), sourceVp->getName().c_str(), getName().c_str()));
 
     ThrowIf (utilj::containsKey (sink, networkReverse_p),
-             String::format ("Input %s already in use for visibility processor %s in %s",
+             std::format("Input {} already in use for visibility processor {} in {}",
                      sink.getName().c_str(), sinkVp->getName().c_str(), getName().c_str()));
 
-    return make_pair (source, sink);
+    return std::make_pair (source, sink);
 }
 
 void
@@ -656,10 +655,10 @@ VpContainer::connect (VisibilityProcessor * sourceVp, const String &  sourcePort
     // Do they refer to a VP in this container?
 
     ThrowIf (! contains (sourceVp) && sourceVp != this,
-             String::format ("No such visibility processor %s in %s.",
+             std::format("No such visibility processor {} in {}.",
                      sourceVp->getName().c_str(), getName().c_str()));
     ThrowIf (! contains (sinkVp) && sinkVp != this,
-             String::format ("No such visibility processor %s in %s.",
+             std::format("No such visibility processor {} in {}.",
                      sinkVp->getName().c_str(), getName().c_str()));
 
     VpPort sink, source;
@@ -677,7 +676,7 @@ VpContainer::connect (VisibilityProcessor * sourceVp, const String &  sourcePort
     Bool selfConnect = sourceVp == sinkVp; // detects loop back
 
     ThrowIf (! (normalConnect ||  containerConnect) || selfConnect,
-             String::format ("Cannot connect %s:%s to %s:%s in %s", sourceVp->getName ().c_str(),
+             std::format("Cannot connect {}:{} to {}:{} in {}", sourceVp->getName ().c_str(),
                      source.getName ().c_str (), sinkVp->getName().c_str (),
                      sink.getName ().c_str (), getName().c_str()));
 
@@ -792,7 +791,7 @@ VpContainer::doProcessingImpl (ProcessingType processingType, VpData & data, con
 
     }
     catch (AipsError & e){
-        Rethrow (e, String::format ("Error while container '%s' processing VP '%s'",
+        Rethrow (e, std::format("Error while container '{}' processing VP '{}'",
                             getName().c_str(), (vp != NULL) ? vp->getName().c_str() : "NULL"));
     }
 
@@ -829,7 +828,7 @@ void
 VpContainer::fillWithSequence (VisibilityProcessor * first, ...)
 {
     ThrowIf (! vps_p.empty (),
-             String::format ("fillWithSequence performed on non-empty container %s", getName().c_str()));
+             std::format("fillWithSequence performed on non-empty container {}", getName().c_str()));
 
 	va_list vaList;
 
@@ -856,9 +855,9 @@ VpContainer::fillWithSequence (VisibilityProcessor * first, ...)
 	    }
 
 	    ThrowIf ((* vp)->getOutputs().empty(),
-	             String::format ("Visibility processor %s has no outputs.", (* vp)->getName().c_str()));
+	             std::format("Visibility processor {} has no outputs.", (* vp)->getName().c_str()));
 	    ThrowIf ((* vp2)->getInputs().empty(),
-	             String::format ("Visibility processor %s has no inputs.", (* vp2)->getName().c_str()));
+	             std::format("Visibility processor {} has no inputs.", (* vp2)->getName().c_str()));
 
 	    connect (* vp, (* vp)->getOutputs().front().getName(),
 	             * vp2, (* vp2)->getInputs().front().getName());
@@ -868,7 +867,7 @@ VpContainer::fillWithSequence (VisibilityProcessor * first, ...)
 	// Connect up containers input to the input of the first VP
 
 	ThrowIf (vps_p.front()->getInputs().empty(),
-	         String::format ("First node in sequence, %s, has no inputs",
+	         std::format("First node in sequence, {}, has no inputs",
 	                 vps_p.front()->getName().c_str()));
 
 	connect (getInputs().front().getName(),
@@ -1044,7 +1043,7 @@ VpContainer::orderContents ()
         // If no nodes were found then there must be a cycle and the loop will never
         // terminate!
 
-        ThrowIf (nextClass.size() == 0, String::format ("VpContainer %s contains a cycle", getName().c_str()));
+        ThrowIf (nextClass.size() == 0, std::format("VpContainer {} contains a cycle", getName().c_str()));
 
     }
 
@@ -1061,7 +1060,7 @@ VpContainer::processingStartImpl ()
         }
     }
     catch (AipsError & e){
-        Rethrow (e, String::format ("Error during processingStart for container '%s' VP '%s'",
+        Rethrow (e, std::format("Error during processingStart for container '{}' VP '{}'",
                             getName().c_str(), (*i)->getName().c_str()));
     }
 }
@@ -1069,9 +1068,9 @@ VpContainer::processingStartImpl ()
 void
 VpContainer::remapPorts (VpData & data, const VisibilityProcessor * vp)
 {
-    vector<VpPort> oldPorts = mapKeys (data);
+    std::vector<VpPort> oldPorts = mapKeys (data);
 
-    for (vector<VpPort>::const_iterator oldPort = oldPorts.begin();
+    for (std::vector<VpPort>::const_iterator oldPort = oldPorts.begin();
          oldPort != oldPorts.end();
          oldPort ++){
 
@@ -1089,7 +1088,7 @@ VpContainer::remapPorts (VpData & data, const VisibilityProcessor * vp)
         }
         else{
             ThrowIf (true,
-                     String::format ("Vp '%s' produced unused output '%s'",
+                     std::format("Vp '{}' produced unused output '{}'",
                              vp->getFullName().c_str(), oldPort->getName().c_str()));
         }
     }
@@ -1113,7 +1112,7 @@ VpContainer::validateImpl()
         }
     }
     catch (AipsError & e){
-        Rethrow (e, String::format ("Error during validate for container '%s' VP '%s'",
+        Rethrow (e, std::format("Error during validate for container '{}' VP '{}'",
                             getName().c_str(), (*i)->getName().c_str()));
     }
 
@@ -1123,7 +1122,7 @@ VpContainer::validateImpl()
 String
 VpContainer::VpSet::getNames () const
 {
-    String nameList = utilj::join (begin(), end(), mem_fun (& VisibilityProcessor::getName), ",");
+    String nameList = utilj::join (begin(), end(), std::mem_fn (& VisibilityProcessor::getName), ",");
 
     return nameList;
 }
@@ -1140,7 +1139,7 @@ void
 VpData::add (const VpPort & port, VbPtr vb)
 {
     ThrowIf (utilj::containsKey (port, * this),
-            String::format ("VpData::add: data already present for port %s.", port.getFullName ().c_str()));
+            std::format("VpData::add: data already present for port {}.", port.getFullName ().c_str()));
 
     (* this) [port] = vb;
 }
@@ -1148,8 +1147,8 @@ VpData::add (const VpPort & port, VbPtr vb)
 String
 VpData::getNames () const
 {
-    string names = join (begin(), end(),
-                     compose (mem_fun_ref (& VpPort::getName),
+    std::string names = join (begin(), end(),
+                     compose (std::mem_fn (& VpPort::getName),
                               casa::utilj::firstFunctor<VpPort, VbPtr>()),
                      ",");
 
@@ -1197,7 +1196,7 @@ VpEngine::initializeLogging()
         }
 
         logIo_p = new LogIO (LogOrigin ("VisibilityProcessing"));
-        * logIo_p << "VisibilityProcessing logging enabled; level=" << logLevel_p << endl << LogIO::POST;
+        * logIo_p << "VisibilityProcessing logging enabled; level=" << logLevel_p << std::endl << LogIO::POST;
 
     }
 
@@ -1239,7 +1238,7 @@ VpEngine::log (const String & formatString, ...)
 
     va_end (vaList);
 
-    (* logIo_p) << result << endl << LogIO::POST;
+    (* logIo_p) << result << std::endl << LogIO::POST;
 }
 
 void
@@ -1248,7 +1247,7 @@ VpEngine::process (VisibilityProcessor & processor,
                    const String & inputPortName)
 {
     ThrowIf (! processor.getInputs ().contains (inputPortName),
-             String::format ("VisibilityProcessor %s does not have an input port '%s'",
+             std::format("VisibilityProcessor {} does not have an input port '{}'",
                             processor.getName().c_str(), inputPortName.c_str()));
 
     process (processor, vi, processor.getInput (inputPortName));
@@ -1273,7 +1272,7 @@ VpEngine::process (VisibilityProcessor & processor,
         VpPorts inputs = processor.getInputs ();
 
         ThrowIf (inputs.size() != 1,
-                 String::format ("Vp '%s' must have exactly one input or an input must be specified explicitly",
+                 std::format("Vp '{}' must have exactly one input or an input must be specified explicitly",
                          processor.getName().c_str()));
 
         inputPort = inputs.front();
@@ -1399,7 +1398,7 @@ VpPort::getFullName () const
         vpName = getVp()->getFullName();
     }
 
-    return String::format ("%s:%s", vpName.c_str(), getName().c_str());
+    return std::format("{}:{}", vpName.c_str(), getName().c_str());
 }
 
 String
@@ -1511,13 +1510,13 @@ WriterVp::WriterVp (const String & name,
                     Bool advanceVi,
                     const String & input,
                     const String & output)
-: VisibilityProcessor (name, vector<String> (1, input), vector<String> (1, output)),
+: VisibilityProcessor (name, std::vector<String> (1, input), std::vector<String> (1, output)),
   advanceVi_p (advanceVi),
   disableOutput_p (false),
   vi_p (vi)
 {
     ThrowIf (advanceVi_p && vi == NULL,
-             String::format ("Parameter advanceVi can only be true if a VI is provided for WriterVp '%s',",
+             std::format("Parameter advanceVi can only be true if a VI is provided for WriterVp '{}',",
                      name.c_str()));
 }
 
@@ -1533,7 +1532,7 @@ WriterVp::doProcessingImpl (ProcessingType /*processingType*/,
     VpPort inputPort = getInputs () [0];
 
     ThrowIf (! utilj::containsKey (inputPort, inputData),
-             String::format ("Input data not found for port '%s' in VP '%s'",
+             std::format("Input data not found for port '{}' in VP '{}'",
                      inputPort.getName().c_str(),
                      getName().c_str()));
 
@@ -1549,7 +1548,7 @@ WriterVp::doProcessingImpl (ProcessingType /*processingType*/,
     }
 
 
-    ThrowIf (vi == NULL, String::format ("No writable VI found in VP '%s'", getName().c_str()));
+    ThrowIf (vi == NULL, std::format("No writable VI found in VP '{}'", getName().c_str()));
 
     // Write out the data to the VI
 
@@ -1575,7 +1574,7 @@ WriterVp::doProcessingImpl (ProcessingType /*processingType*/,
         }
     }
     catch (AipsError & e){
-        Rethrow (e, String::format ("While '%s' writing VB to disk", getName().c_str()));
+        Rethrow (e, std::format("While '{}' writing VB to disk", getName().c_str()));
     }
 
     inputData [inputPort] -> dirtyComponentsClear();
@@ -1615,8 +1614,8 @@ WriterVp::validateImpl()
 
 
 
-ostream &
-operator<< (ostream & os, const VisibilityProcessor::ProcessingType & processingType)
+std::ostream &
+operator<< (std::ostream & os, const VisibilityProcessor::ProcessingType & processingType)
 {
     os << toString (processingType);
 

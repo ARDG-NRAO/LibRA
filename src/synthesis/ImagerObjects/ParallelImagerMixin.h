@@ -118,7 +118,7 @@ public:
 	                    int niter,
 	                    bool calculate_psf,
 	                    bool calculate_residual,
-	                    string save_model,
+	                    std::string save_model,
 	                    ParallelImagerParams &params)
 	: niter(niter)
 	, calculate_psf(calculate_psf)
@@ -257,7 +257,7 @@ protected:
 
 	bool calculate_residual;
 
-	string save_model;
+	std::string save_model;
 
 	MPI_Comm worker_comm;
 
@@ -273,7 +273,7 @@ protected:
 	template<class T1>
 	static std::vector<T1> transformed_by_field(casacore::Record &rec,
 	                                       T1 (*fn)(const casacore::Record &),
-	                                       const string &prefix = "") {
+	                                       const std::string &prefix = "") {
 		std::vector<T1> result;
 		auto add_to_result = [&](const casacore::Record &rec) {
 			result.push_back(fn(rec));

@@ -63,14 +63,14 @@ Record callibSetParams(const String& calLibrary) {
 }
 
 Record calLibraryGramParseCommand(CalLibraryParse* parser, const String& calLibrary) {
-    ifstream myfile;
+    std::ifstream myfile;
     try {
-        if (calLibrary.contains("=")) {
+        if (calLibrary.find("=") != std::string::npos) {
             //calLibrary is a String
             CalLibraryGramrestart(CalLibraryGramin);
             yy_start = 1;
             String inputstr = calLibrary + "\n"; // caltable terminator
-            strpCalLibraryGram = inputstr.chars();
+            strpCalLibraryGram = inputstr.c_str();
             callib_linenum = 1;
             CalLibraryParse::thisCalLibParser = parser;
             CalLibraryGramparse();
@@ -82,10 +82,10 @@ Record calLibraryGramParseCommand(CalLibraryParse* parser, const String& calLibr
             callib_linenum = 1;
             CalLibraryParse::thisCalLibParser = parser;
 
-            myfile.open(calLibrary.chars());
+            myfile.open(calLibrary.c_str());
             if (myfile.is_open()) {
-                string line;
-                string inputstr="";
+                std::string line;
+                std::string inputstr="";
                 while (getline(myfile, line)) {
                     inputstr += line + "\n"; // caltable terminator
                 }
@@ -124,7 +124,7 @@ void clearBuf(char* buf, int size) {
 }
 
 void CalLibraryGramerror(const char* s) {
-    stringstream ss;
+    std::stringstream ss;
     ss << "Cal Library file: Parse error on line " << callib_linenum <<  ": " << s;
     throw (AipsError(ss.str()));
 }

@@ -65,9 +65,9 @@ namespace casa
     using namespace casacore;
     using namespace casa::vi;
 
-AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
-			 const casacore::CountedPtr<PSTerm> psTerm,
-			 const casacore::CountedPtr<WTerm> wTerm,
+AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
+			 const std::shared_ptr<PSTerm> psTerm,
+			 const std::shared_ptr<WTerm> wTerm,
 			 const casacore::Bool wbAWP,
 			 const casacore::Bool conjPB):
     ConvolutionFunction(),aTerm_p(aTerm),psTerm_p(psTerm), wTerm_p(wTerm), pixFieldGrad_p(),
@@ -426,7 +426,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 		    else
 		      SynthesisUtils::makeFTCoordSys(cs_l, cfWtBuf.shape()(0), ftRef, ftCoords);
 
-		    CountedPtr<CFCell> cfCellPtr;
+		    std::shared_ptr<CFCell> cfCellPtr;
 		    cfWtb.setParams(inu,iw,imx,imy,//muellerElements(imx)(imy),
 				    freqValues(inu), String(""), wValues(iw), muellerElements(imx)(imy),
 				    ftCoords, samplingWt, xSupportWt, ySupportWt,
@@ -603,7 +603,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
   void AWConvFunc::makeConvFunction(const ImageInterface<Complex>& image,
 				    const VisBuffer2& vb,
 				    const Int wConvSize,
-				    const CountedPtr<PolOuterProduct>& pop,
+				    const std::shared_ptr<PolOuterProduct>& pop,
 				    const Float pa,
 				    const Float dpa,
 				    const Vector<Double>& uvScale,
@@ -718,7 +718,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     // convolution function.
     //
     //------------------------------------------------------------------
-    CountedPtr<CFBuffer> cfb_p, cfwtb_p;
+    std::shared_ptr<CFBuffer> cfb_p, cfwtb_p;
     Vector<Quantity> paList(1); paList[0]=paQuant;
     //
     // Determine the "Mueller Matrix" (called PolOuterProduct here for
@@ -1351,7 +1351,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       // Cache the A-Term for this polarization and frequency
       //
       Double conjFreq, vbPA;
-      CountedPtr<CFCell> thisCell=cfb.getCFCellPtr(miscInfo.freqValue, miscInfo.wValue, miscInfo.muellerElement);
+      std::shared_ptr<CFCell> thisCell=cfb.getCFCellPtr(miscInfo.freqValue, miscInfo.wValue, miscInfo.muellerElement);
       vbPA = thisCell->pa_p.getValue("rad");
       conjFreq = thisCell->conjFreq_p;
       CoordinateSystem conjPolCS_l=cs_l;  AWConvFunc::makeConjPolAxis(conjPolCS_l, thisCell->conjPoln_p);
@@ -1397,7 +1397,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 	}
       catch(casa::refim::SynthesisUtils::ImageInformationError &e)
 	{
-	  log_l << e.what() << endl << "This is an internal error." << LogIO::EXCEPTION;
+	  log_l << e.what() << std::endl << "This is an internal error." << LogIO::EXCEPTION;
 	}
       //
       // Now compute the PS x W-Term and apply the cached
@@ -1579,7 +1579,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     const String uvGridDiskImage=cfCachePath+"/"+"uvgrid.im";
     Double skyMinFreq;
     Vector<Double> skyIncr;
-    CountedPtr<PagedImage<Complex> > cgrid_l;
+    std::shared_ptr<PagedImage<Complex> > cgrid_l;
     //    ImageInformation<Complex> imInfo;
     //
     // Get the sky image coordinates and shape.
@@ -1620,7 +1620,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 	// new format and on the next visit the try{...} clause above
 	// should succeed.
 	log_l << e.what() << LogIO::WARN;
-	cgrid_l = new PagedImage<Complex> (uvGridDiskImage);//cfs2.getCacheDir()+"/uvgrid.im");
+	cgrid_l.reset(new PagedImage<Complex> (uvGridDiskImage));//cfs2.getCacheDir()+"/uvgrid.im");
 	imInfo_cfcache = SynthesisUtils::ImageInformation<Complex>(*cgrid_l, cfCachePath);
 	imInfo_cfcache.save();
 	skyCoords = imInfo_cfcache.getCoordinateSystem();
@@ -1635,7 +1635,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       skyIncr = dc.increment();
     }
 
-    CountedPtr<CFBuffer> cfb_p, cfwtb_p;
+    std::shared_ptr<CFBuffer> cfb_p, cfwtb_p;
 
     IPosition cfsShape = cfs2.shape();
     IPosition wCFStShape = cfwts2.shape();
@@ -1662,7 +1662,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 		      CoordinateSystem cs_l;
 		      Float sampling;
 
-		      CountedPtr<CFCell>& currentCFCell_ptr=(*cfb_p).getCFCellPtr(iNu, iW, iPol);
+		      std::shared_ptr<CFCell>& currentCFCell_ptr=(*cfb_p).getCFCellPtr(iNu, iW, iPol);
 		      // tt->show("",cout);
 
 		      // Fill the CFCell if it isn't already filled.
@@ -1717,7 +1717,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 			    miscInfoRec.get("Sampling",s);
 			    convSampling = s;
 			  }
-			  CountedPtr<ConvolutionFunction> awCF =
+			  std::shared_ptr<ConvolutionFunction> awCF =
 			    AWProjectFT::makeCFObject(miscInfo.telescopeName,
 						      aTermOn_l, psTermOn_l, wTermOn_l,true,
 						      wbAWP, conjBeams_l, xSupport, convSampling);

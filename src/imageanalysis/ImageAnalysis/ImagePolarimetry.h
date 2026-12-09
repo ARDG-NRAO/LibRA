@@ -386,7 +386,7 @@ public:
     // </group>
 
 private:
-    static const map<StokesTypes, casacore::String> polMap;
+    static const std::map<StokesTypes, casacore::String> polMap;
 
     SPCIIF _image = nullptr;
     // const casacore::ImageInterface<casacore::Float>* _image;
@@ -396,8 +396,8 @@ private:
 // These blocks are always size 4, with IQUV in slots 0,1,2,3
 // If your image is IV only, they still use slots 0 and 3
 
-   casacore::PtrBlock<casacore::ImageInterface<casacore::Float>*> _stokes {};
-   casacore::PtrBlock<casacore::LatticeStatistics<casacore::Float>*>
+   casacore::Block<casacore::ImageInterface<casacore::Float>*> _stokes {};
+   casacore::Block<casacore::LatticeStatistics<casacore::Float>*>
        _stokesStats {};
 
    casacore::Matrix<casacore::Bool> _beamsEqMat {};

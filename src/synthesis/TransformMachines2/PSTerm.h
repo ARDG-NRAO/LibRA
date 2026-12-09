@@ -135,7 +135,7 @@ namespace casa{
 
   private:
     // spheroidal function
-    casacore::CountedPtr<casacore::ConvolveGridder<casacore::Double, casacore::Complex> > psCtor_p;
+    std::shared_ptr<casacore::ConvolveGridder<casacore::Double, casacore::Complex> > psCtor_p;
     casacore::Vector<casacore::Double>  support_p;
     casacore::Vector<casacore::Int> sampling_p;
     casacore::Double psScale_p;

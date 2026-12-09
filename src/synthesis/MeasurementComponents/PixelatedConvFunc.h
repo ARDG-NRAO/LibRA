@@ -64,12 +64,12 @@ namespace casa{
     virtual void setFeedStokes(const casacore::Vector<casacore::Int>& feedStokes){(void)feedStokes;};
     PixelatedConvFunc& operator=(const PixelatedConvFunc& )
     {
-      cerr << "******* PixelatedConvFunc& operator=(PixelatedConvFunc&) called!" << endl;
+      std::cerr << "******* PixelatedConvFunc& operator=(PixelatedConvFunc&) called!" << std::endl;
       return *this;
     }
     PixelatedConvFunc& operator=(const ConvolutionFunction& )
     {
-      cerr << "******* PixelatedConvFunc& operator=(ConvolutionFunction&) called!" << endl;
+      std::cerr << "******* PixelatedConvFunc& operator=(ConvolutionFunction&) called!" << std::endl;
       return *this;
     }
     virtual casacore::Bool makeAverageResponse(const VisBuffer&, 

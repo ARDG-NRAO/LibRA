@@ -411,7 +411,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return loopcontrols.majorCycleRequired(currentresidual);
   }
 
-  Long SDAlgorithmBase::estimateRAM(const vector<int>& imsize){
+  Long SDAlgorithmBase::estimateRAM(const std::vector<int>& imsize){
     Long mem=0;
     if(itsImages)
     //Simple deconvolvers will have psf + residual + model + mask (1 plane at a time)

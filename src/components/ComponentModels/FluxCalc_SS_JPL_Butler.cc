@@ -99,7 +99,7 @@ Bool FluxCalc_SS_JPL_Butler::setObjNum()
   }
   
   String lname = name_p;
-  lname.downcase();
+  casacore::ToLowerCaseInPlace(lname);
   Bool matched = true;
   
   if(lname == "mercury")
@@ -294,8 +294,8 @@ Bool FluxCalc_SS_JPL_Butler::readEphem()
 	- firstTimeStart - firstTimeLen - 1;
       uInt unitPos  = firstTimeStart + firstTimeLen + 1 + lastTimeLen;
     
-      Double firstTime = String::toDouble(basename.substr(firstTimeStart, firstTimeLen));
-      Double lastTime = String::toDouble(basename.substr(firstTimeStart + firstTimeLen + 1,
+      Double firstTime = casacore::StringToDouble(basename.substr(firstTimeStart, firstTimeLen));
+      Double lastTime = casacore::StringToDouble(basename.substr(firstTimeStart + firstTimeLen + 1,
 							 lastTimeLen));
       Unit unit(basename[unitPos]);
       String ref(basename.substr(unitPos + 1,

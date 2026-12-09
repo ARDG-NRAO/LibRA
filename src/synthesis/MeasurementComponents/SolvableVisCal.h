@@ -156,7 +156,7 @@ public:
     casacore::Vector<casacore::Double> fitfderr;
     casacore::Vector<casacore::Double> fitreffreq;
     //casacore::Matrix<casacore::Double> covarmat;
-    //casacore::PtrBlock<casacore::Matrix<casacore::Double>* >  covarmat;
+    //casacore::Block<casacore::Matrix<casacore::Double>* >  covarmat;
     casacore::Vector<casacore::Matrix<casacore::Double> >  covarmat;
   } fluxScaleStruct;
 
@@ -193,10 +193,10 @@ public:
   inline casacore::Float&       minSNR()         { return minSNR_; };
 
   inline casacore::String&      combine()        { return combine_; };
-  inline casacore::Bool         combspw()        { return upcase(combine_).contains("SPW"); };
-  inline casacore::Bool         combfld()        { return upcase(combine_).contains("FIELD"); };
-  inline casacore::Bool         combscan()       { return upcase(combine_).contains("SCAN"); };
-  inline casacore::Bool         combobs()        { return upcase(combine_).contains("OBS"); };
+  inline casacore::Bool         combspw()        { return (upcase(combine_).find("SPW") != std::string::npos); };
+  inline casacore::Bool         combfld()        { return (upcase(combine_).find("FIELD") != std::string::npos); };
+  inline casacore::Bool         combscan()       { return (upcase(combine_).find("SCAN") != std::string::npos); };
+  inline casacore::Bool         combobs()        { return (upcase(combine_).find("OBS") != std::string::npos); };
 
   // Total number of (complex) parameters per solve
   //  (specialize to jive with ant- or bln-basedness, etc.)
@@ -470,7 +470,7 @@ public:
 		       const casacore::String& listfile="",const casacore::Int& pagerows=50)=0;
 
   // Handle external channel mask
-  inline void setChanMask(casacore::PtrBlock<casacore::Vector<casacore::Bool>*>& chanmask) { chanmask_=&chanmask; };
+  inline void setChanMask(casacore::Block<casacore::Vector<casacore::Bool>*>& chanmask) { chanmask_=&chanmask; };
   inline void clearChanMask() { chanmask_=NULL; };
   void applyChanMask(VisBuffer& vb);
   // Log periodic solver activity
@@ -717,22 +717,22 @@ private:
   casacore::Double fit_;
 
   // Current parameters
-  casacore::PtrBlock<casacore::Cube<casacore::Complex>*> solveCPar_;  // [nSpw](nPar,1,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveRPar_;  // [nSpw](nPar,1,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>    solveParOK_; // [nSpw](nPar,1,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveParErr_; // [nSpw](nPar,1,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveParSNR_; // [nSpw](nPar,1,{1|nElm})
+  casacore::Block<casacore::Cube<casacore::Complex>*> solveCPar_;  // [nSpw](nPar,1,{1|nElem})
+  casacore::Block<casacore::Cube<casacore::Float>*>   solveRPar_;  // [nSpw](nPar,1,{1|nElem})
+  casacore::Block<casacore::Cube<casacore::Bool>*>    solveParOK_; // [nSpw](nPar,1,{1|nElm})
+  casacore::Block<casacore::Cube<casacore::Float>*>   solveParErr_; // [nSpw](nPar,1,{1|nElm})
+  casacore::Block<casacore::Cube<casacore::Float>*>   solveParSNR_; // [nSpw](nPar,1,{1|nElm})
 
-  casacore::PtrBlock<casacore::Cube<casacore::Complex>*> solveAllCPar_;   // [nSpw](nPar,nChan,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveAllRPar_;   // [nSpw](nPar,nChan,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>    solveAllParOK_;  // [nSpw](nPar,nChan,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveAllParErr_; // [nSpw](nPar,nChan,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveAllParSNR_; // [nSpw](nPar,nChan,{1|nElm})
+  casacore::Block<casacore::Cube<casacore::Complex>*> solveAllCPar_;   // [nSpw](nPar,nChan,{1|nElem})
+  casacore::Block<casacore::Cube<casacore::Float>*>   solveAllRPar_;   // [nSpw](nPar,nChan,{1|nElem})
+  casacore::Block<casacore::Cube<casacore::Bool>*>    solveAllParOK_;  // [nSpw](nPar,nChan,{1|nElm})
+  casacore::Block<casacore::Cube<casacore::Float>*>   solveAllParErr_; // [nSpw](nPar,nChan,{1|nElm})
+  casacore::Block<casacore::Cube<casacore::Float>*>   solveAllParSNR_; // [nSpw](nPar,nChan,{1|nElm})
 
   casacore::Vector<casacore::Complex> srcPolPar_;
 
   // A _pointer_ to the external channel mask
-  casacore::PtrBlock<casacore::Vector<casacore::Bool>*> *chanmask_;
+  casacore::Block<casacore::Vector<casacore::Bool>*> *chanmask_;
 
   // LogIO
   casacore::LogIO logsink_p;

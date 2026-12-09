@@ -447,7 +447,7 @@ void MSTransformManager::parseMsSpecParams(Record &configuration)
 			configuration.get (exists, makeVirtualModelColReal_p);
 			if (makeVirtualModelColReal_p)
 			{
-				if (datacolumn_p.contains("ALL") or datacolumn_p.contains("MODEL"))
+				if ((datacolumn_p.find("ALL") != std::string::npos) or (datacolumn_p.find("MODEL") != std::string::npos))
 				{
 					logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 							<< "MODEL column will be made real in the output MS "
@@ -871,23 +871,23 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
 	{
 		configuration.get (exists, interpolationMethodPar_p);
 
-		if (interpolationMethodPar_p.contains("nearest"))
+		if (interpolationMethodPar_p.find("nearest") != std::string::npos)
 		{
 			interpolationMethod_p = MSTransformations::nearestNeighbour;
 		}
-		else if (interpolationMethodPar_p.contains("linear"))
+		else if (interpolationMethodPar_p.find("linear") != std::string::npos)
 		{
 			interpolationMethod_p = MSTransformations::linear;
 		}
-		else if (interpolationMethodPar_p.contains("cubic"))
+		else if (interpolationMethodPar_p.find("cubic") != std::string::npos)
 		{
 			interpolationMethod_p = MSTransformations::cubic;
 		}
-		else if (interpolationMethodPar_p.contains("spline"))
+		else if (interpolationMethodPar_p.find("spline") != std::string::npos)
 		{
 			interpolationMethod_p = MSTransformations::spline;
 		}
-		else if (interpolationMethodPar_p.contains("fftshift"))
+		else if (interpolationMethodPar_p.find("fftshift") != std::string::npos)
 		{
 			fftShiftEnabled_p = true;
 			interpolationMethod_p = MSTransformations::linear;
@@ -1105,7 +1105,7 @@ void MSTransformManager::parseTimeAvgParams(Record &configuration)
 		{
 			configuration.get (exists, timespan_p);
 
-			if (!timespan_p.contains("scan") and !timespan_p.contains("state") and !timespan_p.contains("field"))
+			if (!(timespan_p.find("scan") != std::string::npos) and !(timespan_p.find("state") != std::string::npos) and !(timespan_p.find("field") != std::string::npos))
 			{
 				timespan_p = String("");
 			}
@@ -1117,17 +1117,17 @@ void MSTransformManager::parseTimeAvgParams(Record &configuration)
 		}
 
 		// CAS-4850 (jagonzal): For ALMA each bdf is limited to 30s, so we need to combine across state (i.e. su-scan)
-		if (timeAverage_p && (timeBin_p > 30.0) and !timespan_p.contains("state"))
+		if (timeAverage_p && (timeBin_p > 30.0) and !(timespan_p.find("state") != std::string::npos))
 		{
 			MeasurementSet tmpMs(inpMsName_p,Table::Old);
 			MSObservation observationTable = tmpMs.observation();
 			MSObservationColumns observationCols(observationTable);
 			String telescopeName = observationCols.telescopeName()(0);
 
-			if (telescopeName.contains("ALMA"))
+			if (telescopeName.find("ALMA") != std::string::npos)
 			{
 			        logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
-						<< "Operating with ALMA data, automatically adding state to timespan "<< endl
+						<< "Operating with ALMA data, automatically adding state to timespan "<< std::endl
 						<< "In order to remove sub-scan boundaries which limit time average to 30s "<< LogIO::POST;
 				timespan_p += String(",state");
 			}
@@ -1491,7 +1491,7 @@ void MSTransformManager::createOutputMSStructure()
 	{
 		outputMSStructureCreated = false;
 		logger_p 	<< LogIO::DEBUG1
-					<< "Exception creating output MS structure: " << ex.getMesg() << endl
+					<< "Exception creating output MS structure: " << ex.getMesg() << std::endl
 					<< LogIO::POST;
 
 		throw AipsError(ex.getMesg());
@@ -2292,7 +2292,7 @@ void MSTransformManager::initDataSelectionParams()
 
         // jagonzal (CAS-7149): Have to remove duplicates: With multiple pols per SPW
         // each SPWId appears various (see times test_chanavg_spw_with_diff_pol_shape)
-        vector<Int> noDupSpwList;
+        std::vector<Int> noDupSpwList;
         for (size_t idx=0;idx < spwchan.nrow(); idx++)
         {
             if (find(noDupSpwList.begin(),noDupSpwList.end(),spwchan(idx,0)) == noDupSpwList.end())
@@ -2330,7 +2330,7 @@ void MSTransformManager::initDataSelectionParams()
                         logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 							             << "Number of selected channels " << numOfSelChanMap_p[spwList(spw_i)]
 							                                                                    << " for SPW " << spwList(spw_i)
-							                                                                    << " is smaller than specified chanbin " << freqbin_p(spw_i) << endl
+							                                                                    << " is smaller than specified chanbin " << freqbin_p(spw_i) << std::endl
 							                                                                    << "Setting chanbin to " << numOfSelChanMap_p[spwList(spw_i)]
 							                                                                                                                  << " for SPW " << spwList(spw_i)
 							                                                                                                                  << LogIO::POST;
@@ -2367,7 +2367,7 @@ void MSTransformManager::initDataSelectionParams()
                         logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 								        << "Number of selected channels " << numOfSelChanMap_p[spwList(spw_i)]
 								                                                               << " for SPW " << spwList(spw_i)
-								                                                               << " is smaller than specified chanbin " << freqbin_p(spw_i) << endl
+								                                                               << " is smaller than specified chanbin " << freqbin_p(spw_i) << std::endl
 								                                                               << "Setting chanbin to " << numOfSelChanMap_p[spwList(spw_i)]
 								                                                                                                             << " for SPW " << spwList(spw_i)
 								                                                                                                             << LogIO::POST;
@@ -2629,7 +2629,7 @@ void MSTransformManager::regridSpwSubTable()
     regridSpwAux(spwId, MFrequency::castType(spwCols.measFreqRef()(spw_idx)),
 		 originalChanFreq, originalChanWidth,
 		 inputCHAN_FREQ, inputCHAN_WIDTH,
-		 regriddedCHAN_FREQ, regriddedCHAN_WIDTH, string("Input"));
+		 regriddedCHAN_FREQ, regriddedCHAN_WIDTH, std::string("Input"));
     spwInfo inputSpw(inputCHAN_FREQ, inputCHAN_WIDTH);
     spwInfo outputSpw(regriddedCHAN_FREQ, regriddedCHAN_WIDTH);
 
@@ -2695,7 +2695,7 @@ void MSTransformManager::regridAndCombineSpwSubtable()
     ScalarColumn<Int> measFreqRefCol = spwCols.measFreqRef();
 
     // Create list of input channels
-    vector<channelInfo> inputChannels;
+    std::vector<channelInfo> inputChannels;
     for(rownr_t spw_idx=0; spw_idx<nInputSpws; spw_idx++)
     {
     	Int spwId;
@@ -2751,7 +2751,7 @@ void MSTransformManager::regridAndCombineSpwSubtable()
 									  averageWhichChan, averageWhichSPW, averageChanFrac, true);
 
 	// Create list of combined channels
-	vector<channelInfo> combinedChannels;
+	std::vector<channelInfo> combinedChannels;
 	uInt nCombinedChannels = combinedCHAN_FREQ.size();
 	for (uInt chan_idx=0;chan_idx<nCombinedChannels;chan_idx++)
 	{
@@ -2797,7 +2797,7 @@ void MSTransformManager::regridAndCombineSpwSubtable()
     Vector<Double> regriddedCHAN_WIDTH;
     Vector<Double> inputCHAN_FREQ;
     Vector<Double> inputCHAN_WIDTH;
-    regridSpwAux(0,inputReferenceFrame_p,combinedCHAN_FREQ,combinedCHAN_WIDTH,inputCHAN_FREQ,inputCHAN_WIDTH,regriddedCHAN_FREQ,regriddedCHAN_WIDTH,string("Combined"));
+    regridSpwAux(0,inputReferenceFrame_p,combinedCHAN_FREQ,combinedCHAN_WIDTH,inputCHAN_FREQ,inputCHAN_WIDTH,regriddedCHAN_FREQ,regriddedCHAN_WIDTH,std::string("Combined"));
     spwInfo inputSpw(inputCHAN_FREQ,inputCHAN_WIDTH);
     spwInfo outputSpw(regriddedCHAN_FREQ,regriddedCHAN_WIDTH);
 
@@ -2858,11 +2858,11 @@ void MSTransformManager::regridSpwAux(Int spwId, MFrequency::Types spwInputRefFr
 				      Vector<Double> &inputCHAN_WIDTH,
 				      Vector<Double> &regriddedCHAN_FREQ,
 				      Vector<Double> &regriddedCHAN_WIDTH,
-				      string msg)
+				      std::string msg)
 {
 
   // Print characteristics of input SPW
-  ostringstream oss;
+  std::ostringstream oss;
   oss << msg;
   oss << " SPW: " << std::setw(5) << originalCHAN_FREQ.size()
       << " channels, first channel = "
@@ -2925,18 +2925,18 @@ void MSTransformManager::regridSpwAux(Int spwId, MFrequency::Types spwInputRefFr
 	     << LogIO::EXCEPTION;
   }
 
-  ostringstream oss_debug;
-  oss_debug << "after calcChanFreqs, phaseCenter_p=" << phaseCenter_p << endl
-	    << " inputReferenceFrame_p=" << inputReferenceFrame_p << endl
-	    << " referenceTime_p=" << referenceTime_p << endl
-	    << " observatoryPosition_p=" << observatoryPosition_p << endl
-	    << " mode_p=" << mode_p << endl
-	    << " nChan_p=" << nChan_p << endl
-	    << " start_p=" << start_p << endl
-	    << " width_p=" << width_p << endl
-	    << " restFrequency_p=" << restFrequency_p << endl
-	    << " outputReferenceFrame_p=" << outputReferenceFrame_p << endl
-	    << " velocityType_p=" << velocityType_p << endl
+  std::ostringstream oss_debug;
+  oss_debug << "after calcChanFreqs, phaseCenter_p=" << phaseCenter_p << std::endl
+	    << " inputReferenceFrame_p=" << inputReferenceFrame_p << std::endl
+	    << " referenceTime_p=" << referenceTime_p << std::endl
+	    << " observatoryPosition_p=" << observatoryPosition_p << std::endl
+	    << " mode_p=" << mode_p << std::endl
+	    << " nChan_p=" << nChan_p << std::endl
+	    << " start_p=" << start_p << std::endl
+	    << " width_p=" << width_p << std::endl
+	    << " restFrequency_p=" << restFrequency_p << std::endl
+	    << " outputReferenceFrame_p=" << outputReferenceFrame_p << std::endl
+	    << " velocityType_p=" << velocityType_p << std::endl
 	    << " radialVelocity_p=" << radialVelocity_p;
   logger_p << LogIO::DEBUG1 << LogOrigin("MSTransformManager", __FUNCTION__) <<
     oss_debug.str() << LogIO::POST;
@@ -4147,7 +4147,7 @@ void MSTransformManager::doPreAveragingBeforeRegridding(uInt widthFactor, Int sp
   calculateIntermediateFrequencies(spwId, originalCHAN_FREQ, originalCHAN_WIDTH,
 				   inputCHAN_FREQ, inputCHAN_WIDTH);
 
-  ostringstream oss;
+  std::ostringstream oss;
   oss 	<< "Averaged SPW: " << std::setw(5) << inputCHAN_WIDTH.size()
 	<< " channels, first channel = "
 	<< std::setprecision(9) << std::setw(14) << std::scientific
@@ -4706,14 +4706,14 @@ void MSTransformManager::dropNonUniformWidthChannels()
 
     	if (dataHandler_p->getDroppedChannelsMap().find(spwId) != dataHandler_p->getDroppedChannelsMap().end())
     	{
-    		vector<Int>::iterator iter;
+    		std::vector<Int>::iterator iter;
     		Double droppedWidth = 0;
-    		vector<Int> &droppedChannels = dataHandler_p->getDroppedChannelsMap()[spwId];
+    		std::vector<Int> &droppedChannels = dataHandler_p->getDroppedChannelsMap()[spwId];
     		for (iter = droppedChannels.begin(); iter != droppedChannels.end(); iter++)
     		{
     			logger_p 	<< LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
     						<< "Not enough input channels to populate output channel n# "
-    						<< *iter << " from SPW " << spwId << "." << endl
+    						<< *iter << " from SPW " << spwId << "." << std::endl
     						<< "The channel will be dropped in order to have an uniform grid."
     						<< LogIO::POST;
 
@@ -4752,7 +4752,7 @@ void MSTransformManager::dropNonUniformWidthChannels()
 
     		// Create a new frequency vector
     		uInt finalIdx = 0;
-    		vector<Int>::iterator matchIdx;
+    		std::vector<Int>::iterator matchIdx;
     		for (uInt idx=0;idx < widthVector.size(); idx++)
     		{
     			matchIdx = find (droppedChannels.begin(), droppedChannels.end(), idx);
@@ -4788,7 +4788,7 @@ void MSTransformManager::getOutputNumberOfChannels()
 {
 	if (regridding_p or combinespws_p)
 	{
-		map<uInt,uInt>::iterator iter;
+		std::map<uInt,uInt>::iterator iter;
 		for(iter = numOfSelChanMap_p.begin(); iter != numOfSelChanMap_p.end(); iter++)
 		{
 			if (freqbinMap_p.find(iter->first) == freqbinMap_p.end())
@@ -4816,7 +4816,7 @@ void MSTransformManager::getOutputNumberOfChannels()
 
     if (combinespws_p)
     {
-		map<uInt,uInt>::iterator iter;
+		std::map<uInt,uInt>::iterator iter;
 		for(iter = numOfSelChanMap_p.begin(); iter != numOfSelChanMap_p.end(); iter++)
 		{
 			// Note: This will truncate the result, but it is ok because we are dropping the last channel
@@ -4850,7 +4850,7 @@ void MSTransformManager::getOutputNumberOfChannels()
 // -----------------------------------------------------------------------
 void MSTransformManager::calculateWeightAndSigmaFactors()
 {
-	map<uInt,uInt>::iterator iter;
+	std::map<uInt,uInt>::iterator iter;
 	for(iter = numOfSelChanMap_p.begin(); iter != numOfSelChanMap_p.end(); iter++)
 	{
 		weightFactorMap_p[iter->first] = (Float)numOfSelChanMap_p[iter->first] /
@@ -4868,7 +4868,7 @@ void MSTransformManager::calculateWeightAndSigmaFactors()
 void MSTransformManager::calculateNewWeightAndSigmaFactors()
 {
 
-	map<uInt, uInt>::iterator iter;
+	std::map<uInt, uInt>::iterator iter;
 	for (iter = numOfSelChanMap_p.begin(); iter != numOfSelChanMap_p.end(); iter++)
 	{
 		// Populateremaining SPWs of weight factor map
@@ -5114,7 +5114,7 @@ void MSTransformManager::checkDataColumnsToFill()
 	bool mainColSet=false;
 	timeAvgOptions_p = vi::AveragingOptions(vi::AveragingOptions::Nothing);
 
-	if (datacolumn_p.contains("ALL"))
+	if (datacolumn_p.find("ALL") != std::string::npos)
 	{
 		if (dataColumnAvailable_p)
 		{
@@ -5200,7 +5200,7 @@ void MSTransformManager::checkDataColumnsToFill()
 			// timeAvgOptions_p |= vi::AveragingOptions::AverageLagData;
 		}
 	}
-	else if (datacolumn_p.contains("DATA,MODEL,CORRECTED"))
+	else if (datacolumn_p.find("DATA,MODEL,CORRECTED") != std::string::npos)
 	{
 		if (dataColumnAvailable_p)
 		{
@@ -5258,7 +5258,7 @@ void MSTransformManager::checkDataColumnsToFill()
 			}
 		}
 	}
-	else if (datacolumn_p.contains("FLOAT_DATA,DATA"))
+	else if (datacolumn_p.find("FLOAT_DATA,DATA") != std::string::npos)
 	{
 
 		if (dataColumnAvailable_p)
@@ -5298,7 +5298,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"FLOAT_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("FLOAT_DATA"))
+	else if (datacolumn_p.find("FLOAT_DATA") != std::string::npos)
 	{
 		if (floatDataColumnAvailable_p)
 		{
@@ -5318,7 +5318,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"FLOAT_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("LAG_DATA,DATA"))
+	else if (datacolumn_p.find("LAG_DATA,DATA") != std::string::npos)
 	{
 		if (dataColumnAvailable_p)
 		{
@@ -5358,7 +5358,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"LAG_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("LAG_DATA"))
+	else if (datacolumn_p.find("LAG_DATA") != std::string::npos)
 	{
 		if (lagDataColumnAvailable_p)
 		{
@@ -5379,7 +5379,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"LAG_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("DATA"))
+	else if (datacolumn_p.find("DATA") != std::string::npos)
 	{
 		if (dataColumnAvailable_p)
 		{
@@ -5400,7 +5400,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("CORRECTED"))
+	else if (datacolumn_p.find("CORRECTED") != std::string::npos)
 	{
 		if (correctedDataColumnAvailable_p)
 		{
@@ -5422,7 +5422,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"CORRECTED_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("MODEL"))
+	else if (datacolumn_p.find("MODEL") != std::string::npos)
 	{
 
 		if (modelDataColumnAvailable_p)
@@ -5444,7 +5444,7 @@ void MSTransformManager::checkDataColumnsToFill()
 					"MODEL_DATA column requested but not available in input MS "<< LogIO::POST;
 		}
 	}
-	else if (datacolumn_p.contains("NONE") and userBufferMode_p)
+	else if ((datacolumn_p.find("NONE") != std::string::npos) and userBufferMode_p)
 	{
 		logger_p 	<< LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 					<< "No datacolumn selected in buffer mode"
@@ -5533,9 +5533,9 @@ void MSTransformManager::setIterationApproach()
 {
 	uInt nSortColumns = 7;
 
-	if (timespan_p.contains("scan")) nSortColumns -= 1;
-	if (timespan_p.contains("state")) nSortColumns -= 1;
-	if (timespan_p.contains("field")) nSortColumns -= 1;
+	if (timespan_p.find("scan") != std::string::npos) nSortColumns -= 1;
+	if (timespan_p.find("state") != std::string::npos) nSortColumns -= 1;
+	if (timespan_p.find("field") != std::string::npos) nSortColumns -= 1;
 	if ((combinespws_p) || (spwAverage_p)) nSortColumns -= 1;
 
 	sortColumns_p = Block<Int>(nSortColumns);
@@ -5547,7 +5547,7 @@ void MSTransformManager::setIterationApproach()
 	sortColumns_p[1] = MS::ARRAY_ID;
 	sortColumnIndex += 1;
 
-	if (!timespan_p.contains("scan"))
+	if (!(timespan_p.find("scan") != std::string::npos))
 	{
 		sortColumns_p[sortColumnIndex] =  MS::SCAN_NUMBER;
 		sortColumnIndex += 1;
@@ -5558,7 +5558,7 @@ void MSTransformManager::setIterationApproach()
 				<< "Combining data through scans for time average " << LogIO::POST;
 	}
 
-	if (!timespan_p.contains("state"))
+	if (!(timespan_p.find("state") != std::string::npos))
 	{
 		sortColumns_p[sortColumnIndex] =  MS::STATE_ID;
 		sortColumnIndex += 1;
@@ -5569,7 +5569,7 @@ void MSTransformManager::setIterationApproach()
 				<< "Combining data through state for time average" << LogIO::POST;
 	}
 
-	if (!timespan_p.contains("field"))
+	if (!(timespan_p.find("field") != std::string::npos))
 	{
 		sortColumns_p[sortColumnIndex] =  MS::FIELD_ID;
 		sortColumnIndex += 1;
@@ -5851,9 +5851,9 @@ void MSTransformManager::setupBufferTransformations(vi::VisBuffer2 *vb)
 		Int relativeTimeInMiliseconds = 0;
 		for (uInt row=0;row<antenna1.size();row++)
 		{
-			pair<uInt,uInt> baseline = std::make_pair(antenna1(row),antenna2(row));
+			std::pair<uInt,uInt> baseline = std::make_pair(antenna1(row),antenna2(row));
 			relativeTimeInMiliseconds = (Int)floor(1E3*(vb->time()(row) - vb->time()(0)));
-			pair< pair<uInt,uInt>, uInt > baselineTime = std::make_pair(baseline,relativeTimeInMiliseconds);
+			std::pair< std::pair<uInt,uInt>, uInt > baselineTime = std::make_pair(baseline,relativeTimeInMiliseconds);
 
 			// Fill row index vector with to the first row for every element in the baseline map
 			if (baselineMap_p.find(baselineTime) == baselineMap_p.end())
@@ -5997,19 +5997,19 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 
 		fftShift_p = - absoluteShift / bandwidth;
 
-                ostringstream current;
-                current << setprecision(numeric_limits<double>::max_digits10)
+                std::ostringstream current;
+                current << std::setprecision(numeric_limits<double>::max_digits10)
                         << newCentralFrequencyBeforeRegriddingAtCurrentTime;
-                ostringstream reference;
-                reference << setprecision(numeric_limits<double>::max_digits10)
+                std::ostringstream reference;
+                reference << std::setprecision(numeric_limits<double>::max_digits10)
                           << newCentralFrequencyBeforeRegriddingAtReferenceTime;
                 logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager",__FUNCTION__)
                          << "Using fftshift interpolation. The absolute shift is the "
                          << "new central frequency at current (input SPW) time - new "
                          << "central frequency "
                          << "at reference (output SPW) time\nAbsolute shift: "
-                         << current
-                         << " - " << reference
+                         << current.str()
+                         << " - " << reference.str()
                          << " = " << absoluteShift << ", bandwidth " << bandwidth
                          << ", relative shift: " << fftShift_p << LogIO::POST;
 
@@ -6080,10 +6080,10 @@ void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
     transformAndWriteReindexableVector(vb->arrayId(),tmpVectorInt,true,
                                        inputOutputArrayIndexMap_p,
                                        outputMsCols_p->arrayId(),absoluteRefRows);
-    transformAndWriteReindexableVector(vb->fieldId(),tmpVectorInt,!timespan_p.contains("field"),
+    transformAndWriteReindexableVector(vb->fieldId(),tmpVectorInt,!(timespan_p.find("field") != std::string::npos),
                                        inputOutputFieldIndexMap_p,
                                        outputMsCols_p->fieldId(),absoluteRefRows);
-    transformAndWriteReindexableVector(vb->stateId(),tmpVectorInt,!timespan_p.contains("state"),
+    transformAndWriteReindexableVector(vb->stateId(),tmpVectorInt,!(timespan_p.find("state") != std::string::npos),
                                        inputOutputScanIntentIndexMap_p,
                                        outputMsCols_p->stateId(),absoluteRefRows);
     transformAndWriteReindexableVector(vb->antenna1(),tmpVectorInt,false,
@@ -6094,7 +6094,7 @@ void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
                                        outputMsCols_p->antenna2(),absoluteRefRows);
 
     // Not Re-indexable Columns
-    transformAndWriteNotReindexableVector(vb->scan(),tmpVectorInt,!timespan_p.contains("scan"),outputMsCols_p->scanNumber(),absoluteRefRows);
+    transformAndWriteNotReindexableVector(vb->scan(),tmpVectorInt,!(timespan_p.find("scan") != std::string::npos),outputMsCols_p->scanNumber(),absoluteRefRows);
     transformAndWriteNotReindexableVector(vb->processorId(),tmpVectorInt,false,outputMsCols_p->processorId(),absoluteRefRows);
     transformAndWriteNotReindexableVector(vb->feed1(),tmpVectorInt,false,outputMsCols_p->feed1(),absoluteRefRows);
     transformAndWriteNotReindexableVector(vb->feed2(),tmpVectorInt,false,outputMsCols_p->feed2(),absoluteRefRows);
@@ -6283,7 +6283,7 @@ template <class T> void MSTransformManager::transformAndWriteNotReindexableVecto
 template <class T> void MSTransformManager::transformAndWriteReindexableVector(	const Vector<T> &inputVector,
 															Vector<T> &outputVector,
 															bool constant,
-															map<uInt,uInt> &inputOutputIndexMap,
+															std::map<uInt,uInt> &inputOutputIndexMap,
 															ScalarColumn<T> &outputCol,
 															RefRows &rowReference)
 {
@@ -6342,7 +6342,7 @@ void MSTransformManager::mapAndAverageVector(	const Vector<Double> &inputVector,
 												Vector<Double> &outputVector)
 {
 	Double vec_average = 0;
-	vector<uInt> baselineRows;
+	std::vector<uInt> baselineRows;
 	uInt row, counts, absoluteIndex = 0;
 	for (baselineMap::iterator iter = baselineMap_p.begin(); iter != baselineMap_p.end(); iter++)
 	{
@@ -6388,7 +6388,7 @@ void MSTransformManager::mapAndAverageVector(	const Vector<bool> &inputVector,
 												Vector<bool> &outputVector)
 {
 	bool vec_average = false;
-	vector<uInt> baselineRows;
+	std::vector<uInt> baselineRows;
 	uInt row, counts, absoluteIndex = 0;
 	for (baselineMap::iterator iter = baselineMap_p.begin(); iter != baselineMap_p.end(); iter++)
 	{
@@ -6444,7 +6444,7 @@ template <class T> void MSTransformManager::mapAndAverageMatrix(	const Matrix<T>
 	uInt baseline_index = 0;
 	Double normalizingFactor = 0;
 	Double contributionFactor = 0;
-	vector<uInt> baselineRows;
+	std::vector<uInt> baselineRows;
 	for (baselineMap::iterator iter = baselineMap_p.begin(); iter != baselineMap_p.end(); iter++)
 	{
 		// Get baseline rows vector
@@ -6454,7 +6454,7 @@ template <class T> void MSTransformManager::mapAndAverageMatrix(	const Matrix<T>
 		normalizingFactor = 0;
 
 		// Compute combined value from each SPW
-		for (vector<uInt>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
+		for (std::vector<uInt>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
 		{
 			row = *iter_row;
 			if (convolveFlags)
@@ -6494,7 +6494,7 @@ template <class T> void MSTransformManager::mapAndAverageMatrix(	const Matrix<T>
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::mapAndScaleMatrix(	const Matrix<T> &inputMatrix,
 																		Matrix<T> &outputMatrix,
-																		map<uInt,T> scaleMap,
+																		std::map<uInt,T> scaleMap,
 																		Vector<Int> spws)
 {
 	// Reset output Matrix
@@ -6507,7 +6507,7 @@ template <class T> void MSTransformManager::mapAndScaleMatrix(	const Matrix<T> &
 	Int spw;
 	uInt row;
 	uInt baseline_index = 0;
-	vector<uInt> baselineRows;
+	std::vector<uInt> baselineRows;
 	T contributionFactor;
 	for (baselineMap::iterator iter = baselineMap_p.begin(); iter != baselineMap_p.end(); iter++)
 	{
@@ -7356,14 +7356,14 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 	bool inputChanelFlag;
 	Double normalizingFactor;
 	uInt row = 0, baseline_index = 0;
-	vector<uInt> baselineRows;
-	map<Int, uInt> spwRowMap;
-	map<Int, uInt>::iterator spwRowMapIter;
-	map<Int, uInt> spwFractionCountsMap;
+	std::vector<uInt> baselineRows;
+	std::map<Int, uInt> spwRowMap;
+	std::map<Int, uInt>::iterator spwRowMapIter;
+	std::map<Int, uInt> spwFractionCountsMap;
 	bool unityContributors = false;
-	vector< channelContribution > contributions;
-	vector< channelContribution >::iterator contributionsIter;
-	map < Int , map < uInt, bool > > removeContributionsMap;
+	std::vector< channelContribution > contributions;
+	std::vector< channelContribution >::iterator contributionsIter;
+	std::map < Int , std::map < uInt, bool > > removeContributionsMap;
 
 	bool combinationOfSPWsWithDifferentExposure = false;
 	Double exposure = 0;
@@ -7389,7 +7389,7 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 		{
 			combinationOfSPWsWithDifferentExposure = true;
 			addWeightSpectrumContribution_p = &MSTransformManager::addWeightSpectrumContribution;
-			for (vector<uInt>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
+			for (std::vector<uInt>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
 			{
 				row = *iter_row;
 				spw = spws(row);
@@ -7400,7 +7400,7 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 		{
 			exposure = exposures(*baselineRows.begin());
 			combinationOfSPWsWithDifferentExposure = false;
-			for (vector<uInt>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
+			for (std::vector<uInt>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
 			{
 				row = *iter_row;
 				spw = spws(row);
@@ -7420,15 +7420,15 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 				if (inputWeightSpectrumAvailable_p)
 				{
 					logger_p 	<< LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
-								<< "Detected combination of SPWs with different EXPOSURE "<< endl
-								<< "Will use WEIGHT_SPECTRUM to combine them "<< endl
+								<< "Detected combination of SPWs with different EXPOSURE "<< std::endl
+								<< "Will use WEIGHT_SPECTRUM to combine them "<< std::endl
 								<< LogIO::POST;
 				}
 				else
 				{
 					logger_p 	<< LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
-								<< "Detected combination of SPWs with different EXPOSURE "<< endl
-								<< "Will use WEIGHT to combine them (WEIGHT_SPECTRUM not available)"<< endl
+								<< "Detected combination of SPWs with different EXPOSURE "<< std::endl
+								<< "Will use WEIGHT to combine them (WEIGHT_SPECTRUM not available)"<< std::endl
 								<< LogIO::POST;
 				}
 			}
@@ -8230,7 +8230,7 @@ void MSTransformManager::transformStripeOfData(Int inputSpw,
                                             outputFlagsStripe);
     auto shapeAfter = outputDataStripe.shape();
     if (shapeAfter != shapeBefore) {
-        ostringstream msg;
+        std::ostringstream msg;
         msg << "Shape of output complex data stripe changed after applying "
             << "transformation. Output shape expected before transformation: "
             << shapeBefore

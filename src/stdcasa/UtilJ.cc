@@ -13,7 +13,7 @@
 #include <casacore/casa/aips.h>
 #include <casacore/casa/aipstype.h>
 #include <casacore/casa/BasicSL/String.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <sys/time.h>
 #include <execinfo.h>
 #include <algorithm>
@@ -30,6 +30,7 @@ using namespace casacore;
 using namespace std;
 
 #include "UtilJ.h"
+#include <format>
 
 using namespace casacore;
 namespace casa {
@@ -87,7 +88,7 @@ getEnv (const String & name, const Bool & defaultValue)
 	}
 	else{
 		String stringValue = value;
-		stringValue.downcase();
+		casacore::ToLowerCaseInPlace(stringValue);
 		Bool truthValue = true;
 
 		if (stringValue == "false" ||
@@ -165,17 +166,17 @@ isEnvDefined (const String & name)
 }
 
 void
-printBacktrace (ostream & os, const String & prefix)
+printBacktrace (std::ostream & os, const String & prefix)
 {
     void * stack [512];
     int nUsed = backtrace (stack, 512);
     char ** trace = backtrace_symbols (stack, nUsed);
     if (! prefix.empty()){
-        os << prefix << endl;
+        os << prefix << std::endl;
     }
-    os << "*** Stack trace (use c++filt to demangle):" << endl;
+    os << "*** Stack trace (use c++filt to demangle):" << std::endl;
     for (int i = 0; i < nUsed; i++){
-        os << trace[i] << endl;
+        os << trace[i] << std::endl;
     }
     os.flush();
     delete trace;
@@ -184,7 +185,7 @@ printBacktrace (ostream & os, const String & prefix)
 AipsError
 repackageAipsError (AipsError & error, const String & message, const String & file, Int line, const String & func)
 {
-    ostringstream os;
+    std::ostringstream os;
 
     AipsError tmp (message, file, line);
     os << func << ": " << tmp.what() << "\n   " << error.what();
@@ -226,10 +227,10 @@ sleepMs (Int milliseconds)
 
 }
 
-vector<String>
+std::vector<String>
 split (const String & string, const String & splitter, Bool ignoreConsecutiveSplitters)
 {
-    vector<String> result;
+    std::vector<String> result;
 
     Int start = 0;
 
@@ -270,8 +271,8 @@ split (const String & string, const String & splitter, Bool ignoreConsecutiveSpl
 void
 toStdError (const String & m, const String & prefix)
 {
-    cerr << prefix << m << endl;
-    cerr.flush();
+    std::cerr << prefix << m << std::endl;
+    std::cerr.flush();
 }
 
 
@@ -301,7 +302,7 @@ throwIfError (int errorCode, const String & prefix, const String & file, Int lin
 	// of the error.
 
 	if (errorCode != 0) {
-		AipsErrorTrace e (String::format ("%s: %s (errno=%d):%s", func.c_str(), prefix.c_str(),
+		AipsErrorTrace e (std::format("{}: {} (errno={}):{}", func.c_str(), prefix.c_str(),
 		                                  errorCode, strerror (errorCode)), file.c_str(), line);
 
 #       if defined (NDEBUG)
@@ -344,7 +345,7 @@ DeltaThreadTimes::formatAverage (const String & floatFormat,
                            Double scale,
                            const String & units) const // to convert to ms
 {
-    String realFormat = String::format ("(el=%s,cp=%s,%%4.1f%%%%) %s",
+    String realFormat = std::format("(el={},cp={},%4.1f%%) {}",
                                         floatFormat.c_str(), floatFormat.c_str(), units.c_str());
     Int n = n_p != 0 ? n_p : 1;
     Double c = cpu_p / n * scale;
@@ -361,7 +362,7 @@ DeltaThreadTimes::formatStats (const String & floatFormat,
                          Double scale,
                          const String & units) const  // to convert to ms
 {
-    String realFormat = String::format ("(el=%s {%s-%s,%s}, cp=%s {%s-%s,%s}, %%4.1f%%%%) %s",
+    String realFormat = std::format("(el={} {{{}-{},{}}}, cp={} {{{}-{},{}}}, %4.1f%%) {}",
                                          floatFormat.c_str(),
                                          floatFormat.c_str(),
                                          floatFormat.c_str(),
@@ -444,7 +445,7 @@ MemoryStatistics::getRssInBytes() const
 void
 MemoryStatistics::update ()
 {
-    ifstream is (filename_p.c_str());
+    std::ifstream is (filename_p.c_str());
 
     is >> vmPages_p >> rssPages_p;
 
@@ -454,9 +455,9 @@ MemoryStatistics::update ()
 IoStatistics::IoStatistics ()
 {
     Int pid = getpid();
-    ostringstream os;
+    std::ostringstream os;
 
-    statFile_p = String::format ("/proc/%d/io", pid);
+    statFile_p = std::format("/proc/{}/io", pid);
 
     capture ();
 }
@@ -516,32 +517,32 @@ IoStatistics::operator/ (const IoStatistics & other) const
 void
 IoStatistics::capture ()
 {
-    ifstream is (statFile_p.c_str());
+    std::ifstream is (statFile_p.c_str());
 
-    ThrowIf (! is.good(), String::format ("Failed to open %s file", statFile_p.c_str()));
+    ThrowIf (! is.good(), std::format("Failed to open {} file", statFile_p.c_str()));
 
     String tag;
 
     is >> tag;
     ThrowIf (tag != "rchar:",
-             String::format ("Expected 'rchar:', got '%s'", tag.c_str()));
+             std::format("Expected 'rchar:', got '{}'", tag.c_str()));
     is >> nBytesRead_p;
 
     is >> tag;
     ThrowIf (tag != "wchar:",
-             String::format ("Expected 'wchar:', got '%s'", tag.c_str()));
+             std::format("Expected 'wchar:', got '{}'", tag.c_str()));
     is >> nBytesWritten_p;
 
 
     is >> tag;
     ThrowIf (tag != "syscr:",
-             String::format ("Expected 'syscr:', got '%s'", tag.c_str()));
+             std::format("Expected 'syscr:', got '{}'", tag.c_str()));
     is >> nReads_p;
 
 
     is >> tag;
     ThrowIf (tag != "syscw:",
-             String::format ("Expected 'syscw:', got '%s'", tag.c_str()));
+             std::format("Expected 'syscw:', got '{}'", tag.c_str()));
     is >> nWrites_p;
 
     is.close();
@@ -576,7 +577,7 @@ IoStatistics::report (float scale, const String & scaleTag) const
 {
     IoStatistics t = (* this) * scale;
 
-    return String::format ("read: %.3f %sB, %.3f %sOps; write: %.3f %sB, %.3f %sOps",
+    return std::format("read: {:.3f} {}B, {:.3f} {}Ops; write: {:.3f} {}B, {:.3f} {}Ops",
                            t.nBytesRead_p, scaleTag.c_str(), t.nReads_p, scaleTag.c_str(),
                            t.nBytesWritten_p, scaleTag.c_str(), t.nWrites_p, scaleTag.c_str());
 

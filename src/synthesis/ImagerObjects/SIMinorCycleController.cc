@@ -385,7 +385,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     if (const char* use_small_summaryminor_p = std::getenv("USE_SMALL_SUMMARYMINOR"))
     {
-        string use_small_summaryminor(use_small_summaryminor_p);
+        std::string use_small_summaryminor(use_small_summaryminor_p);
         if (use_small_summaryminor.compare("TRUE") == 0 || use_small_summaryminor.compare("true") == 0) {
             return true;
         }

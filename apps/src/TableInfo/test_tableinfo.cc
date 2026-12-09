@@ -41,7 +41,7 @@ TEST(TableInfoTest, UIFactory) {
   // The Factory Settings.
       bool restartUI = false;
       bool verbose = 0;
-      string MSNBuf,OutBuf;
+      std::string MSNBuf,OutBuf;
       MSNBuf="test.ms";
       OutBuf="";
       bool interactive = false;

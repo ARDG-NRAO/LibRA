@@ -64,7 +64,7 @@ private:
     const SPIIT _image;
 
     static void _makeRegionBlock(
-        casacore::PtrBlock<const casacore::ImageRegion*>& imageRegions,
+        casacore::Block<const casacore::ImageRegion*>& imageRegions,
         const casacore::Record& regions
     );
 };

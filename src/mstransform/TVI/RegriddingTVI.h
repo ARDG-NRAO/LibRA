@@ -140,8 +140,8 @@ protected:
 	casacore::MSColumns *selectedInputMsCols_p;
 	casacore::MSFieldColumns *inputMSFieldCols_p;
 
-	mutable map<casacore::Int,casacore::Float> weightFactorMap_p;
-	mutable map<casacore::Int,casacore::Float> sigmaFactorMap_p;
+	mutable std::map<casacore::Int,casacore::Float> weightFactorMap_p;
+	mutable std::map<casacore::Int,casacore::Float> sigmaFactorMap_p;
 	mutable inputOutputSpwMap inputOutputSpwMap_p;
 };
 

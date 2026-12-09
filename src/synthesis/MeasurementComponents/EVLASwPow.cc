@@ -58,13 +58,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 EVLASwPow::SPType EVLASwPow::sptype(const String name) {
   String utype=upcase(name);
-  if (utype.contains("SWP/RQ"))
+  if (utype.find("SWP/RQ") != std::string::npos)
     return EVLASwPow::SWPOVERRQ;
-  if (utype.contains("SWPOW"))
+  if (utype.find("SWPOW") != std::string::npos)
     return EVLASwPow::SWPOW;
-  if (utype.contains("EVLAGAIN"))
+  if (utype.find("EVLAGAIN") != std::string::npos)
     return EVLASwPow::SWPOW;
-  if (utype.contains("RQ"))
+  if (utype.find("RQ") != std::string::npos)
     return EVLASwPow::RQ;
 
   // Only get here if name unrecognized
@@ -110,7 +110,7 @@ EVLASwPow::EVLASwPow(VisSet& vs) :
   effChBW_()
 
 {
-  if (prtlev()>2) cout << "EVLASwPow::EVLASwPow(vs)" << endl;
+  if (prtlev()>2) std::cout << "EVLASwPow::EVLASwPow(vs)" << std::endl;
 
   nChanParList().set(1);
   startChanList().set(0);
@@ -135,7 +135,7 @@ EVLASwPow::EVLASwPow(String msname,Int MSnAnt,Int MSnSpw) :
   effChBW_()
 
 {
-  if (prtlev()>2) cout << "EVLASwPow::EVLASwPow(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "EVLASwPow::EVLASwPow(msname,MSnAnt,MSnSpw)" << std::endl;
 
   nChanParList().set(1);
   startChanList().set(0);
@@ -168,7 +168,7 @@ EVLASwPow::EVLASwPow(const MSMetaInfoForCal& msmc) :
   effChBW_()
 
 {
-  if (prtlev()>2) cout << "EVLASwPow::EVLASwPow(msmc)" << endl;
+  if (prtlev()>2) std::cout << "EVLASwPow::EVLASwPow(msmc)" << std::endl;
 
   nChanParList().set(1);
   startChanList().set(0);
@@ -194,14 +194,14 @@ EVLASwPow::EVLASwPow(const Int& nAnt) :
   VisMueller(nAnt),
   GJones(nAnt)
 {
-  if (prtlev()>2) cout << "EVLASwPow::EVLASwPow(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "EVLASwPow::EVLASwPow(nAnt)" << std::endl;
 
   throw(AipsError("Cannot use EVLASwPow with generic ctor."));
 
 }
 
 EVLASwPow::~EVLASwPow() {
-  if (prtlev()>2) cout << "EVLASwPow::~EVLASwPow()" << endl;
+  if (prtlev()>2) std::cout << "EVLASwPow::~EVLASwPow()" << std::endl;
 }
 
 void EVLASwPow::setSpecify(const Record& specify) {
@@ -290,7 +290,7 @@ void EVLASwPow::specify(const Record& specify) {
   Vector<Float> currpsum,currpdif,currrq,currtcal,gain,tsys;  
 
   // Emit progress meter reports (at least until we improve performance)
-  cerr << "Switched-Power ("+sptype(swptype)+") calculation: 0";
+  std::cerr << "Switched-Power ("+sptype(swptype)+") calculation: 0";
   ProgressMeter pm(0.,niter , "", "", "", "", true, niter/100);
 
   Int iter(0);

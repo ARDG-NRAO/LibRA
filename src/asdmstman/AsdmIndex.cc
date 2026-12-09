@@ -66,7 +66,7 @@ namespace casa {
       break;
     default:
       throw DataManError ("AsdmStMan: unknown datatype " +
-                          String::toString(dataType));
+                          std::to_string(dataType));
     }
     return nBl * stepBl * polSize;
   }
@@ -92,7 +92,7 @@ namespace casa {
   }
 
   std::ostream& operator<<(std::ostream& os, const AsdmIndex& ix) {
-    cout << Short(1)
+    std::cout << Short(1)
 	 <<":"  << ix.dataType
 	 << ":" << ix.fileNr
 	 << ":" << ix.nBl
@@ -104,9 +104,9 @@ namespace casa {
 	 << ":" << ix.row
 	 << ":" << ix.fileOffset
 	 << ":" << ix.blockOffset;
-    cout << ":";
+    std::cout << ":";
     for (unsigned int i = 0; i < ix.scaleFactors.size(); i++)
-      cout << ix.scaleFactors[i] << " ";
+      std::cout << ix.scaleFactors[i] << " ";
     
     return os;
   }

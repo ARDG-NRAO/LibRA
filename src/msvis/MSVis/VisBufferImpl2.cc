@@ -35,6 +35,7 @@
 #define CheckVisIterBase() checkVisIterBase (__func__, __FILE__, __LINE__)
 
 #include <functional>
+#include <format>
 
 using namespace std;
 
@@ -472,7 +473,7 @@ VisBufferImpl2::copyComponents (const VisBuffer2 & otherRaw,
     const VisBufferImpl2 * other = dynamic_cast<const VisBufferImpl2 *> (& otherRaw);
 
     ThrowIf (other == 0,
-             String::format ("Copy between %s and VisBufferImpl2 not implemented.",
+             std::format("Copy between {} and VisBufferImpl2 not implemented.",
                              typeid (otherRaw).name()));
 
     if (! hasShape()){
@@ -514,7 +515,7 @@ VisBufferImpl2::copyComponents (const VisBuffer2 & otherRaw,
             }
             catch (AipsError & e){
 
-                String m =  String::format ("While copying %s",
+                String m =  std::format("While copying {}",
                                             VisBufferComponents2::name ((* src)->getComponent()).c_str());
                 Rethrow (e, m);
             }
@@ -767,7 +768,7 @@ IPosition
 VisBufferImpl2::getValidShape (Int i) const
 {
     ThrowIf (i < 0 || i >= (int) state_p->validShapes_p.nelements(),
-             String::format ("Invalid shape requested: %d", i));
+             std::format("Invalid shape requested: {}", i));
 
     return state_p->validShapes_p (i);
 }
@@ -776,7 +777,7 @@ Vector<IPosition>
 VisBufferImpl2::getValidVectorShapes (Int i) const
 {
     ThrowIf (i < 0 || i >= (int) state_p->validVectorShapes_p.nelements(),
-             String::format ("Invalid shape requested: %d", i));
+             std::format("Invalid shape requested: {}", i));
 
     return state_p->validVectorShapes_p (i);
 }
@@ -1126,7 +1127,7 @@ VisBufferImpl2::setIterationInfo (Int msId,
                                   const Vector<Int> & correlations,
                                   const Vector<Stokes::StokesTypes> & correlationsDefined,
                                   const Vector<Stokes::StokesTypes> & correlationsSelected,
-                                  CountedPtr <WeightScaling> weightScaling)
+                                  std::shared_ptr <WeightScaling> weightScaling)
 {
     // Set the iteration attributes into this VisBuffer
 
@@ -1166,7 +1167,7 @@ VisBufferImpl2::configureNewSubchunk (Int msId,
                                       const Vector<Int> & correlations,
                                       const Vector<Stokes::StokesTypes> & correlationsDefined,
                                       const Vector<Stokes::StokesTypes> & correlationsSelected,
-                                      CountedPtr<WeightScaling> weightScaling)
+                                      std::shared_ptr<WeightScaling> weightScaling)
 {
     // Prepare this VisBuffer for the new subchunk
 
@@ -3214,7 +3215,7 @@ VisBufferImpl2::getWeightScaled (Int correlation, Int row) const
 
         Float theWeight = weight () (correlation, row);
 
-        if (! state_p->weightScaling_p.null()){
+        if (state_p->weightScaling_p){
             theWeight = (* state_p->weightScaling_p) (theWeight);
         }
 
@@ -3241,7 +3242,7 @@ VisBufferImpl2::getWeightScaled (Int correlation, Int channel, Int row) const
 
     // If there is a scaling function, the apply that to the weight
 
-    if (! state_p->weightScaling_p.null()){
+    if (state_p->weightScaling_p){
         theWeight = (* state_p->weightScaling_p) (theWeight);
     }
 
@@ -3286,7 +3287,7 @@ VisBufferImpl2::getSigmaScaled (Int correlation, Int row) const
 
         Float theWeight = weight () (correlation, row);
 
-        if (! state_p->weightScaling_p.null()){
+        if (state_p->weightScaling_p){
             theWeight = (* state_p->weightScaling_p) (theWeight);
         }
 
@@ -3313,14 +3314,14 @@ VisBufferImpl2::getSigmaScaled (Int correlation, Int channel, Int row) const
 
     // If there is a scaling function, the apply that to the weight
 
-    if (! state_p->weightScaling_p.null()){
+    if (state_p->weightScaling_p){
         theWeight = (* state_p->weightScaling_p) (theWeight);
     }
 
     return theWeight;
 }
 
-CountedPtr<WeightScaling>
+std::shared_ptr<WeightScaling>
 VisBufferImpl2::getWeightScaling () const
 {
     return state_p->weightScaling_p;

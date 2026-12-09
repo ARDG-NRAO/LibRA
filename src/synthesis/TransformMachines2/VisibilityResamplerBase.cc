@@ -58,7 +58,7 @@ namespace casa{
 
   }
   
-  void VisibilityResamplerBase::setVB2CFMap(const casacore::CountedPtr<refim::VB2CFBMap>& thisMap) 
+  void VisibilityResamplerBase::setVB2CFMap(const std::shared_ptr<refim::VB2CFBMap>& thisMap) 
   {
     vb2CFBMap_p = thisMap;
     // uInt n=vb2CFBMap_p->vbRow2BLMap_p.size();
@@ -151,7 +151,7 @@ namespace casa{
   // 	// baselines will map to a single antenna-type pair.
   // 	//
 
-  // 	CountedPtr<CFBuffer> cfb_l;
+  // 	std::shared_ptr<CFBuffer> cfb_l;
   // 	try
   // 	  {
   // 	   cfb_l = cfs.getCFBuffer(pa, dPA, ant1Type, ant2Type);

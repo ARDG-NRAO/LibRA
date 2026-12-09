@@ -44,6 +44,7 @@ using namespace casa::async;
 #include <functional>
 
 #include <stdcasa/UtilJ.h>
+#include <format>
 
 using namespace casacore;
 using namespace casa::utilj;
@@ -151,7 +152,7 @@ VLAT::alignWriteIterator (SubChunkPair subchunk)
     }
 
     ThrowIf (subchunk != writeSubchunk_p,
-             String::format ("Failed to advance write iterator to subchunk %s; last subchunk is %s",
+             std::format("Failed to advance write iterator to subchunk {}; last subchunk is {}",
                              subchunk.toString().c_str(), writeSubchunk_p.toString().c_str()));
 }
 
@@ -187,7 +188,7 @@ void
 VLAT::checkFiller (VisBufferComponents::EnumType fillerId)
 {
     ThrowIf (! visibilityIterator_p -> existsColumn (fillerId),
-             String::format ("VLAT: Column to be prefetched, %s, does not exist!",
+             std::format("VLAT: Column to be prefetched, {}, does not exist!",
                             PrefetchColumns::columnName (fillerId).c_str()));
 }
 
@@ -529,7 +530,7 @@ VLAT::run ()
     Log (1, "VLAT starting execution; tid=%d; VI is %s.\n", gettid(), writable.c_str());
 
     LogIO logIo (LogOrigin ("VLAT"));
-    logIo << "starting execution; tid=" << gettid() << endl << LogIO::POST;
+    logIo << "starting execution; tid=" << gettid() << std::endl << LogIO::POST;
 
     // Enter run loop.  The run loop will only be exited when the main thread
     // explicitly asks for the termination of this thread (or an uncaught
@@ -560,29 +561,29 @@ VLAT::run ()
 
         threadTerminated_p = true;
         Log (1, "VLAT stopping execution.\n");
-        logIo << "stopping execution normally; tid=" << gettid() << endl << LogIO::POST;
+        logIo << "stopping execution normally; tid=" << gettid() << std::endl << LogIO::POST;
 
         return NULL;
 
     }
     catch (std::exception & e){
 
-        cerr << "VLAT thread caught exception: " << e.what() << endl;
-        cerr.flush();
+        std::cerr << "VLAT thread caught exception: " << e.what() << std::endl;
+        std::cerr.flush();
 
         Log (1, "VLAT caught exception: %s.\n", e.what());
-        logIo << "caught exception; tid=" << gettid() << "-->" << e.what() << endl << LogIO::POST;
+        logIo << "caught exception; tid=" << gettid() << "-->" << e.what() << std::endl << LogIO::POST;
 
         threadTerminated_p = true;
         throw;
     }
     catch (...){
 
-        cerr << "VLAT thread caught unknown exception: " << endl;
-        cerr.flush();
+        std::cerr << "VLAT thread caught unknown exception: " << std::endl;
+        std::cerr.flush();
 
         Log (1, "VLAT caught unknown exception:\n");
-        logIo << "caught unknown exception; tid=" << gettid() << endl << LogIO::POST;
+        logIo << "caught unknown exception; tid=" << gettid() << std::endl << LogIO::POST;
 
         threadTerminated_p = true;
         throw;
@@ -602,7 +603,7 @@ VLAT::setPrefetchColumns (const ViReadImplAsync::PrefetchColumns & columns)
             c ++){
 
         ThrowIf (! containsKey (*c, fillerDictionary_p),
-                 String::format ("Unknown prefetch column id (%d)", *c));
+                 std::format("Unknown prefetch column id ({})", static_cast<int>(*c)));
 
         fillers_p.push_back (fillerDictionary_p [*c]->clone());
     }

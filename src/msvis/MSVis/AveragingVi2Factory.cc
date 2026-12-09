@@ -287,7 +287,7 @@ AveragingVi2Factory::AveragingVi2Factory  (const AveragingParameters & parameter
 {
     // Capture the first argument directly into the stl vector
 
-    vector<MeasurementSet *> mssV;
+    std::vector<MeasurementSet *> mssV;
     mssV.push_back (ms1);
 
     va_list args;
@@ -356,7 +356,7 @@ AveragingVi2Factory::createVi () const
                                                                   chunkInterval,
                                                                   isWriteable);
 
-    vii2->setWeightScaling (parameters_p.getWeightScaling());
+    vii2->setWeightScaling (std::shared_ptr<WeightScaling>(parameters_p.getWeightScaling()));
 
     AveragingTvi2 * averagingTvi2 = new AveragingTvi2 (vii2, parameters_p);
 

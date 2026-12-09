@@ -36,15 +36,15 @@
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/Logging/LogSink.h>
 #include <casacore/casa/Logging/LogOrigin.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/images/Images/ImageInterface.h>
 #include <msvis/MSVis/VisBuffer2.h>
 namespace casa { //# NAMESPACE CASA - BEGIN
   using namespace vi;
   namespace refim{
   using namespace CFDefs;
-  //typedef casacore::Cube<casacore::CountedPtr<CFCell > > VBRow2CFMapType;
-  typedef casacore::Vector<casacore::CountedPtr<CFBuffer > > VBRow2CFBMapType;
+  //typedef casacore::Cube<std::shared_ptr<CFCell > > VBRow2CFMapType;
+  typedef casacore::Vector<std::shared_ptr<CFBuffer > > VBRow2CFBMapType;
   class CFStore2
   {
   public:
@@ -58,7 +58,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     CFStore2& operator=(const CFStore2& other);
     //-------------------------------------------------------------------------
-    void show(const char *Mesg=NULL,ostream &os=cerr, const casacore::Bool verbose=false);
+    void show(const char *Mesg=NULL,std::ostream &os=std::cerr, const casacore::Bool verbose=false);
     //-------------------------------------------------------------------------
     void makePersistent(const char *dir,const char *name="", const char *qualifier="",
 			const bool useThreads=false);
@@ -98,7 +98,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void setCFBuffer(CFBuffer *dataPtr, casacore::Quantity pa, 
 		     const casacore::Int& ant1, const casacore::Int& ant2);
     //-------------------------------------------------------------------------
-    casacore::CountedPtr<CFBuffer>& getCFBuffer(const casacore::Quantity& pa, 
+    std::shared_ptr<CFBuffer>& getCFBuffer(const casacore::Quantity& pa, 
 				      const casacore::Quantity& paTol, 
 				      const casacore::Int& ant1, const casacore::Int& ant2);
     //-------------------------------------------------------------------------
@@ -110,7 +110,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //-------------------------------------------------------------------------
 
     // Get CFBuffer by directly indexing in the list of CFBuffers
-    casacore::CountedPtr<CFBuffer>& getCFBuffer(const casacore::Int& paNdx, const casacore::Int& antNdx);
+    std::shared_ptr<CFBuffer>& getCFBuffer(const casacore::Int& paNdx, const casacore::Int& antNdx);
     CFBuffer& operator()(const casacore::Int& paNdx, const casacore::Int& antNdx) {return *storage_p(paNdx, antNdx);}
     void getParams(casacore::Quantity& pa, 
 		   casacore::Int& ant1, casacore::Int& ant2, 
@@ -131,10 +131,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //-------------------------------------------------------------------------
     casacore::Vector<casacore::Int> resize(const casacore::Quantity& pa, const casacore::Quantity& paTol, 
 		       const casacore::Int& ant1,const casacore::Int& ant2, casacore::Bool retainValues=true);
-    // void rememberATerm(casacore::CountedPtr<ATerm>& aTerm) {theATermUsed_p = aTerm;}
+    // void rememberATerm(std::shared_ptr<ATerm>& aTerm) {theATermUsed_p = aTerm;}
 
     // casacore::Int mapAntIDToAntType(const casacore::Int& ant) {return theATermUsed_p->mapAntIDToAntType(ant);};
-    casacore::Matrix<casacore::CountedPtr<CFBuffer> >& getStorage() {return storage_p;}
+    casacore::Matrix<std::shared_ptr<CFBuffer> >& getStorage() {return storage_p;}
     casacore::Vector<casacore::Int>& getAnt1List() {return ant1_p;};
     casacore::Vector<casacore::Int>& getAnt2List() {return ant2_p;};
     casacore::Vector<casacore::Quantity> getPAList() {return pa_p;};
@@ -143,7 +143,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   protected:
 
-    casacore::Matrix<casacore::CountedPtr<CFBuffer > > storage_p;
+    casacore::Matrix<std::shared_ptr<CFBuffer > > storage_p;
     casacore::Vector<casacore::Int> ant1_p, ant2_p;
     casacore::Vector<casacore::Quantity> pa_p;
     casacore::Bool lazyFillOn_p;

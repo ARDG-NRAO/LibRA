@@ -149,7 +149,7 @@ template <class T> void ImageMaskHandler<T>::calcmask(
 		"Cannot make requested mask for this image type which is " + _image->imageType()
 	);
 	casacore::Block<casacore::LatticeExprNode> temps;
-	casacore::PtrBlock<const casacore::ImageRegion*> tempRegs;
+	casacore::Block<const casacore::ImageRegion*> tempRegs;
 	_makeRegionBlock(tempRegs, regions);
 	casacore::LatticeExprNode node = casacore::ImageExprParse::command(mask, temps, tempRegs);
 
@@ -173,7 +173,7 @@ template<class T> void ImageMaskHandler<T>::_calcmask(
 		! node.isScalar()
 		&& ! _image->shape().isEqual(node.shape())
 	) {
-		ostringstream os;
+		std::ostringstream os;
 		os << "The shape of the expression does not conform "
 			<< "with the shape of the output image"
 			<< "Expression shape = " << node.shape()
@@ -229,7 +229,7 @@ template<class T> void ImageMaskHandler<T>::_calcmask(
 }
 
 template<class T> void ImageMaskHandler<T>::_makeRegionBlock(
-    casacore::PtrBlock<const casacore::ImageRegion*>& regions,
+    casacore::Block<const casacore::ImageRegion*>& regions,
     const casacore::Record& Regions
 ) {
     auto n = regions.size();

@@ -30,8 +30,8 @@ using namespace casacore;
 //
 //-------------------------------------------------------------------------
 
-void TableInfo_func(const string& MSNBuf,
-		    const string& OutBuf,
+void TableInfo_func(const std::string& MSNBuf,
+		    const std::string& OutBuf,
 		    const bool& verbose)
 {
   //
@@ -49,9 +49,9 @@ void TableInfo_func(const string& MSNBuf,
 	TableInfo& info = table.tableInfo();
 	type=info.type();
       }
-      ofstream ofs(OutBuf.c_str());
+      std::ofstream ofs(OutBuf.c_str());
 
-      ostringstream os;
+      std::ostringstream os;
       //      StreamLogSink sink(LogMessage::NORMAL, ofs);
       LogSink sink(LogMessage::NORMAL,&os);
       LogIO logio(sink);
@@ -68,7 +68,7 @@ void TableInfo_func(const string& MSNBuf,
 	  MSSummary mss(ms);
 
 	  mss.list(logio, verbose!=0);
-	  ofs << (os.str().c_str()) << endl;
+	  ofs << (os.str().c_str()) << std::endl;
 //	  exit(0);
 	}
       else if (type=="Image")
@@ -84,7 +84,7 @@ void TableInfo_func(const string& MSNBuf,
 	  cImage = dynamic_cast<ImageInterface<Complex>*>(lattPtr);
 	  dCImage = dynamic_cast<ImageInterface<DComplex>*>(lattPtr);
 
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  Record miscInfoRec;
 	  if (fImage != 0)
 	    {
@@ -119,11 +119,11 @@ void TableInfo_func(const string& MSNBuf,
 
 	  if (miscInfoRec.nfields() > 0)
 	    {
-	      logio << endl << "Attached miscellaneous Information : " << endl << LogIO::NORMAL;
+	      logio << std::endl << "Attached miscellaneous Information : " << std::endl << LogIO::NORMAL;
 	      miscInfoRec.print(oss,25," MiscInfo : ");
 	      logio << oss.str() << LogIO::POST;
 	    }
-	  ofs << (os.str().c_str()) << endl;
+	  ofs << (os.str().c_str()) << std::endl;
 	}
       else
 	{
@@ -141,8 +141,8 @@ void TableInfo_func(const string& MSNBuf,
 	      rec = tab.keywordSet().asRecord("record");
 	    }
 	  }
-	  rec.print(cerr);
-	  cerr << "------------------------------" << endl;
+	  rec.print(std::cerr);
+	  std::cerr << "------------------------------" << std::endl;
 	}
     }
   // catch (clError& x)
@@ -158,7 +158,7 @@ void TableInfo_func(const string& MSNBuf,
   //
   catch (AipsError& x)
     {
-      cerr << "###AipsError: " << x.getMesg() << endl;
+      std::cerr << "###AipsError: " << x.getMesg() << std::endl;
       //      restartUI=True;
       //      exit(0);
     }

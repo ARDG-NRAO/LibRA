@@ -268,7 +268,7 @@ void SkyEquation::predictComponents(Bool& incremental, Bool& initialized,  MS::P
 	    Record clrec;
 	    //cerr << "in componentlist saving" << endl;
 	    if(anyGT(Int(Stokes::RR), vb->corrType())){
-	      throw(AipsError("Invalid MS: correlation type cannot be decomposed into feed product; DataDescId="+String::toString(vb->dataDescriptionId()) ));
+	      throw(AipsError("Invalid MS: correlation type cannot be decomposed into feed product; DataDescId="+std::to_string(vb->dataDescriptionId()) ));
 	    } 
 	    if(!sm_->componentList().toRecord(err, clrec))
 	      throw(AipsError("Error saving componentlist: "+err));
@@ -364,10 +364,10 @@ void SkyEquation::predict(Bool incremental,  MS::PredefinedColumns Type) {
       initializeGet(* vb, 0, model, incremental);
       Int cohDone=0;
       
-      ostringstream modelName;modelName<<"Model "<<model+1
+      std::ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : predicting coherences";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName, "", "", "", true);
+		       modelName.str(), "", "", "", true);
       // Loop over all visibilities
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	for (vi.origin(); vi.more(); vi++) {
@@ -416,7 +416,7 @@ void SkyEquation::predict(Bool incremental,  MS::PredefinedColumns Type) {
       if(!incremental&&!initialized) initialized=true;
     
     } else {
-      cout << "WARN: model is empty." << endl;
+      std::cout << "WARN: model is empty." << std::endl;
     }
   }
 }
@@ -452,7 +452,7 @@ void SkyEquation::gradientsChiSquared(Bool incremental, Bool commitModel) {
     else{
       // For now use corrected_data...
       ft_->setNoPadding(true);
-      cout << "This mode is gone...we should not be coming here" << endl;
+      std::cout << "This mode is gone...we should not be coming here" << std::endl;
     }
   }
   else {
@@ -507,10 +507,10 @@ void SkyEquation::fullGradientsChiSquared(Bool incremental) {
       initializePut(vb, model);
       Int cohDone=0;
       
-      ostringstream modelName;modelName<<"Model "<<model+1
+      std::ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : transforming residuals";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName, "", "", "", true);
+		       modelName.str(), "", "", "", true);
       // Loop over the visibilities, putting VisBuffers
       
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
@@ -631,10 +631,10 @@ void SkyEquation::makeComplexXFRs()
       initializePutXFR(vb, model, numXFR);
       Int cohDone=0;
       
-      ostringstream modelName;modelName<<"Model "<<model+1
+      std::ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : transforming to PSF";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName, "", "", "", true);
+		       modelName.str(), "", "", "", true);
       // Loop over the visibilities, putting VisBuffers
       
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
@@ -796,7 +796,7 @@ void SkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& psf) {
   
 }
 
-void SkyEquation::makeApproxPSF(PtrBlock<ImageInterface<Float> *>& PSFs) {
+void SkyEquation::makeApproxPSF(Block<ImageInterface<Float> *>& PSFs) {
 
   Int nmodels=PSFs.nelements();
   for (Int model=0; model < nmodels; ++model){
@@ -1346,7 +1346,7 @@ ImageInterface<Complex>& SkyEquation::applySkyJones(const VisBuffer& vb,
   StokesImageUtil::From(out, in);
 
   // Now apply the SkyJones as needed
-  if(!isPSFWork_p  && (!(ift_->name().contains("MosaicFT")))){
+  if(!isPSFWork_p  && (!(ift_->name().find("MosaicFT") != std::string::npos))){
     if(ej_) ej_->apply(out,out,vb,row,true);
     if(dj_) dj_->apply(out,out,vb,row,true);
     if(tj_) tj_->apply(out,out,vb,row,true);

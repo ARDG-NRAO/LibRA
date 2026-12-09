@@ -9053,9 +9053,9 @@ std::string alglib::arraytostring(const double *ptr, ae_int_t n, int _dps)
     char mask2[64];
     int dps = _dps>=0 ? _dps : -_dps;
     result = "[";
-    if( sprintf(mask1, "%%.%d%s", dps, _dps>=0 ? "f" : "e")>=(int)sizeof(mask1) )
+    if( snprintf(mask1, sizeof(mask1), "%%.%d%s", dps, _dps>=0 ? "f" : "e")>=(int)sizeof(mask1) )
         _ALGLIB_CPP_EXCEPTION("arraytostring(): buffer overflow");
-    if( sprintf(mask2, ",%s", mask1)>=(int)sizeof(mask2) )
+    if( snprintf(mask2, sizeof(mask2), ",%s", mask1)>=(int)sizeof(mask2) )
         _ALGLIB_CPP_EXCEPTION("arraytostring(): buffer overflow");
     for(i=0; i<n; i++)
     {

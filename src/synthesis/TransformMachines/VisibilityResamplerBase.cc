@@ -139,7 +139,7 @@ namespace casa{
 	// baselines will map to a single antenna-type pair.
 	//
 
-	CountedPtr<CFBuffer> cfb_l;
+	std::shared_ptr<CFBuffer> cfb_l;
 	try
 	  {
 	   cfb_l = cfs.getCFBuffer(pa, dPA, ant1Type, ant2Type);

@@ -151,7 +151,7 @@ template <class T> SPIIT ImageFactory::createImage(
     const casacore::String& outfile,
     const casacore::CoordinateSystem& cSys, const casacore::IPosition& shape,
     casacore::Bool log, casacore::Bool overwrite,
-    const vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
+    const std::vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
 ) {
     _checkOutfile(outfile, overwrite);
     ThrowIf(
@@ -229,7 +229,7 @@ template <class T> SPIIT ImageFactory::fromShape(
 	const casacore::Vector<casacore::Int>& shapeV,
 	const casacore::Record& coordinates, casacore::Bool linear,
 	casacore::Bool overwrite, casacore::Bool verbose,
-    const vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
+    const std::vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
 ) {
 	ThrowIf(
 		shapeV.nelements() == 0, "The shape must have more than zero elements"
@@ -252,7 +252,7 @@ template <class T> SPIIT ImageFactory::imageFromArray(
     const casacore::String& outfile, const casacore::Array<T>& pixels,
     const casacore::Record& csys, casacore::Bool linear,
     casacore::Bool overwrite, casacore::Bool verbose,
-    const vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
+    const std::vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
 ) {
 	SPIIT myim = fromShape<T>(
 		outfile, pixels.shape().asVector(),

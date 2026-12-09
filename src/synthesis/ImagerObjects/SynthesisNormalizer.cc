@@ -260,7 +260,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if( itsImages->getType()=="multiterm" ) 
 	  {
 	    for( uInt nt=0;nt<itsImages->getNTaylorTerms();nt++)
-	      modelNames[nt] = itsImages->getName()+".model.tt" + String::toString(nt);
+	      modelNames[nt] = itsImages->getName()+".model.tt" + std::to_string(nt);
 	  }
 	
 	

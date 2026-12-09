@@ -730,7 +730,7 @@ void IncCEMemModel::takeStep(Float wt1, Float wt2)
     delta.copyData( (LatticeExpr<Float>)( wt1*delta  + wt2*step ) );
 
   } else {
-    cout << "UNKNOWN ENTROPY TYPE" << endl;
+    std::cout << "UNKNOWN ENTROPY TYPE" << std::endl;
     AlwaysAssert( ((entType == "ENTROPY") || (entType == "EMPTINESS")),
 		  AipsError);
   }

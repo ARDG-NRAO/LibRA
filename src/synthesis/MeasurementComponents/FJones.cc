@@ -72,7 +72,7 @@ FJones::FJones(VisSet& vs) :
   za_(),
   radper_(2.3649)   // rad*Hz2/G
 {
-  if (prtlev()>2) cout << "FJones::FJones(vs)" << endl;
+  if (prtlev()>2) std::cout << "FJones::FJones(vs)" << std::endl;
 
   // Prepare zenith angle storage
   za().resize(nAnt());
@@ -96,7 +96,7 @@ FJones::FJones(String msname,Int MSnAnt,Int MSnSpw) :
   za_(),
   radper_(2.3649)   // rad*Hz2/G
 {
-  if (prtlev()>2) cout << "FJones::FJones(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "FJones::FJones(msname,MSnAnt,MSnSpw)" << std::endl;
 
   // Prepare zenith angle storage
   za().resize(MSnAnt);
@@ -120,7 +120,7 @@ FJones::FJones(const MSMetaInfoForCal& msmc) :
   za_(),
   radper_(2.3649)   // rad*Hz2/G
 {
-  if (prtlev()>2) cout << "FJones::FJones(msmc)" << endl;
+  if (prtlev()>2) std::cout << "FJones::FJones(msmc)" << std::endl;
 
   // Prepare zenith angle storage
   za().resize(nAnt());
@@ -133,7 +133,7 @@ FJones::FJones(const MSMetaInfoForCal& msmc) :
 }
 
 FJones::~FJones() {
-  if (prtlev()>2) cout << "FJones::~FJones()" << endl;
+  if (prtlev()>2) std::cout << "FJones::~FJones()" << std::endl;
 
   if (emm_)
     delete emm_;
@@ -143,7 +143,7 @@ FJones::~FJones() {
 // Enforce calwt=F and spwmap=[0]
 void FJones::setApply(const Record& apply) {
 
-  cout << "FJones (iononsphere) apply now provisionally includes disp. delay." << endl;
+  std::cout << "FJones (iononsphere) apply now provisionally includes disp. delay." << std::endl;
 
   // Force spwmap to all 0 (FJones pars are not spw-dep
   // NB: this is required before calling parent, which sets
@@ -180,11 +180,11 @@ void FJones::setApply(const Record& apply) {
 
 String FJones::applyinfo() {
 
-  ostringstream o;
+  std::ostringstream o;
   o << typeName();
   o << ": table=" << calTableName();
 
-  return String(o);
+  return o.str();
 
 }
 
@@ -440,9 +440,9 @@ void FJones::specify(const Record&) {
 	  v0=dtime/dtime0;
 
 	  if (false && iant==0) {
-	    cout << dlng << " " << dlng0 << " " << t0 << endl;
-	    cout << dlat << " " << dlat0 << " " << u0 << endl;
-	    cout << dtime << " " << dtime0 << " " << v0 << endl;
+	    std::cout << dlng << " " << dlng0 << " " << t0 << std::endl;
+	    std::cout << dlat << " " << dlat0 << " " << u0 << std::endl;
+	    std::cout << dtime << " " << dtime0 << " " << v0 << std::endl;
 	  }
 
 	  // Zenith TEC at pierce point
@@ -530,7 +530,7 @@ void FJones::syncMeta2(const vi::VisBuffer2& vb) {
 
 void FJones::calcPar() {
 
-  if (prtlev()>6) cout << "      FJones::calcPar()" << endl;
+  if (prtlev()>6) std::cout << "      FJones::calcPar()" << std::endl;
 
   // set time in mframe_
   MEpoch epoch(Quantity(currTime(),"s"));
@@ -587,7 +587,7 @@ void FJones::calcAllJones() {
 
     using casacore::operator*;
 
-  if (prtlev()>6) cout << "       FJones::calcAllJones()" << endl;
+  if (prtlev()>6) std::cout << "       FJones::calcAllJones()" << std::endl;
 
   // Nominally no ionosphere
   currJElem()=Complex(1.0);

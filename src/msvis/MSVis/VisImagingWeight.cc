@@ -50,7 +50,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
 
         wgtType_p=type;
-        wgtType_p.downcase();
+        casacore::ToLowerCaseInPlace(wgtType_p);
         if (wgtType_p != "natural" && wgtType_p != "radial"){
 
             throw(AipsError("Programmer error...wrong constructor used"));
@@ -87,9 +87,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // Detect usable WEIGHT_SPECTRUM
       Bool doWtSp=(vb->weightSpectrum().nelements()>0);
 
-      String mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId());
+      String mapid=std::to_string(vb->msId())+String("_")+std::to_string(vb->fieldId());
       multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(mapid, 0));
-      gwt_p[0]=new TempLattice<Float>(IPosition(2, nx,ny), 0);
+      gwt_p[0].reset(new TempLattice<Float>(IPosition(2, nx,ny), 0));
       gwt_p[0]->set(0.0);
       a_gwt_p.resize(nx_p, ny_p);
       a_gwt_p.set(0.0);
@@ -99,12 +99,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           for (vi.origin();vi.more();vi++) {
         
               if(vb->newFieldId()){
-                  mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId());
+                  mapid=std::to_string(vb->msId())+String("_")+std::to_string(vb->fieldId());
                   if(multiField){
                       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) ){
                           fields+=1;
                           gwt_p.resize(fields+1);
-                          gwt_p[fields]=new TempLattice<Float>(IPosition(2, nx_p,ny_p),0);
+                          gwt_p[fields].reset(new TempLattice<Float>(IPosition(2, nx_p,ny_p),0));
                           gwt_p[fields]->set(0.0);
                       }
                   }
@@ -123,7 +123,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
           for (vi.origin();vi.more();vi++) {
         if(vb->newFieldId()){
-                  mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId());
+                  mapid=std::to_string(vb->msId())+String("_")+std::to_string(vb->fieldId());
 
               
           if(multiField){
@@ -227,7 +227,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, Block<CountedPtr<TempLattice<Float> > >& grids, const String& rmode, const Quantity& noise,
+  VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, Block<std::shared_ptr<TempLattice<Float> > >& grids, const String& rmode, const Quantity& noise,
                                      const Double robust, const Quantity& cellx, const Quantity& celly,
                                      const Bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise) {
 
@@ -251,7 +251,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     for (vi.origin();vi.more();vi++) {
       if(vb->newFieldId()){
-        mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId());
+        mapid=std::to_string(vb->msId())+String("_")+std::to_string(vb->fieldId());
         if(multiField){
           if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) ){
         fields+=1;
@@ -322,10 +322,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       multiFieldMap_p.clear();
       visIter.originChunks();
       visIter.origin();
-      String mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId()[0]);
+      String mapid=std::to_string(vb->msId())+String("_")+std::to_string(vb->fieldId()[0]);
 
       multiFieldMap_p.insert( std::pair<casacore::String, casacore::Int>(mapid, 0) );
-      gwt_p[0]=new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0);
+      gwt_p[0].reset(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
       gwt_p[0]->set(0.0);
       a_gwt_p.resize(nx_p, ny_p);
       a_gwt_p.set(0.0);
@@ -338,12 +338,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       for (visIter.originChunks();visIter.moreChunks();visIter.nextChunk()) {
           for (visIter.origin();visIter.more();visIter.next()) {
               if(vb->isNewFieldId()){
-                  mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId()[0]);
+                  mapid=std::to_string(vb->msId())+String("_")+std::to_string(vb->fieldId()[0]);
                   if(multiField){
                       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) ){
                           fields+=1;
                           gwt_p.resize(fields+1);
-                          gwt_p[fields]=new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0);
+                          gwt_p[fields].reset(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
                           gwt_p[fields]->set(0.0);
                       }
                   }
@@ -361,7 +361,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       for (visIter.originChunks();visIter.moreChunks();visIter.nextChunk()) {
           for (visIter.origin();visIter.more();visIter.next()) {
         if(vb->isNewFieldId()){
-                  mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId()[0]);
+                  mapid=std::to_string(vb->msId())+String("_")+std::to_string(vb->fieldId()[0]);
 
           if(multiField){
             if(activeFieldIndex_p >=0)
@@ -496,7 +496,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       IPosition blc(Vector<Int>(5,0));
       for (Int fid=0;fid<nplanes;fid++)
         {
-          gwt_p[fid]=new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0);
+          gwt_p[fid].reset(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
           Array<Float> lala;
           blc[4]=fid;
           im.getSlice(lala, blc, IPosition(5, nx_p, ny_p,1,1,1), True);
@@ -507,7 +507,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else{
       Array<Float> lala;
       im.get(lala, True);
-      gwt_p[0]=new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0);
+      gwt_p[0].reset(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
       gwt_p[0]->put( lala.reform(IPosition(2, nx_p, ny_p)));
 
     }
@@ -523,8 +523,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(Int k=0; k < mapsize; ++k){
       String key;
       Int val;
-      rec.get("key"+String::toString(k), key);
-      rec.get("val"+String::toString(k), val);
+      rec.get("key"+std::to_string(k), key);
+      rec.get("val"+std::to_string(k), val);
           //cerr << "key and id " << key << "   "<< val << endl;
       multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(key, val));
     }
@@ -583,8 +583,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       rec.define("numfield", Int(multiFieldMap_p.size()));
       uInt keycount=0;
       for (auto iter = multiFieldMap_p.begin( ); iter != multiFieldMap_p.end( ); ++iter, ++keycount){
-    rec.define("key"+String::toString(keycount), iter->first);
-    rec.define("val"+String::toString(keycount), iter->second);
+    rec.define("key"+std::to_string(keycount), iter->first);
+    rec.define("val"+std::to_string(keycount), iter->second);
       }
       rec.define("multimapsize",keycount);
       if(doFilter_p){
@@ -609,7 +609,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       Bool lambdafilt=false;
       
-      if( bmaj.getUnit().contains("lambda"))
+      if( bmaj.getUnit().find("lambda") != std::string::npos)
     lambdafilt=true;
       if(lambdafilt){
     os << "Filtering for Gaussian of shape: "
@@ -692,7 +692,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       //cout << " WEIG " << nx_p << "  " << ny_p << "   " << gwt_p[0].shape() << endl;
       //cout << "f2 " << f2_p[0] << " d2 " << d2_p[0] << " uscale " << uscale_p << " vscal " << vscale_p << " origs " << uorigin_p << "  " << vorigin_p << endl;
-      String mapid=String::toString(msId)+String("_")+String::toString(fieldId);
+      String mapid=std::to_string(msId)+String("_")+std::to_string(fieldId);
       //cout << "min max gwt " << min(gwt_p[0]) << "    " << max(gwt_p[0]) << " mapid " << mapid <<endl;
 
       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) )
@@ -862,7 +862,7 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
       gwt_p.resize(density.nelements(), true, false);
       for (uInt k=0; k < gwt_p.nelements(); ++k){
     //gwt_p[k].resize();
-    gwt_p[k]=new TempLattice<Float>(IPosition(2, density[k].shape()[0],  density[k].shape()[1]),0);
+    gwt_p[k].reset(new TempLattice<Float>(IPosition(2, density[k].shape()[0],  density[k].shape()[1]),0));
     gwt_p[k]->put(density[k]);
       }
       //break any old reference

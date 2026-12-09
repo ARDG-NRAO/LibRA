@@ -54,8 +54,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class WOnlyConvFunc : public ConvolutionFunction
   {
   public:
-    WOnlyConvFunc(const casacore::CountedPtr<WTerm>& wTerm,
-		  const casacore::CountedPtr<PSTerm>& psTerm):
+    WOnlyConvFunc(const std::shared_ptr<WTerm>& wTerm,
+		  const std::shared_ptr<PSTerm>& psTerm):
       ConvolutionFunction(),wTerm_p(wTerm), psTerm_p(psTerm)
     {};
     ~WOnlyConvFunc() {};
@@ -89,8 +89,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void setSupport(casacore::Array<casacore::Complex>& convFunc, CFStore& cfs);
 
   private:
-    casacore::CountedPtr<WTerm> wTerm_p;
-    casacore::CountedPtr<PSTerm> psTerm_p;
+    std::shared_ptr<WTerm> wTerm_p;
+    std::shared_ptr<PSTerm> psTerm_p;
   };
   //
   //-------------------------------------------------------------------------------------------

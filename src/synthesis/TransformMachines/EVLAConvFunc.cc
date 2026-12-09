@@ -100,7 +100,7 @@ namespace casa{
 	  else if ((freq >=4.0E9) && (freq <=50.0E9))
 	    return BeamCalc_EVLA_Q;
 	}
-    ostringstream mesg;
+    std::ostringstream mesg;
     mesg << telescopeName << "/" << freq << "(Hz) combination not recognized.";
     throw(SynthesisError(mesg.str()));
   }
@@ -408,10 +408,10 @@ namespace casa{
     // // 							  wConvSize,polInUse));
     // // convWeightsCache[PAIndex] = new Array<Complex>(IPosition(4,convSize,convSize,
     // //    							     wConvSize,polInUse));
-    cfs.data = new Array<Complex>(IPosition(4,convSize,convSize,
-					    wConvSize,polInUse));
-    cfwts.data = new Array<Complex>(IPosition(4,convSize,convSize,
-					 wConvSize,polInUse));
+    cfs.data.reset(new Array<Complex>(IPosition(4,convSize,convSize,
+					    wConvSize,polInUse)));
+    cfwts.data.reset(new Array<Complex>(IPosition(4,convSize,convSize,
+					 wConvSize,polInUse)));
     convFunc_l.reference(*cfs.data);
     convWeights_l.reference(*cfwts.data);
     convFunc_l=0;

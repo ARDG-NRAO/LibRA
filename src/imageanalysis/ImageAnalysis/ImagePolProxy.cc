@@ -158,18 +158,18 @@ namespace casa { //# name space casa begins
     //
     if (nRM == 1) {
       *itsLog << LogIO::NORMAL << "Using Rotation Measure = " << rm2(0)
-      	      << " radians/m/m" << endl;
+      	      << " radians/m/m" << std::endl;
     } else {
-      *itsLog << LogIO::NORMAL  << "Using Rotation Measures : " << endl;
+      *itsLog << LogIO::NORMAL  << "Using Rotation Measures : " << std::endl;
       for (uInt i=0; i<nRM; i++) {
 	*itsLog << "                          " << rm2(i)
-		<< " radians/m/m" << endl;
+		<< " radians/m/m" << std::endl;
       }
     }
 
-    *itsLog << "Using pa0              = " << pa0 << " degrees" << endl;
-    *itsLog << "Using frequency        = " << f0 << " Hz" << endl;
-    *itsLog << "Using bandwidth        = " << df << " Hz " << endl;
+    *itsLog << "Using pa0              = " << pa0 << " degrees" << std::endl;
+    *itsLog << "Using frequency        = " << f0 << " Hz" << std::endl;
+    *itsLog << "Using bandwidth        = " << df << " Hz " << std::endl;
     *itsLog << "Using number channels  = " << nf << LogIO::POST;
 
     // Make image
@@ -843,9 +843,9 @@ void ImagePol::rotationMeasure(
       }
       Float fac = 1.0;
       String units = pp.units().getName();
-      if (units.contains(String("deg"))) {
+      if (units.find(String("deg")) != std::string::npos) {
 	fac = M_PI / 180.0;
-      } else if (units.contains(String("rad"))) {
+      } else if (units.find(String("rad")) != std::string::npos) {
       } else {
 	*itsLog << LogIO::WARN
 		<< "Units for phase are neither radians nor degrees. radians assumed"
@@ -868,7 +868,7 @@ void ImagePol::rotationMeasure(
 	exprName = String("ComplexFractionalLinearPolarization");
       } else {
 	*itsLog << "Cannot form Complex image for this amplitude image"
-		<< endl;
+		<< std::endl;
 	*itsLog << "Expect linear, total, or fractional polarization"
 		<< LogIO::EXCEPTION;
       }
@@ -952,7 +952,7 @@ void ImagePol::rotationMeasure(
       return true;
     } else {
       *itsLog << LogIO::WARN
-	      << "Cannot make requested mask for this type of image" << endl;
+	      << "Cannot make requested mask for this type of image" << std::endl;
       return false;
     }
     
@@ -976,7 +976,7 @@ void ImagePol::rotationMeasure(
       return true;
     } else {
       *itsLog << LogIO::WARN
-	      << "Cannot make requested mask for this type of image" << endl;
+	      << "Cannot make requested mask for this type of image" << std::endl;
       return false;
     }
     

@@ -56,7 +56,7 @@ TEST(CoyoteTest, UIFactory) {
   char arg1[] = "help=noprompt";
   char* argv[] = {arg0, arg1};
 
-  string MSNBuf="", cfCache="test", fieldStr="", spwStr="*",
+  std::string MSNBuf="", cfCache="test", fieldStr="", spwStr="*",
     phaseCenter="", stokes="I",
     refFreqStr="3.0e9", telescopeName="EVLA", mType="diagonal",
     mode="dryrun";
@@ -97,7 +97,7 @@ TEST(CoyoteTest, UIThrow) {
   char arg1[] = "help=noprompt";
   char* argv[] = {arg0, arg1};
 
-  string MSNBuf="", cfCache="", fieldStr="", spwStr="*",
+  std::string MSNBuf="", cfCache="", fieldStr="", spwStr="*",
     phaseCenter="", stokes="I",
     refFreqStr="3.0e9", telescopeName="EVLA", mType="diagonal",
     mode="dryrun";
@@ -137,33 +137,33 @@ TEST(CoyoteTest, UIThrow) {
 }
 
   // Global absolute location of the test dir
-  std::string testDir=string(fs::current_path())+"/CoyoteDryRun";
+  std::string testDir=std::string(fs::current_path())+"/CoyoteDryRun";
   //
   //-----------------------------------------------------------------------------------------
   //
-    string msName = "refim_point_wterm_vlad.ms";
-    string sourceTestMS=string(fs::current_path())+"/gold_standard/"+msName;
-    string telescopeName = "EVLA";
+    std::string msName = "refim_point_wterm_vlad.ms";
+    std::string sourceTestMS=std::string(fs::current_path())+"/gold_standard/"+msName;
+    std::string telescopeName = "EVLA";
     int NX = 2048;
     float cellSize = 10.0;
-    string stokes = "I";
-    string refFreqStr = "1.0e9";
+    std::string stokes = "I";
+    std::string refFreqStr = "1.0e9";
     int nW = 16;
-    string cfCacheName = "use_awp.cf";
+    std::string cfCacheName = "use_awp.cf";
     bool WBAwp = true;
     bool aTerm = true;
     bool psTerm = false;
-    string mType = "diagonal";
+    std::string mType = "diagonal";
     float pa = 0.0;
     float dpa = 360.0;
-    string fieldStr = "";
-    string spwStr = "*";
-    string phaseCenter = "19:59:28.5 40.43.21.5 J2000";
+    std::string fieldStr = "";
+    std::string spwStr = "*";
+    std::string phaseCenter = "19:59:28.5 40.43.21.5 J2000";
     bool conjBeams = true;
     int cfBufferSize = 3072;
     int cfOversampling = 20;
     std::vector<std::string> cfList;
-    string mode = "dryrun";
+    std::string mode = "dryrun";
   //
   //-----------------------------------------------------------------------------------------
   //
@@ -216,7 +216,7 @@ TEST(CoyoteTest, UIThrow) {
     fs::current_path(test::testDir);
 
     // Get MiscInfo
-    string dryrunMiscInfo = "use_awp.cf/CFS_0_0_CF_0_0_0.im/miscInfo.rec";
+    std::string dryrunMiscInfo = "use_awp.cf/CFS_0_0_CF_0_0_0.im/miscInfo.rec";
 
     // Below is the expected miscInfo
     //
@@ -244,7 +244,7 @@ TEST(CoyoteTest, UIThrow) {
     double WIncr=0.043633231299858244;
     bool isFilled=false;
     
-    auto verifyMiscInfo = [&WIncr,&isFilled](const string& name)
+    auto verifyMiscInfo = [&WIncr,&isFilled](const std::string& name)
     {
       casacore::Record miscInfo = SynthesisUtils::readRecord(casacore::String(name));
       double  dVal;
@@ -306,19 +306,19 @@ TEST(CoyoteTest, UIThrow) {
 	if (CASAPATH == nullptr)
 	  {
 	    //      throw(AipsError("CASAPATH for CoyoteFillCF test not defined"));
-	    cout  << "[WARN] CASAPATH for CoyoteFillCF test not defined. " << endl
-		  << "[WARN] Disabing the test for filling the CFs. " << endl;
+	    std::cout  << "[WARN] CASAPATH for CoyoteFillCF test not defined. " << std::endl
+		  << "[WARN] Disabing the test for filling the CFs. " << std::endl;
 	  }
 	else
 	  {
-	    string mode_l="fillcf";
+	    std::string mode_l="fillcf";
 	    //
 	    // To keep the runtime reasonable, we assumee that if a few
 	    // CFs are filled, the machinary works properly and will be
 	    // able to fill the rest of the CFs in an actual run.
 	    //
 	    std::vector<std::string> cfList_l={"CFS_0_0_CF_0_0_0.im","CFS_0_0_CF_0_0_1.im"};
-	    cerr << cfList_l.size() << endl;
+	    std::cerr << cfList_l.size() << std::endl;
 	    Coyote(msName, telescopeName, NX, cellSize, stokes, refFreqStr, nW, cfCacheName,
 		   WBAwp, aTerm, psTerm, mType, pa, dpa, fieldStr, spwStr, phaseCenter,
 		   conjBeams, cfBufferSize, cfOversampling, cfList_l, mode_l);

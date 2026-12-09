@@ -57,16 +57,16 @@ namespace casa{
     ctmp.copyData(le);
     if (writeReIm)
       {
-	ostringstream reName,imName;
+	std::ostringstream reName,imName;
 	reName << "re" << fileName;
 	imName << "im" << fileName;
 	{
-	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName);
+	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
 	  LatticeExpr<Float> le(abs(theImg));
 	  tmp.copyData(le);
 	}
 	{
-	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName);
+	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
 	  LatticeExpr<Float> le(arg(theImg));
 	  tmp.copyData(le);
 	}
@@ -153,7 +153,7 @@ namespace casa{
     LST -= floor(LST); // Extract the fractional day
     LST *= 2*M_PI;// Convert to Raidan
 
-    cout << "LST = " << LST << " " << LST/(2*M_PI) << endl;
+    std::cout << "LST = " << LST << " " << LST/(2*M_PI) << std::endl;
     
     HA = LST - RA;
   }
@@ -192,7 +192,7 @@ namespace casa{
 	polType(0)!="R" && polType(0)!="L") 
       {
 	os << "Warning: Unknown stokes types in feed table: ["
-	   << polType(0) << ", " << polType(1) << "]" << endl
+	   << polType(0) << ", " << polType(1) << "]" << std::endl
 	   << "Results open to question!" << LogIO::POST;
       }
   
@@ -261,7 +261,7 @@ namespace casa{
 	  std::isnan(vb.modelVisCube()(ndx).imag())
 	  )
 	{
-	  ostringstream os;
+	  std::ostringstream os;
 	  os << ndx(2) << " " << vb.antenna1()(ndx(2)) << "-" << vb.antenna2()(ndx(2)) << " "
 	     << vb.flagCube()(ndx) << " " << vb.flag()(0,ndx(2)) << " " << vb.weight()(ndx(2));
 	  mesg = os.str().c_str();
@@ -748,7 +748,7 @@ namespace casa{
   T SynthesisUtils::getenv(const char *name,const T defaultVal)
     {
       T val=defaultVal;
-      stringstream defaultStr;
+      std::stringstream defaultStr;
       defaultStr << defaultVal;
       {
 	char *valStr=NULL;
@@ -759,7 +759,7 @@ namespace casa{
 
 	if ((valStr = std::getenv(tt.c_str())) != NULL)
 	  {
-	    stringstream toT2(valStr);
+	    std::stringstream toT2(valStr);
 	    toT2 >> val;
 	  }
       }
@@ -769,7 +769,7 @@ namespace casa{
 	{
 	  uint handle = Aipsrc::registerRC(name, defaultStr.str().c_str());    
 	  String strVal = Aipsrc::get(handle);
-	  stringstream toT(strVal);
+	  std::stringstream toT(strVal);
 	  toT >> val;
 	}
       return val;
@@ -972,9 +972,9 @@ namespace casa{
   }
 
   template <class T>
-  T SynthesisUtils::stdNearestValue(const vector<T>& list, const T& val, Int& index)
+  T SynthesisUtils::stdNearestValue(const std::vector<T>& list, const T& val, Int& index)
   {
-    vector<T> diff=list;
+    std::vector<T> diff=list;
     for (uInt i=0;i<list.size();i++)
       diff[i] = fabs(list[i] - val);
     
@@ -1105,13 +1105,13 @@ namespace casa{
   String SynthesisUtils::mjdToString(Time& time)
   {
     String tStr;
-    tStr = String::toString(time.year()) + "/" +
-      String::toString(time.month()) + "/" +
-      String::toString(time.dayOfMonth()) + "/" +
-      String::toString(time.hours()) + ":" +
-      String::toString(time.minutes()) + ":";
-    ostringstream fsec;
-    fsec << setprecision(2) << time.dseconds();
+    tStr = std::to_string(time.year()) + "/" +
+      std::to_string(time.month()) + "/" +
+      std::to_string(time.dayOfMonth()) + "/" +
+      std::to_string(time.hours()) + ":" +
+      std::to_string(time.minutes()) + ":";
+    std::ostringstream fsec;
+    fsec << std::setprecision(2) << time.dseconds();
     tStr = tStr + String(fsec.str());
     //      String::toString(time.dseconds());
     return tStr;
@@ -1130,7 +1130,7 @@ namespace casa{
     return last;
   }
 
-  void SynthesisUtils::showCS(const CoordinateSystem& cs, ostream &os, const String& msg)
+  void SynthesisUtils::showCS(const CoordinateSystem& cs, std::ostream &os, const String& msg)
   {
     LogIO log_l(LogOrigin("SynthesisUtils","showCS"));
     IPosition dummy;
@@ -1138,7 +1138,7 @@ namespace casa{
     if (msg!="")
       os << "CoordSys: ";
     csList = cs.list(log_l,MDoppler::RADIO,dummy,dummy);
-    os << csList << endl;
+    os << csList << std::endl;
   }
 
   const casacore::Array<Complex> SynthesisUtils::getCFPixels(const casacore::String& Dir,
@@ -1248,11 +1248,11 @@ namespace casa{
   std::vector<Int>::iterator SynthesisUtils::Unique(std::vector<Int>::iterator first, std::vector<Int>::iterator last);
 
   template 
-  Double SynthesisUtils::stdNearestValue(const vector<Double>& list, const Double& val, Int& index);
+  Double SynthesisUtils::stdNearestValue(const std::vector<Double>& list, const Double& val, Int& index);
   template 
-  Float SynthesisUtils::stdNearestValue(const vector<Float>& list, const Float& val, Int& index);
+  Float SynthesisUtils::stdNearestValue(const std::vector<Float>& list, const Float& val, Int& index);
   template 
-  Int SynthesisUtils::stdNearestValue(const vector<Int>& list, const Int& val, Int& index);
+  Int SynthesisUtils::stdNearestValue(const std::vector<Int>& list, const Int& val, Int& index);
 
 
 using namespace casacore;

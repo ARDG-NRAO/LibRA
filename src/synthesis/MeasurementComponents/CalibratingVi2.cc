@@ -518,26 +518,26 @@ CalSolvingVi2::~CalSolvingVi2()
   // Nothing specialized to do here (except ctor parent, above)
 
 #ifdef REPORTTIMEING
-  cout << "CalSolvingVi2 stats: " << endl;
-  cout << " nVB_=" << nVB_
-       << " nVB0_=" << nVB0_ << endl;
+  std::cout << "CalSolvingVi2 stats: " << std::endl;
+  std::cout << " nVB_=" << nVB_
+       << " nVB0_=" << nVB0_ << std::endl;
 
-  cout << " Tcal_=" 
+  std::cout << " Tcal_=" 
        << Tcalws_ 
        << "+" << Tcalfl_ 
        << "+" << Tcal2_ 
        << "=" << Tcalws_+Tcalfl_+Tcal2_
-       << endl;
+       << std::endl;
 
-  cout << " Tio_=" << Tio_ 
-       << endl;
-  cout << "  Samples=" 
+  std::cout << " Tio_=" << Tio_ 
+       << std::endl;
+  std::cout << "  Samples=" 
        << " total=" << ntotal_ 
        << " flagged=" << nflagged_ << " (" << Double(nflagged_)/Double(ntotal_) << " of total)"
        << " skippable=" << nskipped_ << " (" << Double(nskipped_)/Double(nflagged_) << " of flagged)"
-       << endl;
-  cout << " spurious fraction=" << Double(nflagged_-nskipped_)/Double(ntotal_-nskipped_) << endl;
-  cout << " good     fraction=" << Double(ntotal_-nflagged_)/Double(ntotal_-nskipped_) << endl;
+       << std::endl;
+  std::cout << " spurious fraction=" << Double(nflagged_-nskipped_)/Double(ntotal_-nskipped_) << std::endl;
+  std::cout << " good     fraction=" << Double(ntotal_-nflagged_)/Double(ntotal_-nskipped_) << std::endl;
 #endif
 
 

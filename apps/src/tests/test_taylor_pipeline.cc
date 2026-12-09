@@ -73,7 +73,7 @@ protected:
 
   path testDir;
 
-  static string refFreqStr() { return std::to_string(FREQ0_HZ) + "Hz"; }
+  static std::string refFreqStr() { return std::to_string(FREQ0_HZ) + "Hz"; }
 
   // The driver's configuration for each stage.
   static Taylor avgPBStage() { return Taylor("", 0, PB_LIMIT, RESIDUAL, true); }
@@ -86,8 +86,8 @@ protected:
   }
 
   void SetUp() override {
-    string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
-    testDir = current_path() / (string("TaylorPipelineTest_") + testName);
+    std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+    testDir = current_path() / (std::string("TaylorPipelineTest_") + testName);
     std::filesystem::create_directory(testDir);
     current_path(testDir);
   }
@@ -126,7 +126,7 @@ protected:
     return coord;
   }
 
-  void createConstantImage(const string &filename, double freqHz, float value) {
+  void createConstantImage(const std::string &filename, double freqHz, float value) {
     IPosition shape(4, IMAGE_SIZE, IMAGE_SIZE, 1, 1);
     CoordinateSystem coord = makeCoordSystem(freqHz);
     PagedImage<float> image(shape, coord, filename);
@@ -136,7 +136,7 @@ protected:
     image.unlock();
   }
 
-  double centerPixel(const string &imgPath) {
+  double centerPixel(const std::string &imgPath) {
     PagedImage<float> img(imgPath);
     return img(IPosition(4, IMAGE_SIZE / 2, IMAGE_SIZE / 2, 0, 0));
   }
@@ -153,8 +153,8 @@ TEST_F(TaylorPipelineTest, WayInPbToTaylorSkipsFlatteningSteps) {
   createConstantImage("taylorwt.spw0", FREQ0_HZ, 1.0f);
   createConstantImage("taylorwt.spw1", FREQ1_HZ, 1.0f);
 
-  vector<string> pbNames = {"pb.spw0", "pb.spw1"};
-  vector<string> taylorwtNames = {"taylorwt.spw0", "taylorwt.spw1"};
+  std::vector<std::string> pbNames = {"pb.spw0", "pb.spw1"};
+  std::vector<std::string> taylorwtNames = {"taylorwt.spw0", "taylorwt.spw1"};
 
   Taylor avg = avgPBStage();
   ASSERT_NO_THROW(avg.computeAvgPB(pbNames, "avgpb", "minfreqpb", "mean"));
@@ -162,9 +162,9 @@ TEST_F(TaylorPipelineTest, WayInPbToTaylorSkipsFlatteningSteps) {
   // Matches driver._taylor_cube2taylor("pb"): cubeImage=pb images, and
   // pbimage=pb_list = per-SPW pbs + [avgpb]. mtnames only uses element [0] as
   // the output base name, so pass a single base, not one name per term.
-  vector<string> pbList = pbNames;
+  std::vector<std::string> pbList = pbNames;
   pbList.push_back("avgpb");
-  vector<string> pbTaylorBase = {"pb_taylor"};
+  std::vector<std::string> pbTaylorBase = {"pb_taylor"};
 
   Taylor wayIn = wayInStage(PB);
   ASSERT_NO_THROW(wayIn.cubeToTaylorSum(pbNames, pbTaylorBase, pbList, taylorwtNames));
@@ -196,9 +196,9 @@ TEST_F(TaylorPipelineTest, WayInResidualToTaylorMatchesClosedForm) {
   createConstantImage("taylorwt.spw0", FREQ0_HZ, 1.0f);
   createConstantImage("taylorwt.spw1", FREQ1_HZ, 1.0f);
 
-  vector<string> residualNames = {"residual.spw0", "residual.spw1"};
-  vector<string> pbNames = {"pb.spw0", "pb.spw1"};
-  vector<string> taylorwtNames = {"taylorwt.spw0", "taylorwt.spw1"};
+  std::vector<std::string> residualNames = {"residual.spw0", "residual.spw1"};
+  std::vector<std::string> pbNames = {"pb.spw0", "pb.spw1"};
+  std::vector<std::string> taylorwtNames = {"taylorwt.spw0", "taylorwt.spw1"};
 
   Taylor avg = avgPBStage();
   ASSERT_NO_THROW(avg.computeAvgPB(pbNames, "avgpb", "minfreqpb", "mean"));
@@ -213,9 +213,9 @@ TEST_F(TaylorPipelineTest, WayInResidualToTaylorMatchesClosedForm) {
 
   // Way In step 2: cube2taylor, per-SPW PB + avgPB appended, matching
   // driver._taylor_cube2taylor's pb_list = per-SPW pb + [avgpbname].
-  vector<string> pbList = pbNames;
+  std::vector<std::string> pbList = pbNames;
   pbList.push_back("avgpb");
-  vector<string> residualTaylorBase = {"residual_taylor"};
+  std::vector<std::string> residualTaylorBase = {"residual_taylor"};
 
   Taylor wayIn = wayInStage(RESIDUAL);
   ASSERT_NO_THROW(wayIn.cubeToTaylorSum(residualNames, residualTaylorBase, pbList,
@@ -256,9 +256,9 @@ TEST_F(TaylorPipelineTest, WayOutTaylorToCubeYieldsTrueSkyModel) {
   createConstantImage("model_spw0", FREQ0_HZ, 0.0f);
   createConstantImage("model_spw1", FREQ1_HZ, 0.0f);
 
-  vector<string> modelTaylorNames = {"model.tt0", "model.tt1"};
-  vector<string> spwModelNames = {"model_spw0", "model_spw1"};
-  vector<string> emptyPb; // pbimage="" in the driver
+  std::vector<std::string> modelTaylorNames = {"model.tt0", "model.tt1"};
+  std::vector<std::string> spwModelNames = {"model_spw0", "model_spw1"};
+  std::vector<std::string> emptyPb; // pbimage="" in the driver
 
   // Matches driver._taylor_taylor2cube's pbimage="" -- the `if
   // (!pbnames.empty())` guard then skips the internal applyPB(divide)
@@ -289,18 +289,18 @@ TEST_F(TaylorPipelineTest, FullWayInWayOutRoundtripMatchesClosedForm) {
   createConstantImage("taylorwt.spw0", FREQ0_HZ, 1.0f);
   createConstantImage("taylorwt.spw1", FREQ1_HZ, 1.0f);
 
-  vector<string> residualNames = {"residual.spw0", "residual.spw1"};
-  vector<string> pbNames = {"pb.spw0", "pb.spw1"};
-  vector<string> taylorwtNames = {"taylorwt.spw0", "taylorwt.spw1"};
+  std::vector<std::string> residualNames = {"residual.spw0", "residual.spw1"};
+  std::vector<std::string> pbNames = {"pb.spw0", "pb.spw1"};
+  std::vector<std::string> taylorwtNames = {"taylorwt.spw0", "taylorwt.spw1"};
 
   Taylor avg = avgPBStage();
   ASSERT_NO_THROW(avg.computeAvgPB(pbNames, "avgpb", "minfreqpb", "mean"));
   Taylor flatten = flattenStage();
   ASSERT_NO_THROW(flatten.removeFreqDepPB("avgpb", residualNames, pbNames));
 
-  vector<string> pbList = pbNames;
+  std::vector<std::string> pbList = pbNames;
   pbList.push_back("avgpb");
-  vector<string> residualTaylorBase = {"rt"};
+  std::vector<std::string> residualTaylorBase = {"rt"};
 
   Taylor wayIn = wayInStage(RESIDUAL);
   ASSERT_NO_THROW(wayIn.cubeToTaylorSum(residualNames, residualTaylorBase, pbList,
@@ -311,11 +311,11 @@ TEST_F(TaylorPipelineTest, FullWayInWayOutRoundtripMatchesClosedForm) {
   // fed (single dominant component).
   double tt0 = centerPixel("rt.tt0"), tt1 = centerPixel("rt.tt1");
 
-  vector<string> modelTaylorNames = {"rt.tt0", "rt.tt1"};
-  vector<string> spwModelNames = {"model_spw0", "model_spw1"};
+  std::vector<std::string> modelTaylorNames = {"rt.tt0", "rt.tt1"};
+  std::vector<std::string> spwModelNames = {"model_spw0", "model_spw1"};
   createConstantImage("model_spw0", FREQ0_HZ, 0.0f);
   createConstantImage("model_spw1", FREQ1_HZ, 0.0f);
-  vector<string> emptyPb;
+  std::vector<std::string> emptyPb;
 
   Taylor wayOut = wayOutStage();
   ASSERT_NO_THROW(wayOut.taylorToCube(modelTaylorNames, spwModelNames, emptyPb));

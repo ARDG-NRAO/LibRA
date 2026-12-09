@@ -44,17 +44,17 @@ namespace casa{
     return *this;
   };
 
-  void CFStore::show(const char *Mesg, ostream& os)
+  void CFStore::show(const char *Mesg, std::ostream& os)
   {
     if (!null())
       {
 	if (Mesg != NULL)
-	  os << Mesg << endl;
-	os << "Data Shape: " << data->shape() << endl;
-	os << "Sampling: " << sampling << endl;
-	os << "xSupport: " << xSupport << endl;
-	os << "ySupport: " << ySupport << endl;
-	os << "PA = " << pa.get("deg") << endl
+	  os << Mesg << std::endl;
+	os << "Data Shape: " << data->shape() << std::endl;
+	os << "Sampling: " << sampling << std::endl;
+	os << "xSupport: " << xSupport << std::endl;
+	os << "ySupport: " << ySupport << std::endl;
+	os << "PA = " << pa.get("deg") << std::endl
 	  ;
       }
   };
@@ -68,7 +68,7 @@ namespace casa{
   {
     if (imShape.nelements() > CFDefs::NWPOS)
       resize(imShape(CFDefs::NWPOS), retainValues);
-    if ((imShape.nelements() > 0) && (!data.null()))
+    if ((imShape.nelements() > 0) && (!(data == nullptr)))
       data->resize(imShape,retainValues);
   }
 } // end casa namespace

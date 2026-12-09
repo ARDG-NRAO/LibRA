@@ -75,10 +75,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if(entropy=="entropy") {
       //      os << "Deconvolving image using maximum entropy algorithm" << LogIO::POST;
-      itsEnt = new EntropyI;
+      itsEnt.reset(new EntropyI);
     }
     else if (entropy=="emptiness") {
-      itsEnt = new EntropyEmptiness;
+      itsEnt.reset(new EntropyEmptiness);
     }
     else {
       // Put check in Deconvolver parameter object.
@@ -138,14 +138,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsImages->residual()->get( itsMatResidual, true );
     itsImages->mask()->get( itsMatMask, true );
     findMaxAbsMask( itsMatResidual, itsMatMask, itsPeakResidual, itsMaxPos );
-    cout << "Peak Res at start of step : " << itsPeakResidual << endl;
+    std::cout << "Peak Res at start of step : " << itsPeakResidual << std::endl;
     // tmp
 
 
     // Store current model in this matrix.
     itsImages->model()->get( itsMatDeltaModel, true );
     itsMatModel.assign( itsMatDeltaModel ); // This should make an explicit copy
-    cout << "Flux at start of step : " << sum(itsMatModel) << endl;
+    std::cout << "Flux at start of step : " << sum(itsMatModel) << std::endl;
 
     // Set model to zero
     
@@ -186,12 +186,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     memer.setMask(*(itsImages->mask()));
 
-    CountedPtr<ResidualEquation<Lattice<Float> > > residEqn;
+    std::shared_ptr<ResidualEquation<Lattice<Float> > > residEqn;
 
     if (imagePlane) {
-      residEqn = new IPLatConvEquation (*(itsImages->psf()), *(itsImages->residual()));
+      residEqn.reset(new IPLatConvEquation (*(itsImages->psf()), *(itsImages->residual())));
     } else {
-      residEqn = new LatConvEquation (*(itsImages->psf()), *(itsImages->residual()));
+      residEqn.reset(new LatConvEquation (*(itsImages->psf()), *(itsImages->residual())));
     }    
     
     //Bool result=
@@ -205,7 +205,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     iterdone = memer.numberIterations();
 
     LatticeExprNode maxres( max( memer.getResidual() ) );
-    cout << "MAX RES at end : " << maxres.getFloat() << endl;
+    std::cout << "MAX RES at end : " << maxres.getFloat() << std::endl;
 
     // Retrieve residual before major cycle
     itsImages->residual()->copyData( memer.getResidual() );
@@ -227,7 +227,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     modelflux = sum( itsMatModel ); // Performance hog ?
     (itsImages->model())->put( itsMatModel );
 
-    cout << "peakres : " << peakresidual << "    model : " << modelflux << endl;
+    std::cout << "peakres : " << peakresidual << "    model : " << modelflux << std::endl;
 
   }	    
 

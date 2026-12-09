@@ -134,11 +134,11 @@ struct spwInfo;
 struct channelContribution;
 
 // casacore::Map definition
-typedef map<casacore::MS::PredefinedColumns,casacore::MS::PredefinedColumns> dataColMap;
-typedef map< pair< pair<casacore::uInt,casacore::uInt> , casacore::uInt >,std::vector<casacore::uInt> > baselineMap;
-typedef map<casacore::uInt,map<casacore::uInt, casacore::uInt > > inputSpwChanMap;
-typedef map<casacore::uInt,vector < channelContribution > >  inputOutputChanFactorMap;
-typedef map<casacore::uInt,pair < spwInfo, spwInfo > > inputOutputSpwMap;
+typedef std::map<casacore::MS::PredefinedColumns,casacore::MS::PredefinedColumns> dataColMap;
+typedef std::map< std::pair< std::pair<casacore::uInt,casacore::uInt> , casacore::uInt >,std::vector<casacore::uInt> > baselineMap;
+typedef std::map<casacore::uInt,std::map<casacore::uInt, casacore::uInt > > inputSpwChanMap;
+typedef std::map<casacore::uInt,std::vector < channelContribution > >  inputOutputChanFactorMap;
+typedef std::map<casacore::uInt,std::pair < spwInfo, spwInfo > > inputOutputSpwMap;
 
 // Struct definition
 struct channelInfo {
@@ -418,7 +418,7 @@ protected:
 			  casacore::Vector<casacore::Double> &originalCHAN_WIDTH,
 			  casacore::Vector<casacore::Double> &regriddedCHAN_FREQ,
 			  casacore::Vector<casacore::Double> &regriddedCHAN_WIDTH,
-			  string msg);
+			  std::string msg);
 
 	void reindexColumn(casacore::ScalarColumn<casacore::Int> &inputCol, casacore::Int value);
 	void reindexSourceSubTable();
@@ -526,7 +526,7 @@ protected:
 	template <class T> void transformAndWriteReindexableVector(	const casacore::Vector<T> &inputVector,
 																casacore::Vector<T> &outputVector,
 																bool constant,
-																map<casacore::uInt,casacore::uInt> &inputOutputIndexMap,
+																std::map<casacore::uInt,casacore::uInt> &inputOutputIndexMap,
 																casacore::ScalarColumn<T> &outputCol,
 																casacore::RefRows &rowReference);
 
@@ -568,7 +568,7 @@ protected:
 	template <class T> bool transformReindexableVector(	const casacore::Vector<T> &inputVector,
 														casacore::Vector<T> &outputVector,
 														bool constant,
-														map<casacore::uInt,casacore::uInt> &inputOutputIndexMap)
+														std::map<casacore::uInt,casacore::uInt> &inputOutputIndexMap)
 	{
 		bool transformed = true;
 
@@ -597,7 +597,7 @@ protected:
 
 	template <class T> void mapAndReindexVector(	const casacore::Vector<T> &inputVector,
 													casacore::Vector<T> &outputVector,
-													map<casacore::uInt,casacore::uInt> &inputOutputIndexMap)
+													std::map<casacore::uInt,casacore::uInt> &inputOutputIndexMap)
 	{
 		if (nspws_p <2)
 		{
@@ -625,7 +625,7 @@ protected:
 
 	template <class T> void reindexVector(	const casacore::Vector<T> &inputVector,
 											casacore::Vector<T> &outputVector,
-											map<casacore::uInt,casacore::uInt> &inputOutputIndexMap)
+											std::map<casacore::uInt,casacore::uInt> &inputOutputIndexMap)
 	{
 		if (nspws_p <2)
 		{
@@ -704,7 +704,7 @@ protected:
 													vi::VisBuffer2 *vb=NULL);
 	template <class T> void mapAndScaleMatrix(	const casacore::Matrix<T> &inputMatrix,
 												casacore::Matrix<T> &outputMatrix,
-												map<casacore::uInt,T> scaleMap,
+												std::map<casacore::uInt,T> scaleMap,
 												casacore::Vector<casacore::Int> spws);
 	template <class T> void writeMatrix(	const casacore::Matrix<T> &inputMatrix,
 											casacore::ArrayColumn<T> &outputCol,
@@ -1319,16 +1319,16 @@ protected:
 	casacore::String feedSelection_p;
 
 	// casacore::Input-Output index maps
-	map<casacore::uInt,casacore::uInt> inputOutputObservationIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputArrayIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputScanIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputScanIntentIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputFieldIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputSPWIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputDDIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputAntennaIndexMap_p;
-	map<casacore::uInt,casacore::uInt> outputInputSPWIndexMap_p;
-	map<casacore::Int,std::vector<casacore::Int> > inputOutputChanIndexMap_p;
+	std::map<casacore::uInt,casacore::uInt> inputOutputObservationIndexMap_p;
+	std::map<casacore::uInt,casacore::uInt> inputOutputArrayIndexMap_p;
+	std::map<casacore::uInt,casacore::uInt> inputOutputScanIndexMap_p;
+	std::map<casacore::uInt,casacore::uInt> inputOutputScanIntentIndexMap_p;
+	std::map<casacore::uInt,casacore::uInt> inputOutputFieldIndexMap_p;
+	std::map<casacore::uInt,casacore::uInt> inputOutputSPWIndexMap_p;
+	std::map<casacore::uInt,casacore::uInt> inputOutputDDIndexMap_p;
+	std::map<casacore::uInt,casacore::uInt> inputOutputAntennaIndexMap_p;
+	std::map<casacore::uInt,casacore::uInt> outputInputSPWIndexMap_p;
+	std::map<casacore::Int,std::vector<casacore::Int> > inputOutputChanIndexMap_p;
 
 	// Frequency transformation parameters
   casacore::uInt nspws_p = 1;
@@ -1451,16 +1451,16 @@ protected:
 	inputSpwChanMap spwChannelMap_p;
 	inputOutputSpwMap inputOutputSpwMap_p;
 	inputOutputChanFactorMap inputOutputChanFactorMap_p;
-	map<casacore::uInt,casacore::uInt> freqbinMap_p;
-	map<casacore::uInt,casacore::uInt> numOfInpChanMap_p;
-	map<casacore::uInt,casacore::uInt> numOfSelChanMap_p;
-	map<casacore::uInt,casacore::uInt> numOfOutChanMap_p;
-	map<casacore::uInt,casacore::uInt> numOfCombInputChanMap_p;
-	map<casacore::uInt,casacore::uInt> numOfCombInterChanMap_p;
-	map<casacore::uInt,casacore::Float> weightFactorMap_p;
-	map<casacore::uInt,casacore::Float> sigmaFactorMap_p;
-    map<casacore::uInt,casacore::Float> newWeightFactorMap_p;
-	map<casacore::uInt,casacore::Float> newSigmaFactorMap_p;
+	std::map<casacore::uInt,casacore::uInt> freqbinMap_p;
+	std::map<casacore::uInt,casacore::uInt> numOfInpChanMap_p;
+	std::map<casacore::uInt,casacore::uInt> numOfSelChanMap_p;
+	std::map<casacore::uInt,casacore::uInt> numOfOutChanMap_p;
+	std::map<casacore::uInt,casacore::uInt> numOfCombInputChanMap_p;
+	std::map<casacore::uInt,casacore::uInt> numOfCombInterChanMap_p;
+	std::map<casacore::uInt,casacore::Float> weightFactorMap_p;
+	std::map<casacore::uInt,casacore::Float> sigmaFactorMap_p;
+    std::map<casacore::uInt,casacore::Float> newWeightFactorMap_p;
+	std::map<casacore::uInt,casacore::Float> newSigmaFactorMap_p;
 
 	// Reference Frame Transformation members
 	casacore::MFrequency::Types inputReferenceFrame_p;
@@ -1513,7 +1513,7 @@ protected:
 
 	// single dish specific
 	bool smoothFourier_p;
-	map<casacore::Int, casacore::Convolver<casacore::Float> > convolverPool_;
+	std::map<casacore::Int, casacore::Convolver<casacore::Float> > convolverPool_;
 	bool doAtmCor_p;
 	casacore::Record atmCorConfig_p;
 

@@ -36,7 +36,7 @@ using namespace casacore;
 namespace test{
 
 // Real MS shared by the SubMS_func tests below: 2 fields, 3 spws, RR/LL.
-static const string kGoldMS = string(GOLD_STANDARD_DIR) + "/refim_oneshiftpoint.mosaic.ms";
+static const std::string kGoldMS = std::string(GOLD_STANDARD_DIR) + "/refim_oneshiftpoint.mosaic.ms";
 
 TEST(SubMSTest, UIFactory) {
     // The Factory Settings.
@@ -48,7 +48,7 @@ TEST(SubMSTest, UIFactory) {
   char* argv[] = {arg0, arg1, arg2, arg3};
 
   // The Factory Settings.
-   string MSNBuf,OutMSBuf,WhichColStr="data",fieldStr="*",timeStr,spwStr="*",
+   std::string MSNBuf,OutMSBuf,WhichColStr="data",fieldStr="*",timeStr,spwStr="*",
     baselineStr,uvdistStr, taqlStr,scanStr,arrayStr,corrStr,combineStr,intentStr,obsStr;
 
    MSNBuf="testin.ms";
@@ -70,7 +70,7 @@ TEST(SubMSTest, UIFactory) {
 // Mirrors split's ctor -> setmsselect -> selectTime -> makeSubMS contract:
 // selecting field=0, spw=0 must restrict every output row to that field/spw.
 TEST(SubMSTest, FieldAndSpwSelectionMatchesSplit) {
-  string outms = "test_subms_field0_spw0.ms";
+  std::string outms = "test_subms_field0_spw0.ms";
   remove_all(outms);
 
   SubMS_func(kGoldMS, outms, "data", false, "0", "", "0", "", "", "", "", "", -1, 1, "");
@@ -99,7 +99,7 @@ TEST(SubMSTest, SelectionParamsWireThrough) {
     AipsError);
 
   // correlation="RR" must reduce the output POLARIZATION table to 1 correlation.
-  string corrOut = "test_subms_corr.ms";
+  std::string corrOut = "test_subms_corr.ms";
   remove_all(corrOut);
   SubMS_func(kGoldMS, corrOut, "data", false, "*", "", "*", "", "", "", "", "",
              -1, 1, "", "RR");
@@ -112,7 +112,7 @@ TEST(SubMSTest, SelectionParamsWireThrough) {
   remove_all(corrOut);
 
   // combine/intent/observation/subarray must pass through without error.
-  string passOut = "test_subms_passthrough.ms";
+  std::string passOut = "test_subms_passthrough.ms";
   remove_all(passOut);
   SubMS_func(kGoldMS, passOut, "data", false, "*", "", "*", "", "", "", "", "",
              -1, 1, "scan", "", "*OBSERVE_TARGET*", "0");

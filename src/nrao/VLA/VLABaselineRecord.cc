@@ -77,11 +77,11 @@ String VLABaselineRecord::name(VLABaselineRecord::Type typeEnum) {
 
 VLABaselineRecord::Type VLABaselineRecord::type(const String& typeName) {
   String canonicalCase(typeName);
-  canonicalCase.downcase();
+  casacore::ToLowerCaseInPlace(canonicalCase);
   VLABaselineRecord::Type t;
   for (uInt i = 0; i < NUMBER_TYPES; i++) {
     t = (VLABaselineRecord::Type) i;
-    if (canonicalCase.matches(VLABaselineRecord::name(t))) {
+    if (casacore::EqualStringsAndNotEmpty(canonicalCase, VLABaselineRecord::name(t))) {
       return t;
     }
   }

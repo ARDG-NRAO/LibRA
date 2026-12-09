@@ -64,7 +64,7 @@ StandardTsys::StandardTsys(VisSet& vs) :
   freqDepCalWt_(false),
   freqDepTsys_(true)
 {
-  if (prtlev()>2) cout << "StandardTsys::StandardTsys(vs)" << endl;
+  if (prtlev()>2) std::cout << "StandardTsys::StandardTsys(vs)" << std::endl;
 
   // TBD: get these directly from the MS
   nChanParList()=vs.numberChan();
@@ -80,7 +80,7 @@ StandardTsys::StandardTsys(String msname,Int MSnAnt,Int MSnSpw) :
   freqDepCalWt_(false),
   freqDepTsys_(true)
 {
-  if (prtlev()>2) cout << "StandardTsys::StandardTsys(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "StandardTsys::StandardTsys(msname,MSnAnt,MSnSpw)" << std::endl;
 
   // Set the SYSCAL table name
   MeasurementSet ms(msname);
@@ -102,7 +102,7 @@ StandardTsys::StandardTsys(const MSMetaInfoForCal& msmc) :
   freqDepCalWt_(false),
   freqDepTsys_(true)
 {
-  if (prtlev()>2) cout << "StandardTsys::StandardTsys(msmc)" << endl;
+  if (prtlev()>2) std::cout << "StandardTsys::StandardTsys(msmc)" << std::endl;
 
   // Set the SYSCAL table name
   MeasurementSet ms(this->msmc().msname());
@@ -121,11 +121,11 @@ StandardTsys::StandardTsys(const Int& nAnt) :
   VisMueller(nAnt),
   BJones(nAnt)
 {
-  if (prtlev()>2) cout << "StandardTsys::StandardTsys(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "StandardTsys::StandardTsys(nAnt)" << std::endl;
 }
 
 StandardTsys::~StandardTsys() {
-  if (prtlev()>2) cout << "StandardTsys::~StandardTsys()" << endl;
+  if (prtlev()>2) std::cout << "StandardTsys::~StandardTsys()" << std::endl;
 }
 
 void StandardTsys::setSpecify(const Record& specify) {

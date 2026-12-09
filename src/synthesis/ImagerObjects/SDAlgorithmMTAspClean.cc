@@ -97,15 +97,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   SDAlgorithmMTAspClean::SDAlgorithmMTAspClean(uInt nTaylorTerms, Float fusedThreshold, bool isSingle, Int largestScale, Int stoppointmode):
     SDAlgorithmBase(),
+    itsMatPsfs(), itsMatResiduals(), itsMatModels(),
     itsStopPointMode(stoppointmode),
-    itsNTerms(nTaylorTerms),
     itsFusedThreshold(fusedThreshold),
+    itsNTerms(nTaylorTerms),
     itsCleaner(),
     itsUserLargestScale(largestScale),
     itsMCsetup(true),
     itsPrevPsfWidth(0),
-    itsIsSingle(isSingle),
-    itsMatPsfs(), itsMatResiduals(), itsMatModels()
+    itsIsSingle(isSingle)
   {
     itsAlgorithmName = String("asp");
   }
@@ -361,7 +361,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     os << LogIO::POST << "Restored images : ";
     for(uInt tix=0; tix<itsNTerms; tix++)
       os << LogIO::POST << imagestore->image(tix)->name() << "  (model=" << imagestore->model(tix)->name() << ") " ;
-    os << LogIO::POST << endl;
+    os << LogIO::POST << std::endl;
     //cout << "Units for  " << imagestore->image()->name() << "  aaaaaare " << imagestore->image()->units().getName() << endl;
   }
 

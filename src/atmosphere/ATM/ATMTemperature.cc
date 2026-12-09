@@ -38,7 +38,7 @@ Temperature::Temperature(double temperature) :
 {
 }
 
-Temperature::Temperature(double temperature, const string &units)
+Temperature::Temperature(double temperature, const std::string &units)
 {
   if(units == "mK" || units == "mk") {
     valueIS_ = 1.0E-3 * temperature;
@@ -70,7 +70,7 @@ Temperature::Temperature(double temperature, const Temperature::Units units)
   }
 }
 
-double Temperature::get(const string &units) const
+double Temperature::get(const std::string &units) const
 {
   if(units == "mK") {
     return 1.0E3 * valueIS_;

@@ -89,7 +89,7 @@ String AnnText::getText() const {
 	return _text;
 }
 
-ostream& AnnText::print(ostream &os) const {
+std::ostream& AnnText::print(std::ostream &os) const {
 	os << "text [["
 		<< _printDirection(_inputDirection[0].first, _inputDirection[0].second)
 		<< "], \"" << _text << "\"]";

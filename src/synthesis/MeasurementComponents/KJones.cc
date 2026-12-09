@@ -487,18 +487,18 @@ void DelayFFT::searchPeak() {
 
 void DelayFFT::state() {
 
-  cout << "DelayFFT::state()..." << endl << " ";
-  cout << " f0_=" << f0_ 
+  std::cout << "DelayFFT::state()..." << std::endl << " ";
+  std::cout << " f0_=" << f0_ 
        << " df_=" << df_
-       << " padBW_=" << padBW_ << endl << " "
+       << " padBW_=" << padBW_ << std::endl << " "
        << " nCorr_=" << nCorr_
        << " nPadChan_=" << nPadChan_
        << " nElem_=" << nElem_
-       << " refant_=" << refant_ << endl << " "
+       << " refant_=" << refant_ << std::endl << " "
        << " Vpad_.shape()=" << Vpad_.shape()
        << " delay_.shape()=" << delay_.shape()
        << " flag_.shape()=" << flag_.shape()
-       << endl;
+       << std::endl;
     
 }
 
@@ -583,7 +583,7 @@ KJones::KJones(VisSet& vs) :
   VisMueller(vs),         // virtual base
   GJones(vs)             // immediate parent
 {
-  if (prtlev()>2) cout << "K::K(vs)" << endl;
+  if (prtlev()>2) std::cout << "K::K(vs)" << std::endl;
 
   // Extract per-spw ref Freq for phase(delay) calculation                                                                                                      
   //  TBD: these should be in the caltable!!                                                                                                                    
@@ -599,7 +599,7 @@ KJones::KJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GJones(msname,MSnAnt,MSnSpw)             // immediate parent
 {
-  if (prtlev()>2) cout << "K::K(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "K::K(msname,MSnAnt,MSnSpw)" << std::endl;
 
   // Extract per-spw ref Freq for phase(delay) calculation
   //  TBD: these should be in the caltable!!
@@ -622,7 +622,7 @@ KJones::KJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   GJones(msmc)             // immediate parent
 {
-  if (prtlev()>2) cout << "K::K(msmc)" << endl;
+  if (prtlev()>2) std::cout << "K::K(msmc)" << std::endl;
 }
 
 KJones::KJones(const Int& nAnt) :
@@ -630,11 +630,11 @@ KJones::KJones(const Int& nAnt) :
   VisMueller(nAnt),
   GJones(nAnt)
 {
-  if (prtlev()>2) cout << "K::K(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "K::K(nAnt)" << std::endl;
 }
 
 KJones::~KJones() {
-  if (prtlev()>2) cout << "K::~K()" << endl;
+  if (prtlev()>2) std::cout << "K::~K()" << std::endl;
 }
 
 void KJones::setApply(const Record& apply) {
@@ -762,7 +762,7 @@ void KJones::setCallib(const Record& callib,
 
   // Catch spwmap that is too long
   if (spwMap().nelements()>uInt(nSpw()))
-    throw(AipsError("Specified spwmap has more elements ("+String::toString(spwMap().nelements())+") than the number of spectral windows in the MS ("+String::toString(nSpw())+")."));
+    throw(AipsError("Specified spwmap has more elements ("+std::to_string(spwMap().nelements())+") than the number of spectral windows in the MS ("+std::to_string(nSpw())+")."));
 
   // Re-assign KrefFreq_ according spwmap (if any)
   if (spwMap().nelements()>0) {
@@ -1327,7 +1327,7 @@ KcrossJones::KcrossJones(VisSet& vs) :
   VisMueller(vs),         // virtual base
   KJones(vs)             // immediate parent
 {
-  if (prtlev()>2) cout << "Kx::Kx(vs)" << endl;
+  if (prtlev()>2) std::cout << "Kx::Kx(vs)" << std::endl;
 
   // Extract per-spw ref Freq for phase(delay) calculation
   //  TBD: these should be in the caltable!!
@@ -1343,7 +1343,7 @@ KcrossJones::KcrossJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   KJones(msname,MSnAnt,MSnSpw)              // immediate parent
 {
-  if (prtlev()>2) cout << "Kx::Kx(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Kx::Kx(msname,MSnAnt,MSnSpw)" << std::endl;
 
   // Extract per-spw ref Freq for phase(delay) calculation
   //  TBD: these should be in the caltable!!
@@ -1360,7 +1360,7 @@ KcrossJones::KcrossJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   KJones(msmc)              // immediate parent
 {
-  if (prtlev()>2) cout << "Kx::Kx(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Kx::Kx(msmc)" << std::endl;
 
   // Extract per-spw ref Freq for phase(delay) calculation
   //  TBD: these should be in the caltable!!
@@ -1377,11 +1377,11 @@ KcrossJones::KcrossJones(const Int& nAnt) :
   VisMueller(nAnt),
   KJones(nAnt)
 {
-  if (prtlev()>2) cout << "Kx::Kx(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Kx::Kx(nAnt)" << std::endl;
 }
 
 KcrossJones::~KcrossJones() {
-  if (prtlev()>2) cout << "Kx::~Kx()" << endl;
+  if (prtlev()>2) std::cout << "Kx::~Kx()" << std::endl;
 }
 
 void KcrossJones::selfSolveOne(VisBuffGroupAcc& vbga) {
@@ -1662,7 +1662,7 @@ KMBDJones::KMBDJones(VisSet& vs) :
   VisMueller(vs),         // virtual base
   KJones(vs)             // immediate parent
 {
-  if (prtlev()>2) cout << "Kmbd::Kmbd(vs)" << endl;
+  if (prtlev()>2) std::cout << "Kmbd::Kmbd(vs)" << std::endl;
 
   // For MBD, the ref frequencies are zero
   KrefFreqs_.resize(nSpw());
@@ -1674,7 +1674,7 @@ KMBDJones::KMBDJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   KJones(msname,MSnAnt,MSnSpw)             // immediate parent
 {
-  if (prtlev()>2) cout << "Kmbd::Kmbd(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Kmbd::Kmbd(msname,MSnAnt,MSnSpw)" << std::endl;
 
   // For MBD, the ref frequencies are zero
   KrefFreqs_.resize(MSnSpw);
@@ -1686,7 +1686,7 @@ KMBDJones::KMBDJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   KJones(msmc)             // immediate parent
 {
-  if (prtlev()>2) cout << "Kmbd::Kmbd(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Kmbd::Kmbd(msmc)" << std::endl;
 
   // For MBD, the ref frequencies are zero
   KrefFreqs_.resize(nSpw());
@@ -1699,7 +1699,7 @@ KMBDJones::KMBDJones(const Int& nAnt) :
   KJones(nAnt)
 {
 
-  if (prtlev()>2) cout << "Kmbd::Kmbd(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Kmbd::Kmbd(nAnt)" << std::endl;
   // For MBD, the ref frequencies are zero
   //  TBD: these should be in the caltable!!
   KrefFreqs_.resize(nSpw());
@@ -1708,12 +1708,12 @@ KMBDJones::KMBDJones(const Int& nAnt) :
 }
 
 KMBDJones::~KMBDJones() {
-  if (prtlev()>2) cout << "Kmbd::~Kmbd()" << endl;
+  if (prtlev()>2) std::cout << "Kmbd::~Kmbd()" << std::endl;
 }
 
 
 void KMBDJones::setApply(const Record& apply) {
-  if (prtlev()>2) cout << "Kmbd::setApply()" << endl;
+  if (prtlev()>2) std::cout << "Kmbd::setApply()" << std::endl;
   KJones::setApply(apply);
   KrefFreqs_.set(0.0);  // MBD is ALWAYS ref'd to zero freq
   logSink() << LogIO::WARN 
@@ -1735,7 +1735,7 @@ KAntPosJones::KAntPosJones(VisSet& vs) :
   userEterm_(0.0),
   eterm_(0.0)
 {
-  if (prtlev()>2) cout << "Kap::Kap(vs)" << endl;
+  if (prtlev()>2) std::cout << "Kap::Kap(vs)" << std::endl;
 
   epochref_p="UTC";
 
@@ -1749,7 +1749,7 @@ KAntPosJones::KAntPosJones(String msname,Int MSnAnt,Int MSnSpw) :
   userEterm_(0.0),
   eterm_(0.0)
 {
-  if (prtlev()>2) cout << "Kap::Kap(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Kap::Kap(msname,MSnAnt,MSnSpw)" << std::endl;
 
   epochref_p="UTC";
 
@@ -1763,7 +1763,7 @@ KAntPosJones::KAntPosJones(const MSMetaInfoForCal& msmc) :
   userEterm_(0.0),
   eterm_(0.0)
 {
-  if (prtlev()>2) cout << "Kap::Kap(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Kap::Kap(msmc)" << std::endl;
 
   epochref_p="UTC";
 
@@ -1778,11 +1778,11 @@ KAntPosJones::KAntPosJones(const Int& nAnt) :
   userEterm_(0.0),
   eterm_(0.0)
 {
-  if (prtlev()>2) cout << "Kap::Kap(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Kap::Kap(nAnt)" << std::endl;
 }
 
 KAntPosJones::~KAntPosJones() {
-  if (prtlev()>2) cout << "Kap::~Kap()" << endl;
+  if (prtlev()>2) std::cout << "Kap::~Kap()" << std::endl;
 }
 
 void KAntPosJones::setApply(const Record& apply) {
@@ -1894,14 +1894,14 @@ void KAntPosJones::specify(const Record& specify) {
   Matrix<Double> vlaRot=Rot3D(0,0.0);
   if (specify.isDefined("caltype") ) {
     String caltype=upcase(specify.asString("caltype"));
-    if (upcase(caltype).contains("VLA")) {
+    if (upcase(caltype).find("VLA") != std::string::npos) {
       doVLARot=true;
       MPosition vlaCenter;
       AlwaysAssert(MeasTable::Observatory(vlaCenter,"VLA"),AipsError);
       Double vlalong=vlaCenter.getValue().getLong();
       //      vlalong=-107.617722*M_PI/180.0;
-      cout << "We will rotate specified offsets by VLA longitude = " 
-	   << vlalong*180.0/M_PI << endl;
+      std::cout << "We will rotate specified offsets by VLA longitude = " 
+	   << vlalong*180.0/M_PI << std::endl;
       vlaRot=Rot3D(2,vlalong);
     }
   }
@@ -1965,9 +1965,9 @@ void KAntPosJones::specify(const Record& specify) {
 
     // If old VLA, rotate them
     if (doVLARot) {
-      cout << "id = " << antennas(iant) << " " << apar;
+      std::cout << "id = " << antennas(iant) << " " << apar;
       apar = product(vlaRot,apar);
-      cout << "--(rotation VLA to ITRF)-->" << apar << endl;
+      std::cout << "--(rotation VLA to ITRF)-->" << apar << std::endl;
     }
 
     // Loop over 3 parameters, each antenna
@@ -2027,7 +2027,7 @@ void KAntPosJones::syncMeta2(const vi::VisBuffer2& vb) {
 
 void KAntPosJones::calcAllJones() {
 
-  if (prtlev()>6) cout << "       Kap::calcAllJones()" << endl;
+  if (prtlev()>6) std::cout << "       Kap::calcAllJones()" << std::endl;
 
   // The relevant timestamp 
   MEpoch epoch(Quantity(currTime(),"s"));
@@ -2120,7 +2120,7 @@ bool KAntPosJones::vlaTrDelCorrApplicable(bool checkCalTable) {
   //  MUST be VLA
   Vector<String> obsnames(msmc().msmd().getObservatoryNames());
   for (Int iobs=0;iobs<nobs;++iobs)
-    if (!obsnames(iobs).contains("VLA")) return false;
+    if (!(obsnames(iobs).find("VLA") != std::string::npos)) return false;
   
   // Reach here only if all obs are VLA
 
@@ -2141,8 +2141,8 @@ bool KAntPosJones::vlaTrDelCorrApplicable(bool checkCalTable) {
       iMJD < MJDlim_[1]) {
     // TURN IT ON!
     doTrDelCorr_=true;
-    logSink() << "NB: This EVLA dataset appears to fall within the period" << endl
-	      << "  of semester 16B during which the online tropospheric" << endl
+    logSink() << "NB: This EVLA dataset appears to fall within the period" << std::endl
+	      << "  of semester 16B during which the online tropospheric" << std::endl
 	      << "  delay model was mis-applied." << LogIO::WARN << LogIO::POST;
   }
   
@@ -2210,12 +2210,12 @@ void KAntPosJones::initTrDelCorr() {
 
   // Apply user-supplied factor from keyword
   if (userEterm_!=1.0) {
-    logSink() << "Applying user-supplied scalefactor="+String::toString<Double>(userEterm_)+" to the trop delay correction."
+    logSink() << "Applying user-supplied scalefactor="+casacore::ValueToString(userEterm_)+" to the trop delay correction."
 	      << LogIO::WARN << LogIO::POST;
     eterm_*=userEterm_;
   }
 
-  logSink() << "Tropospheric delay error correction coefficient="+String::toString<Double>(eterm_/1e-12)+" (ps/m)"
+  logSink() << "Tropospheric delay error correction coefficient="+casacore::ValueToString(eterm_/1e-12)+" (ps/m)"
 	    << LogIO::WARN << LogIO::POST;
 
   losDist_.resize(nAnt());  // distance from center
@@ -2230,17 +2230,17 @@ void KAntPosJones::initTrDelCorr() {
   for (int iant=0;iant<nAnt();++iant) {
 
     String pre("");
-    if (sta(iant).startsWith("EVLA:")) pre="EVLA:";
-    if (sta(iant).startsWith("VLA:")) pre="VLA:";
+    if (sta(iant).starts_with("EVLA:")) pre="EVLA:";
+    if (sta(iant).starts_with("VLA:")) pre="VLA:";
 
     // Set VLA arm Az (deg)
-    if (sta(iant).contains(pre+"N")) {
+    if (sta(iant).find(pre+"N") != std::string::npos) {
       armAz_(iant) = 355.0;
     }
-    else if (sta(iant).contains(pre+"E")) {
+    else if (sta(iant).find(pre+"E") != std::string::npos) {
       armAz_(iant) = 115.0;
     }
-    else if (sta(iant).contains(pre+"W")) {
+    else if (sta(iant).find(pre+"W") != std::string::npos) {
       armAz_(iant) = 236.0;
     }
 

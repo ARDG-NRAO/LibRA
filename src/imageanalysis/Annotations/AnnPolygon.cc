@@ -175,7 +175,7 @@ Vector<MDirection> AnnPolygon::getCorners() const {
 	return getConvertedDirections();
 }
 
-ostream& AnnPolygon::print(ostream &os) const {
+std::ostream& AnnPolygon::print(std::ostream &os) const {
 	_printPrefix(os);
 	os << "poly [";
 	for (uInt i=0; i<_origXPos.size(); i++) {
@@ -189,7 +189,7 @@ ostream& AnnPolygon::print(ostream &os) const {
 	return os;
 }
 
-void AnnPolygon::worldVertices(vector<Quantity>& x, vector<Quantity>& y) const {
+void AnnPolygon::worldVertices(std::vector<Quantity>& x, std::vector<Quantity>& y) const {
 	const CoordinateSystem csys = getCsys();
 	const IPosition dirAxes = _getDirectionAxes();
 	String xUnit = csys.worldAxisUnits()[dirAxes[0]];
@@ -203,8 +203,8 @@ void AnnPolygon::worldVertices(vector<Quantity>& x, vector<Quantity>& y) const {
 	}
 }
 
-void AnnPolygon::pixelVertices(vector<Double>& x, vector<Double>& y) const {
-	vector<Quantity> xx, xy;
+void AnnPolygon::pixelVertices(std::vector<Double>& x, std::vector<Double>& y) const {
+	std::vector<Quantity> xx, xy;
 	worldVertices(xx, xy);
 
 	const CoordinateSystem csys = getCsys();

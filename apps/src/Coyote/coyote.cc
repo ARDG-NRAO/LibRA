@@ -75,18 +75,18 @@ std::vector<std::string> fileList(const std::string& cfCacheName,
 //--------------------------------------------------------------------------
 //
 void Coyote(//bool &restartUI, int &argc, char **argv,
-	    string &MSNBuf,
-	    string &telescopeName,
+	    std::string &MSNBuf,
+	    std::string &telescopeName,
 	    int &NX, float &cellSize,
-	    string &stokes, string &refFreqStr, int &nW,
-	    string &cfCacheName,
-	    bool &WBAwp, bool& aTerm, bool &psTerm, string &mType,
+	    std::string &stokes, std::string &refFreqStr, int &nW,
+	    std::string &cfCacheName,
+	    bool &WBAwp, bool& aTerm, bool &psTerm, std::string &mType,
 	    float& pa, float& dpa,
-	    string &fieldStr, string &spwStr, string &phaseCenter,
+	    std::string &fieldStr, std::string &spwStr, std::string &phaseCenter,
 	    bool &conjBeams,
 	    int &cfBufferSize, int &cfOversampling,
 	    std::vector<std::string>& cfList,
-	    string& mode)
+	    std::string& mode)
 {
   LogFilter filter(LogMessage::NORMAL);
   LogSink::globalSink().filter(filter);
@@ -106,8 +106,8 @@ void Coyote(//bool &restartUI, int &argc, char **argv,
       // Instantiate the CFCache object, initialize it and extract the
       // CFStore objects from it (the CFC in-memory model).
       //
-      CountedPtr<refim::CFCache> cfCacheObj_l = new refim::CFCache(cfCacheName.c_str());
-      CountedPtr<casa::refim::CFStore2> cfs2_l=nullptr, cfswt2_l=nullptr;
+      std::shared_ptr<refim::CFCache> cfCacheObj_l(new refim::CFCache(cfCacheName.c_str()));
+      std::shared_ptr<casa::refim::CFStore2> cfs2_l=nullptr, cfswt2_l=nullptr;
       try
 	{
 	  std::exception_ptr excpt;
@@ -139,7 +139,7 @@ void Coyote(//bool &restartUI, int &argc, char **argv,
 	  // Setup and apply makeConvFunction() for mode=dryrun and
 	  // makeConvFunction2() for mode=fillcf on the CF store memory models
 	  // (cfs2_l and cfswt2_l)
-	  string uvDistStr;
+	  std::string uvDistStr;
 	  bool doSPWDataIter = false;
 	  const Vector<double> uvScale(3,0);
 	  //
@@ -161,7 +161,7 @@ void Coyote(//bool &restartUI, int &argc, char **argv,
 	  // Instantiate the AWCF object for making the CFs.
 	  //
 	  bool wTerm = (nW > 1);
-	  CountedPtr<refim::ConvolutionFunction> awcf_l =
+	  std::shared_ptr<refim::ConvolutionFunction> awcf_l =
 	    AWProjectFT::makeCFObject(telescopeName, aTerm, psTerm, wTerm, true,
 				      WBAwp, conjBeams, cfBufferSize,cfOversampling);
 	  //-------------------------------------------------------------------------------------------------
@@ -230,7 +230,7 @@ void Coyote(//bool &restartUI, int &argc, char **argv,
     }
   catch(AipsError &e)
     {
-      log_l << e.what() << endl;
+      log_l << e.what() << std::endl;
     }
 }
 //

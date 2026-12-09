@@ -420,20 +420,20 @@ void SolveDataBuffer::reportData()
   //*/
 
 
-  cout << "Time=" << MVTime(time()(0)/C::day).string(MVTime::YMD,7) << endl;
-  cout.precision(8);
+  std::cout << "Time=" << MVTime(time()(0)/C::day).string(MVTime::YMD,7) << std::endl;
+  std::cout.precision(8);
   for (Int irow=0;irow<nRows();++irow) {
     for (Int ich=0;ich<nChannels();++ich) {
-      cout << std::setw(2) << a1(irow) << "-" << std::setw(2) << a2(irow) << " ";
-      if (nChannels()>1) cout << "ich=" << ich << " ";
-      cout << "fl=" << flg(Slice(),Slice(ich),Slice(irow)).nonDegenerate() << " ";
-      cout << "wt=" << wtS(Slice(),Slice(ich),Slice(irow)).nonDegenerate() << " ";
-      cout << "cM=" << vCM(Slice(),Slice(ich),Slice(irow)).nonDegenerate() << " ";
-      cout << "cC=" << vCC(Slice(),Slice(ich),Slice(irow)).nonDegenerate() << " ";
-      cout << endl;
+      std::cout << std::setw(2) << a1(irow) << "-" << std::setw(2) << a2(irow) << " ";
+      if (nChannels()>1) std::cout << "ich=" << ich << " ";
+      std::cout << "fl=" << flg(Slice(),Slice(ich),Slice(irow)).nonDegenerate() << " ";
+      std::cout << "wt=" << wtS(Slice(),Slice(ich),Slice(irow)).nonDegenerate() << " ";
+      std::cout << "cM=" << vCM(Slice(),Slice(ich),Slice(irow)).nonDegenerate() << " ";
+      std::cout << "cC=" << vCC(Slice(),Slice(ich),Slice(irow)).nonDegenerate() << " ";
+      std::cout << std::endl;
     }
   }
-  cout << "*****************************************************************************" << endl;
+  std::cout << "*****************************************************************************" << std::endl;
 }
 
 void SolveDataBuffer::initFromVB(const vi::VisBuffer2& vb) 
@@ -476,11 +476,11 @@ void SolveDataBuffer::initFromVB(const vi::VisBuffer2& vb)
   }
   else {
     // Probably only needed in testing....  (gmoellen, 2016Aug04, 2019Jan07)
-    cout << "The supplied VisBuffer2 is not attached to a ViImplementation2," << endl
-	 << " which is necessary to generate accurate frequency info." << endl
-	 << " This is probably just a test with a naked VisBuffer2." << endl
-	 << " Spoofing freq axis with 1 MHz channels at 100+10*ispw GHz." << endl
-	 << " Spoofing corr axis with [5,6,7,8] (circulars)" << endl;
+    std::cout << "The supplied VisBuffer2 is not attached to a ViImplementation2," << std::endl
+	 << " which is necessary to generate accurate frequency info." << std::endl
+	 << " This is probably just a test with a naked VisBuffer2." << std::endl
+	 << " Spoofing freq axis with 1 MHz channels at 100+10*ispw GHz." << std::endl
+	 << " Spoofing corr axis with [5,6,7,8] (circulars)" << std::endl;
 
     freqs_.resize(vb.nChannels());
     indgen(freqs_);
@@ -884,9 +884,9 @@ void SDBList::updateWorkingWeights(casacore::Bool doL1,casacore::Float clamp)
 
 void SDBList::reportData()
 {
-  cout << "nSDB=" << nSDB_ << endl;
+  std::cout << "nSDB=" << nSDB_ << std::endl;
   for (Int i=0;i<nSDB_;++i) {
-    cout << "isdb=" << i << endl;
+    std::cout << "isdb=" << i << std::endl;
     SDB_[i]->reportData();
   }
 }
@@ -1001,12 +1001,12 @@ Int SDBList::extendCrossHandBaselineFlags(String& message)
   //cout << endl;
 
   // Assemble message
-  ostringstream ostr;
+  std::ostringstream ostr;
   ostr << "There is usable (unflagged) data in " << nGoodSDB << " (of " << nSDB_ << " total) data segments, with " 
        << goodChan << " good (of " << nChannels() << " total) channels (" << floor(10000.0*Double(goodChan)/Double(nChannels()))/100.0 << "%) having at least " 
        << medGoodBL << " good (of " << nBln << " total) baselines (" << floor(10000.0*Double(medGoodBL)/Double(nBln))/100.0 <<"%).";
   //  cout << ostr << endl;
-  message=ostr;
+  message=ostr.str();
 
 
   // Return number of surviving SDBs...

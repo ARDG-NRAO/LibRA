@@ -100,7 +100,7 @@ public:
 
   // D-specific reReference
   // TBD: non-triv impl
-  virtual void reReference() { cout << "reReference!" << endl;};
+  virtual void reReference() { std::cout << "reReference!" << std::endl;};
 
   virtual void applyRefAnt();
 

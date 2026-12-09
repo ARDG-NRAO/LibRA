@@ -256,11 +256,11 @@ protected:
   casacore::Bool isTiled;
 
   // casacore::Array lattice
-  casacore::CountedPtr<casacore::Lattice<casacore::Complex> > arrayLattice;
+  std::shared_ptr<casacore::Lattice<casacore::Complex> > arrayLattice;
 
   // Lattice. For non-tiled gridding, this will point to arrayLattice,
   //  whereas for tiled gridding, this points to the image
-  casacore::CountedPtr<casacore::Lattice<casacore::Complex> > lattice;
+  std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
 
   casacore::String convType;
 

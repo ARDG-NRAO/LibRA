@@ -148,11 +148,11 @@ private:
   //# A block containing containing "cached" baseline records for the
   //# autocorrelations. The pointers are null until the data is actually
   //# accessed.
-  mutable casacore::PtrBlock<VLABaselineRecord*> itsACorr; 
+  mutable casacore::Block<VLABaselineRecord*> itsACorr; 
 
   //# A block containing containing "cached" baseline records for the
   //# crosscorrelations. The pointers are null until the data is actually
   //# accessed.
-  mutable casacore::PtrBlock<VLABaselineRecord*> itsXCorr; 
+  mutable casacore::Block<VLABaselineRecord*> itsXCorr; 
 }; 
 #endif

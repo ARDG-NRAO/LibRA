@@ -126,11 +126,11 @@ void CalSummary::list (LogIO& os, Bool verbose) const
     listTitle (os);
     // List the main table and subtables in a useful order and format
     listWhere(os, verbose);
-    os << dashlin1 << endl;
+    os << dashlin1 << std::endl;
     listWhat(os, verbose);
-    os << dashlin1 << endl;
+    os << dashlin1 << std::endl;
     listHow(os, verbose);
-    os << dashlin1 << endl;
+    os << dashlin1 << std::endl;
     // Post it
     os.post();
 }
@@ -143,10 +143,10 @@ void CalSummary::listTitle (LogIO& os) const
     os << LogIO::NORMAL;
     // Type of cal table
     casacore::String type("unknown");
-    os << dashlin2 << endl << "Cal Table Name: " << this->name();
+    os << dashlin2 << std::endl << "Cal Table Name: " << this->name();
     type = pCT->type();
     os << "   Cal Type: " << type;
-    os << endl << dashlin2 << endl;
+    os << std::endl << dashlin2 << std::endl;
 }
 
 
@@ -161,14 +161,14 @@ void CalSummary::listWhere (LogIO& os, Bool verbose) const
 void CalSummary::listWhat (LogIO& os, Bool verbose) const
 {
     listMain(os, verbose);
-    os << dashlin1 << endl;
+    os << dashlin1 << std::endl;
     listField(os, verbose);
 }
 
 void CalSummary::listHow (LogIO& os, Bool verbose) const
 {
     listSpectralWindow(os, verbose);
-    os << dashlin1 << endl;
+    os << dashlin1 << std::endl;
     listAntenna(os, verbose);
 }
 
@@ -178,7 +178,7 @@ void CalSummary::listHow (LogIO& os, Bool verbose) const
 void CalSummary::listMain (LogIO& os, Bool verbose) const
 {
     if (nrow() <= 0) {
-        os << "The MAIN table is empty: there are no data!!!" << endl << LogIO::POST;
+        os << "The MAIN table is empty: there are no data!!!" << std::endl << LogIO::POST;
         return;
     }
     // to get columns from main and subtables
@@ -193,13 +193,13 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
     casacore::String timeref = ctmain.time().keywordSet().subRecord("MEASINFO").asString("Ref");
     // Output info
     os << "  Data records: " << nrow() << "       Total elapsed time = "
-       << exposTime << " seconds" << endl
+       << exposTime << " seconds" << std::endl
        << "   Observed from   "
        << MVTime(startTime/C::day).string(MVTime::DMY,7)
        << "   to   "
        << MVTime(stopTime/C::day).string(MVTime::DMY,7)
        << " (" << timeref << ")"
-       << endl << endl;
+       << std::endl << std::endl;
     os << LogIO::POST;
 
     if (verbose) {
@@ -246,7 +246,7 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
             if (thisobs != lastobs) {
                 lastobs = thisobs;
                 lastday = 0.0; // force printing date
-                os << endl << "   ObservationID = " << thisobs << endl;
+                os << std::endl << "   ObservationID = " << thisobs << std::endl;
                 os << LogIO::POST;
                 // print header for output columns
                 casacore::String datetime = "  Date        Time ( ";
@@ -255,7 +255,7 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
                 datetime.replace(20+timeref.length(),1,")");
                 os << datetime;
                 os << "  Scan  FldId FieldName           nRows       ";
-                os << "SpwIds   Interval" << endl;
+                os << "SpwIds   Interval" << std::endl;
                 os << LogIO::POST;
             }
 
@@ -300,7 +300,7 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
                 if (fieldname.length()>20)
                   fieldname.replace(19,1,'*');
                 os.output().width(width_fieldname);
-                os << fieldname.at(0,20);
+                os << fieldname.substr(0, 20);
                 // nRows
                 os.output().width(width_nrow);
                 os.output().setf(ios::left, ios::adjustfield);
@@ -314,7 +314,7 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
                 // Interval
                 os.output().width(width_lead); os << "  ";
                 os << "   " << interval;
-                os << endl;
+                os << std::endl;
                 os << LogIO::POST;
 
                 lastday = day; // next lastday is this day
@@ -340,7 +340,7 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
     std::vector<casacore::Int> ant1col = ctmain.antenna1().getColumn().tovector();
     std::set<casacore::Int> antIds = std::set<casacore::Int>(ant1col.begin(), ant1col.end());
     uInt nAnt = antIds.size();
-    os << "Antennas: " << nAnt << endl;
+    os << "Antennas: " << nAnt << std::endl;
 
     // Antenna info from MS
     casacore::Vector<casacore::String> antnames, stations;
@@ -367,8 +367,8 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
         // Antenna info from MS
         MSMetaInfoForCal msmeta(msname_p);
         QVector<Double> diameters = msmeta.msmd().getAntennaDiameters();
-        vector<MPosition> positions = msmeta.msmd().getAntennaPositions();
-        vector<QVector<Double> > offsets = msmeta.msmd().getAntennaOffsets();
+        std::vector<MPosition> positions = msmeta.msmd().getAntennaPositions();
+        std::vector<QVector<Double> > offsets = msmeta.msmd().getAntennaOffsets();
         Bool posIsITRF = (positions[0].getRef().getType() == MPosition::ITRF);
 
         // Get observatory position info for antenna offsets 
@@ -378,7 +378,7 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
         bool doOffset = getObservatoryPosition(obsPos, telname);
         casacore::Double rObs = 0.0, longObs = 0.0, latObs = 0.0;
         if (!doOffset) {
-            os << "Warning: Telescope name '" << telname << "' is not recognized by CASA.  Cannot compute offsets." << endl << endl;
+            os << "Warning: Telescope name '" << telname << "' is not recognized by CASA.  Cannot compute offsets." << std::endl << std::endl;
         } else {
             casacore::Vector<casacore::Double> obsXYZ = obsPos.get("m").getValue();
             casacore::Double xo(obsXYZ[0]), yo(obsXYZ[1]), zo(obsXYZ[2]);
@@ -404,7 +404,7 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
         }
         os.output().width(3 * positionwidth);
         os << "         ITRF Geocentric coordinates (m)";
-        os << endl << indent;
+        os << std::endl << indent;
         os.output().width(indwidth + namewidth + statwidth + diamwidth + 4 + longwidth + latwidth);
         os << " ";
         os.output().setf(ios::right, ios::adjustfield);
@@ -416,7 +416,7 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
         os.output().width(positionwidth); os << "x";
         os.output().width(positionwidth); os << "y";
         os.output().width(positionwidth); os << "z";
-        os << endl;
+        os << std::endl;
         // Iterator through antennas and log info for each
         const static Unit diamUnit("m");
         std::set<Int>::const_iterator iter = antIds.begin();
@@ -481,11 +481,11 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
           os.output().width(positionwidth); os << x;
           os.output().width(positionwidth); os << y;
           os.output().width(positionwidth); os << z;
-          os << endl;
+          os << std::endl;
         }
       } else {
         // Horizontal list of the stations names:
-	    os << " ('name'@'station') " <<  endl;
+	    os << " ('name'@'station') " <<  std::endl;
         casacore::String line, leader;
         // track last id of previous line for leader
         casacore::Int lastIdInLine = *antIds.begin() - 1;
@@ -503,11 +503,11 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
             if (antId != maxAnt)  line = line + ", ";
             if (line.length() > 55 || antId == maxAnt) {
                 // This line is finished, dump it after the line leader
-                leader = String::toString(lastIdInLine+1) + "-" + String::toString(antId) +": ";
+                leader = std::to_string(lastIdInLine+1) + "-" + std::to_string(antId) +": ";
                 os << "   ID=";
                 os.output().setf(ios::right, ios::adjustfield);
                 os.output().width(8); os << leader;
-                os << line << endl;
+                os << line << std::endl;
                 line = "";
                 lastIdInLine = antId;
             }
@@ -541,7 +541,7 @@ void CalSummary::listField (LogIO& os, Bool /*verbose*/) const
   std::set<casacore::Int> fieldIds = std::set<casacore::Int>(fieldcol.begin(), fieldcol.end());
   uInt nfield = fieldIds.size();
 
-  os << "Fields: " << nfield << endl;
+  os << "Fields: " << nfield << std::endl;
   if (!haveMS_p)
       os << "MS is not available for detailed field listing" << LogIO::POST;
   else {
@@ -566,12 +566,12 @@ void CalSummary::listField (LogIO& os, Bool /*verbose*/) const
       os.output().width(widthType);   os << "Epoch";
       os.output().width(widthSrc);    os << "SrcId";
     }
-    os << endl;
+    os << std::endl;
 
     // get values from MS
     casacore::Vector<casacore::String> fieldNames, codes;
-    vector<MDirection> phaseDirs;
-    vector<Int> sourceIds;
+    std::vector<MDirection> phaseDirs;
+    std::vector<Int> sourceIds;
     if (haveMS_p) {
       MSMetaInfoForCal msmeta(msname_p);
       msmeta.fieldNames(fieldNames);
@@ -598,19 +598,19 @@ void CalSummary::listField (LogIO& os, Bool /*verbose*/) const
               if (name.length()>20) 
                 name.replace(19,1,"*");
               os.output().width(widthCode);  os << codes(fieldId);
-              os.output().width(widthName);  os << name.at(0,20);
+              os.output().width(widthName);  os << name.substr(0, 20);
               os.output().width(widthRA);    os << mvRa(0.0).string(MVAngle::TIME,12);
               os.output().width(widthDec);   os << mvDec.string(MVAngle::DIG2,11);
               os.output().width(widthType);
               os << MDirection::showType(mRaDec.getRefPtr()->getType());
               os.output().width(widthSrc);  os << sourceIds[fieldId];
             }
-            os << endl;
+            os << std::endl;
         } else {
             os.output().setf(ios::left, ios::adjustfield);
             os.output().width(widthLead);  os << "  ";
             os.output().width(widthField); os << fieldId;
-            os << endl;
+            os << std::endl;
         }
     }
     os << LogIO::POST;
@@ -624,7 +624,7 @@ void CalSummary::listObservation (LogIO& os, Bool /*verbose*/) const
     ROCalMainColumns ctmain(*pCT);
     std::vector<casacore::Int> obscol = ctmain.obsId().getColumn().tovector();
     std::set<casacore::Int> obsIds = std::set<casacore::Int>(obscol.begin(), obscol.end());
-    os << "Observation IDs in main table: " << obsIds << endl;
+    os << "Observation IDs in main table: " << obsIds << std::endl;
 
     Int nrow = pCT->nRowObservation();
     if (nrow <= 0) {
@@ -653,16 +653,16 @@ void CalSummary::listHistory (LogIO& os) const
 {
     Int nrow = pCT->nRowHistory();
     if (nrow <= 0) {
-        os << "The HISTORY table is empty" << endl;
+        os << "The HISTORY table is empty" << std::endl;
     } else {
-        os << "History table entries: " << nrow << endl << LogIO::POST;
+        os << "History table entries: " << nrow << std::endl << LogIO::POST;
         for (Int irow=0 ; irow < nrow; irow++) {
             Record histRow = pCT->getRowHistory(irow);
             os << "ROW " << irow << "  ";
-            os << "PARMS: " << histRow.asString("CAL_PARMS") << endl;
-            os << "TABLES: " << histRow.asString("CAL_TABLES") << endl;
-            os << "SELECT: " << histRow.asString("CAL_SELECT") << endl;
-            os << "NOTES: " << histRow.asString("CAL_NOTES") << endl;
+            os << "PARMS: " << histRow.asString("CAL_PARMS") << std::endl;
+            os << "TABLES: " << histRow.asString("CAL_TABLES") << std::endl;
+            os << "SELECT: " << histRow.asString("CAL_SELECT") << std::endl;
+            os << "NOTES: " << histRow.asString("CAL_NOTES") << std::endl;
         }
     }
     os << LogIO::POST;
@@ -680,15 +680,15 @@ void CalSummary::listSpectralWindow (LogIO& os, Bool /*verbose*/) const
 	Bool noSpws = (nSpws==1 && spwIds(0)==-1);
 	if (noSpws)
       os << " " << spwIds;
-	os << endl;
+	os << std::endl;
 
 	if (!noSpws) {
 	  if (haveMS_p) {
         MSMetaInfoForCal msmeta(msname_p);
-        vector<MFrequency> refFreqs = msmeta.msmd().getRefFreqs();
-	    vector<uInt> nChans = msmeta.msmd().nChans();
-	    vector<Double> totalBWs = msmeta.msmd().getBandWidths();
-	    vector<QVD> resolution = msmeta.msmd().getChanResolutions(False);
+        std::vector<MFrequency> refFreqs = msmeta.msmd().getRefFreqs();
+	    std::vector<uInt> nChans = msmeta.msmd().nChans();
+	    std::vector<Double> totalBWs = msmeta.msmd().getBandWidths();
+	    std::vector<QVD> resolution = msmeta.msmd().getChanResolutions(False);
 
         // Header: SpwId  Ref.Freq    #Chans  Resolution  TotalBW
         casacore::Int widthLead(2), widthId(7), widthFreq(13), widthFrqNum(7), widthNumChan(8);
@@ -699,7 +699,7 @@ void CalSummary::listSpectralWindow (LogIO& os, Bool /*verbose*/) const
         os.output().width(widthNumChan); os << "#Chans";
         os.output().width(widthFreq);    os << "Resolution";
         os.output().width(widthFreq);    os << "TotalBW";
-        os << endl;
+        os << std::endl;
 
         for (Int ispw=0; ispw<nSpws; ispw++) {
 		  Int spwId = spwIds(ispw);
@@ -719,11 +719,11 @@ void CalSummary::listSpectralWindow (LogIO& os, Bool /*verbose*/) const
             os.output().width(widthFrqNum);
             os << totalBWs[spwId] / 1000.0;  // convert Hz to kHz
 			os << " kHz";
-            os << endl;
+            os << std::endl;
           }
         }
       } else {
-        os << "MS is not available for detailed spw listing" << endl;
+        os << "MS is not available for detailed spw listing" << std::endl;
 	  }
 	}
     os << LogIO::POST;
@@ -758,7 +758,7 @@ void CalSummary::listTables (LogIO& os, Bool verbose) const
     }
 
     if (verbose) {
-        os << "   Tables" << endl;
+        os << "   Tables" << std::endl;
         for (uInt i=0; i<nTables; i++) {
             os.output().setf(ios::left, ios::adjustfield);
             os.output().width(3);  os << "   ";
@@ -767,19 +767,19 @@ void CalSummary::listTables (LogIO& os, Bool verbose) const
             os.output().width(8);  os << tableRows(i);
             os.output().setf(ios::left, ios::adjustfield);
             os.output().width(10); os << rowStrings(i);
-            os << endl;
+            os << std::endl;
         }
     } else {
-        os << "   Tables (rows):    (-1 = table absent)" << endl;
+        os << "   Tables (rows):    (-1 = table absent)" << std::endl;
         for (uInt i=0; i<nTables; i++) {
             casacore::String tableinfo = tableStrings(i) + " (" +
-                casacore::String::toString(tableRows(i)) + ")";
+                std::to_string(tableRows(i)) + ")";
             os.output().setf(ios::left, ios::adjustfield);
             casacore::Int infowidth = 15;
             if (i==1 || i==4) infowidth = 25;
             os.output().width(infowidth);
             os << tableinfo;
-            if ((i+1) % 3==0) os << endl;
+            if ((i+1) % 3==0) os << std::endl;
         }
     }
     os << LogIO::POST;

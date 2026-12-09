@@ -76,7 +76,7 @@ PJones::PJones(VisSet& vs) :
   pjonestype_(Jones::Diagonal),
   pa_()
 {
-  if (prtlev()>2) cout << "P::P(vs)" << endl;
+  if (prtlev()>2) std::cout << "P::P(vs)" << std::endl;
 }
 
 PJones::PJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -86,7 +86,7 @@ PJones::PJones(String msname,Int MSnAnt,Int MSnSpw) :
   pjonestype_(Jones::Diagonal),
   pa_()
 {
-  if (prtlev()>2) cout << "P::P(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "P::P(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 PJones::PJones(const MSMetaInfoForCal& msmc) : 
@@ -96,12 +96,12 @@ PJones::PJones(const MSMetaInfoForCal& msmc) :
   pjonestype_(Jones::Diagonal),
   pa_()
 {
-  if (prtlev()>2) cout << "P::P(msmc)" << endl;
+  if (prtlev()>2) std::cout << "P::P(msmc)" << std::endl;
 }
 
 
 PJones::~PJones() {
-  if (prtlev()>2) cout << "P::~P()" << endl;
+  if (prtlev()>2) std::cout << "P::~P()" << std::endl;
 }
 
 // PJones needs to know pol basis and feed pa
@@ -142,7 +142,7 @@ void PJones::syncMeta2(const vi::VisBuffer2& vb) {
 
 void PJones::calcPar() {
 
-  if (prtlev()>6) cout << "      VC::calcPar()" << endl;
+  if (prtlev()>6) std::cout << "      VC::calcPar()" << std::endl;
 
   // Initialize parameter arrays
   currCPar().resize(1,1,nAnt());
@@ -169,7 +169,7 @@ void PJones::calcPar() {
 void PJones::calcOneJones(Vector<Complex>& mat, Vector<Bool>& mOk,
 			  const Vector<Complex>& par, const Vector<Bool>& pOk ) {
 
-  if (prtlev()>10) cout << "       P::calcOneJones()" << endl;
+  if (prtlev()>10) std::cout << "       P::calcOneJones()" << std::endl;
 
 
   if (pOk(0)) {
@@ -212,7 +212,7 @@ TJones::TJones(VisSet& vs) :
   SolvableVisJones(vs),    // immediate parent
   tcorruptor_p(NULL)
 {
-  if (prtlev()>2) cout << "T::T(vs)" << endl;
+  if (prtlev()>2) std::cout << "T::T(vs)" << std::endl;
 }
 
 TJones::TJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -221,7 +221,7 @@ TJones::TJones(String msname,Int MSnAnt,Int MSnSpw) :
   SolvableVisJones(msname,MSnAnt,MSnSpw),   // immediate parent
   tcorruptor_p(NULL)
 {
-  if (prtlev()>2) cout << "T::T(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "T::T(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 TJones::TJones(const MSMetaInfoForCal& msmc) : 
@@ -230,7 +230,7 @@ TJones::TJones(const MSMetaInfoForCal& msmc) :
   SolvableVisJones(msmc),
   tcorruptor_p(NULL)
 {
-  if (prtlev()>2) cout << "T::T(msmc)" << endl;
+  if (prtlev()>2) std::cout << "T::T(msmc)" << std::endl;
 }
 
 
@@ -240,16 +240,16 @@ TJones::TJones(const Int& nAnt) :
   SolvableVisJones(nAnt),
   tcorruptor_p(NULL)
 {
-  if (prtlev()>2) cout << "T::T(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "T::T(nAnt)" << std::endl;
 }
 
 TJones::~TJones() {
-  if (prtlev()>2) cout << "T::~T()" << endl;
+  if (prtlev()>2) std::cout << "T::~T()" << std::endl;
 }
 
 void TJones::guessPar(VisBuffer& vb) {
 
-  if (prtlev()>4) cout << "   T::guessPar(vb)" << endl;
+  if (prtlev()>4) std::cout << "   T::guessPar(vb)" << std::endl;
 
   // Assumes:  1. corrs in canonical order
   //           2. vb has 1 channel (has been freq-averaged)
@@ -368,7 +368,7 @@ void TJones::guessPar(VisBuffer& vb) {
 
 void TJones::guessPar(SDBList& sdbs,const Bool&) {
 
-  if (prtlev()>4) cout << "   T::guessPar(sdbs)" << endl;
+  if (prtlev()>4) std::cout << "   T::guessPar(sdbs)" << std::endl;
 
   // Assumes:  1. corrs in canonical order
   
@@ -493,7 +493,7 @@ void TJones::guessPar(SDBList& sdbs,const Bool&) {
 // Fill the trivial DJ matrix elements
 void TJones::initTrivDJ() {
 
-  if (prtlev()>4) cout << "   T::initTrivDJ" << endl;
+  if (prtlev()>4) std::cout << "   T::initTrivDJ" << std::endl;
 
   // Must be trivial
   AlwaysAssert((trivialDJ()),AipsError);
@@ -546,7 +546,7 @@ void TJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
   
   if (simpar.isDefined("mode")) {    
     if (prtlev()>2) 
-      cout << "initializing T:Corruptor with mode " << simpar.asString("mode") << endl;
+      std::cout << "initializing T:Corruptor with mode " << simpar.asString("mode") << std::endl;
        String simMode=simpar.asString("mode");
     
     if (simMode == "test")
@@ -585,7 +585,7 @@ void TJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
 
       // RI todo T::createCorr make min screen granularity a user parameter
       Float fBM_interval=max(interval(),10.); // generate screens on >10s intervals
-      if (prtlev()>2) cout<<"set fBM_interval"<<" to "<<fBM_interval<<" startTime="<<corruptor_p->startTime()<<" stopTime="<<corruptor_p->stopTime()<<endl;
+      if (prtlev()>2) std::cout<<"set fBM_interval"<<" to "<<fBM_interval<<" startTime="<<corruptor_p->startTime()<<" stopTime="<<corruptor_p->stopTime()<<std::endl;
 
       corruptor_p->setEvenSlots(fBM_interval);
 
@@ -627,7 +627,7 @@ TfJones::TfJones(VisSet& vs) :
   VisMueller(vs),         // virtual base
   TJones(vs)              // immediate parent
 {
-  if (prtlev()>2) cout << "Tf::Tf(vs)" << endl;
+  if (prtlev()>2) std::cout << "Tf::Tf(vs)" << std::endl;
 }
 
 TfJones::TfJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -635,7 +635,7 @@ TfJones::TfJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   TJones(msname,MSnAnt,MSnSpw)              // immediate parent
 {
-  if (prtlev()>2) cout << "Tf::Tf(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Tf::Tf(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 TfJones::TfJones(const MSMetaInfoForCal& msmc) :
@@ -643,7 +643,7 @@ TfJones::TfJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   TJones(msmc)              // immediate parent
 {
-  if (prtlev()>2) cout << "Tf::Tf(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Tf::Tf(msmc)" << std::endl;
 }
 
 
@@ -652,11 +652,11 @@ TfJones::TfJones(const Int& nAnt) :
   VisMueller(nAnt),
   TJones(nAnt)
 {
-  if (prtlev()>2) cout << "Tf::Tf(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Tf::Tf(nAnt)" << std::endl;
 }
 
 TfJones::~TfJones() {
-  if (prtlev()>2) cout << "Tf::~Tf()" << endl;
+  if (prtlev()>2) std::cout << "Tf::~Tf()" << std::endl;
 }
 
 
@@ -670,7 +670,7 @@ GJones::GJones(VisSet& vs) :
   SolvableVisJones(vs),    // immediate parent
   gcorruptor_p(NULL)
 {
-  if (prtlev()>2) cout << "G::G(vs)" << endl;
+  if (prtlev()>2) std::cout << "G::G(vs)" << std::endl;
 }
 
 GJones::GJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -679,7 +679,7 @@ GJones::GJones(String msname,Int MSnAnt,Int MSnSpw) :
   SolvableVisJones(msname,MSnAnt,MSnSpw),    // immediate parent
   gcorruptor_p(NULL)
 {
-  if (prtlev()>2) cout << "G::G(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "G::G(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 GJones::GJones(const MSMetaInfoForCal& msmc) :
@@ -688,7 +688,7 @@ GJones::GJones(const MSMetaInfoForCal& msmc) :
   SolvableVisJones(msmc),    // immediate parent
   gcorruptor_p(NULL)
 {
-  if (prtlev()>2) cout << "G::G(msmc)" << endl;
+  if (prtlev()>2) std::cout << "G::G(msmc)" << std::endl;
 }
 
 GJones::GJones(const Int& nAnt) :
@@ -697,11 +697,11 @@ GJones::GJones(const Int& nAnt) :
   SolvableVisJones(nAnt),
   gcorruptor_p(NULL)
 {
-  if (prtlev()>2) cout << "G::G(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "G::G(nAnt)" << std::endl;
 }
 
 GJones::~GJones() {
-  if (prtlev()>2) cout << "G::~G()" << endl;
+  if (prtlev()>2) std::cout << "G::~G()" << std::endl;
 }
 
 void GJones::setSolve(const Record& solve) {
@@ -713,7 +713,7 @@ void GJones::setSolve(const Record& solve) {
   solmode()=String("");
   if (solve.isDefined("solmode"))
     solmode()=solve.asString("solmode");
-  solmode().upcase();
+  casacore::ToUpperCaseInPlace(solmode());
   rmsthresh().resize(0);
   if (solve.isDefined("rmsthresh")) {
     Vector<Double> rmsth;
@@ -726,14 +726,14 @@ void GJones::setSolve(const Record& solve) {
     }
   }
   Int nrms=rmsthresh().nelements();
-  if (nrms==0 && solmode().contains("R")) {
+  if (nrms==0 && (solmode().find("R") != std::string::npos)) {
     rmsthresh().assign(Vector<Float>(std::vector<Float>({7.0,5.0,4.0,3.5,3.0,2.8,2.6,2.4,2.2,2.5})));
   }
 
   if (typeName()=="G Jones" || typeName()=="T Jones") {
-    if (solmode().contains("L1"))
+    if (solmode().find("L1") != std::string::npos)
       logSink() << "Doing L1 solution." << LogIO::POST;
-    if (solmode().contains("R"))
+    if (solmode().find("R") != std::string::npos)
       logSink() << "Doing iterative outlier rejection using thresholds=" << rmsthresh() << LogIO::POST;
   }
 
@@ -743,7 +743,7 @@ void GJones::setSolve(const Record& solve) {
 
 void GJones::guessPar(VisBuffer& vb) {
 
-  if (prtlev()>4) cout << "   G::guessPar(vb)" << endl;
+  if (prtlev()>4) std::cout << "   G::guessPar(vb)" << std::endl;
 
   // Make a guess at antenna-based G
   //  Correlation membership-dependencexm
@@ -866,7 +866,7 @@ void GJones::guessPar(VisBuffer& vb) {
 
 void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
 
-  if (prtlev()>4) cout << "   G::guessPar(sdbs)" << endl;
+  if (prtlev()>4) std::cout << "   G::guessPar(sdbs)" << std::endl;
 
   // Use just the first SDB in the SDBList, for now
   SolveDataBuffer& sdb(sdbs(0));
@@ -1005,7 +1005,7 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
 // Fill the trivial DJ matrix elements
 void GJones::initTrivDJ() {
 
-  if (prtlev()>4) cout << "   G::initTrivDJ" << endl;
+  if (prtlev()>4) std::cout << "   G::initTrivDJ" << std::endl;
 
   // Must be trivial
   AlwaysAssert((trivialDJ()),AipsError);
@@ -1027,7 +1027,7 @@ void GJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
 {
 
   LogIO os(LogOrigin("G", "createCorruptor()", WHERE));  
-  if (prtlev()>2) cout << "   G::createCorruptor()" << endl;
+  if (prtlev()>2) std::cout << "   G::createCorruptor()" << std::endl;
 
   gcorruptor_p = new GJonesCorruptor(nSim);
   corruptor_p = gcorruptor_p;
@@ -1046,7 +1046,7 @@ void GJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
   
   if (simpar.isDefined("mode")) {    
     if (prtlev()>2)
-      cout << "initializing GCorruptor with mode " << simpar.asString("mode") << endl;
+      std::cout << "initializing GCorruptor with mode " << simpar.asString("mode") << std::endl;
     
     // slot_times for a fBM-based corruption need to be even even if solTimes are not
     // so will define startTime and stopTime and reset nsim() here.
@@ -1114,7 +1114,7 @@ BJones::BJones(VisSet& vs) :
   GJones(vs),             // immediate parent
   maxchangap_p(0)
 {
-  if (prtlev()>2) cout << "B::B(vs)" << endl;
+  if (prtlev()>2) std::cout << "B::B(vs)" << std::endl;
 }
 
 BJones::BJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -1123,7 +1123,7 @@ BJones::BJones(String msname,Int MSnAnt,Int MSnSpw) :
   GJones(msname,MSnAnt,MSnSpw),             // immediate parent
   maxchangap_p(0)
 {
-  if (prtlev()>2) cout << "B::B(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "B::B(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 BJones::BJones(const MSMetaInfoForCal& msmc) :
@@ -1132,7 +1132,7 @@ BJones::BJones(const MSMetaInfoForCal& msmc) :
   GJones(msmc),             // immediate parent
   maxchangap_p(0)
 {
-  if (prtlev()>2) cout << "B::B(msmc)" << endl;
+  if (prtlev()>2) std::cout << "B::B(msmc)" << std::endl;
 }
 
 BJones::BJones(const Int& nAnt) :
@@ -1141,11 +1141,11 @@ BJones::BJones(const Int& nAnt) :
   GJones(nAnt),
   maxchangap_p(0)
 {
-  if (prtlev()>2) cout << "B::B(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "B::B(nAnt)" << std::endl;
 }
 
 BJones::~BJones() {
-  if (prtlev()>2) cout << "B::~B()" << endl;
+  if (prtlev()>2) std::cout << "B::~B()" << std::endl;
 }
 
 void BJones::setSolve(const Record& solve) {
@@ -1155,7 +1155,7 @@ void BJones::setSolve(const Record& solve) {
 
   if (solmode()!="") {
     solmode()="";
-    cout << "solmode options not yet supported for B solutions; ignoring." << endl;
+    std::cout << "solmode options not yet supported for B solutions; ignoring." << std::endl;
   }
 
   // get max chan gap from user
@@ -1436,7 +1436,7 @@ JJones::JJones(VisSet& vs) :
   VisMueller(vs),         // virtual base
   SolvableVisJones(vs)    // immediate parent
 {
-  if (prtlev()>2) cout << "J::J(vs)" << endl;
+  if (prtlev()>2) std::cout << "J::J(vs)" << std::endl;
 }
 
 JJones::JJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -1444,7 +1444,7 @@ JJones::JJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw)    // immediate parent
 {
-  if (prtlev()>2) cout << "J::J(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "J::J(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 JJones::JJones(const MSMetaInfoForCal& msmc) :
@@ -1452,7 +1452,7 @@ JJones::JJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   SolvableVisJones(msmc)    // immediate parent
 {
-  if (prtlev()>2) cout << "J::J(msmc)" << endl;
+  if (prtlev()>2) std::cout << "J::J(msmc)" << std::endl;
 }
 
 JJones::JJones(const Int& nAnt) :
@@ -1460,11 +1460,11 @@ JJones::JJones(const Int& nAnt) :
   VisMueller(nAnt),
   SolvableVisJones(nAnt)
 {
-  if (prtlev()>2) cout << "J::J(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "J::J(nAnt)" << std::endl;
 }
 
 JJones::~JJones() {
-  if (prtlev()>2) cout << "J::~J()" << endl;
+  if (prtlev()>2) std::cout << "J::~J()" << std::endl;
 }
 
 void JJones::setSolve(const Record& solvepar) {
@@ -1481,7 +1481,7 @@ void JJones::setSolve(const Record& solvepar) {
 
 void JJones::guessPar(VisBuffer& vb) {
 
-  if (prtlev()>4) cout << "   ::guessPar(vb)" << endl;
+  if (prtlev()>4) std::cout << "   ::guessPar(vb)" << std::endl;
 
   // Make a guess at antenna-based J
   //  Correlation membership-dependence
@@ -1540,7 +1540,7 @@ void JJones::guessPar(VisBuffer& vb) {
 // Fill the trivial DJ matrix elements
 void JJones::initTrivDJ() {
 
-  if (prtlev()>4) cout << "   J::initTrivDJ" << endl;
+  if (prtlev()>4) std::cout << "   J::initTrivDJ" << std::endl;
 
   // Must be trivial
   AlwaysAssert((trivialDJ()),AipsError);
@@ -1567,7 +1567,7 @@ JfJones::JfJones(VisSet& vs) :
   VisMueller(vs),         // virtual base
   JJones(vs)              // immediate parent
 {
-  if (prtlev()>2) cout << "Jf::Jf(vs)" << endl;
+  if (prtlev()>2) std::cout << "Jf::Jf(vs)" << std::endl;
 }
 
 JfJones::JfJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -1575,7 +1575,7 @@ JfJones::JfJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   JJones(msname,MSnAnt,MSnSpw)              // immediate parent
 {
-  if (prtlev()>2) cout << "Jf::Jf(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Jf::Jf(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 JfJones::JfJones(const MSMetaInfoForCal& msmc) :
@@ -1583,7 +1583,7 @@ JfJones::JfJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   JJones(msmc)              // immediate parent
 {
-  if (prtlev()>2) cout << "Jf::Jf(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Jf::Jf(msmc)" << std::endl;
 }
 
 JfJones::JfJones(const Int& nAnt) :
@@ -1591,11 +1591,11 @@ JfJones::JfJones(const Int& nAnt) :
   VisMueller(nAnt),
   JJones(nAnt)
 {
-  if (prtlev()>2) cout << "Jf::Jf(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Jf::Jf(nAnt)" << std::endl;
 }
 
 JfJones::~JfJones() {
-  if (prtlev()>2) cout << "Jf::~Jf()" << endl;
+  if (prtlev()>2) std::cout << "Jf::~Jf()" << std::endl;
 }
 
 
@@ -1969,7 +1969,7 @@ TOpac::TOpac(VisSet& vs) :
   TJones(vs),
   za_()
 {
-  if (prtlev()>2) cout << "TOpac::TOpac(vs)" << endl;
+  if (prtlev()>2) std::cout << "TOpac::TOpac(vs)" << std::endl;
 }
 
 TOpac::TOpac(String msname,Int MSnAnt,Int MSnSpw) :
@@ -1978,7 +1978,7 @@ TOpac::TOpac(String msname,Int MSnAnt,Int MSnSpw) :
   TJones(msname,MSnAnt,MSnSpw),
   za_()
 {
-  if (prtlev()>2) cout << "TOpac::TOpac(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "TOpac::TOpac(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 TOpac::TOpac(const MSMetaInfoForCal& msmc) :
@@ -1987,11 +1987,11 @@ TOpac::TOpac(const MSMetaInfoForCal& msmc) :
   TJones(msmc),
   za_()
 {
-  if (prtlev()>2) cout << "TOpac::TOpac(msmc)" << endl;
+  if (prtlev()>2) std::cout << "TOpac::TOpac(msmc)" << std::endl;
 }
 
 TOpac::~TOpac() {
-  if (prtlev()>2) cout << "TOpac::~TOpac()" << endl;
+  if (prtlev()>2) std::cout << "TOpac::~TOpac()" << std::endl;
 }
 
 void TOpac::setApply(const Record& applypar) {
@@ -2016,12 +2016,12 @@ void TOpac::setApply(const Record& applypar) {
     setApplied(true);
 
     LogMessage message;
-    { ostringstream o;
-      o<< "Invoking opacity application without a caltable (e.g., " << endl
-       << " via opacity=[...] in calibration tasks) will soon be disabled." << endl
-       << " Please begin using gencal to generate an opacity caltable, " << endl
-       << " and then supply that table in the standard manner." << endl;
-      message.message(o);
+    { std::ostringstream o;
+      o<< "Invoking opacity application without a caltable (e.g., " << std::endl
+       << " via opacity=[...] in calibration tasks) will soon be disabled." << std::endl
+       << " Please begin using gencal to generate an opacity caltable, " << std::endl
+       << " and then supply that table in the standard manner." << std::endl;
+      message.message(o.str());
       message.priority(LogMessage::WARN);
       logSink().post(message);
     }
@@ -2066,12 +2066,12 @@ String TOpac::applyinfo() {
   if (opacity_.nelements()==0)
     return TJones::applyinfo();
   else {
-    ostringstream o;
+    std::ostringstream o;
     o << typeName();
     o << ": opacity=" << opacity_;
     o << boolalpha
     << " calWt=" << calWt();
-    return String(o);
+    return o.str();
   }
 }
 
@@ -2108,7 +2108,7 @@ void TOpac::syncMeta2(const vi::VisBuffer2& vb) {
 
 void TOpac::calcPar() {
 
-  if (prtlev()>6) cout << "      TOpac::calcPar()" << endl;
+  if (prtlev()>6) std::cout << "      TOpac::calcPar()" << std::endl;
   
   // If we are interpolating from a table, get opacity(time)
   if (ci_ || cpp_)
@@ -2125,7 +2125,7 @@ void TOpac::calcPar() {
 
 void TOpac::calcAllJones() {
 
-  if (prtlev()>6) cout << "       TOpac::calcAllJones()" << endl;
+  if (prtlev()>6) std::cout << "       TOpac::calcAllJones()" << std::endl;
 
   // Nominally no opacity
   currJElem()=Complex(1.0);
@@ -2152,7 +2152,7 @@ TfOpac::TfOpac(VisSet& vs) :
   VisMueller(vs),         // virtual base
   TOpac(vs)              // immediate parent
 {
-  if (prtlev()>2) cout << "TfOpac::TfOpac(vs)" << endl;
+  if (prtlev()>2) std::cout << "TfOpac::TfOpac(vs)" << std::endl;
 }
 
 TfOpac::TfOpac(String msname,Int MSnAnt,Int MSnSpw) :
@@ -2160,7 +2160,7 @@ TfOpac::TfOpac(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   TOpac(msname,MSnAnt,MSnSpw)              // immediate parent
 {
-  if (prtlev()>2) cout << "TfOpac::TfOpac(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "TfOpac::TfOpac(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 TfOpac::TfOpac(const MSMetaInfoForCal& msmc) :
@@ -2168,7 +2168,7 @@ TfOpac::TfOpac(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   TOpac(msmc)              // immediate parent
 {
-  if (prtlev()>2) cout << "TfOpac::TfOpac(msmc)" << endl;
+  if (prtlev()>2) std::cout << "TfOpac::TfOpac(msmc)" << std::endl;
 }
 
 
@@ -2181,12 +2181,12 @@ TfOpac::TfOpac(const MSMetaInfoForCal& msmc) :
 //}
 
 TfOpac::~TfOpac() {
-  if (prtlev()>2) cout << "TfOpac::~TfOpac()" << endl;
+  if (prtlev()>2) std::cout << "TfOpac::~TfOpac()" << std::endl;
 }
 
 void TfOpac::calcAllJones() {
 
-  if (prtlev()>6) cout << "       TfOpac::calcAllJones()" << endl;
+  if (prtlev()>6) std::cout << "       TfOpac::calcAllJones()" << std::endl;
 
   // Nominally no opacity
   currJElem()=Complex(1.0);
@@ -2224,7 +2224,7 @@ MMueller::MMueller(VisSet& vs) :
   SolvableVisMueller(vs),    // immediate parent
   useGenGathSolve_p(false)  // VisSet-driven ctor
 {
-  if (prtlev()>2) cout << "M::M(vs)" << endl;
+  if (prtlev()>2) std::cout << "M::M(vs)" << std::endl;
 }
 
 MMueller::MMueller(String msname,Int MSnAnt,Int MSnSpw) :
@@ -2233,7 +2233,7 @@ MMueller::MMueller(String msname,Int MSnAnt,Int MSnSpw) :
   SolvableVisMueller(msname,MSnAnt,MSnSpw),    // immediate parent
   useGenGathSolve_p(true)  // modern ctor
 {
-  if (prtlev()>2) cout << "M::M(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "M::M(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 MMueller::MMueller(const MSMetaInfoForCal& msmc) :
@@ -2242,7 +2242,7 @@ MMueller::MMueller(const MSMetaInfoForCal& msmc) :
   SolvableVisMueller(msmc),  // immediate parent
   useGenGathSolve_p(true)  // modern ctor
 {
-  if (prtlev()>2) cout << "M::M(msmc)" << endl;
+  if (prtlev()>2) std::cout << "M::M(msmc)" << std::endl;
 }
 
 MMueller::MMueller(const Int& nAnt) :
@@ -2251,11 +2251,11 @@ MMueller::MMueller(const Int& nAnt) :
   SolvableVisMueller(nAnt),
   useGenGathSolve_p(true)  // modern ctor
 {
-  if (prtlev()>2) cout << "M::M(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "M::M(nAnt)" << std::endl;
 }
 
 MMueller::~MMueller() {
-  if (prtlev()>2) cout << "M::~M()" << endl;
+  if (prtlev()>2) std::cout << "M::~M()" << std::endl;
 }
 
 void MMueller::setApply(const Record& apply) {
@@ -2269,7 +2269,7 @@ void MMueller::setApply(const Record& apply) {
 
 void MMueller::newselfSolve(VisSet& vs, VisEquation& ve) {
 
-  if (prtlev()>4) cout << "   M::selfSolve(ve)" << endl;
+  if (prtlev()>4) std::cout << "   M::selfSolve(ve)" << std::endl;
 
   AlwaysAssert(!useGenGathSolve_p,AipsError);
 
@@ -2475,7 +2475,7 @@ void MMueller::createCorruptor(const VisIter& vi, const Record& simpar, const In
 {
   LogIO os(LogOrigin("MM", "createCorruptor()", WHERE));
 
-  if (prtlev()>2) cout << "   MM::createCorruptor()" << endl;
+  if (prtlev()>2) std::cout << "   MM::createCorruptor()" << std::endl;
   os << LogIO::DEBUG1 << "   MM::createCorruptor()" 
      << LogIO::POST;
 
@@ -2575,7 +2575,7 @@ MfMueller::MfMueller(VisSet& vs) :
   VisMueller(vs),         // virtual base
   MMueller(vs)            // immediate parent
 {
-  if (prtlev()>2) cout << "Mf::Mf(vs)" << endl;
+  if (prtlev()>2) std::cout << "Mf::Mf(vs)" << std::endl;
 }
 
 MfMueller::MfMueller(String msname,Int MSnAnt,Int MSnSpw) :
@@ -2583,7 +2583,7 @@ MfMueller::MfMueller(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   MMueller(msname,MSnAnt,MSnSpw)            // immediate parent
 {
-  if (prtlev()>2) cout << "Mf::Mf(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Mf::Mf(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 MfMueller::MfMueller(const MSMetaInfoForCal& msmc) :
@@ -2591,7 +2591,7 @@ MfMueller::MfMueller(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   MMueller(msmc)            // immediate parent
 {
-  if (prtlev()>2) cout << "Mf::Mf(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Mf::Mf(msmc)" << std::endl;
 }
 
 MfMueller::MfMueller(const Int& nAnt) :
@@ -2599,11 +2599,11 @@ MfMueller::MfMueller(const Int& nAnt) :
   VisMueller(nAnt),
   MMueller(nAnt)
 {
-  if (prtlev()>2) cout << "Mf::Mf(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Mf::Mf(nAnt)" << std::endl;
 }
 
 MfMueller::~MfMueller() {
-  if (prtlev()>2) cout << "Mf::~Mf()" << endl;
+  if (prtlev()>2) std::cout << "Mf::~Mf()" << std::endl;
 }
 
 void MfMueller::normalize() {
@@ -2648,7 +2648,7 @@ void MfMueller::normalize() {
       ctiter.next();
     }
   }
-  cout << "End of MfMueller::normalize()" << endl;
+  std::cout << "End of MfMueller::normalize()" << std::endl;
 }
 
 } //# NAMESPACE CASA - END

@@ -31,7 +31,7 @@
 
 //# Includes
 #include <synthesis/MeasurementEquations/MatrixNACleaner.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore{
@@ -150,9 +150,9 @@ class ImageNACleaner
   casacore::Bool setupMatCleaner(const casacore::Int niter, const casacore::Float gain, 
 		       const casacore::Quantity& threshold, const casacore::Int supp=3, const casacore::Int memType=2, const casacore::Float numsigma=5.0);
   MatrixNACleaner matClean_p;
-  casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > psf_p;
-  casacore::CountedPtr<casacore::ImageInterface<casacore::Float> >dirty_p;
-  casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > mask_p;
+  std::shared_ptr<casacore::ImageInterface<casacore::Float> > psf_p;
+  std::shared_ptr<casacore::ImageInterface<casacore::Float> >dirty_p;
+  std::shared_ptr<casacore::ImageInterface<casacore::Float> > mask_p;
   casacore::Int nPsfChan_p;
   casacore::Int nImChan_p;
   casacore::Int nPsfPol_p;

@@ -39,7 +39,7 @@ std::vector<KokkosInterop::K_BACKEND> getHPGDevice()
   // backends.  So always initialize it.
   hpgDevice.push_back(KokkosInterop::K_BACKEND::K_OPENMP);
 
-  string hpgDeviceStr=casa::refim::SynthesisUtils::getenv("HPGDEVICE",String("libra_cuda"));
+  std::string hpgDeviceStr=casa::refim::SynthesisUtils::getenv("HPGDEVICE",String("libra_cuda"));
 
   if ((hpgDeviceStr == "libra_omp")   || (hpgDeviceStr == "opium"))
     {

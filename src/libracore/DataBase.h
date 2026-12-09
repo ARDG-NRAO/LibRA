@@ -127,7 +127,7 @@ class DataBase
 {
 public:
   DataBase():
-    msSelection(),theMS(),selectedMS(),spwidList(),fieldidList(),spwRefFreqList(),sortCols()
+    msSelection(),theMS(),selectedMS(),sortCols(),spwidList(),fieldidList(),spwRefFreqList()
   {};
   /**
    * @brief Constructs a Database object with the specified parameters.
@@ -143,12 +143,12 @@ public:
    * @param doSPWDataIter Whether to use spectral window data iteration.
    * @param verifyMS A function to verify the loaded measurement set.
    */
-  DataBase(const string& MSNBuf, const string& fieldStr, const string& spwStr,
-	   const string& uvDistStr, const bool& WBAwp, const int& nW,
+  DataBase(const std::string& MSNBuf, const std::string& fieldStr, const std::string& spwStr,
+	   const std::string& uvDistStr, const bool& WBAwp, const int& nW,
 	   bool& doSPWDataIter,
 	   std::function<void(const MeasurementSet& )> verifyMS=[](const MeasurementSet&){}//NoOp
 	   ):
-    msSelection(),theMS(),selectedMS(),spwidList(),fieldidList(),spwRefFreqList(),fullFreqList(), sortCols()
+    msSelection(),theMS(),selectedMS(),sortCols(),spwidList(),fieldidList(),spwRefFreqList(),fullFreqList()
   {
     LogIO log_l(LogOrigin("DataBase","DataBase"));
     log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, "
@@ -254,7 +254,7 @@ public:
 					vb_PAList.end()),
 		      vb_PAList.end());
 
-      log_l << "...done." << endl
+      log_l << "...done." << std::endl
 	    << vb_SPWIDList.size() << " SPWs, " << vb_PAList.size() << " PA values found."
 	    << LogIO::POST;
 

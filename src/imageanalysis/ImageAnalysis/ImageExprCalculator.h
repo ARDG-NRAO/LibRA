@@ -63,7 +63,7 @@ private:
     ) const;
 
     static void _makeRegionBlock(
-    	casacore::PtrBlock<const casacore::ImageRegion*>& regions,
+    	casacore::Block<const casacore::ImageRegion*>& regions,
     	const casacore::Record& Regions
     );
 

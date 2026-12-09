@@ -72,24 +72,24 @@ SpectralElement* LogTransformedPolynomialSpectralElement::clone() const {
 	return new LogTransformedPolynomialSpectralElement(*this);
 }
 
-ostream &operator<<(
-	ostream &os, const LogTransformedPolynomialSpectralElement &elem
+std::ostream &operator<<(
+	std::ostream &os, const LogTransformedPolynomialSpectralElement &elem
 ) {
-	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
+	os << SpectralElement::fromType((elem.getType())) << " element: " << std::endl;
 	uInt degree = elem.getDegree();
-    os << "  Degree:    " << degree << endl;
+    os << "  Degree:    " << degree << std::endl;
     os << "  Function: ln(y) = ln(c0) ";
-    ostringstream ss;
+    std::ostringstream ss;
     Vector<Double> c = elem.get();
-    ss << "c0: " << exp(c[0]) << endl;
+    ss << "c0: " << exp(c[0]) << std::endl;
     for (uInt i=1; i<=degree; i++) {
     	os << " + c" << i << "*ln(x)";
     	if (i > 1) {
     		os << "**" << i;
     	}
-    	ss << "c" << i << ": " << c[i] << endl;
+    	ss << "c" << i << ": " << c[i] << std::endl;
     }
-    os << endl;
+    os << std::endl;
     os << ss.str();
     return os;
 }

@@ -77,7 +77,7 @@ private:
 		std::vector<double>& mygmfwhmcon,
 		const std::vector<double>& gmampest,
 		const std::vector<double>& gmcenterest, const std::vector<double>& gmfwhmest,
-		const std::vector<string>& mygmfix
+		const std::vector<std::string>& mygmfix
 	);
 
 	static void _addPowerLogPolynomial(

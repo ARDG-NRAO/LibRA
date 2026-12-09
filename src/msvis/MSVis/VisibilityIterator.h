@@ -149,7 +149,7 @@ public:
     // First component is Chunk and second is subchunk
 
     SubChunkPair () { resetToOrigin ();}
-    SubChunkPair (casacore::Int a , casacore::Int b) : pair<casacore::Int,casacore::Int> (a,b) {}
+    SubChunkPair (casacore::Int a , casacore::Int b) : std::pair<casacore::Int,casacore::Int> (a,b) {}
 
     casacore::Bool operator== (const SubChunkPair & other){
         return first == other.first && second == other.second;

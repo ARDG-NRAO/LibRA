@@ -82,18 +82,18 @@ void FitterEstimatesFileParser::_parseFile(
 	Vector<String>::iterator end = lines.end();
 	String filename = myFile.path().dirName() + "/" + myFile.path().baseName();
 	for(Vector<String>::iterator iter=lines.begin(); iter!=end; iter++) {
-		if (iter->empty() || iter->firstchar() == '#' ||  iter->matches(blankLine)) {
+		if (iter->empty() || iter->front() == '#' ||  std::regex_match((*iter), blankLine)) {
 			// ignore comments and blank lines
 			continue;
 		}
-		uInt commaCount = iter->freq(',');
+		uInt commaCount = std::count((*iter).begin(), (*iter).end(), ',');
 		ThrowIf(
 			commaCount < 5 || commaCount > 6,
 			"bad format for line " + *iter
 		);
 		Vector<String> parts = stringToVector(*iter);
 		for (Vector<String>::iterator viter = parts.begin(); viter != parts.end(); viter++) {
-			viter->trim();
+			casacore::TrimInPlace(*viter);
 		}
 		String peak = parts[0];
 		String xpos = parts[1];
@@ -112,25 +112,25 @@ void FitterEstimatesFileParser::_parseFile(
 		_fixedValues.resize(componentIndex + 1, true);
 
 		ThrowIf(
-			! peak.matches(RXdouble),
+			! std::regex_match(peak, RXdouble),
 			"File " + filename + ", line " + *iter
 				+ ": peak value " + peak + " is not numeric"
 		);
-		_peakValues(componentIndex) = String::toDouble(peak);
+		_peakValues(componentIndex) = casacore::StringToDouble(peak);
 
-		if (! xpos.matches(RXdouble) ) {
+		if (! std::regex_match(xpos, RXdouble) ) {
 			*_log << "File " << filename << ", line " << *iter
 				<< ": x position value " << xpos << " is not numeric"
 				<< LogIO::EXCEPTION;
 		}
-		_xposValues(componentIndex) = String::toDouble(xpos);
+		_xposValues(componentIndex) = casacore::StringToDouble(xpos);
 
-		if (! ypos.matches(RXdouble) ) {
+		if (! std::regex_match(ypos, RXdouble) ) {
 			*_log << "File " << filename << ", line " << *iter
 				<< ": y position value " << ypos << " is not numeric"
 				<< LogIO::EXCEPTION;
 		}
-		_yposValues(componentIndex) = String::toDouble(ypos);
+		_yposValues(componentIndex) = casacore::StringToDouble(ypos);
 
 		Quantity majQuantity;
 		ThrowIf(
@@ -166,7 +166,7 @@ void FitterEstimatesFileParser::_parseFile(
 					*siter != 'a' && *siter != 'b' && *siter != 'f'
 					&& *siter != 'p' && *siter != 'x' && *siter != 'y'
 				) {
-					*_log << "fixed parameter ID " << String(*siter) << " is not recognized"
+					*_log << "fixed parameter ID " << String(1, *siter) << " is not recognized"
 						<< LogIO::EXCEPTION;
 				}
 			}

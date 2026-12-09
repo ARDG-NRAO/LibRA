@@ -313,7 +313,7 @@ void rGridFT::initializeToVis(ImageInterface<Complex>& iimage,
   // If we are memory-based then read the image in and create an
   // ArrayLattice otherwise just use the PagedImage
   /*if(isTiled) {
-    lattice=CountedPtr<Lattice<Complex> >(image, false);
+    lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
   }
   else {
      
@@ -344,7 +344,7 @@ void rGridFT::prepGridForDegrid(){
   griddedData(blc, trc) = image->getSlice(start, image->shape());
   
   //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-  arrayLattice = new ArrayLattice<Complex>(griddedData);
+  arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
   lattice=arrayLattice;
    logIO() << LogIO::DEBUGGING
 	  << "Starting grid correction and FFT of image" << LogIO::POST;
@@ -381,7 +381,7 @@ void rGridFT::finalizeToVis()
 
     AlwaysAssert(imageCache, AipsError);
     AlwaysAssert(image, AipsError);
-    ostringstream o;
+    std::ostringstream o;
     imageCache->flush();
     imageCache->showCacheStatistics(o);
     logIO() << o.str() << LogIO::POST;
@@ -416,7 +416,7 @@ void rGridFT::initializeToSky(ImageInterface<Complex>& iimage,
   if(isTiled) {
     imageCache->flush();
     image->set(Complex(0.0));
-    lattice=CountedPtr<Lattice<Complex> >(image, false);
+    lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
   }
   else {
     IPosition gridShape(4, nx, ny, npol, nchan);
@@ -428,7 +428,7 @@ void rGridFT::initializeToSky(ImageInterface<Complex>& iimage,
     }
     //iimage.get(griddedData, false);
     //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-    arrayLattice = new ArrayLattice<Complex>(griddedData);
+    arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
     lattice=arrayLattice;
   }
   //AlwaysAssert(lattice, AipsError);
@@ -441,8 +441,8 @@ void rGridFT::finalizeToSky()
   //AlwaysAssert(lattice, AipsError);
   // Now we flush the cache and report statistics
   // For memory based, we don't write anything out yet.
-  cerr <<"Time to massage data " << timemass_p << endl;
-  cerr <<"Time to grid data " << timegrid_p << endl;
+  std::cerr <<"Time to massage data " << timemass_p << std::endl;
+  std::cerr <<"Time to grid data " << timegrid_p << std::endl;
   timemass_p=0.0;
   timegrid_p=0.0;
   if(isTiled) {
@@ -451,7 +451,7 @@ void rGridFT::finalizeToSky()
     AlwaysAssert(image, AipsError);
     AlwaysAssert(imageCache, AipsError);
     imageCache->flush();
-    ostringstream o;
+    std::ostringstream o;
     imageCache->showCacheStatistics(o);
     logIO() << o.str() << LogIO::POST;
   }

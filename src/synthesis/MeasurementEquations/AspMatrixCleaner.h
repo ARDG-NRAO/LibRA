@@ -35,7 +35,7 @@
 #include <deque>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <libracore/StateFile.h>
 #include "lbfgs/optimization.h"
 
@@ -218,7 +218,7 @@ protected:
   double itsUsedMemoryMB;
   float itsPeakResidual;
   float itsPrevPeakResidual;
-  casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsOrigDirty;
+  std::shared_ptr<casacore::Matrix<casacore::Float> > itsOrigDirty;
 
   const casacore::Int itsDefaultNorm = 1;
   casacore::Int itsNormMethod;

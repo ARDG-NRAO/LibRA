@@ -35,7 +35,7 @@
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/Vector.h>
-//#include <casa/Utilities/CountedPtr.h>
+//#include <memory>
 #include <map>
 #include <set>
 #include <vector>

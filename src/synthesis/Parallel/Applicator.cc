@@ -96,14 +96,14 @@ void Applicator::initThreads(Int argc, Char *argv[]){
      }
 
   } catch (MPIError x) {
-    cerr << x.getMesg() << " doing serial "<< endl;
+    std::cerr << x.getMesg() << " doing serial "<< std::endl;
     initThreads();
   } 
 
 #else
   (void)argc;
   (void)argv;
-  cerr << " doing serial "<< endl;
+  std::cerr << " doing serial "<< std::endl;
   initThreads();
 #endif
 }
@@ -154,12 +154,12 @@ void Applicator::init(Int argc, Char *argv[])
 
 #ifdef HAVE_MPI
   if (debug_p) {
-     cerr << "In init threads, HAVE_MPI...\n";
+     std::cerr << "In init threads, HAVE_MPI...\n";
   }
   initThreads(argc, argv);
 #else
   if (debug_p) {
-      cerr << "In init threads, not HAVE_MPI...\n";
+      std::cerr << "In init threads, not HAVE_MPI...\n";
   }
   (void)argc;
   (void)argv;
@@ -208,7 +208,7 @@ void Applicator::loop()
     //cerr << "in loop get" << endl;
     comm->get(what);
     if (debug_p) {
-        cerr << "worker, got what (algID/stop): " << what << endl;
+        std::cerr << "worker, got what (algID/stop): " << what << std::endl;
     }
     switch(what){
     case STOP :
@@ -285,7 +285,7 @@ Bool Applicator::nextAvailProcess(Algorithm &a, Int &rank)
       //comm->get(algID);
       get(algID);
     if (debug_p) {
-      cerr << "nextAvailproc controller, got algID: " << algID << " assigned " << assigned << " donesig " << donesig_p<<  endl;
+      std::cerr << "nextAvailproc controller, got algID: " << algID << " assigned " << assigned << " donesig " << donesig_p<<  std::endl;
      }
   }
   

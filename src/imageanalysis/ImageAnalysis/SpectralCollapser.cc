@@ -88,12 +88,12 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 	Int startIndex, endIndex;
 	if (ascending){
 		if (endVal < specVals(0)){
-			msg = String("Start value: ") + String::toString(endVal) + String(" is smaller than all spectral values!");
+			msg = String("Start value: ") + casacore::ValueToString(endVal) + String(" is smaller than all spectral values!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
 		if (startVal > specVals(specVals.size()-1)){
-			msg = String("End value: ") + String::toString(startVal) + String(" is larger than all spectral values!");
+			msg = String("End value: ") + casacore::ValueToString(startVal) + String(" is larger than all spectral values!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
@@ -107,12 +107,12 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 	}
 	else {
 		if (endVal < specVals(specVals.size()-1)){
-			msg = String("Start value: ") + String::toString(endVal) + String(" is smaller than all spectral values!");
+			msg = String("Start value: ") + casacore::ValueToString(endVal) + String(" is smaller than all spectral values!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
 		if (startVal > specVals(0)){
-			msg = String("End value: ") + String::toString(startVal) + String(" is larger than all spectral values!");
+			msg = String("End value: ") + casacore::ValueToString(startVal) + String(" is larger than all spectral values!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
@@ -126,10 +126,10 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 	}
 
 	String chanInp;
-	chanInp = String::toString(startIndex) + "~" + String::toString(endIndex);
+	chanInp = std::to_string(startIndex) + "~" + std::to_string(endIndex);
 
 	String wcsInp;
-	wcsInp = String::toString(startVal) + "~" + String::toString(endVal) + unit_;
+	wcsInp = casacore::ValueToString(startVal) + "~" + casacore::ValueToString(endVal) + unit_;
 
 	if (startIndex > endIndex){
 		msg = String("Spectral window ") + wcsInp + String(" too narrow!");
@@ -248,12 +248,12 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 }
 
 String SpectralCollapser::summaryHeader() const {
-	ostringstream os;
-	os << "Input parameters ---" << endl;
-	os << "       --- imagename:           " << _image->name() << endl;
-	os << "       --- storage path:        " << _storePath << endl;
-	os << "       --- spectral axis:       " << _specAxis << endl;
-	os << "       --- quality axis:        " << _hasQualAxis << endl;
+	std::ostringstream os;
+	os << "Input parameters ---" << std::endl;
+	os << "       --- imagename:           " << _image->name() << std::endl;
+	os << "       --- storage path:        " << _storePath << std::endl;
+	os << "       --- spectral axis:       " << _specAxis << std::endl;
+	os << "       --- quality axis:        " << _hasQualAxis << std::endl;
 	//os << "       --- channels:            " << _chan << endl;
 	//os << "       --- stokes:              " << _stokesString << endl;
 	//os << "       --- mask:                " << _mask << endl;
@@ -519,9 +519,9 @@ Bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, Str
 
 	// strip ".fits" or ".img"
 	if ((int)imgName.find(".fits") > -1)
-		imgName = imgName(0, imgName.find(".fits"));
+		imgName = imgName.substr(0, imgName.find(".fits"));
 	else if ((int)imgName.find(".img") > -1)
-		imgName = imgName(0, imgName.find(".img"));
+		imgName = imgName.substr(0, imgName.find(".img"));
 
 	// build a new name
 	imgName += "_" + wcsInp;
@@ -533,9 +533,9 @@ Bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, Str
 	// make sure the name is unique
 	Int index=1;
 	while (imgFile.exists() || imgFileData.exists() || imgFileError.exists()){
-		imgFile = File(collImgName.absoluteName() + "(" + String::toString(index)+ ")");
-		imgFileData = File(collImgName.absoluteName() + "DATA(" + String::toString(index)+ ")");
-		imgFileError = File(collImgName.absoluteName() + "ERROR(" + String::toString(index)+ ")");
+		imgFile = File(collImgName.absoluteName() + "(" + std::to_string(index)+ ")");
+		imgFileData = File(collImgName.absoluteName() + "DATA(" + std::to_string(index)+ ")");
+		imgFileError = File(collImgName.absoluteName() + "ERROR(" + std::to_string(index)+ ")");
 		index++;
 	}
 
@@ -605,7 +605,7 @@ Bool SpectralCollapser::_moments(const ImageInterface<Float> *image, const Vecto
 	   return false;
    }
 	for (uInt i=0; i<images.size(); i++) {
-		cout << "out shape: " << images[i]->shape() << endl;
+		std::cout << "out shape: " << images[i]->shape() << std::endl;
 		//delete images[i];
 	}
 

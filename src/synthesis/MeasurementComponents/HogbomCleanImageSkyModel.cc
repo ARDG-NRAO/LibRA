@@ -86,7 +86,7 @@ void HogbomCleanImageSkyModelstopnow (Int *yes) {
 void HogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* px, Int* py,
 				    Float* fMaxVal) {
   LogMessage message(LogOrigin("HogbomCleanImageSkyModel","solve"));
-  ostringstream o; 
+  std::ostringstream o; 
   LogSink logSink;
   /*
   String stokes("Unknown");
@@ -146,19 +146,19 @@ void HogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* px,
     if(*iter==0) {
       //      o<<stokes<<": Before iteration, peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
       o<<"Before iteration, peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
-      message.message(o);
+      message.message(o.str());
       logSink.post(message);
     }
     else if(*iter>-1) {
       //      o<<stokes<<": Iteration "<<*iter<<" peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
       o<<"Iteration "<<*iter<<" peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
-      message.message(o);
+      message.message(o.str());
       logSink.post(message);
     }
     else {
       //      o<<stokes<<": Final iteration "<<abs(*iter)<<" peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
       o<<"Final iteration "<<abs(*iter)<<" peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
-      message.message(o);
+      message.message(o.str());
       logSink.post(message);
     }
   }
@@ -167,19 +167,19 @@ void HogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* px,
     if(*iter==0) {
       //      o<<stokes<<": Before iteration, peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
       o<<"Before iteration, peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
-      message.message(o);
+      message.message(o.str());
       logSink.post(message);
     }
     else if(*iter>-1) {
       //      o<<stokes<<": Iteration "<<*iter<<" peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
       o<<"Iteration "<<*iter<<" peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
-      message.message(o);
+      message.message(o.str());
       logSink.post(message);
     }
     else {
       //      o<<stokes<<": Final iteration "<<abs(*iter)<<" peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
       o<<"Final iteration "<<abs(*iter)<<" peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
-      message.message(o);
+      message.message(o.str());
       logSink.post(message);
     }
   }

@@ -87,7 +87,7 @@ class ROVisibilityIterator;
 		      const casacore::Int uBox, const casacore::Int vBox, const casacore::Bool multiField=false);
      //Constructor for uniform style weighting when the weight density is calculated 
      //elsewhere
-     VisImagingWeight(ROVisibilityIterator& vi, casacore::Block<casacore::CountedPtr<casacore::TempLattice<casacore::Float> > >& grids, const casacore::String& rmode, const casacore::Quantity& noise,
+     VisImagingWeight(ROVisibilityIterator& vi, casacore::Block<std::shared_ptr<casacore::TempLattice<casacore::Float> > >& grids, const casacore::String& rmode, const casacore::Quantity& noise,
                                      const casacore::Double robust, const casacore::Quantity& cellx, const casacore::Quantity& celly,
 		      const casacore::Bool multiField=false) ;
      //VisibilityIterator2 version of the above....
@@ -161,7 +161,7 @@ class ROVisibilityIterator;
      void cube2Matrix(const casacore::Cube<casacore::Bool>& fcube, casacore::Matrix<casacore::Bool>& fMat);
 
      std::map<casacore::String, casacore::Int> multiFieldMap_p;
-     casacore::Block<casacore::CountedPtr<casacore::TempLattice<casacore::Float> > > gwt_p;
+     casacore::Block<std::shared_ptr<casacore::TempLattice<casacore::Float> > > gwt_p;
      mutable casacore::Matrix<casacore::Float>  a_gwt_p;
      casacore::String wgtType_p;
      casacore::Float uscale_p, vscale_p;

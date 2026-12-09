@@ -70,7 +70,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------------- 
   //-------------------- constructors and descructors ---------------------- 
   //---------------------------------------------------------------------- 
-  MultiTermFTNew::MultiTermFTNew(CountedPtr<FTMachine>&subftm,  Int nterms, Bool forward)
+  MultiTermFTNew::MultiTermFTNew(std::shared_ptr<FTMachine>&subftm,  Int nterms, Bool forward)
     :FTMachine(), nterms_p(nterms), 
      reffreq_p(0.0), imweights_p(Matrix<Float>(0,0)), machineName_p("MultiTermFTNew")
      //     donePSF_p(false)
@@ -152,10 +152,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
   }
   
-  CountedPtr<FTMachine> MultiTermFTNew::getNewFTM(const CountedPtr<FTMachine>& ftm)
+  std::shared_ptr<FTMachine> MultiTermFTNew::getNewFTM(const std::shared_ptr<FTMachine>& ftm)
   {
 
-    return ftm->cloneFTM();
+    return std::shared_ptr<FTMachine>(ftm->cloneFTM());
 
     /*
     if(ftm->name()=="GridFT")
@@ -267,10 +267,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //----------------------  Prediction and De-gridding -----------------------------------
   //---------------------------------------------------------------------------------------------------
 
-//  void MultiTermFTNew::initializeToVis(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec,PtrBlock<SubImage<Float> *> & modelImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec,Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
+//  void MultiTermFTNew::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,Block<SubImage<Float> *> & modelImageVec, Block<SubImage<Float> *>& weightImageVec, Block<SubImage<Float> *>& fluxScaleVec,Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
   
 void MultiTermFTNew::initializeToVisNew(const VisBuffer& vb,
-				     CountedPtr<SIImageStore> imstore)
+				     std::shared_ptr<SIImageStore> imstore)
 {
   
   // Convert Stokes planes to correlation planes..
@@ -340,12 +340,12 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer& vb,
   //----------------------  Gridding --------------------------------------------------------------
   //---------------------------------------------------------------------------------------------------
 
-///  void MultiTermFTNew::initializeToSky(Block<CountedPtr<ImageInterface<Complex> > > & compImageV
+///  void MultiTermFTNew::initializeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageV
 //ec, Block<Matrix<Float> >& weightsVec, const VisBuffer& vb, const Bool dopsf)
 
 void MultiTermFTNew::initializeToSkyNew(const Bool dopsf, 
 					const VisBuffer& vb, 
-					CountedPtr<SIImageStore> imstore)
+					std::shared_ptr<SIImageStore> imstore)
 {
   
   // If PSF is already done, don't ask again !
@@ -408,11 +408,11 @@ void MultiTermFTNew::put(VisBuffer& vb, Int row, Bool dopsf, FTMachine::Type typ
   
   //----------------------------------------------------------------------
 
-//  void MultiTermFTNew::finalizeToSky(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec, PtrBlock<SubImage<Float> *> & resImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec, Bool dopsf, Block<Matrix<Float> >& weightsVec, const VisBuffer& /*vb*/)
+//  void MultiTermFTNew::finalizeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, Block<SubImage<Float> *> & resImageVec, Block<SubImage<Float> *>& weightImageVec, Block<SubImage<Float> *>& fluxScaleVec, Bool dopsf, Block<Matrix<Float> >& weightsVec, const VisBuffer& /*vb*/)
 
 void MultiTermFTNew::finalizeToSkyNew(Bool dopsf, 
 				   const VisBuffer& /*vb*/,
-				   CountedPtr<SIImageStore> imstore  )			
+				   std::shared_ptr<SIImageStore> imstore  )			
   {
     
     // Collect images and weights from all FTMs
@@ -477,10 +477,10 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
 	Record subFTContainer;
 	String elimage="";
 	if(diskimage != ""){
-	  elimage=diskimage+String("_term_")+String::toString(tix);
+	  elimage=diskimage+String("_term_")+std::to_string(tix);
 	}
 	subftms_p[tix]->toRecord(error, subFTContainer,withImage, elimage);
-	outRec.defineRecord("subftm_"+String::toString(tix),subFTContainer);
+	outRec.defineRecord("subftm_"+std::to_string(tix),subFTContainer);
       }
     
     return retval;
@@ -504,8 +504,8 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
     subftms_p.resize(nftms);
     for(Int tix=0;tix<nftms;tix++)
       {
-	Record subFTMRec=inRec.asRecord("subftm_"+String::toString(tix));
-	subftms_p[tix]=VisModelData::NEW_FT(subFTMRec);
+	Record subFTMRec=inRec.asRecord("subftm_"+std::to_string(tix));
+	subftms_p[tix].reset(VisModelData::NEW_FT(subFTMRec));
 	retval = (retval || subftms_p[tix]->fromRecord(error, subFTMRec));    
       }
     

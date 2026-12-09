@@ -37,7 +37,7 @@ namespace librautils
         checkImageMax(name, target, logio);
     }
 
-    void printImageMax(const vector<string> &nameList, LogIO &logio)
+    void printImageMax(const std::vector<std::string> &nameList, LogIO &logio)
     {
         for (auto name : nameList)
         {
@@ -58,11 +58,11 @@ namespace librautils
 
     std::string getExtension(const std::string& path)
     {
-      string ext("");
+      std::string ext("");
       size_t pos = path.find_last_of("\\/.");
       if (pos != std::string::npos)
         {
-      string ss=path.substr(pos);
+      std::string ss=path.substr(pos);
       if ((pos=ss.find_last_of("."))!=std::string::npos)
         ext=ss.substr(pos + 1);
         }
@@ -332,7 +332,7 @@ namespace librautils
 					double& refFreqHz)
   {
     refFreqHz = 0;
-    string newRefFreqStr(refFreqStr);
+    std::string newRefFreqStr(refFreqStr);
     if (refFreqStr == "mean")
       {
 	refFreqHz = librautils::computeMean(freqList);

@@ -57,7 +57,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::map<double, std::vector<double> > coeffmap_p;
     std::map<casacore::String, double> feedConf_p;
     void init();
-    casacore::CountedPtr<PBMath1DPoly> pbMathPoly_p;
+    std::shared_ptr<PBMath1DPoly> pbMathPoly_p;
     BeamSquint squint_p;
     casacore::Quantity maxRad_p;
     bool useSymmetric_p;

@@ -154,7 +154,7 @@ void PWFCleanImageSkyModel::makeApproxPSFs(SkyEquation& se){
 
   }catch (AipsError &x){
 
-    cout << x.getMesg() << endl;
+    std::cout << x.getMesg() << std::endl;
   }  ;
 
   se.lock();

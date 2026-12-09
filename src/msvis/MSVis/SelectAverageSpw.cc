@@ -225,9 +225,9 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
                   end = del;
                }
                else {
-                  nm += String("[") + String::toString(start) +
-                        String(":") + String::toString(end) +
-                        String(":") + String::toString(step) + String("]"); 
+                  nm += String("[") + std::to_string(start) +
+                        String(":") + std::to_string(end) +
+                        String(":") + std::to_string(step) + String("]"); 
                   start = del;
                   end = start;
                   step = 1;
@@ -236,9 +236,9 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
             }
          }
          if (k > 0) {
-            nm += String("[") + String::toString(start) +
-                  String(":") + String::toString(end) +
-                  String(":") + String::toString(step) + String("]"); 
+            nm += String("[") + std::to_string(start) +
+                  String(":") + std::to_string(end) +
+                  String(":") + std::to_string(step) + String("]"); 
          }
          spw(s).aveChanNames(i) = nm;
       }
@@ -383,14 +383,14 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
           Double fr = 1;
           String unit = "";
           String dc = downcase(itsRestFreq);
-          if (dc.contains("ghz")) {
-             dc = dc.before("ghz");
-             fr = atof(dc.chars());
+          if (dc.find("ghz") != std::string::npos) {
+             dc = std::string(casacore::GetStringUpToExcluding(dc, "ghz"));
+             fr = atof(dc.c_str());
              unit = "GHz";
           }
-          else if (dc.contains("mhz")) {
-             dc = dc.before("mhz");
-             fr = atof(dc.chars());
+          else if (dc.find("mhz") != std::string::npos) {
+             dc = std::string(casacore::GetStringUpToExcluding(dc, "mhz"));
+             fr = atof(dc.c_str());
              unit = "MHz";
           }
           //else if (dc.contains("khz")) {
@@ -398,9 +398,9 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
           //   fr = atof(dc.chars());
           //   unit = "KHz";
           //}
-          else if (dc.contains("hz")) {
-             dc = dc.before("hz");
-             fr = atof(dc.chars());
+          else if (dc.find("hz") != std::string::npos) {
+             dc = std::string(casacore::GetStringUpToExcluding(dc, "hz"));
+             fr = atof(dc.c_str());
              unit = "Hz";
           }
 
@@ -474,7 +474,7 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
 void SelectAverageSpw::showSASC(const Vector<SAS>& spw) {
    Int sCnt = spw.size();
    for (Int i = 0; i < sCnt; i++) {
-       cout << "spwid=" << spw(i).spwid 
+       std::cout << "spwid=" << spw(i).spwid 
             << " desc=" << spw(i).desc
             << " rFreq=" << std::setprecision(16) << spw(i).rFreq
             << " measFreqRef=" << spw(i).measFreqRef
@@ -484,7 +484,7 @@ void SelectAverageSpw::showSASC(const Vector<SAS>& spw) {
             << " aveFreqs" << spw(i).aveFreqs
             << " aveChanNames" << spw(i).aveChanNames
             << " aveChanMaps" << spw(i).aveChanMaps
-            << endl;
+            << std::endl;
    }
    return;
 } 

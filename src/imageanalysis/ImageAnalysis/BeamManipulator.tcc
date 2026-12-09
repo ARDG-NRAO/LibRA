@@ -57,14 +57,14 @@ template <class T> void BeamManipulator<T>::rotate(const casacore::Quantity& ang
 }
 
 template <class T> void BeamManipulator<T>::rotate(
-    const casacore::Quantity& angle, const vector<String>& prependMsgs
+    const casacore::Quantity& angle, const std::vector<String>& prependMsgs
 ) {
    	ImageInfo ii = _image->imageInfo();
     ImageBeamSet oBeams = ii.getBeamSet();
     rotate(angle);
     ImageBeamSet beams = _image->imageInfo().getBeamSet();
-    vector<String> msgs;
-    ostringstream oss;
+    std::vector<String> msgs;
+    std::ostringstream oss;
     auto name = _image->name();
     if (ii.hasSingleBeam()) {
         oss << "Original " << name << " restoring beam: " << oBeams.getBeam();
@@ -243,9 +243,9 @@ template <class T> void BeamManipulator<T>::set(
 	);
 	if (_log) {
 		*_log << casacore::LogIO::NORMAL << "Beam parameters:"
-			<< "  Major          : " << bmajor.getValue() << " " << bmajor.getUnit() << endl
-			<< "  Minor          : " << bminor.getValue() << " " << bminor.getUnit() << endl
-			<< "  Position Angle : " << bpa.getValue() << " " << bpa.getUnit() << endl
+			<< "  Major          : " << bmajor.getValue() << " " << bmajor.getUnit() << std::endl
+			<< "  Minor          : " << bminor.getValue() << " " << bminor.getUnit() << std::endl
+			<< "  Position Angle : " << bpa.getValue() << " " << bpa.getUnit() << std::endl
 			<< casacore::LogIO::POST;
 	}
 }

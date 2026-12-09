@@ -196,8 +196,8 @@ void ImagePrimaryBeamCorrector::_checkPBSanity() {
 	}
 }
 
-vector<Coordinate::Type> ImagePrimaryBeamCorrector::_getNecessaryCoordinates() const {
-	return vector<Coordinate::Type>(1, Coordinate::DIRECTION);
+std::vector<Coordinate::Type> ImagePrimaryBeamCorrector::_getNecessaryCoordinates() const {
+	return std::vector<Coordinate::Type>(1, Coordinate::DIRECTION);
 }
 
 CasacRegionManager::StokesControl ImagePrimaryBeamCorrector::_getStokesControl() const {

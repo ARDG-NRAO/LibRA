@@ -39,11 +39,11 @@ namespace casa
     {
     public:
       AWProjectWBFTHPG(casacore::Int nFacets, casacore::Long cachesize,
-			  casacore::CountedPtr<CFCache>& cfcache,
-			  casacore::CountedPtr<ConvolutionFunction>& cf,
-			  casacore::CountedPtr<VisibilityResamplerBase>& visResampler,
+			  std::shared_ptr<CFCache>& cfcache,
+			  std::shared_ptr<ConvolutionFunction>& cf,
+			  std::shared_ptr<VisibilityResamplerBase>& visResampler,
 			  casacore::Bool applyPointingOffset=true,
-			  vector<float> pointingOffsetSigDev = {10,10},
+			  std::vector<float> pointingOffsetSigDev = {10,10},
 			  casacore::Bool doPBCorr=true,
 			  casacore::Int tilesize=16, 
 			  casacore::Float paSteps=5.0, 
@@ -99,7 +99,7 @@ namespace casa
 	    << LogIO::POST;
 	else
 	  {
-	    log_l.output() << setprecision(5);
+	    log_l.output() << std::setprecision(5);
 	    log_l << "Sum of weights: " 
 		  << weights << " "
 		  << max(griddedData2) << " " << min(griddedData2)
@@ -128,12 +128,12 @@ namespace casa
 	    
 	    //Don't need the double-prec grid anymore...
 	    griddedData2.resize();
-	    arrayLattice = new ArrayLattice<Complex>(griddedData);
+	    arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	    lattice=arrayLattice;
 	  }
 	else
 	  {
-	    lattice = new ArrayLattice<Complex>(griddedData);
+	    lattice.reset(new ArrayLattice<Complex>(griddedData));
 	  }
 	
 	//
@@ -225,8 +225,8 @@ namespace casa
 	    image->put(griddedData(blc, trc));
 	    
 	    
-	    if(!arrayLattice.null()) arrayLattice=0;
-	    if(!lattice.null()) lattice=0;
+	    if(!(arrayLattice == nullptr)) arrayLattice=0;
+	    if(!(lattice == nullptr)) lattice=0;
 	    griddedData.resize(IPosition(1,0));
 	  }
 	// {
@@ -287,7 +287,7 @@ namespace casa
 	  IPosition start(4, 0);
 	  griddedData(blc, trc) = image->getSlice(start, image->shape());
 	
-	  arrayLattice = new ArrayLattice<Complex>(griddedData);
+	  arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	  lattice=arrayLattice;
 	}
       }

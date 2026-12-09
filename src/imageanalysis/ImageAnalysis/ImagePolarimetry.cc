@@ -333,7 +333,7 @@ void ImagePolarimetry::fourierRotationMeasure(
     const auto shape = singleStokesShape(dCS, dType);
     if(! cpol.shape().isEqual(shape)) {
         os << "The provided  image has the wrong shape " << cpol.shape()
-            << endl;
+            << std::endl;
         os << "It should be of shape " << shape  << LogIO::EXCEPTION;
     }
     const auto& cSys = _image->coordinates();
@@ -527,12 +527,12 @@ void ImagePolarimetry::rotationMeasure(
     // Check RM image shapes
     if (rmOutPtr && ! rmOutPtr->shape().isEqual(shapeRM)) {
         os << "The provided Rotation Measure image has the wrong shape "
-             << rmOutPtr->shape() << endl;
+             << rmOutPtr->shape() << std::endl;
         os << "It should be of shape " << shapeRM << LogIO::EXCEPTION;
     }
     if (rmOutErrorPtr && !rmOutErrorPtr->shape().isEqual(shapeRM)) {
         os << "The provided Rotation Measure error image has the wrong shape "
-            << rmOutErrorPtr->shape() << endl;
+            << rmOutErrorPtr->shape() << std::endl;
         os << "It should be of shape " << shapeRM << LogIO::EXCEPTION;
     }
     // Check position angle image shapes
@@ -540,22 +540,22 @@ void ImagePolarimetry::rotationMeasure(
     const auto shapePA = positionAngleShape(cSysPA, fAxis, sAxis, os, axis);
     if (pa0OutPtr && ! pa0OutPtr->shape().isEqual(shapePA)) {
         os << "The provided position angle at zero wavelength image has the "
-            << "wrong shape " << pa0OutPtr->shape() << endl;
+            << "wrong shape " << pa0OutPtr->shape() << std::endl;
         os << "It should be of shape " << shapePA << LogIO::EXCEPTION;
     }
     if (pa0OutErrorPtr && ! pa0OutErrorPtr->shape().isEqual(shapePA)) {
         os << "The provided position angle at zero wavelength image has the "
-            << "wrong shape " << pa0OutErrorPtr->shape() << endl;
+            << "wrong shape " << pa0OutErrorPtr->shape() << std::endl;
         os << "It should be of shape " << shapePA << LogIO::EXCEPTION;
     }
     if (nTurnsOutPtr && ! nTurnsOutPtr->shape().isEqual(shapeNTurns)) {
         os << "The provided nTurns image has the wrong shape "
-            << nTurnsOutPtr->shape() << endl;
+            << nTurnsOutPtr->shape() << std::endl;
         os << "It should be of shape " << shapeNTurns << LogIO::EXCEPTION;
     }
     if (chiSqOutPtr && ! chiSqOutPtr->shape().isEqual(shapeChiSq)) {
         os << "The provided chi squared image has the wrong shape "
-            << chiSqOutPtr->shape() << endl;
+            << chiSqOutPtr->shape() << std::endl;
         os << "It should be of shape " << shapeChiSq << LogIO::EXCEPTION;
     }
     // Generate linear polarization position angle image expressions
@@ -582,7 +582,7 @@ void ImagePolarimetry::rotationMeasure(
     const uInt nFreq = pa.shape()(fAxis);
     ThrowIf(
         nFreq < 3,
-        "This image only has " + String::toString(nFreq)
+        "This image only has " + std::to_string(nFreq)
         + " frequencies, this is not enough"
     );
     // Copy units only over.  The output images don't have a beam
@@ -1075,7 +1075,7 @@ void ImagePolarimetry::_findFrequencyAxis(
     if (spectralAxis >= 0) {
         ThrowIf(
             spectralAxis >= Int(cSys.nPixelAxes()),
-            "Illegal spectral axis " + String::toString(spectralAxis) +" given"
+            "Illegal spectral axis " + std::to_string(spectralAxis) +" given"
         );
         fAxis = spectralAxis;
         Int axisInCoordinate;
@@ -1101,8 +1101,8 @@ void ImagePolarimetry::_findFrequencyAxis(
                 ) {
                     const auto axisNames = cSys.coordinate(i).worldAxisNames();
                     String tmp = axisNames[0];
-                    tmp.upcase();
-                    if (tmp.contains(String("FREQ"))) {
+                    casacore::ToUpperCaseInPlace(tmp);
+                    if (tmp.find(String("FREQ")) != std::string::npos) {
                         spectralCoord = i;
                         break;
                     }
@@ -1611,7 +1611,7 @@ void ImagePolarimetry::_createBeamsEqMat() {
 }
 
 Bool ImagePolarimetry::_checkBeams(
-    const vector<StokesTypes>& stokes, Bool requireChannelEquality, Bool throws
+    const std::vector<StokesTypes>& stokes, Bool requireChannelEquality, Bool throws
 ) const {
 	for (
 		auto iter = stokes.cbegin(); iter != stokes.cend(); ++iter
@@ -1660,21 +1660,21 @@ Bool ImagePolarimetry::_checkBeams(
 Bool ImagePolarimetry::_checkIQUBeams(
     Bool requireChannelEquality, Bool throws
 ) const {
-	static const vector<StokesTypes> types = {I, Q, U};
+	static const std::vector<StokesTypes> types = {I, Q, U};
 	return _checkBeams(types, requireChannelEquality, throws);
 }
 
 Bool ImagePolarimetry::_checkIVBeams(
     Bool requireChannelEquality, Bool throws
 ) const {
-	static const vector<StokesTypes> types = {I, V};
+	static const std::vector<StokesTypes> types = {I, V};
 	return _checkBeams(types, requireChannelEquality, throws);
 }
 
 Bool ImagePolarimetry::_checkQUBeams(
     Bool requireChannelEquality, Bool throws
 ) const {
-	static const vector<StokesTypes> types = {Q, U};
+	static const std::vector<StokesTypes> types = {Q, U};
 	return _checkBeams(types, requireChannelEquality, throws);
 }
 

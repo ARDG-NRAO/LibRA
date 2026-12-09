@@ -86,7 +86,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  Long SDAlgorithmMSClean::estimateRAM(const vector<int>& imsize){
+  Long SDAlgorithmMSClean::estimateRAM(const std::vector<int>& imsize){
     Long mem=0;
     IPosition shp;
     if(itsImages)

@@ -395,7 +395,7 @@ void MsAverager::setAverager(
        vi.origin();
        for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
 #if LOG2
-         cout << ">>>>>>>>>chunk=" << iChunk << endl;
+         std::cout << ">>>>>>>>>chunk=" << iChunk << std::endl;
 #endif
 
          for (vi.origin(); vi.more(); vi++) {
@@ -403,7 +403,7 @@ void MsAverager::setAverager(
                nAvePol = vi.nCorr();
 
             if (nAvePol != vi.nCorr())
-               cout << "nAvePol=" << nAvePol << endl;
+               std::cout << "nAvePol=" << nAvePol << std::endl;
 
             vi.time(curTime);
             //vi.antenna1(ant1);
@@ -414,8 +414,8 @@ void MsAverager::setAverager(
        	    //Int nRow = vb.nRow();
 
 #if LOG2 
-            cout << ">>>>>>iIter=" << iIter << " nRow=" << nRow << endl;
-            cout << std::setprecision(12);
+            std::cout << ">>>>>>iIter=" << iIter << " nRow=" << nRow << std::endl;
+            std::cout << std::setprecision(12);
 #endif
 
             Cube<Complex>& vc = vb.visCube();
@@ -803,13 +803,13 @@ void MsAverager::setAverager(
       //showAveMap(aveRowMap, aveChanMap); 
 
       {
-         ostringstream os;
+         std::ostringstream os;
          os << "TOTAL " 
             << "Chunks=" << iChunk << " Iters=" << iIter 
             << " Rows=" << iRow << " nAveTime=" << nAveTime 
             << " nAveChan=" << nAveChan << " nAveRow=" << nAveRow 
             << " nAvePol=" << nAvePol
-            << endl;
+            << std::endl;
          //SLog::slog()->out(os, fnname, clname, LogMessage::NORMAL5);
       }
 
@@ -819,7 +819,7 @@ void MsAverager::setAverager(
       //showAveMap(aveRowMap, aveChanMap); 
 
       {
-         ostringstream os;
+         std::ostringstream os;
          os << aveRowMap;
          //SLog::slog()->out(os, fnname, clname, LogMessage::DEBUG1);
       }
@@ -855,7 +855,7 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
 
 
 #if LOG2
-   cout << " putAveTable: bufTime=" << bufTime
+   std::cout << " putAveTable: bufTime=" << bufTime
         << " bufField=" << bufField
         << " bufScan=" << bufScan
         << " bufArray=" << bufArray
@@ -863,7 +863,7 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
         << " nRow=" << aveBuff.nRow()
         << " nTime=" << nTime
         << " nChannel=" << aveBuff.nChannel() 
-        << endl;
+        << std::endl;
 #endif
    if (nAveRow < 1)
       nAveRow = aveBuff.nRow();
@@ -1138,14 +1138,14 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
 void MsAverager::putAveBuffer(Double IfLog2 (bufTime), Int IfLog2 (bufField), Int IfLog2 (bufScan),
                               Int IfLog2 (bufArray), VisBuffer& aveBuff, Int nTime) {
 #if LOG2
-   cout << " putAveBuffer: bufTime=" << bufTime
+   std::cout << " putAveBuffer: bufTime=" << bufTime
         << " bufField=" << bufField
         << " bufScan=" << bufScan
         << " bufArray=" << bufArray
         << " nRow=" << aveBuff.nRow()
         << " nTime=" << nTime
         << " nChannel=" << aveBuff.nChannel() 
-        << endl;
+        << std::endl;
 #endif
 
    if (nTime < 1)
@@ -1202,7 +1202,7 @@ Int MsAverager::baselineRow(const Int& a1, const Int& a2)
 }
 
 void MsAverager::showMsRow(MSMainColumns* msc, Int row) {
-   cout << "row=" << row 
+   std::cout << "row=" << row 
         << "\ntime=" << std::setprecision(12) << msc->time()(row) 
         << " rowflag=" << msc->flagRow()(row) 
         << std::setprecision(5)
@@ -1212,25 +1212,25 @@ void MsAverager::showMsRow(MSMainColumns* msc, Int row) {
         << "\nflag=" << msc->flag()(row) 
         << "\nsigma=" << msc->sigma()(row) 
         << "\ndesc=" << msc->dataDescId()(row) 
-        << endl; 
+        << std::endl; 
 }
 
 void MsAverager::showVisRow(Cube<Complex>& vc, Int row) {
    IPosition ipos = vc.shape();
    Int nPol = ipos(0);
    Int nChan = ipos(1); 
-   cout << std::setprecision(8) 
+   std::cout << std::setprecision(8) 
         << " vis (" << nPol << " pol x " << nChan << " chan):\n";
    for (Int chn = 0; chn < nChan; chn++) {
       for (Int pol = 0; pol < nPol; pol++) {
-         cout << " " << vc(pol, chn, row);
+         std::cout << " " << vc(pol, chn, row);
       }
-      cout << endl;
+      std::cout << std::endl;
    }
 }
 
 void MsAverager::showColumnNames() {
-   cout << pMS->tableDesc().columnNames() << endl; 
+   std::cout << pMS->tableDesc().columnNames() << std::endl; 
    //UVW, FLAG, FLAG_CATEGORY, WEIGHT, SIGMA, ANTENNA1, ANTENNA2, 
    //ARRAY_ID, DATA_DESC_ID, EXPOSURE, FEED1, FEED2, FIELD_ID, 
    //FLAG_ROW, INTERVAL, OBSERVATION_ID, PROCESSOR_ID, SCAN_NUMBER, 
@@ -1306,9 +1306,9 @@ void MsAverager::getXY(Vector<Double>& x, casacore::Vector<Double>& y,
   Int nChan = ip(1); // nAveChan
   Int nPol = ip(0); // nAvePol
  
-  cout << "getXY nBuff=" << nBuff << " nPol=" << nPol 
+  std::cout << "getXY nBuff=" << nBuff << " nPol=" << nPol 
        << " nChan=" << nChan << " nRow=" << nRow
-       << " len=" << nChan * nRow << endl;
+       << " len=" << nChan * nRow << std::endl;
 #endif
   Int len = nBuff * nRow * nAveChan;
 
@@ -1346,10 +1346,10 @@ void MsAverager::initAveBuffer(Double bufTime,
   aveBuff.nChannel() = nChan;
   //cout << "nRowAdd=" << nRowAdd << endl;
 #if LOG2
-  cout << "initAveBuffer: bufTime=" << std::setprecision(12) << bufTime 
+  std::cout << "initAveBuffer: bufTime=" << std::setprecision(12) << bufTime 
        << " nRow=" << aveBuff.nRow() 
        << " nChan=" << aveBuff.nChannel() 
-       << endl;
+       << std::endl;
 #endif
 
   Int nRow = aveBuff.nRow();

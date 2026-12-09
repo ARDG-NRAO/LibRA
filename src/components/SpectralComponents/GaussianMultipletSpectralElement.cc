@@ -37,10 +37,10 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-#define _ORIGIN  String("GaussianMultipletSpectralElement::") + __FUNCTION__ + ":" + String::toString(__LINE__) + ": "
+#define _ORIGIN  String("GaussianMultipletSpectralElement::") + __FUNCTION__ + ":" + std::to_string(__LINE__) + ": "
 
 GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
-	const vector<GaussianSpectralElement>& estimates,
+	const std::vector<GaussianSpectralElement>& estimates,
 	const Matrix<Double>& constraints
 ) : CompiledSpectralElement(SpectralElement::GMULTIPLET),
 	_gaussians(estimates),_constraints(constraints),
@@ -85,7 +85,7 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 			);
 		}
 	}
-	ostringstream myfunc;
+	std::ostringstream myfunc;
 	myfunc << "p0*exp(-0.5 * (x-p1)*(x-p1) / p2/p2)";
 	Vector<Double> parm(3 + nfalse(fixed), 0);
 	Vector<Double> errs = parm.copy();
@@ -106,10 +106,10 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 	for (uInt i=0; i<constraints.nrow(); i++) {
 		String amp;
 		if (constraints(i, 0) != 0) {
-			amp = String::toString(constraints(i, 0)) + "*p0";
+			amp = casacore::ValueToString(constraints(i, 0)) + "*p0";
 		}
 		else {
-			amp = "p" + String::toString(p);
+			amp = "p" + std::to_string(p);
 			parm[p] = _gaussians[i+1].getAmpl();
 			errs[p] = _gaussians[i+1].getAmplErr();
 			f[p] = _gaussians[i+1].fixedAmpl();
@@ -118,10 +118,10 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 		}
 		String center;
 		if (constraints(i, 1) != 0) {
-			center = "x-(p1+(" + String::toString(constraints(i, 1)) + "))";
+			center = "x-(p1+(" + casacore::ValueToString(constraints(i, 1)) + "))";
 		}
 		else {
-			center = "x-p" + String::toString(p);
+			center = "x-p" + std::to_string(p);
 			parm[p] = _gaussians[i+1].getCenter();
 			errs[p] = _gaussians[i+1].getCenterErr();
 			f[p] = _gaussians[i+1].fixedCenter();
@@ -131,10 +131,10 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 		}
 		String sigma;
 		if (constraints(i, 2) != 0) {
-			sigma = String::toString(constraints(i, 2)) + "*p2";
+			sigma = casacore::ValueToString(constraints(i, 2)) + "*p2";
 		}
 		else {
-			sigma = "p" + String::toString(p);
+			sigma = "p" + std::to_string(p);
 			parm[p] = _gaussians[i+1].getSigma();
 			errs[p] = _gaussians[i+1].getSigmaErr();
 			f[p] = _gaussians[i+1].fixedSigma();
@@ -188,7 +188,7 @@ Bool GaussianMultipletSpectralElement::operator==(
 	);
 }
 
-const vector<GaussianSpectralElement>&
+const std::vector<GaussianSpectralElement>&
 GaussianMultipletSpectralElement::getGaussians() const {
 	return _gaussians;
 }
@@ -204,7 +204,7 @@ Bool GaussianMultipletSpectralElement::toRecord(RecordInterface& out) const {
 		Record gaussian;
 		_gaussians[i].toRecord(gaussian);
 		gaussians.defineRecord(
-			"*" + String::toString(i), gaussian
+			"*" + std::to_string(i), gaussian
 		);
 	}
 	out.defineRecord("gaussians", gaussians);
@@ -214,7 +214,7 @@ Bool GaussianMultipletSpectralElement::toRecord(RecordInterface& out) const {
 
 void GaussianMultipletSpectralElement::set(const Vector<Double>& param) {
 	if (get().size() > 0 && param.size() != get().size()) {
-		ostringstream x;
+		std::ostringstream x;
 		x << _ORIGIN << "Inconsistent number of parameters. Got "
 			<< param.size() << ". Must be " << get().size();
 		throw AipsError(x.str());
@@ -314,16 +314,16 @@ void GaussianMultipletSpectralElement::fix(const Vector<Bool>& fix) {
 	}
 }
 
-ostream &operator<<(ostream& os, const GaussianMultipletSpectralElement& elem) {
-	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
-	os << "  Function:    " << elem.getFunction() << endl;
-	os << "  Gaussians:" << endl;
+std::ostream &operator<<(std::ostream& os, const GaussianMultipletSpectralElement& elem) {
+	os << SpectralElement::fromType((elem.getType())) << " element: " << std::endl;
+	os << "  Function:    " << elem.getFunction() << std::endl;
+	os << "  Gaussians:" << std::endl;
 	Vector<GaussianSpectralElement> gaussians(elem.getGaussians());
 	for (uInt i=0; i<gaussians.size(); i++) {
-		os << "Gaussian " << i << ": " << gaussians[i] << endl;
+		os << "Gaussian " << i << ": " << gaussians[i] << std::endl;
 	}
 	Matrix<Double> r = elem.getConstraints();
-	os << "Constraints: " << endl;
+	os << "Constraints: " << std::endl;
 	for (uInt i=1; i<gaussians.size(); i++) {
 		for (uInt j=0; j<3; j++) {
 			Double v = r(i-1, j);

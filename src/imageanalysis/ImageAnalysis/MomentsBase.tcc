@@ -304,72 +304,72 @@ template <class T> void MomentsBase<T>::_checkMethod () {
         )
     ) {
         std::ostringstream oss;
-        oss << "Invalid combination of methods requested." << endl;
-        oss << "Valid combinations are: " << endl << endl;
-        oss <<  "Smooth    Window      Fit   in/exclude " << endl;
-        oss <<  "---------------------------------------" << endl;
+        oss << "Invalid combination of methods requested." << std::endl;
+        oss << "Valid combinations are: " << std::endl << std::endl;
+        oss <<  "Smooth    Window      Fit   in/exclude " << std::endl;
+        oss <<  "---------------------------------------" << std::endl;
         // Basic method. Just use all the data
-        oss <<  "  N          N         N        N      " << endl;
+        oss <<  "  N          N         N        N      " << std::endl;
         // casacore::Smooth and clip, or just clip
-        oss <<  "  Y/N        N         N        Y      " << endl << endl;
+        oss <<  "  Y/N        N         N        Y      " << std::endl << std::endl;
         // Automatic windowing via Bosma's algorithm with or without smoothing
-        oss <<  "  Y/N        Y         N        N      " << endl;
+        oss <<  "  Y/N        Y         N        N      " << std::endl;
         // Windowing by fitting Gaussians (selecting +/- 3-sigma) automatically or interactively
         // with or without out smoothing
-        oss <<  "  Y/N        Y         Y        N      " << endl;
+        oss <<  "  Y/N        Y         Y        N      " << std::endl;
         // Interactive and automatic Fitting of Gaussians and the moments worked out
         // directly from the fits
-        oss <<  "  N          N         Y        N      " << endl << endl;
+        oss <<  "  N          N         Y        N      " << std::endl << std::endl;
 
-        oss <<  "Request was" << endl << endl;
+        oss <<  "Request was" << std::endl << std::endl;
         oss << "  " << (doSmooth_p ? "Y" : "N");
         oss << "          " << (doWindow_p ? "Y" : "N");
         oss << "         " << (doFit_p ? "Y" : "N");
         oss << "        " << (noInclude_p && noExclude_p ? "Y" : "N");
-        oss <<  endl;
-        oss <<  "-----------------------------------------------------" << endl;
+        oss <<  std::endl;
+        oss <<  "-----------------------------------------------------" << std::endl;
         ThrowCc(oss.str());
    }
 
 
     // Tell them what they are getting
-    os_p << endl << endl
-        << "***********************************************************************" << endl;
-    os_p << casacore::LogIO::NORMAL << "You have selected the following methods" << endl;
+    os_p << std::endl << std::endl
+        << "***********************************************************************" << std::endl;
+    os_p << casacore::LogIO::NORMAL << "You have selected the following methods" << std::endl;
     if (doWindow_p) {
-        os_p << "The window method" << endl;
+        os_p << "The window method" << std::endl;
         if (doFit_p) {
-            os_p << "   with window selection via automatic Gaussian fitting" << endl;
+            os_p << "   with window selection via automatic Gaussian fitting" << std::endl;
         }
         else {
-            os_p << "   with automatic window selection via the converging mean (Bosma) algorithm" << endl;
+            os_p << "   with automatic window selection via the converging mean (Bosma) algorithm" << std::endl;
         }
         if (doSmooth_p) {
-            os_p << "   operating on the smoothed image.  The moments are still" << endl;
-            os_p << "   evaluated from the unsmoothed image" << endl;
+            os_p << "   operating on the smoothed image.  The moments are still" << std::endl;
+            os_p << "   evaluated from the unsmoothed image" << std::endl;
         }
         else {
-            os_p << "   operating on the unsmoothed image" << endl;
+            os_p << "   operating on the unsmoothed image" << std::endl;
         }
     }
     else if (doFit_p) {
-        os_p << "The automatic Gaussian fitting method" << endl;
-        os_p << "   operating on the unsmoothed data" << endl;
-        os_p << "   The moments are evaluated from the fits" << endl;
+        os_p << "The automatic Gaussian fitting method" << std::endl;
+        os_p << "   operating on the unsmoothed data" << std::endl;
+        os_p << "   The moments are evaluated from the fits" << std::endl;
     }
     else if (doSmooth_p) {
-        os_p << "The smooth and clip method.  The moments are evaluated from" << endl;
-        os_p << "   the masked unsmoothed image" << endl;
+        os_p << "The smooth and clip method.  The moments are evaluated from" << std::endl;
+        os_p << "   the masked unsmoothed image" << std::endl;
     }
     else {
         if (noInclude_p && noExclude_p) {
-            os_p << "The basic method" << endl;
+            os_p << "The basic method" << std::endl;
         }
         else {
-            os_p << "The basic clip method" << endl;
+            os_p << "The basic clip method" << std::endl;
         }
     }
-    os_p << endl << endl << casacore::LogIO::POST;
+    os_p << std::endl << std::endl << casacore::LogIO::POST;
 }
 
 template <class T> casacore::Bool MomentsBase<T>::_setOutThings(

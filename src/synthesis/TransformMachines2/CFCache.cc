@@ -56,7 +56,7 @@ namespace casa{
     LogOrigin logOrigin("CFCache2", "initCache");
     LogIO log_l(logOrigin);
 
-    ostringstream name;
+    std::ostringstream name;
     String line;
     Directory dirObj(Dir);
 
@@ -90,9 +90,9 @@ namespace casa{
     try
       {
 	name << Dir << "/" << aux;
-	File file(name);
+	File file(name.str());
 	Int Npa=0,Nw=0;
-	ifstream aux;
+	std::ifstream aux;
 	Bool readFromFile=false;
 	if (file.exists() && file.isRegular()) 
 	  {
@@ -100,7 +100,7 @@ namespace casa{
 	    aux.open(name.str().c_str());
 	    if (readFromFile && aux.good()) aux >> Npa >> Nw;
 	    else
-	      throw(SynthesisFTMachineError(string("Error while reading convolution "
+	      throw(SynthesisFTMachineError(std::string("Error while reading convolution "
 						   "function cache file ") + name.str( )));
 	  }
 
@@ -188,7 +188,7 @@ namespace casa{
 		for (Int inu=0; inu<cfbShp[0]; inu++)
 		  {
 		    CFCell& cc=cfb(inu,iw,ipol);
-		    if (!cc.storage_p.null())
+		    if (!(cc.storage_p == nullptr))
 		      log_l << cfb(inu, iw, ipol).xSupport_p << " ";
 		  }
 		log_l << LogIO::NORMAL1;
@@ -396,7 +396,7 @@ namespace casa{
 			  {
                             std::string mesg="Old-format CFC detected. "
                               "Successful loading of it will also convert it to the new format.";
-                            if (useThreads) cerr << mesg << endl;
+                            if (useThreads) std::cerr << mesg << std::endl;
                             else            log_l << mesg << LogIO::POST;
 			    oto=false;
 			  }
@@ -517,20 +517,20 @@ namespace casa{
 		// memCache2_p) to add CFBuffer for the each entry in
 		// the paList.
 		//
-		vector<String> fileNames_pa(cfCacheTable_l[ipa].cfNameList);
+		std::vector<String> fileNames_pa(cfCacheTable_l[ipa].cfNameList);
 
 		Quantity paQuant(paList_p[ipa],"deg"), dPA(1.0,"deg");
 		memStore[0].resize(paQuant, dPA, 0,0);
-		CountedPtr<CFBuffer> cfb=memStore[0].getCFBuffer(paQuant, dPA, 0, 0);
+		std::shared_ptr<CFBuffer> cfb=memStore[0].getCFBuffer(paQuant, dPA, 0, 0);
 
 		//
 		// Get the list of f, w, mVals from cfCacheTable_l for
 		// the current ipa index.  Sort them.  And convert
 		// them into a list of unique entires.
 		//
-		vector<double> fList(cfCacheTable_l[ipa].freqList),
+		std::vector<double> fList(cfCacheTable_l[ipa].freqList),
 		  wList(cfCacheTable_l[ipa].wList);
-		vector<int> mList(cfCacheTable_l[ipa].muellerList),
+		std::vector<int> mList(cfCacheTable_l[ipa].muellerList),
                   refIDList(cfCacheTable_l[ipa].refIDList);
 
 		sort( fList.begin(), fList.end() );
@@ -574,7 +574,7 @@ namespace casa{
 		    //
                     // Reference ID of this CF the global list of CFs.
                     int thisCFID=cfCacheTable_l[ipa].refIDList[nf];
-                    string thisCFFileName = fileNames_pa[nf];
+                    std::string thisCFFileName = fileNames_pa[nf];
 		    IPosition cfShape;
 		    CoordinateSystem coordSys;
 		    double wVal, fVal;
@@ -879,7 +879,7 @@ namespace casa{
 	    ftRef(0)=newConvShape(CFDefs::NXPOS)/2-1;
 	    ftRef(1)=newConvShape(CFDefs::NYPOS)/2-1;
 	    makeFTCoordSys(coords, convSize, ftRef, ftCoords);
-	    ostringstream name;
+	    std::ostringstream name;
 	    name << Dir << "/" << cfPrefix << nameQualifier << iw << "_" << which;
 	    const CFType tmpArr=cf(Slicer(sliceStart,sliceLength));
 
@@ -894,7 +894,7 @@ namespace casa{
 	    miscinfo.define("Ysupport",yConvSupport);
 	    miscinfo.define("sampling", convSampling);
 	    miscinfo.define("ParallacticAngle",pa);
-	    PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	    PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	    thisScreen.setMiscInfo(miscinfo);
 	    Array<Complex> buf;
 	    buf=((cf(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -919,7 +919,7 @@ namespace casa{
   void CFCache::cacheConvFunction(const Float pa, CFStore& cfs, 
 				  String nameQualifier,Bool savePA)
   {
-    if (cfs.data.null())
+    if ((cfs.data == nullptr))
       throw(SynthesisError(LogMessage("Won't cache a NULL CFStore",
 				      LogOrigin("CFCache::cacheConvFunction")).message()));
     CoordinateSystem ftcoords;
@@ -985,7 +985,7 @@ namespace casa{
     LogIO log_l(LogOrigin("CFCache2", "flush"));
 
     if (Dir.length() == 0) return;
-    ostringstream name;
+    std::ostringstream name;
     
     name << Dir << "/aux.dat";
     Int n=memCache_p.nelements(),nw;
@@ -993,20 +993,20 @@ namespace casa{
       try
 	{
 	  nw=memCache_p[0].xSupport.nelements();
-	  ofstream aux(name.str().c_str());
-	  aux << n << " " << nw << endl;
+	  std::ofstream aux(name.str().c_str());
+	  aux << n << " " << nw << std::endl;
 	  for(Int ipa=0;ipa<n;ipa++)
 	    {
 	      aux << paList[ipa]*180.0/M_PI << " ";
 	      for(int iw=0;iw<nw;iw++)
 		aux << memCache_p[ipa].xSupport(iw) << " " << memCache_p[ipa].ySupport(iw) << " ";
-	      aux << " " << Sampling[ipa] <<endl;
+	      aux << " " << Sampling[ipa] <<std::endl;
 	    }
 	}
       catch(AipsError &x)
 	{
-	  throw(SynthesisFTMachineError(string("Error while writing ")
-					+ name.str( ) + (string) x.getMesg()));
+	  throw(SynthesisFTMachineError(std::string("Error while writing ")
+					+ name.str( ) + (std::string) x.getMesg()));
 	}
   }
   //
@@ -1022,18 +1022,18 @@ namespace casa{
 
     if (Dir.length() == 0) return;
     flush();
-    ostringstream Name;
+    std::ostringstream Name;
     Name << Dir <<"/avgPB" << qualifier;
     try
       {
-	storeImg(Name, avgPB);
+	storeImg(Name.str(), avgPB);
 	avgPBReady_p=true;
 	avgPBReadyQualifier_p = qualifier;
       }
     catch(AipsError &x)
       {
-	throw(SynthesisFTMachineError(string("Error while writing ")
-				      + Name.str( ) + (string) x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while writing ")
+				      + Name.str( ) + (std::string) x.getMesg()));
       }
   }
   //
@@ -1043,7 +1043,7 @@ namespace casa{
   Int CFCache::loadWtImage(ImageInterface<Float>& avgPB, String qualifier, std::tuple<int, double> cubeinfo)
   {
     LogIO log_l(LogOrigin("CFCache2", "loadWtImage"));
-    ostringstream name, sumWtName;
+    std::ostringstream name, sumWtName;
     name << WtImagePrefix << ".weight" << qualifier;
     if (qualifier != "") sumWtName << WtImagePrefix << ".sumwt.tt0";// << qualifier;
     else                 sumWtName << WtImagePrefix << ".sumwt";
@@ -1124,7 +1124,7 @@ namespace casa{
       throw(SynthesisFTMachineError("Cache dir. name null"));
 
 
-    ostringstream name;
+    std::ostringstream name;
     name << Dir << "/avgPB" << qualifier;
     //    cout << name.str() << endl;
     try
@@ -1192,7 +1192,7 @@ namespace casa{
     if (Dir.length() == 0) 
       throw(SynthesisFTMachineError("Cache dir. name not set"));
       
-    if (where < (Int)convFuncCache.nelements() && (!convFuncCache[where].data.null())) 
+    if (where < (Int)convFuncCache.nelements() && (!(convFuncCache[where].data == nullptr))) 
       return MEMCACHE;
 
     Int wConvSize, polInUse=2;
@@ -1216,7 +1216,7 @@ namespace casa{
     wConvSize = Nw;
     for(Int iw=0;iw<Nw;iw++)
       {
-	ostringstream name;
+	std::ostringstream name;
 	name << Dir << "/" << cfPrefix << nameQualifier << iw << "_" << where;
 	try
 	  {
@@ -1240,7 +1240,7 @@ namespace casa{
 	    polInUse = tmp.shape()(2);
 	    IPosition ts=tmp.shape(),ndx(4,0,0,0,0),ts2(4,0,0,0,0);
 	    Array<Complex> imBuf=tmp.get();
-	    if (convFuncCache[where].data.null())
+	    if ((convFuncCache[where].data == nullptr))
 	      cfBuf.resize(IPosition(4,ts(0),ts(1), wConvSize,polInUse));
 	    //	      cfBuf = new CFType(IPosition(4,ts(0),ts(1), wConvSize,polInUse));
 	
@@ -1258,8 +1258,8 @@ namespace casa{
 	  }
 	catch(AipsError &x)
 	  {
-	    throw(SynthesisFTMachineError(string("Error while loading \"")+
-					  name.str( ) + string("\": ") + (string) x.getMesg()));
+	    throw(SynthesisFTMachineError(std::string("Error while loading \"")+
+					  name.str( ) + std::string("\": ") + (std::string) x.getMesg()));
 	  }
       }
     // xconvSupport.resize(wConvSize,true);
@@ -1358,7 +1358,7 @@ namespace casa{
     else if (nameQualifier == "WT")    return memCacheWt_p;
     else
       log_l << "Internal error. Unknown name qualifier '"+nameQualifier+"'."
-	    << LogIO::EXCEPTION << endl;
+	    << LogIO::EXCEPTION << std::endl;
     // 
     // Return to suppress compiler warning.  Control will never reach
     // the following line.

@@ -33,7 +33,7 @@
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/Logging/LogSink.h>
 #include <casacore/casa/Logging/LogOrigin.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/images/Images/ImageInterface.h>
 #include <msvis/MSVis/VisBuffer.h>
 //
@@ -113,14 +113,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       isRotationallySymmetric_p(false),isFilled_p(false),
       aTermOn_p(true), psTermOn_p(false), wTermOn_p(true), conjBeams_p(true)
     {
-      if (storage_p.null()) storage_p = new casacore::Array<TT>(dataPtr);
+      if ((storage_p == nullptr)) storage_p.reset(new casacore::Array<TT>(dataPtr));
       coordSys_p = cs;
       cfShape_p.assign(storage_p->shape().asVector());
     };
 
     ~CFCell() 
     {
-      if (!storage_p.null()) 
+      if (!(storage_p == nullptr)) 
 	{
 	  //cerr << "############### " << "~CFCell() called " << storage_p->shape() << endl;
 	  storage_p->resize();
@@ -160,11 +160,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       cfst.wTermOn=wTermOn_p;
       cfst.conjBeams=conjBeams_p;
     }
-    casacore::CountedPtr<casacore::Array<TT> >& getStorage() {return storage_p;}
+    std::shared_ptr<casacore::Array<TT> >& getStorage() {return storage_p;}
     void setStorage(casacore::Array<TT>& val) {getStorage()->assign(val); cfShape_p=val.shape().asVector();};
     void clear();
     void makePersistent(const char *dir, const char *cfName="");
-    casacore::CountedPtr<CFCell> clone();
+    std::shared_ptr<CFCell> clone();
     void setParams(const CFCell& other);
     void initCache(const casacore::Bool& releaseSpace=false)
     {
@@ -179,10 +179,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //============================= casacore::Functional Parts ============================
     //------------------------------------------------------------------
     //
-    void show(const char *Mesg,ostream &os);
+    void show(const char *Mesg,std::ostream &os);
 
     casacore::IPosition shape_p;
-    casacore::CountedPtr<casacore::Array<TT> > storage_p; // Nx x Ny
+    std::shared_ptr<casacore::Array<TT> > storage_p; // Nx x Ny
     casacore::CoordinateSystem coordSys_p;
     casacore::Float sampling_p, diameter_p;
     casacore::Int xSupport_p,ySupport_p, conjPoln_p;

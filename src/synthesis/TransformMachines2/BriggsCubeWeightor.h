@@ -71,15 +71,15 @@ class BriggsCubeWeightor{
     void initializeFTMachine(const casacore::uInt index, const casacore::ImageInterface<casacore::Complex>& templateimage, const casacore::RecordInterface& inrec);
     void cube2Matrix(const casacore::Cube<casacore::Bool>& fcube, casacore::Matrix<casacore::Bool>& fMat);
 
-    casacore::String makeScratchImagingWeightTable(casacore::CountedPtr<casacore::Table>& weightTable, const casacore::String& postfix);
+    casacore::String makeScratchImagingWeightTable(std::shared_ptr<casacore::Table>& weightTable, const casacore::String& postfix);
 	void getWeightUniform(const casacore::Array<casacore::Float>& wgtDensity, casacore::Matrix<casacore::Float>& imweight, const vi::VisBuffer2& vb);
 	void readWeightColumn(casacore::Matrix<casacore::Float>& imweight, const vi::VisBuffer2& vb);
-  void fillImgWeightCol(vi::VisibilityIterator2& vi, const casacore::Record&  inRec, const casacore::Int msid, std::vector<pair<casacore::Int, casacore::Int> >& fieldsToUse, const casacore::uInt swingpad, const casacore::IPosition& origShp, casacore::CoordinateSystem cs);
+  void fillImgWeightCol(vi::VisibilityIterator2& vi, const casacore::Record&  inRec, const casacore::Int msid, std::vector<std::pair<casacore::Int, casacore::Int> >& fieldsToUse, const casacore::uInt swingpad, const casacore::IPosition& origShp, casacore::CoordinateSystem cs);
   casacore::Int estimateSwingChanPad(vi::VisibilityIterator2& vi, const casacore::Int msid, const casacore::CoordinateSystem& cs, const casacore::Int imNChan, const casacore::String& ephemtab="");
 
-    casacore::Block<casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > > grids_p;
+    casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Float> > > grids_p;
     
-    casacore::Block<casacore::CountedPtr<refim::GridFT> >  ft_p;
+    casacore::Block<std::shared_ptr<refim::GridFT> >  ft_p;
     std::map<casacore::String, casacore::Int> multiFieldMap_p;
     casacore::Block<casacore::Vector<casacore::Float> > f2_p, d2_p;
     casacore::Float uscale_p, vscale_p;
@@ -97,7 +97,7 @@ class BriggsCubeWeightor{
     VisImagingWeight visWgt_p;
     
     casacore::Double fracBW_p;
-    casacore::CountedPtr<casacore::Table> wgtTab_p;
+    std::shared_ptr<casacore::Table> wgtTab_p;
     std::map<std::pair<casacore::uInt, casacore::rownr_t>, casacore::rownr_t> vbrowms2wgtrow_p;
     casacore::String imWgtColName_p;
  };

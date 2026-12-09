@@ -157,13 +157,13 @@ void OrthographicProjector::scale_and_center() {
 
       os_ << LogIO::DEBUGGING
       << "len = " << len
-      << "range x = (" << xmin << "," << xmax << ")" << endl
-      << "range y = (" << ymin << "," << ymax << ")" << endl
-      << "direction center = (" << cenx_ << "," << ceny_ << ")" << endl
-      << "declination correction: cos(dir_center.y)=" << decCorr << endl
-      << "median separation between pointings: " << med << endl
-      << "dx=" << dx_ << ", dy=" << dy_ << endl
-      << "wx=" << wx << ", wy=" << wy << endl
+      << "range x = (" << xmin << "," << xmax << ")" << std::endl
+      << "range y = (" << ymin << "," << ymax << ")" << std::endl
+      << "direction center = (" << cenx_ << "," << ceny_ << ")" << std::endl
+      << "declination correction: cos(dir_center.y)=" << decCorr << std::endl
+      << "median separation between pointings: " << med << std::endl
+      << "dx=" << dx_ << ", dy=" << dy_ << std::endl
+      << "wx=" << wx << ", wy=" << wy << std::endl
       << "nxTemp=" << nxTemp << ", nyTemp=" << nyTemp << LogIO::POST;
 
       if (nxTemp > (Double)UINT_MAX || nyTemp > (Double)UINT_MAX) {
@@ -188,7 +188,7 @@ void OrthographicProjector::scale_and_center() {
       p_center_[1] = pceny_;
 
       os_ << LogIO::DEBUGGING
-      << "pixel center = (" << pcenx_ << "," << pceny_ << ")" << endl
+      << "pixel center = (" << pcenx_ << "," << pceny_ << ")" << std::endl
       << "nx=" << nx_ << ", ny=" << ny_
       << "n_pointings=" << len << " must be < n_pixels=" << nx_ * ny_ << LogIO::POST ;
 }

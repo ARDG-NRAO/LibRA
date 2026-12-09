@@ -36,10 +36,15 @@
 
 namespace casa {
 
-class Vi2StatsUVRangeIterator final
-	: public std::iterator<std::input_iterator_tag,casacore::Double> {
+class Vi2StatsUVRangeIterator final {
 
 public:
+	using iterator_category = std::input_iterator_tag;
+	using value_type = casacore::Double;
+	using difference_type = std::ptrdiff_t;
+	using pointer = casacore::Double*;
+	using reference = casacore::Double&;
+
 
 	typedef casacore::Double AccumType;
 	typedef casacore::Double DataType;

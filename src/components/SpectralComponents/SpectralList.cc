@@ -180,7 +180,7 @@ Bool SpectralList::fromRecord (String& errMsg, const RecordInterface& container)
    for (uInt i=0; i<container.nfields(); i++) {
       if (container.dataType(i)==TpRecord) {
          const RecordInterface& rec = container.asRecord(i);
-         PtrHolder<SpectralElement> specEl(SpectralElementFactory::fromRecord(rec));
+         std::unique_ptr<SpectralElement> specEl(SpectralElementFactory::fromRecord(rec));
          add(*specEl);
       } else {
          errMsg = String("Illegal record structure");
@@ -243,8 +243,8 @@ Int SpectralList::compar(
 	}
 }
 
-ostream &operator<<(ostream &os, const SpectralList &lst) {
-  os << lst.nelements() << " in SpectralList:" << endl;
+std::ostream &operator<<(std::ostream &os, const SpectralList &lst) {
+  os << lst.nelements() << " in SpectralList:" << std::endl;
   for (uInt i=0; i<lst.nelements(); i++) os << *lst[i];
 
   return os;

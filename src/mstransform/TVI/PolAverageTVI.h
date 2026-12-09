@@ -371,7 +371,7 @@ private:
   casacore::Record const &configuration) {
     if (configuration.isDefined("mode")) {
       casacore::String mode = configuration.asString("mode");
-      mode.downcase();
+      casacore::ToLowerCaseInPlace(mode);
       if (mode == "geometric") {
         return AveragingMode::GEOMETRIC;
       } else if (mode == "stokes") {

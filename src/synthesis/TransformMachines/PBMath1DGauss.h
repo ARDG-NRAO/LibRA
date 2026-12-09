@@ -121,7 +121,7 @@ public:
   PBMath1DGauss& operator=(const PBMath1DGauss& other);
 
   // Clone the object
-  //  casacore::CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   // destructor
   ~PBMath1DGauss();  

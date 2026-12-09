@@ -88,7 +88,7 @@ public:
 	// image's coordinate system, the output axex order will always be preserved.
 
 	static std::shared_ptr<casacore::SubImage<T> > createSubImageRW(
-		casacore::CountedPtr<casacore::ImageRegion>& outRegion, casacore::CountedPtr<casacore::ImageRegion>& outMask,
+		std::shared_ptr<casacore::ImageRegion>& outRegion, std::shared_ptr<casacore::ImageRegion>& outMask,
 		casacore::ImageInterface<T>& inImage, const casacore::Record& region,
 		const casacore::String& mask, casacore::LogIO *const &os,
 		const casacore::AxesSpecifier& axesSpecifier=casacore::AxesSpecifier(),
@@ -107,7 +107,7 @@ public:
 	// The const casacore::ImageInterface versions where the resulting casacore::SubImage is not
 	// writable.
 	static std::shared_ptr<const casacore::SubImage<T> > createSubImageRO(
-		casacore::CountedPtr<casacore::ImageRegion>& outRegion, casacore::CountedPtr<casacore::ImageRegion>& outMask,
+		std::shared_ptr<casacore::ImageRegion>& outRegion, std::shared_ptr<casacore::ImageRegion>& outMask,
 		const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
 		const casacore::String& mask, casacore::LogIO *const &os,
 		const casacore::AxesSpecifier& axesSpecifier=casacore::AxesSpecifier(),
@@ -154,7 +154,7 @@ public:
 private:
 
 	static void _getMask(
-		casacore::CountedPtr<casacore::ImageRegion>& outMask, const casacore::String& mask,
+		std::shared_ptr<casacore::ImageRegion>& outMask, const casacore::String& mask,
 		casacore::Bool extendMask, const casacore::IPosition& imageShape,
 		const casacore::CoordinateSystem& csys
 	);

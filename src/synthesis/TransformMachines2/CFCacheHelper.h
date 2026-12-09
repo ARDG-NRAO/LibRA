@@ -28,7 +28,7 @@
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 // #include <casacore/tables/TaQL/ExprNode.h>
 
 #include <synthesis/TransformMachines2/PolOuterProduct.h>
@@ -52,15 +52,15 @@ namespace casa
     {
       enum CFCHelperCodes {MAKE_CFCFS, MAKE_WTCFS, MAKE_BOTHCFS};
 
-      CountedPtr<refim::PolOuterProduct>
+      std::shared_ptr<refim::PolOuterProduct>
       setPOP(vi::VisBuffer2 &vb2,
 	     Vector<casacore::Stokes::StokesTypes> visPolMap,
 	     Vector<int> polMap,
 	     std::string &stokes, std::string &mType);
 
-      void fillCFS_inmemory(const string& cfCacheName,
-			    CountedPtr<casa::refim::CFStore2> cfs2_l,
-			    CountedPtr<casa::refim::CFStore2> cfswt2_l,
+      void fillCFS_inmemory(const std::string& cfCacheName,
+			    std::shared_ptr<casa::refim::CFStore2> cfs2_l,
+			    std::shared_ptr<casa::refim::CFStore2> cfswt2_l,
 			    Vector<double>& uvOffset,
 			    const bool& psTerm,
 			    const bool& aTerm,
@@ -68,19 +68,19 @@ namespace casa
 			    ImageInformation<Complex> imInfo=ImageInformation<Complex>());
 
       void makeCFS_inmemory(DataBase& db,
-			    CountedPtr<casa::refim::CFStore2> cfs2_l,
-			    CountedPtr<casa::refim::CFStore2> cfswt2_l,
+			    std::shared_ptr<casa::refim::CFStore2> cfs2_l,
+			    std::shared_ptr<casa::refim::CFStore2> cfswt2_l,
 			    refim::ConvolutionFunction& awcf_l,
 			    const TempImage<Complex>& cgrid,
 			    int& nW, float& pa, float& dpa,
 			    const Vector<double>& uvScale,
 			    const Vector<double>& uvOffset,
-			    const string cfCacheName="",
+			    const std::string cfCacheName="",
 			    std::string stokes=std::string("I"),
 			    std::string mType="");
 
-      std::tuple<CountedPtr<casa::refim::CFStore2>,
-		 CountedPtr<casa::refim::CFStore2>,
+      std::tuple<std::shared_ptr<casa::refim::CFStore2>,
+		 std::shared_ptr<casa::refim::CFStore2>,
 		 std::exception_ptr>
       constructCFS(refim::CFCache* cfCacheObj,
 		   const std::vector<std::string>& cfList,

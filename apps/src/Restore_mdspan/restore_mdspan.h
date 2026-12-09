@@ -334,11 +334,11 @@ void Restore_mdspan_psf(col_major_mdspan<T> model,
   //itsRestoredBeams=ImageBeamSet(rbeam);
   //GaussianBeam beam = itsRestoredBeams.getBeam();
 
-  vector<double> deltas(2);
+  std::vector<double> deltas(2);
   deltas[0] = inci;
   deltas[1] = incj;
 
-  vector<float> beam(3);
+  std::vector<float> beam(3);
   FitGaussianPSFMatrix(psfMat, deltas, beam, psfcutoff); 
 
 

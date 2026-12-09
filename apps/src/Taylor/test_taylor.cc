@@ -101,7 +101,7 @@ static constexpr double FREQ_SPW0 = 1.2e9;
 static constexpr double FREQ_SPW1 = 1.5e9;
 static constexpr double FREQ_SPW2 = 1.8e9;
 static constexpr double REF_FREQ  = 1.5e9;      // == FREQ_SPW1
-static const string     REF_FREQ_STR = "1.5e9Hz";
+static const std::string     REF_FREQ_STR = "1.5e9Hz";
 
 // PB at source pixel (512,596), per SPW, and their mean.
 static constexpr float PB_SPW0 = 0.637277f;
@@ -131,8 +131,8 @@ protected:
   path testDir;
 
   void SetUp() override {
-    string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
-    testDir = current_path() / (string("TaylorAppTest_") + testName);
+    std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+    testDir = current_path() / (std::string("TaylorAppTest_") + testName);
     std::filesystem::create_directory(testDir);
     current_path(testDir);
   }
@@ -169,7 +169,7 @@ protected:
     return coord;
   }
 
-  void createConstantImage(const string &name, double freqHz, float value) {
+  void createConstantImage(const std::string &name, double freqHz, float value) {
     IPosition shape(4, IMAGE_SIZE, IMAGE_SIZE, 1, 1);
     PagedImage<float> image(shape, makeCoordSystem(freqHz), name);
     image.put(Array<float>(shape, value));
@@ -177,22 +177,22 @@ protected:
     image.unlock();
   }
 
-  float centrePixel(const string &name) {
+  float centrePixel(const std::string &name) {
     PagedImage<float> im(name);
     return im(IPosition(4, IMAGE_SIZE / 2, IMAGE_SIZE / 2, 0, 0));
   }
 
   // The three per-SPW PB images at their measured values.
-  vector<string> makeMeasuredPBs(const string &prefix) {
-    vector<string> names = {prefix + "0", prefix + "1", prefix + "2"};
+  std::vector<std::string> makeMeasuredPBs(const std::string &prefix) {
+    std::vector<std::string> names = {prefix + "0", prefix + "1", prefix + "2"};
     createConstantImage(names[0], FREQ_SPW0, PB_SPW0);
     createConstantImage(names[1], FREQ_SPW1, PB_SPW1);
     createConstantImage(names[2], FREQ_SPW2, PB_SPW2);
     return names;
   }
 
-  vector<string> makeTaylorWts(const string &prefix) {
-    vector<string> names = {prefix + "0", prefix + "1", prefix + "2"};
+  std::vector<std::string> makeTaylorWts(const std::string &prefix) {
+    std::vector<std::string> names = {prefix + "0", prefix + "1", prefix + "2"};
     createConstantImage(names[0], FREQ_SPW0, TWT_SPW0);
     createConstantImage(names[1], FREQ_SPW1, TWT_SPW1);
     createConstantImage(names[2], FREQ_SPW2, TWT_SPW2);
@@ -208,7 +208,7 @@ protected:
 // avgPB the production pipeline wrote to disk (0.491160). Two independent
 // computations of the same physical quantity, so this is not circular.
 TEST_F(TaylorAppTest, ComputeAvgPBReproducesPipelineAvgPB) {
-  vector<string> pbnames = makeMeasuredPBs("pb.spw");
+  std::vector<std::string> pbnames = makeMeasuredPBs("pb.spw");
 
   Taylor t = withPblimit(0.0f);
   ASSERT_NO_THROW(t.computeAvgPB(pbnames, "avgpb", "minfreqpb", "mean"));
@@ -229,13 +229,13 @@ TEST_F(TaylorAppTest, ComputeAvgPBReproducesPipelineAvgPB) {
 // dependence of the BEAM is removed while the frequency dependence of the SKY
 // is left untouched: output/input == avgPB/PB(nu), independent of the sky.
 TEST_F(TaylorAppTest, RemoveFreqDepPBReplacesPerSpwBeamWithAvgPB) {
-  vector<string> pbnames = makeMeasuredPBs("pb.spw");
+  std::vector<std::string> pbnames = makeMeasuredPBs("pb.spw");
   createConstantImage("avgpb", REF_FREQ, AVG_PB);
 
   // Gridded residual as dale leaves it: S(nu) * PB(nu).
   const double freqs[3] = {FREQ_SPW0, FREQ_SPW1, FREQ_SPW2};
   const float pbs[3] = {PB_SPW0, PB_SPW1, PB_SPW2};
-  vector<string> cubenames = {"res.spw0", "res.spw1", "res.spw2"};
+  std::vector<std::string> cubenames = {"res.spw0", "res.spw1", "res.spw2"};
   for (int i = 0; i < 3; ++i)
     createConstantImage(cubenames[i], freqs[i], powerLaw(freqs[i]) * pbs[i]);
 
@@ -255,7 +255,7 @@ TEST_F(TaylorAppTest, RemoveFreqDepPBBlanksBelowPblimit) {
   createConstantImage("avgpb", REF_FREQ, AVG_PB);
   createConstantImage("res.low", FREQ_SPW0, 1.0f);
 
-  vector<string> cubenames = {"res.low"}, pbnames = {"pb.low"};
+  std::vector<std::string> cubenames = {"res.low"}, pbnames = {"pb.low"};
   Taylor t = withPblimit(0.1f);
   ASSERT_NO_THROW(t.removeFreqDepPB("avgpb", cubenames, pbnames));
 
@@ -272,7 +272,7 @@ TEST_F(TaylorAppTest, ApplyPBMultiplyThenDivideIsIdentity) {
   const float sky = static_cast<float>(S_REF);
   createConstantImage("cube.rt", REF_FREQ, sky);
   createConstantImage("pb.rt", REF_FREQ, AVG_PB);
-  vector<string> cubenames = {"cube.rt"};
+  std::vector<std::string> cubenames = {"cube.rt"};
 
   Taylor t = withPblimit(0.0f);
   ASSERT_NO_THROW(t.applyPB("pb.rt", cubenames, "multiply"));
@@ -285,7 +285,7 @@ TEST_F(TaylorAppTest, ApplyPBMultiplyThenDivideIsIdentity) {
 TEST_F(TaylorAppTest, ApplyPBDivideBlanksBelowPblimit) {
   createConstantImage("cube.guard", REF_FREQ, 1.0f);
   createConstantImage("pb.guard", REF_FREQ, 0.05f);
-  vector<string> cubenames = {"cube.guard"};
+  std::vector<std::string> cubenames = {"cube.guard"};
 
   Taylor t = withPblimit(0.1f);
   ASSERT_NO_THROW(t.applyPB("pb.guard", cubenames, "divide"));
@@ -321,18 +321,18 @@ TEST_F(TaylorAppTest, CubeToTaylorSumFlatSpectrumGivesZeroFirstMoment) {
   const float flat = 1.0f;
   const double freqs[3] = {FREQ_SPW0, FREQ_SPW1, FREQ_SPW2};
 
-  vector<string> cubenames = {"flat.spw0", "flat.spw1", "flat.spw2"};
+  std::vector<std::string> cubenames = {"flat.spw0", "flat.spw1", "flat.spw2"};
   for (int i = 0; i < 3; ++i) createConstantImage(cubenames[i], freqs[i], flat);
 
   // Equal per-SPW PB and equal weights, so only the w symmetry is under test.
-  vector<string> pbnames = {"pbf.spw0", "pbf.spw1", "pbf.spw2", "pbf.avg"};
+  std::vector<std::string> pbnames = {"pbf.spw0", "pbf.spw1", "pbf.spw2", "pbf.avg"};
   for (int i = 0; i < 3; ++i) createConstantImage(pbnames[i], freqs[i], 1.0f);
   createConstantImage(pbnames[3], REF_FREQ, 1.0f);
 
-  vector<string> wts = {"wtf.spw0", "wtf.spw1", "wtf.spw2"};
+  std::vector<std::string> wts = {"wtf.spw0", "wtf.spw1", "wtf.spw2"};
   for (int i = 0; i < 3; ++i) createConstantImage(wts[i], freqs[i], 1.0f);
 
-  vector<string> mtnames = {"flat.taylor"};
+  std::vector<std::string> mtnames = {"flat.taylor"};
   Taylor t = forTransform(2, 0.0f, RESIDUAL);
   ASSERT_NO_THROW(t.cubeToTaylorSum(cubenames, mtnames, pbnames, wts));
 
@@ -347,18 +347,18 @@ TEST_F(TaylorAppTest, CubeToTaylorSumFlatSpectrumGivesZeroFirstMoment) {
 // symmetry only -- no formula is reproduced.
 TEST_F(TaylorAppTest, CubeToTaylorSumFirstMomentTracksSpectralSlope) {
   const double freqs[3] = {FREQ_SPW0, FREQ_SPW1, FREQ_SPW2};
-  vector<string> pbnames = {"pbs.spw0", "pbs.spw1", "pbs.spw2", "pbs.avg"};
+  std::vector<std::string> pbnames = {"pbs.spw0", "pbs.spw1", "pbs.spw2", "pbs.avg"};
   for (int i = 0; i < 3; ++i) createConstantImage(pbnames[i], freqs[i], 1.0f);
   createConstantImage(pbnames[3], REF_FREQ, 1.0f);
-  vector<string> wts = {"wts.spw0", "wts.spw1", "wts.spw2"};
+  std::vector<std::string> wts = {"wts.spw0", "wts.spw1", "wts.spw2"};
   for (int i = 0; i < 3; ++i) createConstantImage(wts[i], freqs[i], 1.0f);
 
-  auto firstMoment = [&](double alpha, const string &tag) {
-    vector<string> cubenames = {tag + ".spw0", tag + ".spw1", tag + ".spw2"};
+  auto firstMoment = [&](double alpha, const std::string &tag) {
+    std::vector<std::string> cubenames = {tag + ".spw0", tag + ".spw1", tag + ".spw2"};
     for (int i = 0; i < 3; ++i)
       createConstantImage(cubenames[i], freqs[i],
                           static_cast<float>(std::pow(freqs[i] / REF_FREQ, alpha)));
-    vector<string> mtnames = {tag + ".taylor"};
+    std::vector<std::string> mtnames = {tag + ".taylor"};
     Taylor t = forTransform(2, 0.0f, RESIDUAL);
     EXPECT_NO_THROW(t.cubeToTaylorSum(cubenames, mtnames, pbnames, wts));
     return centrePixel(tag + ".taylor.tt1");
@@ -390,22 +390,22 @@ TEST_F(TaylorAppTest, CubeToTaylorSumFirstMomentTracksSpectralSlope) {
 // a hand-computed value.
 TEST_F(TaylorAppTest, CubeToTaylorSumIsLinearInInputFlux) {
   const double freqs[3] = {FREQ_SPW0, FREQ_SPW1, FREQ_SPW2};
-  vector<string> pbnames = {"pbl.spw0", "pbl.spw1", "pbl.spw2", "pbl.avg"};
+  std::vector<std::string> pbnames = {"pbl.spw0", "pbl.spw1", "pbl.spw2", "pbl.avg"};
   createConstantImage(pbnames[0], FREQ_SPW0, PB_SPW0);
   createConstantImage(pbnames[1], FREQ_SPW1, PB_SPW1);
   createConstantImage(pbnames[2], FREQ_SPW2, PB_SPW2);
   createConstantImage(pbnames[3], REF_FREQ, AVG_PB);
-  vector<string> wts = makeTaylorWts("wtl.spw");
+  std::vector<std::string> wts = makeTaylorWts("wtl.spw");
 
-  auto run = [&](double scale, const string &tag) {
-    vector<string> cubenames = {tag + ".spw0", tag + ".spw1", tag + ".spw2"};
+  auto run = [&](double scale, const std::string &tag) {
+    std::vector<std::string> cubenames = {tag + ".spw0", tag + ".spw1", tag + ".spw2"};
     for (int i = 0; i < 3; ++i)
       createConstantImage(cubenames[i], freqs[i],
                           static_cast<float>(scale * powerLaw(freqs[i]) * AVG_PB));
-    vector<string> mtnames = {tag + ".taylor"};
+    std::vector<std::string> mtnames = {tag + ".taylor"};
     Taylor t = forTransform(2, 0.1f, RESIDUAL);
     EXPECT_NO_THROW(t.cubeToTaylorSum(cubenames, mtnames, pbnames, wts));
-    return pair<float, float>(centrePixel(tag + ".taylor.tt0"),
+    return std::pair<float, float>(centrePixel(tag + ".taylor.tt0"),
                               centrePixel(tag + ".taylor.tt1"));
   };
 
@@ -425,19 +425,19 @@ TEST_F(TaylorAppTest, CubeToTaylorSumIsLinearInInputFlux) {
 // exactly avgPB. If someone changes what that branch does, this fails.
 TEST_F(TaylorAppTest, CubeToTaylorSumPblimitBranchDividesByAvgPBExactly) {
   const double freqs[3] = {FREQ_SPW0, FREQ_SPW1, FREQ_SPW2};
-  vector<string> pbnames = {"pbb.spw0", "pbb.spw1", "pbb.spw2", "pbb.avg"};
+  std::vector<std::string> pbnames = {"pbb.spw0", "pbb.spw1", "pbb.spw2", "pbb.avg"};
   createConstantImage(pbnames[0], FREQ_SPW0, PB_SPW0);
   createConstantImage(pbnames[1], FREQ_SPW1, PB_SPW1);
   createConstantImage(pbnames[2], FREQ_SPW2, PB_SPW2);
   createConstantImage(pbnames[3], REF_FREQ, AVG_PB);
-  vector<string> wts = makeTaylorWts("wtb.spw");
+  std::vector<std::string> wts = makeTaylorWts("wtb.spw");
 
-  auto run = [&](float pblimit, const string &tag) {
-    vector<string> cubenames = {tag + ".spw0", tag + ".spw1", tag + ".spw2"};
+  auto run = [&](float pblimit, const std::string &tag) {
+    std::vector<std::string> cubenames = {tag + ".spw0", tag + ".spw1", tag + ".spw2"};
     for (int i = 0; i < 3; ++i)
       createConstantImage(cubenames[i], freqs[i],
                           static_cast<float>(powerLaw(freqs[i]) * AVG_PB));
-    vector<string> mtnames = {tag + ".taylor"};
+    std::vector<std::string> mtnames = {tag + ".taylor"};
     Taylor t = forTransform(2, pblimit, RESIDUAL);
     EXPECT_NO_THROW(t.cubeToTaylorSum(cubenames, mtnames, pbnames, wts));
     return centrePixel(tag + ".taylor.tt0");
@@ -456,12 +456,12 @@ TEST_F(TaylorAppTest, CubeToTaylorSumPblimitBranchDividesByAvgPBExactly) {
 // Everything else gets n.
 TEST_F(TaylorAppTest, CubeToTaylorSumTermCountFollowsImageType) {
   const double freqs[3] = {FREQ_SPW0, FREQ_SPW1, FREQ_SPW2};
-  vector<string> pbnames = {"pbn.spw0", "pbn.spw1", "pbn.spw2", "pbn.avg"};
+  std::vector<std::string> pbnames = {"pbn.spw0", "pbn.spw1", "pbn.spw2", "pbn.avg"};
   for (int i = 0; i < 3; ++i) createConstantImage(pbnames[i], freqs[i], 1.0f);
   createConstantImage(pbnames[3], REF_FREQ, 1.0f);
-  vector<string> wts = {"wtn.spw0", "wtn.spw1", "wtn.spw2"};
+  std::vector<std::string> wts = {"wtn.spw0", "wtn.spw1", "wtn.spw2"};
   for (int i = 0; i < 3; ++i) createConstantImage(wts[i], freqs[i], 1.0f);
-  vector<string> cubenames = {"cn.spw0", "cn.spw1", "cn.spw2"};
+  std::vector<std::string> cubenames = {"cn.spw0", "cn.spw1", "cn.spw2"};
   for (int i = 0; i < 3; ++i) createConstantImage(cubenames[i], freqs[i], 1.0f);
 
   Taylor psf = forTransform(2, 0.0f, PSF);
@@ -483,13 +483,13 @@ TEST_F(TaylorAppTest, CubeToTaylorSumSumwtIgnoresPerSpwPB) {
   const double freqs[3] = {FREQ_SPW0, FREQ_SPW1, FREQ_SPW2};
 
   // Per-SPW PBs deliberately far from 1, so a premultiply would be obvious.
-  vector<string> pbnames = makeMeasuredPBs("pbw.spw");
+  std::vector<std::string> pbnames = makeMeasuredPBs("pbw.spw");
   pbnames.push_back("pbw.avg");
   createConstantImage(pbnames[3], REF_FREQ, AVG_PB);
 
   // Constant sumwt of 1 in every SPW: the weighted mean of a constant is that
   // constant, so tt0 must come back as 1 and not as 1 * PB.
-  vector<string> cubenames = {"sw.spw0", "sw.spw1", "sw.spw2"};
+  std::vector<std::string> cubenames = {"sw.spw0", "sw.spw1", "sw.spw2"};
   for (int i = 0; i < 3; ++i) createConstantImage(cubenames[i], freqs[i], 1.0f);
 
   Taylor t = forTransform(2, 0.0f, SUMWT);
@@ -508,7 +508,7 @@ TEST_F(TaylorAppTest, CubeToTaylorSumSumwtIgnoresPerSpwPB) {
 // exactly, regardless of the higher terms. Uses real (not synthetic) tt images.
 TEST_F(TaylorAppTest, TaylorToCubeAtReferenceFrequencyReturnsTT0) {
   ASSERT_TRUE(directoryExists(goldDir));
-  for (const string &tt : {"tt0", "tt1", "tt2"})
+  for (const std::string &tt : {"tt0", "tt1", "tt2"})
     copy(goldDir / ("wasp_jet.residual." + tt),
          testDir / ("wasp_jet.residual." + tt), copy_options::recursive);
 
@@ -532,7 +532,7 @@ TEST_F(TaylorAppTest, TaylorToCubeAtReferenceFrequencyReturnsTT0) {
 
   // Three output channels at the real SPW frequencies.
   const double freqs[3] = {FREQ_SPW0, FREQ_SPW1, FREQ_SPW2};
-  vector<string> cubenames = {"out.spw0", "out.spw1", "out.spw2"};
+  std::vector<std::string> cubenames = {"out.spw0", "out.spw1", "out.spw2"};
   for (int i = 0; i < 3; ++i) {
     PagedImage<float> c(ttShape, chanCoord(freqs[i]), cubenames[i]);
     c.put(Array<float>(ttShape, 0.0f));
@@ -540,9 +540,9 @@ TEST_F(TaylorAppTest, TaylorToCubeAtReferenceFrequencyReturnsTT0) {
     c.unlock();
   }
 
-  vector<string> mtnames = {"wasp_jet.residual.tt0", "wasp_jet.residual.tt1",
+  std::vector<std::string> mtnames = {"wasp_jet.residual.tt0", "wasp_jet.residual.tt1",
                             "wasp_jet.residual.tt2"};
-  vector<string> pbnames;      // empty -> taylorToCube skips its avgPB divide
+  std::vector<std::string> pbnames;      // empty -> taylorToCube skips its avgPB divide
 
   Taylor t = forTransform(3, 0.1f, MODEL);
   ASSERT_NO_THROW(t.taylorToCube(mtnames, cubenames, pbnames));
@@ -575,7 +575,7 @@ TEST_F(TaylorAppTest, TaylorToCubeAtReferenceFrequencyReturnsTT0) {
 // three measured per-SPW PBs is SPW1's 0.488637 (0.347568 < 0.488637 < 0.637277).
 // This branch previously indexed 4D images with a 1D IPosition and threw.
 TEST_F(TaylorAppTest, ComputeAvgPBMedianOddCountPicksMiddleValue) {
-  vector<string> pbnames = makeMeasuredPBs("pbm.spw");
+  std::vector<std::string> pbnames = makeMeasuredPBs("pbm.spw");
 
   Taylor t = withPblimit(0.0f);
   ASSERT_NO_THROW(t.computeAvgPB(pbnames, "medpb", "minfreqpb", "median"));
@@ -589,7 +589,7 @@ TEST_F(TaylorAppTest, ComputeAvgPBMedianOddCountPicksMiddleValue) {
 
 // Even number of inputs: the median is the mean of the two central values.
 TEST_F(TaylorAppTest, ComputeAvgPBMedianEvenCountAveragesCentralPair) {
-  vector<string> pbnames = {"pbe.spw0", "pbe.spw1", "pbe.spw2", "pbe.spw3"};
+  std::vector<std::string> pbnames = {"pbe.spw0", "pbe.spw1", "pbe.spw2", "pbe.spw3"};
   createConstantImage(pbnames[0], FREQ_SPW0, 1.0f);
   createConstantImage(pbnames[1], FREQ_SPW1, 2.0f);
   createConstantImage(pbnames[2], FREQ_SPW2, 4.0f);
@@ -604,7 +604,7 @@ TEST_F(TaylorAppTest, ComputeAvgPBMedianEvenCountAveragesCentralPair) {
 }
 
 TEST_F(TaylorAppTest, ComputeAvgPBRejectsUnknownMode) {
-  vector<string> pbnames = makeMeasuredPBs("pbu.spw");
+  std::vector<std::string> pbnames = makeMeasuredPBs("pbu.spw");
   Taylor t = withPblimit(0.0f);
   EXPECT_THROW(t.computeAvgPB(pbnames, "avgu", "", "mode"), AipsError);
 }
@@ -620,14 +620,14 @@ TEST_F(TaylorAppTest, ComputeAvgPBRejectsUnknownMode) {
 // It must now be loud.
 TEST_F(TaylorAppTest, CubeToTaylorSumRejectsPbListWithoutAvgPB) {
   const double freqs[3] = {FREQ_SPW0, FREQ_SPW1, FREQ_SPW2};
-  vector<string> cubenames = {"nc.spw0", "nc.spw1", "nc.spw2"};
-  vector<string> pbnames   = {"np.spw0", "np.spw1", "np.spw2"};  // no avgPB
+  std::vector<std::string> cubenames = {"nc.spw0", "nc.spw1", "nc.spw2"};
+  std::vector<std::string> pbnames   = {"np.spw0", "np.spw1", "np.spw2"};  // no avgPB
   for (int i = 0; i < 3; ++i) {
     createConstantImage(cubenames[i], freqs[i], 1.0f);
     createConstantImage(pbnames[i], freqs[i], 1.0f);
   }
-  vector<string> wts = makeTaylorWts("nw.spw");
-  vector<string> mtnames = {"nc.taylor"};
+  std::vector<std::string> wts = makeTaylorWts("nw.spw");
+  std::vector<std::string> mtnames = {"nc.taylor"};
 
   Taylor t = forTransform(2, 0.1f, RESIDUAL);
   EXPECT_THROW(t.cubeToTaylorSum(cubenames, mtnames, pbnames, wts), AipsError);
@@ -640,13 +640,13 @@ TEST_F(TaylorAppTest, CubeToTaylorSumRejectsPbListWithoutAvgPB) {
 
 TEST_F(TaylorAppTest, ArgumentGuardsRejectMalformedInput) {
   const double freqs[3] = {FREQ_SPW0, FREQ_SPW1, FREQ_SPW2};
-  vector<string> cubenames = {"gc.spw0", "gc.spw1", "gc.spw2"};
+  std::vector<std::string> cubenames = {"gc.spw0", "gc.spw1", "gc.spw2"};
   for (int i = 0; i < 3; ++i) createConstantImage(cubenames[i], freqs[i], 1.0f);
-  vector<string> pbnames = makeMeasuredPBs("gp.spw");
+  std::vector<std::string> pbnames = makeMeasuredPBs("gp.spw");
   pbnames.push_back("gp.avg");
   createConstantImage(pbnames[3], REF_FREQ, AVG_PB);
-  vector<string> wts = makeTaylorWts("gw.spw");
-  vector<string> mtnames = {"gc.taylor"};
+  std::vector<std::string> wts = makeTaylorWts("gw.spw");
+  std::vector<std::string> mtnames = {"gc.taylor"};
 
   Taylor t = forTransform(2, 0.1f, RESIDUAL);
 

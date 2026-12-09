@@ -35,7 +35,7 @@
 #include <synthesis/TransformMachines2/CFBuffer.h>
 #include <synthesis/TransformMachines2/CFStore2.h>
 #include <synthesis/TransformMachines2/BaselineType.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/TempImage.h>
@@ -56,50 +56,50 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      
      void adios();
      VB2CFBMap& operator=(const VB2CFBMap& other);
-     const casacore::CountedPtr<CFBuffer >& operator[](const int& i) {return vb2CFBMap_p[i];};
+     const std::shared_ptr<CFBuffer >& operator[](const int& i) {return vb2CFBMap_p[i];};
      
-     inline casacore::Vector<casacore::CountedPtr<CFBuffer>>& getVBRow2CFBMap() {return vb2CFBMap_p;};	
+     inline casacore::Vector<std::shared_ptr<CFBuffer>>& getVBRow2CFBMap() {return vb2CFBMap_p;};	
      inline int nelements() {return vb2CFBMap_p.nelements();}
      
-     virtual void setBLNeedsNewPOPG(vector<int>& vbRow2BLMap_p);
+     virtual void setBLNeedsNewPOPG(std::vector<int>& vbRow2BLMap_p);
 
      virtual casacore::Int mapAntIDToAntType(const casacore::Int& /*ant*/) {return 0;};
      virtual casacore::Int makeVBRow2CFBMap(CFStore2& cfs,
      					    const VisBuffer2& vb, const casacore::Quantity& dPA,
      					    const casacore::Vector<casacore::Int>& dataChan2ImChanMap,
      					    const casacore::Vector<casacore::Int>& dataPol2ImPolMap,
-     					    const casacore::CountedPtr<PointingOffsets>& po_p);
-     /* void setPhaseGradPerRow(const casacore::CountedPtr<PointingOffsets>& po_p, */
-     /* 			     const casacore::CountedPtr<CFBuffer>& cfb, */
+     					    const std::shared_ptr<PointingOffsets>& po_p);
+     /* void setPhaseGradPerRow(const std::shared_ptr<PointingOffsets>& po_p, */
+     /* 			     const std::shared_ptr<CFBuffer>& cfb, */
      /* 			     const vi::VisBuffer2& vb, */
      /* 			     const int& row); */
      /* const Matrix<vector<int> >& antennaGroups); */
      inline casacore::Matrix<casacore::Complex>& getCFPhaseGrad(const int& row)//, const int& ant0, const int& ant1)
      {return cfPhaseGrad_p(row);}
-     virtual casacore::Matrix<casacore::Complex> setBLPhaseGrad(const casacore::CountedPtr<PointingOffsets>& pointingOffsets_p ,
+     virtual casacore::Matrix<casacore::Complex> setBLPhaseGrad(const std::shared_ptr<PointingOffsets>& pointingOffsets_p ,
 								const vi::VisBuffer2& vb,
 								const int& row,
 								const double& sigmaDev);
 
 
      void setDoPointing(const bool& dop=false) {doPointing_p = dop;}
-     void setPOSigmaDev(const vector<float>& sigdev) {sigmaDev = sigdev;}
+     void setPOSigmaDev(const std::vector<float>& sigdev) {sigmaDev = sigdev;}
   //   protected:
-     casacore::Vector<casacore::CountedPtr<CFBuffer > > vb2CFBMap_p;
+     casacore::Vector<std::shared_ptr<CFBuffer > > vb2CFBMap_p;
      casacore::Vector<casacore::Matrix<casacore::Complex> > cfPhaseGrad_p;
-     casacore::CountedPtr<BaselineType> baselineType_p;
-     casacore::Vector< casacore::CountedPtr<PhaseGrad> >vectorPhaseGradCalculator_p;
+     std::shared_ptr<BaselineType> baselineType_p;
+     casacore::Vector< std::shared_ptr<PhaseGrad> >vectorPhaseGradCalculator_p;
      bool doPointing_p, needsNewPOPG_p, needsNewFieldPG_p;
      casacore::Int PO_DEBUG_P, cachedFieldId_p;
      /* casacore::Matrix< vector<int> > antennaGroups_p, cachedAntennaGroups_p; */
      /* casacore::Matrix< vector<float> > antennaPO_p, cachedAntennaPO_p; */
-     vector<int> vbRow2BLMap_p;
-     vector<bool> blNeedsNewPOPG_p;
+     std::vector<int> vbRow2BLMap_p;
+     std::vector<bool> blNeedsNewPOPG_p;
      int blType_p;
      rownr_t vbRows_p;
      /* casacore::Matrix<int> mapAntGrp_p, mapBLGroup_p, cachedmapBLGroup_p; */
-     vector<float> sigmaDev = {0.0,0.0};
-     casacore::CountedPtr<CFBuffer> cachedCFBPtr_p;
+     std::vector<float> sigmaDev = {0.0,0.0};
+     std::shared_ptr<CFBuffer> cachedCFBPtr_p;
      Vector<int> maxCFShape_p;
      casacore::Timer timer_p;
      float totalCost_p, totalVB_p;

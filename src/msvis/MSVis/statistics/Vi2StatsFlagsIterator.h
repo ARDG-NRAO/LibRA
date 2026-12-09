@@ -42,10 +42,15 @@ namespace casa {
 // efficiency in iterator operations.
 //
 template <class T>
-class Vi2StatsFlagsIterator
-	: public std::iterator<std::input_iterator_tag,casacore::Bool> {
+class Vi2StatsFlagsIterator {
 
 public:
+	using iterator_category = std::input_iterator_tag;
+	using value_type = casacore::Bool;
+	using difference_type = std::ptrdiff_t;
+	using pointer = casacore::Bool*;
+	using reference = casacore::Bool&;
+
 	Vi2StatsFlagsIterator& operator++();
 
 	Vi2StatsFlagsIterator operator++(int);

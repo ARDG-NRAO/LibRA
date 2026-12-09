@@ -35,15 +35,15 @@ String toCasaString(const casac::variant& var){
     out=String(var.toString());
   }
   // [] protection
-  if (out.length()>1 && out.firstchar()=='[' && out.lastchar()==']')
+  if (out.length()>1 && out.front()=='[' && out.back()==']')
     out = out.substr(1,out.length()-2);
 
   return out;
 
 }
 
-std::vector<string> fromVectorString(const Vector<String> &theVec){
-	std::vector<string> b(theVec.size());
+std::vector<std::string> fromVectorString(const Vector<String> &theVec){
+	std::vector<std::string> b(theVec.size());
        for(unsigned int i=0; i<theVec.size(); i++)
           b[i] = theVec[i].c_str();
        return(b);
@@ -106,7 +106,7 @@ Quantity casaQuantity(const casac::variant &theVar){
    }
 
    if(triedAndFailed){
-     ostringstream oss;
+     std::ostringstream oss;
 
      oss << "Error " << error << " in converting quantity";
      throw(AipsError(oss.str()));
@@ -165,14 +165,14 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
   theQuants.resize(lesStrings.nelements());
   for (uInt k=0; k < lesStrings.nelements(); ++k){
     //Drat QuantumHolder does not handle pix
-    if(lesStrings[k].contains("pix")){
-      lesStrings[k]=lesStrings[k].before("pix");
-      Double value=atof(lesStrings[k].chars());
+    if(lesStrings[k].find("pix") != std::string::npos){
+      lesStrings[k]=std::string(casacore::GetStringUpToExcluding(lesStrings[k], "pix"));
+      Double value=atof(lesStrings[k].c_str());
       theQuants[k]=casacore::Quantity(value, "pix");
     }
     else{
       if(!qh.fromString(error, lesStrings[k])){
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << "Error " << error << " In converting quantity " << lesStrings[k];
 	throw( AipsError(oss.str()));
       }
@@ -198,7 +198,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
       throw(AipsError("Could not convert quantity to record."));
   }
   catch(AipsError &x){
-    ostringstream oss;
+    std::ostringstream oss;
 
     oss << "Exception Reported: " << x.getMesg();
     RETHROW(x);
@@ -218,7 +218,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
       throw(AipsError("Could not convert quantity to record."));
   }
   catch(AipsError &x){
-    ostringstream oss;
+    std::ostringstream oss;
 
     oss << "Exception Reported: " << x.getMesg();
     RETHROW(x);
@@ -700,7 +700,7 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
 		    std::vector<String> tData;
 		    tArr.tovector(tData);
-	            std::vector<string> tData2(tData.size());
+	            std::vector<std::string> tData2(tData.size());
                     for(unsigned int i=0; i<tData.size(); i++)
                         tData2[i] = tData[i].c_str();
 		    theV = new casac::variant(tData2, tShape);
@@ -837,7 +837,7 @@ Bool casaMDirection(const ::casac::variant& theVar,
       return true;
     }
     else{
-       ostringstream oss;
+       std::ostringstream oss;
        oss << "Error " << error <<  " in converting Direction parameter";
        throw( AipsError(oss.str()));
        return false;
@@ -858,18 +858,18 @@ Bool casaMDirection(const ::casac::variant& theVar,
       casacore::Quantity val1=qh.asQuantity();
       qh.fromString(error, str[2]);
       casacore::Quantity val2=qh.asQuantity();
-      if(val2.getFullUnit()==Unit("deg") && str[2].contains(":")){
-	ostringstream oss;
+      if(val2.getFullUnit()==Unit("deg") && (str[2].find(":") != std::string::npos)){
+	std::ostringstream oss;
 	oss << "NOTE: you provided the Declination/Latitude value \""<< str[2]
 	    << "\" which is understood to be in units of hours.\n"
 	    << "      If you meant degrees, please replace \":\" by \".\".";
-	cerr << oss.str() << endl;
+	std::cerr << oss.str() << std::endl;
       }
       MDirection::Types tp;
       if(!MDirection::getType(tp, str[0])){
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << "Could not understand Direction frame...defaulting to J2000 " ;
-	cerr << oss.str() << endl;
+	std::cerr << oss.str() << std::endl;
 	tp=MDirection::J2000;
       }
       theMeas=MDirection(val1,val2,  tp);
@@ -880,12 +880,12 @@ Bool casaMDirection(const ::casac::variant& theVar,
       casacore::Quantity val1=qh.asQuantity();
       qh.fromString(error, str[1]);
       casacore::Quantity val2=qh.asQuantity();
-      if(val2.getFullUnit()==Unit("deg") && str[1].contains(":")){
-	ostringstream oss;
+      if(val2.getFullUnit()==Unit("deg") && (str[1].find(":") != std::string::npos)){
+	std::ostringstream oss;
 	oss << "NOTE: you provided the Declination/Latitude value \""<< str[2]
 	    << "\" which is understood to be in units of hours.\n"
 	    << "      If you meant degrees, please replace \":\" by \".\".";
-	cerr << oss.str() << endl;
+	std::cerr << oss.str() << std::endl;
       }
       theMeas=MDirection(val1, val2);
       return true;
@@ -914,10 +914,10 @@ Bool casaMDirection(const ::casac::variant& theVar,
         for(Int k =0; k < numExtra; ++k){
 	  all[k]=*(allTypes+numAll-k-1);
 	}
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << "Could not understand Direction string " <<str[0] << "\n"  ;
 	oss << "Valid ones are " << all;
-	cerr << oss.str() <<  " or one of the valid known sources in the data repos" << endl;
+	std::cerr << oss.str() <<  " or one of the valid known sources in the data repos" << std::endl;
 	theMeas=MDirection(val1, val2);
 	return false;
       }
@@ -937,7 +937,7 @@ Bool casaMDirection(const ::casac::variant& theVar,
 //  return ang_as_formatted_str(out,qang,format,precision=2);
 //}
 
-Bool ang_as_formatted_str(string& out, const casacore::Quantity& qang,
+Bool ang_as_formatted_str(std::string& out, const casacore::Quantity& qang,
                           const std::string& format, const Int precision=2)
 {
   Bool retval = true;
@@ -945,7 +945,7 @@ Bool ang_as_formatted_str(string& out, const casacore::Quantity& qang,
   try{
     //hms, dms, deg, rad, +deg.
     casacore::String form(format);
-    form.downcase();
+    casacore::ToLowerCaseInPlace(form);
 
     Int ndig=6+precision;
 
@@ -957,17 +957,17 @@ Bool ang_as_formatted_str(string& out, const casacore::Quantity& qang,
       out = ang.string(MVAngle::TIME, ndig).c_str();
     }
     else if(form == "deg"){
-      ostringstream os;
+      std::ostringstream os;
       os << ang().degree();
       out = os.str();
     }
     else if(form == "rad"){
-      ostringstream os;
+      std::ostringstream os;
       os << ang().radian();
       out = os.str();
     }
     else if(form == "+deg"){
-      ostringstream os;
+      std::ostringstream os;
       os << ang(0.0).degree();
       out = os.str();
     }
@@ -988,13 +988,13 @@ Bool MDirection2str(const MDirection& in, std::string& out)
   Quantum<Vector<Double> > lonlat(in.getAngle());
   Vector<Double> lonlatval(lonlat.getValue());
   Unit           inunit(lonlat.getUnit());
-  string refcode(in.getRefString());
+  std::string refcode(in.getRefString());
 
   casacore::Quantity qlon(lonlatval[0], inunit);
   casacore::Quantity qlat(lonlatval[1], inunit);
 
-  string lon("");
-  string lat("");
+  std::string lon("");
+  std::string lat("");
   Bool success;
   if(refcode == "J2000" || refcode[0] == 'B'){
     success = ang_as_formatted_str(lon, qlon, "hms", 2);
@@ -1028,7 +1028,7 @@ Bool casaMFrequency(const ::casac::variant& theVar,
 	return true;
       }
       else{
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << "Error " << error
             << "In converting Frequency parameter";
 	throw( AipsError(oss.str()));
@@ -1051,8 +1051,8 @@ Bool casaMFrequency(const ::casac::variant& theVar,
       MFrequency::Types tp;
       if(!MFrequency::getType(tp, str[0])){
 
-	cerr << "Could not understand frequency frame..defaulting to LSRK "
-	     << endl;
+	std::cerr << "Could not understand frequency frame..defaulting to LSRK "
+	     << std::endl;
 	tp=MFrequency::LSRK;
 	qh.fromString(error, str[0]+str[1]);
 	val=qh.asQuantity();
@@ -1089,7 +1089,7 @@ Bool casaMPosition(const ::casac::variant& theVar,
       return true;
     }
     else{
-      ostringstream oss;
+      std::ostringstream oss;
       oss << "Error " << error << "In converting Position parameter";
       throw( AipsError(oss.str()));
       return false;
@@ -1113,8 +1113,8 @@ Bool casaMPosition(const ::casac::variant& theVar,
       casacore::Quantity val3=qh.asQuantity();
       MPosition::Types tp;
       if(!MPosition::getType(tp, str[0])){
-	cerr << "Could not understand Position frame...defaulting to ITRF"
-	     << endl;
+	std::cerr << "Could not understand Position frame...defaulting to ITRF"
+	     << std::endl;
 	tp=MPosition::ITRF;
       }
       theMeas=MPosition(val1, val2, val3, tp);
@@ -1132,7 +1132,7 @@ Bool casaMPosition(const ::casac::variant& theVar,
     }
     else if(str.nelements()==1){
       //must be an observatory string hopefully
-      str[0].upcase();
+      casacore::ToUpperCaseInPlace(str[0]);
       if(casacore::MeasTable::Observatory(theMeas, str[0])){
 	return true;
       }
@@ -1169,7 +1169,7 @@ Bool casaMRadialVelocity(const ::casac::variant& theVar,
 	return true;
       }
       else{
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << "Error " << error
 	      << "In converting Radial velocity parameter";
 	throw( AipsError(oss.str()));
@@ -1191,8 +1191,8 @@ Bool casaMRadialVelocity(const ::casac::variant& theVar,
       casacore::Quantity val=qh.asQuantity();
       MRadialVelocity::Types tp;
       if(!MRadialVelocity::getType(tp, str[0])){
-	cerr << "Could not understand velocity frame..defaulting to LSRK "
-	     << endl;
+	std::cerr << "Could not understand velocity frame..defaulting to LSRK "
+	     << std::endl;
 	tp=MRadialVelocity::LSRK;
       }
       theMeas=MRadialVelocity(val, tp);
@@ -1231,7 +1231,7 @@ Bool casaMEpoch(const ::casac::variant& theVar,
 	return true;
       }
       else{
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << "Error " << error
 	      << "In converting Epoch parameter";
 	throw( AipsError(oss.str()));
@@ -1253,8 +1253,8 @@ Bool casaMEpoch(const ::casac::variant& theVar,
       casacore::Quantity val=qh.asQuantity();
       MEpoch::Types tp;
       if(!MEpoch::getType(tp, str[0])){
-	cerr << "Could not understand epoch frame...defaulting to UTC "
-	     << endl;
+	std::cerr << "Could not understand epoch frame...defaulting to UTC "
+	     << std::endl;
 	tp=MEpoch::UTC;
       }
       theMeas=MEpoch(val, tp);
@@ -1283,11 +1283,11 @@ Int sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
     Int nsep=0;
     // decide if its comma seperated or empty space seperated
     casacore::String sep;
-    if((nsep=oneStr.freq(",")) > 0){
+    if((nsep=casacore::SubStringCount(oneStr, ",")) > 0){
       sep=",";
     }
     else {
-      nsep=oneStr.freq(" ");
+      nsep=casacore::SubStringCount(oneStr, " ");
       sep=" ";
     }
     if(nsep == 0){
@@ -1323,7 +1323,7 @@ Int sepCommaToVectorStrings(Vector<String>& lesStrings,
     casacore::String oneStr=String(str);
     // decide if its comma seperated or empty space seperated
     String sep=",";
-    Int nsep=oneStr.freq(sep);
+    Int nsep=casacore::SubStringCount(oneStr, sep);
     if(nsep == 0){
       lesStrings.resize(1);
       lesStrings=oneStr;
@@ -1351,8 +1351,8 @@ Int sepCommaToVectorStrings(Vector<String>& lesStrings,
 
 }
 
-vector<double> toVectorDouble(const casac::variant& v, const String& varName) {
-	vector<double> ret(0);
+std::vector<double> toVectorDouble(const casac::variant& v, const String& varName) {
+	std::vector<double> ret(0);
 	switch (v.type()) {
 	case casac::variant::BOOLVEC:
 		return ret;
@@ -1371,14 +1371,14 @@ vector<double> toVectorDouble(const casac::variant& v, const String& varName) {
 			return ret;
 		}
 	default:
-		ostringstream os;
+		std::ostringstream os;
 		os << "Illegal type for " << varName << ": " << v.type();
 		throw AipsError(os.str());
 	}
 }
 
-vector<string> toVectorString(const ::casac::variant& v, const String& varName) {
-	vector<string> ret(0);
+std::vector<std::string> toVectorString(const ::casac::variant& v, const String& varName) {
+	std::vector<std::string> ret(0);
 	switch (v.type()) {
 	case casac::variant::BOOLVEC:
 		return ret;
@@ -1390,14 +1390,14 @@ vector<string> toVectorString(const ::casac::variant& v, const String& varName) 
 	case casac::variant::STRINGVEC:
 		return v.toStringVec();
 	default:
-		ostringstream os;
+		std::ostringstream os;
 		os << "Illegal type for " << varName;
 		throw AipsError(os.str());
 	}
 }
 
-vector<int> toVectorInt(const ::casac::variant& v, const String& varName) {
-	vector<int> ret(0);
+std::vector<int> toVectorInt(const ::casac::variant& v, const String& varName) {
+	std::vector<int> ret(0);
 	switch (v.type()) {
 	case casac::variant::BOOLVEC:
 		return ret;
@@ -1417,14 +1417,14 @@ vector<int> toVectorInt(const ::casac::variant& v, const String& varName) {
 			return ret;
 		}
 	default:
-		ostringstream os;
+		std::ostringstream os;
 		os << "Illegal type for " << varName << ": " << v.type();
 		throw AipsError(os.str());
 	}
 }
 
-vector<bool> toVectorBool(const ::casac::variant& v, const String& varName) {
-	vector<bool> ret(0);
+std::vector<bool> toVectorBool(const ::casac::variant& v, const String& varName) {
+	std::vector<bool> ret(0);
 	switch (v.type()) {
 	case casac::variant::BOOLVEC:
 		return v.toBoolVec();
@@ -1439,16 +1439,16 @@ vector<bool> toVectorBool(const ::casac::variant& v, const String& varName) {
 			return ret;
 		}
 	default:
-		ostringstream os;
+		std::ostringstream os;
 		os << "Illegal type for " << varName << ": " << v.type();
 		throw AipsError(os.str());
 	}
 }
-Vector<String> toCasaVectorString(const vector<string>& vs) {
+Vector<String> toCasaVectorString(const std::vector<std::string>& vs) {
 	Vector<String> res(vs.size());
-	vector<string>::const_iterator vsiter = vs.begin();
+	std::vector<std::string>::const_iterator vsiter = vs.begin();
 	Vector<String>::iterator resiter = res.begin();
-	vector<string>::const_iterator end = vs.end();
+	std::vector<std::string>::const_iterator end = vs.end();
 	while (vsiter != end) {
 		*resiter = *vsiter;
 		resiter++;

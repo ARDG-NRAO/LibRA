@@ -2013,7 +2013,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     isTiled=false;
 
     if(isTiled){
-    	lattice=CountedPtr<Lattice<Complex> > (image, false);
+    	lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
     }
     else 
       {
@@ -2029,7 +2029,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	IPosition start(4, 0);
 	griddedData(blc, trc) = image->getSlice(start, image->shape());
 	
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	lattice=arrayLattice;
       }
 
@@ -2163,7 +2163,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	AlwaysAssert(imageCache, AipsError);
 	AlwaysAssert(image, AipsError);
-	ostringstream o;
+	std::ostringstream o;
 	imageCache->flush();
 	imageCache->showCacheStatistics(o);
 	logIO() << o.str() << LogIO::POST;
@@ -2213,14 +2213,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	imageCache->flush();
 	image->set(Complex(0.0));
-	lattice=CountedPtr<Lattice<Complex> > (image, false);
+	lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
       }
     else 
       {
 	IPosition gridShape(4, nx, ny, npol, nchan);
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	lattice=arrayLattice;
       }
     PAIndex = -1;
@@ -2242,7 +2242,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	AlwaysAssert(image, AipsError);
 	AlwaysAssert(imageCache, AipsError);
 	imageCache->flush();
-	ostringstream o;
+	std::ostringstream o;
 	imageCache->showCacheStatistics(o);
 	logIO() << o.str() << LogIO::POST;
       }
@@ -3936,7 +3936,7 @@ Bool nPBWProjectFT::fromRecord(String&, //error,
 	init(); 
 	
 	if(isTiled) 
-    	  lattice=CountedPtr<Lattice<Complex> > (image, false);
+    	  lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
 	else 
 	  {
 	    //
@@ -3954,7 +3954,7 @@ Bool nPBWProjectFT::fromRecord(String&, //error,
 	    IPosition trc(blc+image->shape()-stride);
 	    griddedData(blc, trc) = image->getSlice(start, image->shape());
 	    
-	    arrayLattice = new ArrayLattice<Complex>(griddedData);
+	    arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	    lattice=arrayLattice;
 	  }
 	
@@ -4060,7 +4060,7 @@ Bool nPBWProjectFT::fromRecord(String&, //error,
     rotateAperture_p = true;
     if (paIncrement.getValue("rad") < 0)
       rotateAperture_p = false;
-    logIO() << "Setting PA increment to " << paIncrement.getValue("deg") << " deg" << endl;
+    logIO() << "Setting PA increment to " << paIncrement.getValue("deg") << " deg" << std::endl;
   }
 
   Bool nPBWProjectFT::verifyShapes(IPosition pbShape, IPosition skyShape)
@@ -4298,13 +4298,13 @@ Bool nPBWProjectFT::fromRecord(String&, //error,
 	Float MaxSideLobeNum = 3.0;
 	Float S=1.0*dx/(MaxSideLobeNum*2*HPBW),cfScale;
 	
-	cout << "UVSCALE = " << uvScale(0) << " " << convSampling << endl;
-	cout << "HPBW = " << HPBW 
+	std::cout << "UVSCALE = " << uvScale(0) << " " << convSampling << std::endl;
+	std::cout << "HPBW = " << HPBW 
 	     << " " << Diameter_p 
 	     << " " << uvScale(0)/nx 
 	     << " " << S 
 	     << " " << dx 
-	     << endl;
+	     << std::endl;
 	
 
 	cfScale=S=6.0/inner;

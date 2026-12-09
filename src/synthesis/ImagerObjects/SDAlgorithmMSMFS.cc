@@ -175,7 +175,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsImages->calcFractionalBandwidth();
   }
 
-  Long SDAlgorithmMSMFS::estimateRAM(const vector<int>& imsize){
+  Long SDAlgorithmMSMFS::estimateRAM(const std::vector<int>& imsize){
     ///taken from imager_resource_predictor.py
 
     Long mem=0;
@@ -349,7 +349,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	os << LogIO::POST << imagestore->image(tix)->name() << "  (model=" << imagestore->model(tix)->name() << ") " ;
       }
-    os << LogIO::POST << endl;
+    os << LogIO::POST << std::endl;
 
     //cout << "Units for  " << imagestore->image()->name() << "  aaaaaare " << imagestore->image()->units().getName() << endl;
   }// ::restore

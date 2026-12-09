@@ -128,7 +128,7 @@ namespace casa{
     antType=String("DA");
     antType2 = antType;
 
-    cout << "cfkey, type1, type2 " << cfKey << " " << antType << " " << antType2 << endl;
+    std::cout << "cfkey, type1, type2 " << cfKey << " " << antType << " " << antType2 << std::endl;
     Int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), "ALMA", ""/*bandname*/, antType, obsTime, otherAntRayPath_p);
 
     regridAperture(skyCS, skyShape, uvGrid, vb, doSquint, bandID);
@@ -480,10 +480,10 @@ namespace casa{
     //
     // Now FT the re-gridded Fourier plane to get the primary beam.
     //
-    cout << "**Writing ALMA Apertures for Pol " << inStokes << " to disk" << endl;
-    String rname("aperture_pol"+String::toString(inStokes)+".im");
+    std::cout << "**Writing ALMA Apertures for Pol " << inStokes << " to disk" << std::endl;
+    String rname("aperture_pol"+std::to_string(inStokes)+".im");
     storeImg(rname, *(ap.aperture) , true);
-    cout << "Done writing apertures to disk" << endl;
+    std::cout << "Done writing apertures to disk" << std::endl;
 
     ftAperture(*(ap.aperture));
     
@@ -533,7 +533,7 @@ namespace casa{
 	}
       }
       else{
-	cerr << "Stokes " << outStokes(ndx(2)) << " not found in response image " << endl;
+	std::cerr << "Stokes " << outStokes(ndx(2)) << " not found in response image " << std::endl;
       }	
 
     }

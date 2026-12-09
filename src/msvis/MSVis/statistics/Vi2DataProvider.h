@@ -293,7 +293,7 @@ protected:
 
 	unsigned currentChunk;
 
-	std::unordered_set<string> mergedColumns;
+	std::unordered_set<std::string> mergedColumns;
 
 private:
 

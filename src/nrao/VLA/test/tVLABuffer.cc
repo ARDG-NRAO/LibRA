@@ -160,11 +160,11 @@ int main(int argc, char* argv[]) {
     */
   }
   catch (AipsError x) {
-    cerr << x.getMesg() << endl;
-    cout << "FAIL" << endl;
+    std::cerr << x.getMesg() << std::endl;
+    std::cout << "FAIL" << std::endl;
     return 1;
   } 
-  cout << "OK" << endl;
+  std::cout << "OK" << std::endl;
 }
 
 // Local Variables: 

@@ -180,7 +180,7 @@ public:
     // public so ImageAnalysis can use it, once those methods have been
     // excised, make private
     static void makeRegionBlock(
-        casacore::PtrBlock<const casacore::ImageRegion*>& regions,
+        casacore::Block<const casacore::ImageRegion*>& regions,
         const casacore::Record& Regions
     );
 

@@ -42,7 +42,7 @@ StatWtVarianceAndWeightCalculator::StatWtVarianceAndWeightCalculator(
             Array<Double>::const_iterator
         >
     > statAlg,
-    shared_ptr<map<uInt, pair<uInt, uInt>>> samples, Int minSamp
+    shared_ptr<std::map<uInt, std::pair<uInt, uInt>>> samples, Int minSamp
 ) : _statAlg(statAlg->clone()), _samples(samples), _minSamp(minSamp) {}
 
 StatWtVarianceAndWeightCalculator::~StatWtVarianceAndWeightCalculator() {}

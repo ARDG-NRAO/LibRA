@@ -65,6 +65,7 @@ ExternalProject_Add(
                     -DBUILD_PYTHON=OFF
                     -DBUILD_PYTHON3=OFF
                     -DBUILD_DYSCO=ON
+                    -DBUILD_SISCO=OFF
                     -DUseCcache=0 
                     -DCMAKE_BUILD_TYPE=${CASA_BUILD_TYPE}
                     -DFFTW_LIBRARIES=${INSTALL_DIR}/lib/ 

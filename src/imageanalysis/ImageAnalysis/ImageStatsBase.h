@@ -38,7 +38,6 @@
 
 namespace casacore {
 
-template <class T> class CountedPtr;
 
 }
 

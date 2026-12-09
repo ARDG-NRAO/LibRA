@@ -63,7 +63,7 @@ VisBuffAccumulator::VisBuffAccumulator(const Int& nAnt, const Double& interval,
 //    prenorm_p            Bool             Pre-normalization flag
 //
 
-  if (prtlev()>2) cout << "VBA::VBA()" << endl;
+  if (prtlev()>2) std::cout << "VBA::VBA()" << std::endl;
 
   // Interval MUST be strictly greater than zero
   if (interval_p < DBL_EPSILON)
@@ -80,7 +80,7 @@ VisBuffAccumulator::~VisBuffAccumulator()
 {
 // Null default destructor
 //
-  if (prtlev()>2) cout << "VBA::~VBA()" << endl;
+  if (prtlev()>2) std::cout << "VBA::~VBA()" << std::endl;
 }
 
 //----------------------------------------------------------------------------
@@ -106,7 +106,7 @@ void VisBuffAccumulator::reset()
   globalTimeWt_p = 0.0;
   nBuf_p = 0;
 
-  if (prtlev()>2) cout << " VBA::reset()" << endl;
+  if (prtlev()>2) std::cout << " VBA::reset()" << std::endl;
 
 }
 
@@ -124,7 +124,7 @@ void VisBuffAccumulator::accumulate (const VisBuffer& vb)
 //    avBuf_p          CalVisBuffer         Averaging buffer
 //
 
-  if (prtlev()>2) cout << " VBA::accumulate() " << endl;
+  if (prtlev()>2) std::cout << " VBA::accumulate() " << std::endl;
 
   // Check if avBuf_p initialization required; if so,
   // assign to vb to establish a two-way connection to
@@ -289,7 +289,7 @@ void VisBuffAccumulator::finalizeAverage ()
 //    avBuf         VisBuffer&       Averaged buffer
 //
 
-  if (prtlev()>2) cout << " VBA::finalizeAverage()" << endl;
+  if (prtlev()>2) std::cout << " VBA::finalizeAverage()" << std::endl;
 
   // Normalize the current (final) accumulation interval
   normalize();
@@ -305,7 +305,7 @@ void VisBuffAccumulator::initialize(const Bool& copydata)
 //    avBuf_p          VisBuffer       Averaging buffer
 //    
 
-  if (prtlev()>2) cout << "  VBA::initialize()" << endl;
+  if (prtlev()>2) std::cout << "  VBA::initialize()" << std::endl;
 
 
 
@@ -400,7 +400,7 @@ void VisBuffAccumulator::normalize()
 //    avBuf_p         VisBuffer&       Averaged buffer
 //  
 
-  if (prtlev()>2) cout  << "  VBA::normalize()" << endl;
+  if (prtlev()>2) std::cout  << "  VBA::normalize()" << std::endl;
 
   // Only if there will be a valid timestamp
   if (aveTimeWt_p > 0.0 ) {
@@ -490,18 +490,18 @@ void VisBuffAccumulator::reportData() {
   Matrix<Float> wtS(cvb.weightMat()(corrs,sl));
   Matrix<Bool> flg(cvb.flag()(sl,sl));
 
-  cout << "Time=" << MVTime(timeStamp()/C::day).string(MVTime::YMD,7) << endl;
-  cout.precision(8);
+  std::cout << "Time=" << MVTime(timeStamp()/C::day).string(MVTime::YMD,7) << std::endl;
+  std::cout.precision(8);
   for (Int irow=0;irow<cvb.nRow();++irow) {
     for (Int ich=0;ich<cvb.nChannel();++ich) {
       if (flg(ich,irow)) continue;
-      cout << std::setw(2) << a1(irow) << "-" << std::setw(2) << a2(irow) << " ";
-      if (cvb.nChannel()>1) cout << "ich=" << ich << " ";
-      cout << "fl=" << flg(Slice(ich),Slice(irow)).nonDegenerate() << " ";
-      cout << "wt=" << wtS(Slice(),Slice(irow)).nonDegenerate() << " ";
-      cout << "cM=" << vCM(Slice(),Slice(),Slice(irow)).nonDegenerate() << " ";
-      cout << "cC=" << vCC(Slice(),Slice(),Slice(irow)).nonDegenerate() << " ";
-      cout << endl;
+      std::cout << std::setw(2) << a1(irow) << "-" << std::setw(2) << a2(irow) << " ";
+      if (cvb.nChannel()>1) std::cout << "ich=" << ich << " ";
+      std::cout << "fl=" << flg(Slice(ich),Slice(irow)).nonDegenerate() << " ";
+      std::cout << "wt=" << wtS(Slice(),Slice(irow)).nonDegenerate() << " ";
+      std::cout << "cM=" << vCM(Slice(),Slice(),Slice(irow)).nonDegenerate() << " ";
+      std::cout << "cC=" << vCC(Slice(),Slice(),Slice(irow)).nonDegenerate() << " ";
+      std::cout << std::endl;
     }
   }
 

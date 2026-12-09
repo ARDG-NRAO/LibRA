@@ -163,7 +163,7 @@ namespace casa {
       for (vi.origin(); vi.more(); vi++) {
 	Int spw=spwindex[vb.spectralWindow()];
 	if(spw <0){
-	  cerr << "Huh ?: The programmer calling this code is useless.." << endl;
+	  std::cerr << "Huh ?: The programmer calling this code is useless.." << std::endl;
 	  return 0;
 	}
 	rowsnow=vb.nRow();	
@@ -175,7 +175,7 @@ namespace casa {
 	else if(whichcol==MS::CORRECTED_DATA)
 	  msc_p->data().putColumnCells(rowstoadd, vb.correctedVisCube());
 	else
-	  cerr << "Column not requested not yet supported to be loaded to memory" << endl;
+	  std::cerr << "Column not requested not yet supported to be loaded to memory" << std::endl;
 	msc_p->flag().putColumnCells(rowstoadd, vb.flagCube());
 	if(doSpWeight)
 	  msc_p->weightSpectrum().putColumnCells(rowstoadd, vb.weightSpectrum());

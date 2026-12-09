@@ -78,11 +78,11 @@ MSCalPatchKey::MSCalPatchKey(Int obs,Int fld,Int ent,Int spw,Int ant) :
 
 // text output
 String MSCalPatchKey::print() const {
-  return "obs="+(obs_<0 ? "*" : String::toString(obs_))+" "
-    "fld="+(fld_<0 ? "*" : String::toString(fld_))+" "
-    "intent="+(ent_<0 ? "*" : String::toString(ent_))+" "
-    "spw="+(spw_<0 ? "*" : String::toString(spw_))+" "
-    "ant="+(ant_<0 ? "*" : String::toString(ant_));
+  return "obs="+(obs_<0 ? "*" : std::to_string(obs_))+" "
+    "fld="+(fld_<0 ? "*" : std::to_string(fld_))+" "
+    "intent="+(ent_<0 ? "*" : std::to_string(ent_))+" "
+    "spw="+(spw_<0 ? "*" : std::to_string(spw_))+" "
+    "ant="+(ant_<0 ? "*" : std::to_string(ant_));
 }
 
 
@@ -93,11 +93,11 @@ CTCalPatchKey::CTCalPatchKey(Int clsl,Int obs,Int fld,Int spw,Int ant) :
 
 // text output
 String CTCalPatchKey::print() const {
-  return "cl="+(clsl_<0 ? "*" : String::toString(clsl_))+" "
-    "obs="+(obs_<0 ? "*" : String::toString(obs_))+" "
-    "fld="+(fld_<0 ? "*" : String::toString(fld_))+" "
-    "spw="+(spw_<0 ? "*" : String::toString(spw_))+" "
-    "ant="+(ant_<0 ? "*" : String::toString(ant_));
+  return "cl="+(clsl_<0 ? "*" : std::to_string(clsl_))+" "
+    "obs="+(obs_<0 ? "*" : std::to_string(obs_))+" "
+    "fld="+(fld_<0 ? "*" : std::to_string(fld_))+" "
+    "spw="+(spw_<0 ? "*" : std::to_string(spw_))+" "
+    "ant="+(ant_<0 ? "*" : std::to_string(ant_));
 }
 
 
@@ -472,10 +472,10 @@ Bool CalLibSlice::validateCLS(const Record& clslice) {
 
 String CalLibSlice::state() {
 
-  ostringstream o;
+  std::ostringstream o;
 
-  o << "     MS: obs="+obs+" fld="+fld+" intent="+ent+" spw="+spw << endl
-    << "     CT: tinterp="+tinterp << " finterp="+finterp << endl
+  o << "     MS: obs="+obs+" fld="+fld+" intent="+ent+" spw="+spw << std::endl
+    << "     CT: tinterp="+tinterp << " finterp="+finterp << std::endl
     << "         obsmap=" << obsmap.vmap()
     << "         fldmap=";
 
@@ -484,12 +484,12 @@ String CalLibSlice::state() {
   else
     o << extfldsel+" (by selection)";
 
-  o << endl
+  o << std::endl
     << "         spwmap=" << spwmap.vmap()
     << "         antmap=" << antmap.vmap()
-    << endl;
+    << std::endl;
 
-  return String(o);
+  return o.str();
 }
 
 
@@ -554,7 +554,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
   //  conjTab_(),
 
 {
-  if (CTPATCHPANELVERB) cout << "CLPatchPanel::CLPatchPanel(<no MS>)" << endl;
+  if (CTPATCHPANELVERB) std::cout << "CLPatchPanel::CLPatchPanel(<no MS>)" << std::endl;
 
   //  ia1dmethod_=ftype(freqType_);
   //  cout << "ia1dmethod_ = " << ia1dmethod_ << endl;
@@ -614,7 +614,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
     // The current callib slice
     CalLibSlice cls(callib.asRecord(ikey));
 
-    logsink_ << LogIO::NORMAL << ".   " << icls << ":" << endl
+    logsink_ << LogIO::NORMAL << ".   " << icls << ":" << std::endl
 	     << cls.state() << LogIO::POST;
 
     // Apply callib instance MS selection to the "MS" (in this case it is a CT)
@@ -657,7 +657,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
       // Apply thisCTobs selection to the CT
       //   (only if a meaningful obsid is specified)
       if (thisCTobs!=-1)
-	this->selectOnCT(obsselCT,ct_,String::toString(thisCTobs),"","","");
+	this->selectOnCT(obsselCT,ct_,std::to_string(thisCTobs),"","","");
 
       // The MS obss to be calibrated by thisCTobs (limited by the req superset)
       //  (could be [-1], which means all)
@@ -684,7 +684,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	// Apply thisCTfld selection to the CT
 	if (thisCTfld!=-1)
-	  this->selectOnCT(fldselCT,obsselCT,"",String::toString(thisCTfld),"","");
+	  this->selectOnCT(fldselCT,obsselCT,"",std::to_string(thisCTfld),"","");
 
 
 	// The MS flds to be calibrated by thisCTfld
@@ -709,7 +709,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	  if (thisCTspw<0) thisCTspw=thisMSspw; // MUST BE DEFINITE!
 
 	  // Apply thisCTspw selection to CT
-	  this->selectOnCT(spwselCT,fldselCT,"","",String::toString(thisCTspw),"");
+	  this->selectOnCT(spwselCT,fldselCT,"","",std::to_string(thisCTspw),"");
 
 	  // Create time-dep interp result container
 	  CTCalPatchKey iclTres(icls,thisCTobs,thisCTfld,thisMSspw,-1);
@@ -722,7 +722,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	    if (thisCTant<0) thisCTant=thisMSant;
 
 	    // Apply thisCTant selection to CT
-	    this->selectOnCT(antselCT,spwselCT,"","","",String::toString(thisCTant));
+	    this->selectOnCT(antselCT,spwselCT,"","","",std::to_string(thisCTant));
 
 	    //  (if null, warn and continue, or throw?)
 
@@ -732,7 +732,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	    //   (NB: Must use thisMSspw,thisMSant above to avoid duplication in resolved spwmap,antmap)
 
 	    if (ci_.count(ici1)<1) {
-	      ciname_[ici1]=ici0.print()+" rows="+String::toString(antselCT.nrow());
+	      ciname_[ici1]=ici0.print()+" rows="+std::to_string(antselCT.nrow());
 	      Array<Float> r(clTres_[iclTres].result(thisMSant));
 	      Array<Bool> rf(clTres_[iclTres].resultFlag(thisMSant));
 	      ci_[ici1]=(*cttifactoryptr_)(antselCT,cls.tinterp,r,rf);
@@ -819,7 +819,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
   //  conjTab_(),
 
 {
-  if (CTPATCHPANELVERB) cout << "CLPatchPanel::CLPatchPanel(<w/MS>)" << endl;
+  if (CTPATCHPANELVERB) std::cout << "CLPatchPanel::CLPatchPanel(<w/MS>)" << std::endl;
 
   //  ia1dmethod_=ftype(freqType_);
   //  cout << "ia1dmethod_ = " << ia1dmethod_ << endl;
@@ -872,7 +872,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
   for (uInt ikey=0;ikey<nkey;++ikey) {
 
     // CalTable name might be needed below (eg, for log messages)
-    String ctname=Path(ct_.getPartNames()[0]).baseName().before(".tempMemCalTable");
+    String ctname=std::string(casacore::GetStringUpToExcluding(Path(ct_.getPartNames()[0]).baseName(), ".tempMemCalTable"));
 
     // Ignore non-Record members in the callib
     if (callib.type(ikey)!=TpRecord)
@@ -911,9 +911,9 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
       //String msname=Path(ms_.tableName()).baseName();
       String msname=Path(ms_.getPartNames()[0]).baseName();
       logsink_ << LogIO::WARN
-	       << ".   The following callib entry matches no data" << endl
-	       << ".   in the selected MS ("+msname+") and will be ignored:" << endl
-	       << ".   " << icls << ":" << endl
+	       << ".   The following callib entry matches no data" << std::endl
+	       << ".   in the selected MS ("+msname+") and will be ignored:" << std::endl
+	       << ".   " << icls << ":" << std::endl
 	       << cls.state() << LogIO::POST;
 
       // Just jump to next slice (cal maps for this MS selection unneeded)
@@ -921,7 +921,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
     }
 
     // Report this relevant cal lib slice to the logger
-    logsink_ << LogIO::NORMAL << ".   " << icls << ":" << endl
+    logsink_ << LogIO::NORMAL << ".   " << icls << ":" << std::endl
 	     << cls.state() << LogIO::POST;
 
     // What MS indices will be calibrated by this CL instance?
@@ -992,7 +992,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
       //   (only if a meaningful obsid is specified)
       try {
 	if (thisCTobs!=-1) 
-	  this->selectOnCT(obsselCT,ct0,String::toString(thisCTobs),"","","");
+	  this->selectOnCT(obsselCT,ct0,std::to_string(thisCTobs),"","","");
       }
       catch (...) {  //  MSSelectionNullSelection x ) {
 
@@ -1023,7 +1023,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	// Apply thisCTfld selection to the CT
 	try {
 	  if (thisCTfld!=-1)
-	    this->selectOnCT(fldselCT,obsselCT,"",String::toString(thisCTfld),"","");
+	    this->selectOnCT(fldselCT,obsselCT,"",std::to_string(thisCTfld),"","");
 	}
 	catch (...) {  //  MSSelectionNullSelection x ) {
 
@@ -1045,7 +1045,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	  // Apply thisCTspw selection to CT
 	  try {
-	    this->selectOnCT(spwselCT,fldselCT,"","",String::toString(thisCTspw),"");
+	    this->selectOnCT(spwselCT,fldselCT,"","",std::to_string(thisCTspw),"");
 	  }
 	  catch (...) {  //  MSSelectionNullSelection x ) {
 
@@ -1075,7 +1075,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	    // Apply thisCTant selection to CT
 	    try {
-	      this->selectOnCT(antselCT,spwselCT,"","","",String::toString(thisCTant));
+	      this->selectOnCT(antselCT,spwselCT,"","","",std::to_string(thisCTant));
 	    }
 	    catch ( MSSelectionNullSelection &x ) {
 	      // Log a warning about the missing antenna
@@ -1092,7 +1092,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	    //   (NB: Must use thisMSspw,thisMSant above to avoid duplication in resolved spwmap,antmap)
 
 	    if (ci_.count(ici1)<1) {
-	      ciname_[ici1]=ici0.print()+" rows="+String::toString(antselCT.nrow());
+	      ciname_[ici1]=ici0.print()+" rows="+std::to_string(antselCT.nrow());
 	      Array<Float> r(clTres_[iclTres].result(thisMSant));
 	      Array<Bool> rf(clTres_[iclTres].resultFlag(thisMSant));
 	      ci_[ici1]=(*cttifactoryptr_)(antselCT,cls.tinterp,r,rf);
@@ -1282,7 +1282,7 @@ Vector<Int> CLPatchPanel::getMSuniqueIds(MeasurementSet& ms, String which) {
 // Destructor
 CLPatchPanel::~CLPatchPanel() {
 
-  if (CTPATCHPANELVERB) cout << "CLPatchPanel::~CLPatchPanel()" << endl;
+  if (CTPATCHPANELVERB) std::cout << "CLPatchPanel::~CLPatchPanel()" << std::endl;
 
   // Delete the atomic interpolators
   for (std::map<CTCalPatchKey,CTTimeInterp1*>::iterator it=ci_.begin(); it!=ci_.end(); ++it)
@@ -1371,7 +1371,7 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
 			       Int msobs, Int msfld, Int msent, Int msspw,
 			       Double time, Double freq) {
 
-  if (CTPATCHPANELVERB) cout << "CLPatchPanel::interpolate(...)" << endl;
+  if (CTPATCHPANELVERB) std::cout << "CLPatchPanel::interpolate(...)" << std::endl;
 
   // NB: resultR and resFlag will be unchanged if newcal remains false
   Bool newcal(false);
@@ -1383,7 +1383,7 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
   if (msTres_.count(ires)==0) {
     throw(AipsError("No calibration arranged for "+ires.print()+
 		    " in callib for caltable="+
-		    Path(ct_.tableName()).baseName().before(".tempMemCalTable") ));
+		    std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCalTable")) ));
   }
 
   // If result_ is at a new address (cf last time, this spw), treat as new
@@ -1418,7 +1418,7 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
 			       Int msobs, Int msfld, Int msent, Int msspw,
 			       Double time, const Vector<Double>& freq) {
 
-  if (CTPATCHPANELVERB) cout << "CLPatchPanel::interpolate(Cube<F>,...,Vector<D>)" << endl;
+  if (CTPATCHPANELVERB) std::cout << "CLPatchPanel::interpolate(Cube<F>,...,Vector<D>)" << std::endl;
 
   // NB: resultR and resFlag will be unchanged if newcal remains false
   Bool newcal(false);
@@ -1430,7 +1430,7 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
   if (msTres_.count(ires)==0) {
     throw(AipsError("No calibration arranged for "+ires.print()+
 		    " in callib for caltable="+
-		    Path(ct_.tableName()).baseName().before(".tempMemCalTable") ));
+		    std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCalTable")) ));
   }
 
   // If result_ is at a new address (cf last time, this msspw), treat as new
@@ -1492,7 +1492,7 @@ Bool CLPatchPanel::getTresult(Cube<Float>& resultR, Cube<Bool>& resFlag,
   if (msTres_.count(mskey)==0)
     throw(AipsError("No calibration arranged for "+mskey.print()+
 		    " in callib for caltable="+
-		    Path(ct_.tableName()).baseName().before(".tempMemCalTable") ));
+		    std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCalTable")) ));
 
   // Reference the requested Cube
   resultR.reference(msTres_[mskey].result_);
@@ -1507,17 +1507,17 @@ Bool CLPatchPanel::getTresult(Cube<Float>& resultR, Cube<Bool>& resFlag,
 
 void CLPatchPanel::listmappings() {
 
-  cout << "CalTable: " << ct_.tableName() << endl;
-  cout << "There are " << ci_.size() << " cal interpolation engines." <<  endl;
-  cout << "There are " << msci_.size() << " unique MS id combinations mapped to them:" <<  endl;
+  std::cout << "CalTable: " << ct_.tableName() << std::endl;
+  std::cout << "There are " << ci_.size() << " cal interpolation engines." <<  std::endl;
+  std::cout << "There are " << msci_.size() << " unique MS id combinations mapped to them:" <<  std::endl;
   for (std::map<MSCalPatchKey,String>::iterator it=msciname_.begin(); it!=msciname_.end(); ++it)
-    cout << "MS (" << it->first.print() << ") --> CL (" << it->second << ")" << endl;
+    std::cout << "MS (" << it->first.print() << ") --> CL (" << it->second << ")" << std::endl;
 
-  cout << endl << "There are " << badmsciname_.size() << " expected but ABSENT MS id combinations (all ants):" << endl;
+  std::cout << std::endl << "There are " << badmsciname_.size() << " expected but ABSENT MS id combinations (all ants):" << std::endl;
   for (std::map<MSCalPatchKey,String>::iterator it=badmsciname_.begin(); it!=badmsciname_.end(); ++it)
-    cout << "MS (" << it->first.print() << ")" << endl;
+    std::cout << "MS (" << it->first.print() << ")" << std::endl;
 
-  cout << endl;
+  std::cout << std::endl;
 
 }
 
@@ -1527,24 +1527,24 @@ void CLPatchPanel::listmappings() {
   // Report state
 void CLPatchPanel::state() {
 
-  if (CTPATCHPANELVERB) cout << "CLPatchPanel::state()" << endl;
+  if (CTPATCHPANELVERB) std::cout << "CLPatchPanel::state()" << std::endl;
 
-  cout << "-state--------" << endl;
-  cout << " ct_      = " << ct_.tableName() << endl;
-  cout << boolalpha;
-  cout << " isCmplx_ = " << isCmplx_ << endl;
-  cout << " nPar_    = " << nPar_ << endl;
-  cout << " nFPar_   = " << nFPar_ << endl;
-  cout << " nMSObs_  = " << nMSObs_ << endl;
-  cout << " nMSFld_  = " << nMSFld_ << endl;
-  cout << " nMSSpw_  = " << nMSSpw_ << endl;
-  cout << " nMSAnt_  = " << nMSAnt_ << endl;
-  cout << " nMSElem_ = " << nMSElem_ << endl;
-  cout << " nCTObs_  = " << nCTObs_ << endl;
-  cout << " nCTFld_  = " << nCTFld_ << endl;
-  cout << " nCTSpw_  = " << nCTSpw_ << endl;
-  cout << " nCTAnt_  = " << nCTAnt_ << endl;
-  cout << " nCTElem_ = " << nCTElem_ << endl;
+  std::cout << "-state--------" << std::endl;
+  std::cout << " ct_      = " << ct_.tableName() << std::endl;
+  std::cout << boolalpha;
+  std::cout << " isCmplx_ = " << isCmplx_ << std::endl;
+  std::cout << " nPar_    = " << nPar_ << std::endl;
+  std::cout << " nFPar_   = " << nFPar_ << std::endl;
+  std::cout << " nMSObs_  = " << nMSObs_ << std::endl;
+  std::cout << " nMSFld_  = " << nMSFld_ << std::endl;
+  std::cout << " nMSSpw_  = " << nMSSpw_ << std::endl;
+  std::cout << " nMSAnt_  = " << nMSAnt_ << std::endl;
+  std::cout << " nMSElem_ = " << nMSElem_ << std::endl;
+  std::cout << " nCTObs_  = " << nCTObs_ << std::endl;
+  std::cout << " nCTFld_  = " << nCTFld_ << std::endl;
+  std::cout << " nCTSpw_  = " << nCTSpw_ << std::endl;
+  std::cout << " nCTAnt_  = " << nCTAnt_ << std::endl;
+  std::cout << " nCTElem_ = " << nCTElem_ << std::endl;
 
   //  cout << " timeType_ = " << timeType_ << endl;
   //  cout << " freqType_ = " << freqType_ << endl;
@@ -1555,7 +1555,7 @@ void CLPatchPanel::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,const V
 				  Matrix<Float>& tres,Matrix<Bool>& tflg,const Vector<Double>& fin,
 				  String finterp) {
 
-  if (CTPATCHPANELVERB) cout << "  CLPatchPanel::resampleInFreq(...)" << endl;
+  if (CTPATCHPANELVERB) std::cout << "  CLPatchPanel::resampleInFreq(...)" << std::endl;
 
   // if no good solutions coming in, return flagged
   if (nfalse(tflg)==0) {
@@ -1686,7 +1686,7 @@ void CLPatchPanel::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Double>
 
 
   // Handle chan-dep flags
-  if (finterp.contains("flag")) {
+  if (finterp.find("flag") != std::string::npos) {
 
     InterpolateArray1D<Double,Float>::InterpolationMethod interpMeth=this->ftype(finterp);
 
@@ -1791,13 +1791,13 @@ void CLPatchPanel::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Double>
 }
 
 InterpolateArray1D<Double,Float>::InterpolationMethod CLPatchPanel::ftype(String& strtype) {
-  if (strtype.contains("nearest"))
+  if (strtype.find("nearest") != std::string::npos)
     return InterpolateArray1D<Double,Float>::nearestNeighbour;
-  if (strtype.contains("linear"))
+  if (strtype.find("linear") != std::string::npos)
     return InterpolateArray1D<Double,Float>::linear;
-  if (strtype.contains("cubic"))
+  if (strtype.find("cubic") != std::string::npos)
     return InterpolateArray1D<Double,Float>::cubic;
-  if (strtype.contains("spline"))
+  if (strtype.find("spline") != std::string::npos)
     return InterpolateArray1D<Double,Float>::spline;
 
   //  cout << "Using linear for freq interpolation as last resort." << endl;

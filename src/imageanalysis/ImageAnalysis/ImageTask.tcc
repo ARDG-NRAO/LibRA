@@ -69,7 +69,7 @@ template <class T> ImageTask<T>::~ImageTask() {}
 
 template <class T> std::vector<OutputDestinationChecker::OutputStruct> ImageTask<T>::_getOutputStruct() {
     std::vector<OutputDestinationChecker::OutputStruct> outputs;
-    _outname.trim();
+    casacore::TrimInPlace(_outname);
     if (! _outname.empty()) {
         OutputDestinationChecker::OutputStruct outputImage;
         outputImage.label = "output image";
@@ -173,14 +173,14 @@ template <class T> void ImageTask<T>::_removeExistingOutfileIfNecessary() const 
 
 template <class T> casacore::String ImageTask<T>::_summaryHeader() const {
     casacore::String region = _box.empty() ? _region : "";
-    ostringstream os;
-    os << "Input parameters ---" << endl;
-    os << "       --- imagename:           " << _image->name() << endl;
-    os << "       --- region:              " << region << endl;
-    os << "       --- box:                 " << _box << endl;
-    os << "       --- channels:            " << _chan << endl;
-    os << "       --- stokes:              " << _stokesString << endl;
-    os << "       --- mask:                " << _mask << endl;
+    std::ostringstream os;
+    os << "Input parameters ---" << std::endl;
+    os << "       --- imagename:           " << _image->name() << std::endl;
+    os << "       --- region:              " << region << std::endl;
+    os << "       --- box:                 " << _box << std::endl;
+    os << "       --- channels:            " << _chan << std::endl;
+    os << "       --- stokes:              " << _stokesString << std::endl;
+    os << "       --- mask:                " << _mask << std::endl;
     return os.str();
 }
 
@@ -249,7 +249,7 @@ template <class T> void ImageTask<T>::setLogfileAppend(casacore::Bool a) {
 }
 
 template <class T> void ImageTask<T>::addHistory(
-    const vector<std::pair<casacore::String, casacore::String> >& msgs
+    const std::vector<std::pair<casacore::String, casacore::String> >& msgs
 ) const {
     _newHistory.insert(
         _newHistory.end(), msgs.begin(), msgs.end()
@@ -266,7 +266,7 @@ template <class T> void ImageTask<T>::addHistory(
 }
 
 template <class T> void ImageTask<T>::addHistory(
-    const casacore::LogOrigin& origin, const vector<casacore::String>& msgs
+    const casacore::LogOrigin& origin, const std::vector<casacore::String>& msgs
 ) const {
     std::pair<casacore::String, casacore::String> x;
     x.first = origin.fullName();
@@ -278,7 +278,7 @@ template <class T> void ImageTask<T>::addHistory(
 
 template <class T> void ImageTask<T>::addHistory(
     const casacore::LogOrigin& origin, const casacore::String& taskname,
-    const vector<casacore::String>& paramNames, const vector<casac::variant>& paramValues
+    const std::vector<casacore::String>& paramNames, const std::vector<casac::variant>& paramValues
 ) const {
     auto appHistory = ImageHistory<T>::getApplicationHistory(
         origin, taskname, paramNames, paramValues, _image->name()
@@ -465,7 +465,7 @@ template <class U> void ImageTask<T>::_doHistory(std::shared_ptr<casacore::Image
 
 template <class T> void ImageTask<T>::_reportOldNewImageShapes(const IPosition& outShape) const {
     LogOrigin lor(getClass(), __func__);
-    ostringstream os;
+    std::ostringstream os;
     os << "Original " << _getImage()->name() << " size => "
         << _getImage()->shape();
     addHistory(lor, os.str());

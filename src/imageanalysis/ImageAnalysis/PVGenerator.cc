@@ -89,8 +89,8 @@ void PVGenerator::setEndpoints(
         "the specified line segment are at " + _pairToString(start) + " and "
         + _pairToString(end)
     );
-    _start.reset(new vector<Double>(2));
-    _end.reset(new vector<Double>(2));
+    _start.reset(new std::vector<Double>(2));
+    _end.reset(new std::vector<Double>(2));
     (*_start)[0] = startx;
     (*_start)[1] = starty;
     (*_end)[0] = endx;
@@ -98,7 +98,7 @@ void PVGenerator::setEndpoints(
 }
 
 String PVGenerator::_pairToString(const std::pair<Double, Double>& p) {
-    ostringstream os;
+    std::ostringstream os;
     os << "[" << p.first << ", " << p.second << "]";
     return os.str();
 }
@@ -396,7 +396,7 @@ SPIIF PVGenerator::_dropDegen(SPIIF collapsed, Int collapsedAxis) const {
 }
 
 SPCIIF PVGenerator::_doRotate(
-    SPIIF subImage, const vector<Double>& start, const vector<Double>& end,
+    SPIIF subImage, const std::vector<Double>& start, const std::vector<Double>& end,
     Int xAxis, Int yAxis, Double halfwidth, Double paInRad
 ) const {
     Vector<Double> worldStart, worldEnd;
@@ -524,7 +524,7 @@ void PVGenerator::_moveRefPixel(
     std::vector<Double> midpoint(end.size());
     // THESE CAN EASILLY BE CHANGED TO ONE PASS WITH C++11 AND LAMBDA FUNCTIONS
     std::transform( end.begin( ), end.end( ), start.begin( ), midpoint.begin( ), std::plus<double>( ) );
-    std::transform( midpoint.begin( ), midpoint.end( ), midpoint.begin( ), std::bind2nd(std::divides<double>(),2.0) );
+    std::transform( midpoint.begin( ), midpoint.end( ), midpoint.begin( ), [](double x) { return x / 2.0; } );
     Vector<Double> newRefPix = subCoords.referencePixel();
     auto useExactMidPoint = True;
     if (abs(end[1] - end[0]) > 1) {
@@ -567,8 +567,8 @@ void PVGenerator::_moveRefPixel(
 }
 
 void PVGenerator::_checkWidthSanity(
-    Double paInRad, Double halfwidth, const vector<Double>& start,
-    const vector<Double>& end, SPCIIF subImage, Int xAxis, Int yAxis
+    Double paInRad, Double halfwidth, const std::vector<Double>& start,
+    const std::vector<Double>& end, SPCIIF subImage, Int xAxis, Int yAxis
 ) const {
     Double angle1 = paInRad + M_PI/2;
     Double halfx = halfwidth*cos(angle1);
@@ -610,8 +610,8 @@ void PVGenerator::_checkWidth(const Int64 xShape, const Int64 yShape) const {
     if (_width == 1) {
         return;
     }
-    vector<Double> start = *_start;
-    vector<Double> end = *_end;
+    std::vector<Double> start = *_start;
+    std::vector<Double> end = *_end;
 
     Double angle = (start[0] == end[0])
         ? 0 : atan2((end[1] - start[1]),(end[0] - start[0])) + M_PI_2;

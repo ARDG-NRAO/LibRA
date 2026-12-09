@@ -52,7 +52,7 @@ ComponentList ComponentListDeconvolver<T>::deconvolve(
 	const ComponentList& compList, casacore::Int channel, casacore::Int polarization
 ) const {
 	auto n = compList.nelements();
-	vector<SkyComponent> list(n);
+	std::vector<SkyComponent> list(n);
 	for (casacore::uInt i = 0; i < n; ++i) {
 		list[i] = compList.component(i);
 	}

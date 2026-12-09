@@ -97,7 +97,7 @@ namespace casa{
   void AWConvFuncEPJones::makeConvFunction(const ImageInterface<Complex>& image,
 					   const VisBuffer& vb,
 					   const Int wConvSize,
-					   const CountedPtr<PolOuterProduct>& pop,
+					   const std::shared_ptr<PolOuterProduct>& pop,
 					   const Float pa,
 					   const Float dpa,
 					   const Vector<Double>& uvScale, const Vector<Double>& uvOffset,
@@ -157,7 +157,7 @@ namespace casa{
       if (vb.msColumns().observation().nrow() > 0) {
 	tel = vb.msColumns().observation().telescopeName()(vb.msColumns().observationId()(0));
       }
-      if (tel.length() == 0 || !tel.contains("VLA") ||
+      if (tel.length() == 0 || !(tel.find("VLA") != std::string::npos) ||
 	  !MeasTable::Observatory(pos,tel)) {
 	// unknown observatory, use first antenna
    	  Int ant1=vb.antenna1()(0);

@@ -34,11 +34,11 @@
 //#define RestartUI(Label)  {if(clIsInteractive()) {clRetry();goto Label;}}
 //
 
-void UI(bool restart, int argc, char **argv, bool interactive, string& MSNBuf, string& OutMSBuf,
-	string& WhichColStr,int& deepCopy,string& fieldStr, string& timeStr,
-	string& spwStr, string& baselineStr,string& scanStr, string& arrayStr,
-	string& uvdistStr,string& taqlStr,float& integ,int& chanStep,string& combineStr,
-	string& corrStr,string& intentStr,string& obsStr)
+void UI(bool restart, int argc, char **argv, bool interactive, std::string& MSNBuf, std::string& OutMSBuf,
+	std::string& WhichColStr,int& deepCopy,std::string& fieldStr, std::string& timeStr,
+	std::string& spwStr, std::string& baselineStr,std::string& scanStr, std::string& arrayStr,
+	std::string& uvdistStr,std::string& taqlStr,float& integ,int& chanStep,std::string& combineStr,
+	std::string& corrStr,std::string& intentStr,std::string& obsStr)
 {
   clSetPrompt(interactive);
 
@@ -77,7 +77,7 @@ void UI(bool restart, int argc, char **argv, bool interactive, string& MSNBuf, s
       EndCL();
 
       // do some input parameter checking now.
-      string mesgs;
+      std::string mesgs;
 
       if (MSNBuf=="")
        mesgs += "Input MS name not set.\n";
@@ -89,7 +89,7 @@ void UI(bool restart, int argc, char **argv, bool interactive, string& MSNBuf, s
     }
   catch (clError& x)
     {
-       x << x << endl;
+       x << x << std::endl;
       if (x.Severity() == CL_FATAL) {throw;} // Re-throw instead of exit - allows proper exception handling
     }
 
@@ -104,7 +104,7 @@ int main(int argc, char **argv)
   //---------------------------------------------------
   //
   //  MSSelection msSelection;
-  string MSNBuf,OutMSBuf,WhichColStr="data",fieldStr="*",timeStr,spwStr="*",
+  std::string MSNBuf,OutMSBuf,WhichColStr="data",fieldStr="*",timeStr,spwStr="*",
     baselineStr,uvdistStr, taqlStr,scanStr,arrayStr,corrStr,combineStr,intentStr,obsStr;
   int deepCopy=0;
   int chanStep=1;
@@ -161,12 +161,12 @@ int main(int argc, char **argv)
     }
   catch (clError& x)
     {
-      x << x.what() << endl;
+      x << x.what() << std::endl;
       restartUI=true;
     }
   catch (MSSelectionError& x)
     {
-      cerr << "###MSSelectionError: " << x.getMesg() << endl;
+      std::cerr << "###MSSelectionError: " << x.getMesg() << std::endl;
       restartUI=true;
     }
   //
@@ -178,7 +178,7 @@ int main(int argc, char **argv)
   //
   catch (AipsError& x)
     {
-      cerr << "###AipsError: " << x.getMesg() << endl;
+      std::cerr << "###AipsError: " << x.getMesg() << std::endl;
       restartUI=true;
     }
   if (restartUI) RestartUI(RENTER);

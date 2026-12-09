@@ -247,7 +247,7 @@ Bool SpectralModel::ok() const {
   if (itsFreqUnit != Unit("GHz")) {
     LogIO logErr(LogOrigin("SpectralModel", "ok()"));
     logErr << LogIO::SEVERE << "The reference frequency has units with " 
-	   << endl << " different dimensions than the Hz."
+	   << std::endl << " different dimensions than the Hz."
            << LogIO::POST;
     return false;
   }

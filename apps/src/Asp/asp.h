@@ -171,7 +171,7 @@ void Asp(std::vector<std::vector<T>>& model,
   //cout << "startpeakresidual " << startpeakresidual << ", masksum " << masksum << endl;
 
   // InitScaleXfrs and InitScaleMasks should already be set
-  vector<Float> itsScaleSizes;
+  std::vector<Float> itsScaleSizes;
   itsScaleSizes.clear();
   itsScaleSizes = itsCleaner.getActiveSetAspen(startpeakresidual);
   itsScaleSizes.push_back(0.0); // put 0 scale

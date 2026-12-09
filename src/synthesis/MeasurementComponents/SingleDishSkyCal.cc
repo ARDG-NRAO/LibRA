@@ -459,7 +459,7 @@ inline bool isEphemeris(casacore::String const &name) {
   auto *types = casacore::MDirection::allMyTypes(nall, nextra, typ);
   auto start_extra = nall - nextra;
   auto capital_name = name;
-  capital_name.upcase();
+  casacore::ToUpperCaseInPlace(capital_name);
 
   for (auto i = start_extra; i < nall; ++i) {
     if (capital_name == types[i]) {
@@ -612,7 +612,7 @@ void SingleDishSkyCal::setApply(const Record& apply)
   Record applyCopy(apply);
   if (applyCopy.isDefined("interp")) {
     String interp = applyCopy.asString("interp");
-    if (!interp.contains(',')) {
+    if (!(interp.find(',') != std::string::npos)) {
       //fInterpType() = "linearflag";
       String newInterp = interp + ",linearflag";
       applyCopy.define("interp", newInterp);
@@ -853,7 +853,7 @@ void SingleDishSkyCal::syncCalMat(const Bool &/*doInv*/)
 
   convertArray(currentSky(), currRPar());
   currentSkyOK() = currParOK();
-  debuglog << "currentTime() = " << setprecision(16) << currTime() << debugpost;
+  debuglog << "currentTime() = " << std::setprecision(16) << currTime() << debugpost;
   debuglog << "currentSky() = " << currentSky().xzPlane(0) << debugpost;
   debuglog << "currentSkyOK() = " << currentSkyOK().xzPlane(0) << debugpost;
 
@@ -895,16 +895,16 @@ void SingleDishSkyCal::calcWtScale()
   auto const key = std::make_pair(currObs(), currSpw());
   debuglog << "for obs " << currObs() << " and spw " << currSpw() << debugpost;
   decltype(wtScaleData_)::iterator iter = wtScaleData_.find(key);
-  map<Int, Matrix<Double> > wtMap;
+  std::map<Int, Matrix<Double> > wtMap;
   if (iter == wtScaleData_.end()) {
     debuglog << "construct weight scaling data for obs " << currObs() << " spw " << currSpw() << debugpost;
     debuglog << "number of antennas = " << nAnt() << debugpost;
     for (Int iAnt = 0; iAnt < nAnt(); ++iAnt) {
       CTInterface cti(*ct_);
       MSSelection mss;
-      mss.setObservationExpr(String::toString(currObs()));
-      mss.setSpwExpr(String::toString(currSpw()));
-      mss.setAntennaExpr(String::toString(iAnt) + "&&&");
+      mss.setObservationExpr(std::to_string(currObs()));
+      mss.setSpwExpr(std::to_string(currSpw()));
+      mss.setAntennaExpr(std::to_string(iAnt) + "&&&");
       TableExprNode ten = mss.toTableExprNode(&cti);
       NewCalTable temp;
       try {
@@ -1342,14 +1342,14 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
         const auto scan_number = scanNumberCol(0);
         ScalarColumn<Int> stateIdCol(iterTable, "STATE_ID");
         const auto state_id = stateIdCol(0);
-        cout << "field=" << currField()
+        std::cout << "field=" << currField()
              << " ant=" << currAnt_
              << " ddid=" << msIter.dataDescriptionId()
              << " spw=" << currSpw()
              << " scan_number=" << scan_number
              << " state_id=" << state_id
              << " nrows=" << iterRows
-             << endl;
+             << std::endl;
 #endif
 
         // FPARAM column of calibration table: weighted mean of valid data, weight = exposure
@@ -1438,7 +1438,7 @@ void SingleDishRasterCal::setSolve(const Record& solve)
     numEdge_ = solve.asInt("numedge");
   }
 
-  logSink() << "fraction=" << fraction_ << endl
+  logSink() << "fraction=" << fraction_ << std::endl
             << "numedge=" << numEdge_ << LogIO::POST;
   
   // call parent setSolve
@@ -1594,7 +1594,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
   Vector<casacore::rownr_t> rowList;
 
   for (uInt field_id=0; field_id < tbl_field.nrow(); ++field_id){
-    String field_sel(casacore::String::toString<uInt>(field_id));
+    String field_sel(std::to_string(field_id));
     String const source_name = source_map.at(source_id_col(field_id));
 
     // Set ephemeris flag if source name is the one recognized as a moving source
@@ -1608,7 +1608,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
     for (uInt ant_id=0; ant_id < tbl_antenna.nrow(); ++ant_id){
       String ant_sel(antenna_name(ant_id) + "&&&");
       for (uInt spw_id=0; spw_id < tbl_spectral_window.nrow(); ++spw_id){
-        String spw_sel(casacore::String::toString<uInt>(spw_id));
+        String spw_sel(std::to_string(spw_id));
         // Filter user selection by (field_id,antenna,spectral window) triple
         try {
           calc.selectData(ant_sel,spw_sel,field_sel);
@@ -1696,15 +1696,15 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
         debuglog << "edges_count=" << edges_count << debugpost;
         AlwaysAssert(edges_count > 0, AipsError);
 #ifdef SDCALSKY_DEBUG
-        stringstream fname;
+        std::stringstream fname;
         fname << calTableName().c_str() << ".edges."
                 << field_id << "_" << ant_id << "_" << spw_id
           << ".csv" ;
         debuglog << "Save pointing directions and coordinates to:" << debugpost;
         debuglog << fname.str() << debugpost;
-        ofstream ofs(fname.str());
+        std::ofstream ofs(fname.str());
         AlwaysAssert(ofs.good(), AipsError);
-        ofs << "row_id,field_id,ant_id,spw_id,triple_key,dir_0,dir_1,coord_0,coord_1,edge_0,edge_1,is_edge" << endl;
+        ofs << "row_id,field_id,ant_id,spw_id,triple_key,dir_0,dir_1,coord_0,coord_1,edge_0,edge_1,is_edge" << std::endl;
         const auto &d0 =  pointings_dirs.row(0);
         const auto &d1 =  pointings_dirs.row(1);
         const auto &c0 =  pointings_coords.row(0);
@@ -1715,8 +1715,8 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
             << field_id << "_" << ant_id << "_" << spw_id << ","
               << d0(j) << "," << d1(j) << ","
               << c0(j) << "," << c1(j) << "," ;
-          if ( is_edge[j] ) ofs << c0(j) << "," << c1(j) << "," << 1 << endl;
-          else ofs << ",," << 0 << endl;
+          if ( is_edge[j] ) ofs << c0(j) << "," << c1(j) << "," << 1 << std::endl;
+          else ofs << ",," << 0 << std::endl;
         }
 #endif
       }

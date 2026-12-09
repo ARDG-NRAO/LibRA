@@ -92,7 +92,7 @@ VisCal::VisCal(VisSet& vs) :
   prtlev_(PRTLEV),
   extratag_("")
 {
-  if (prtlev()>2) cout << "VC::VC(vs)" << endl;
+  if (prtlev()>2) std::cout << "VC::VC(vs)" << std::endl;
 
   // Initialize
   initVisCal();
@@ -130,7 +130,7 @@ VisCal::VisCal(String msname,Int MSnAnt,Int MSnSpw) :
   prtlev_(PRTLEV),
   extratag_("")
 {
-  if (prtlev()>2) cout << "VC::VC(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "VC::VC(msname,MSnAnt,MSnSpw)" << std::endl;
 
   // Initialize
   initVisCal();
@@ -168,7 +168,7 @@ VisCal::VisCal(const MSMetaInfoForCal& msmc) :
   prtlev_(PRTLEV),
   extratag_("")
 {
-  if (prtlev()>2) cout << "VC::VC(MSMetaInfoForCal)" << endl;
+  if (prtlev()>2) std::cout << "VC::VC(MSMetaInfoForCal)" << std::endl;
 
   // Initialize
   initVisCal();
@@ -204,7 +204,7 @@ VisCal::VisCal(const Int& nAnt) :
   prtlev_(PRTLEV),
   extratag_("")
 {
-  if (prtlev()>2) cout << "VC::VC(i,j,k)" << endl;
+  if (prtlev()>2) std::cout << "VC::VC(i,j,k)" << std::endl;
 
   // Initialize
   initVisCal();
@@ -212,7 +212,7 @@ VisCal::VisCal(const Int& nAnt) :
 
 VisCal::~VisCal() {
 
-  if (prtlev()>2) cout << "VC::~VC()" << endl;
+  if (prtlev()>2) std::cout << "VC::~VC()" << std::endl;
 
   deleteVisCal();
 
@@ -223,7 +223,7 @@ VisCal::~VisCal() {
 
 void VisCal::setApply() {
 
-  if (prtlev()>2) cout << "VC::setApply()" << endl;
+  if (prtlev()>2) std::cout << "VC::setApply()" << std::endl;
 
   // This is the apply context
   setApplied(true);
@@ -259,7 +259,7 @@ void VisCal::setApply(const Record& apply) {
   //    apply           Record&       Contains application params
   //    
 
-  if (prtlev()>2) cout << "VC::setApply(apply)" << endl;
+  if (prtlev()>2) std::cout << "VC::setApply(apply)" << std::endl;
 
   // Extract calWt
   if (apply.isDefined("calwt"))
@@ -284,16 +284,16 @@ void VisCal::setCallib(const Record& callib,const MeasurementSet& /*selms*/) {
 
 String VisCal::applyinfo() {
 
-  ostringstream o;
+  std::ostringstream o;
   o << typeName() << " <pre-computed>";
 
-  return String(o);
+  return o.str();
 
 }
 
 void VisCal::correct(VisBuffer& vb, Bool trial) {
 
-  if (prtlev()>3) cout << "VC::correct(vb)" << endl;
+  if (prtlev()>3) std::cout << "VC::correct(vb)" << std::endl;
 
   // Count pre-cal flags
   countInFlag(vb);
@@ -308,7 +308,7 @@ void VisCal::correct(VisBuffer& vb, Bool trial) {
 
 void VisCal::correct2(vi::VisBuffer2& vb, Bool trial, Bool doWtSp, Bool dosync) {
 
-  if (prtlev()>3) cout << "VC::correct2(vb)" << endl;
+  if (prtlev()>3) std::cout << "VC::correct2(vb)" << std::endl;
 
 
   // If calibration is unavailable, just return!
@@ -352,7 +352,7 @@ void VisCal::correct2(vi::VisBuffer2& vb, Bool trial, Bool doWtSp, Bool dosync) 
 
 void VisCal::corrupt(VisBuffer& vb) {
 
-  if (prtlev()>3) cout << "VC::corrupt(vb)" << endl;
+  if (prtlev()>3) std::cout << "VC::corrupt(vb)" << std::endl;
 
   // Call non-in-place version, in-place-wise:
   corrupt(vb,vb.modelVisCube());
@@ -360,7 +360,7 @@ void VisCal::corrupt(VisBuffer& vb) {
 
 void VisCal::corrupt2(vi::VisBuffer2& vb) {
 
-  if (prtlev()>3) cout << "VC::corrupt(vb2)" << endl;
+  if (prtlev()>3) std::cout << "VC::corrupt(vb2)" << std::endl;
 
   // If calibration is unavailable, just return!
   if (!calAvailable(vb)) {
@@ -375,7 +375,7 @@ void VisCal::corrupt2(vi::VisBuffer2& vb) {
 
 void VisCal::correct(VisBuffer& vb, Cube<Complex>& Vout, Bool trial) {
 
-  if (prtlev()>3) cout << " VC::correct(vb,Vout)" << endl;
+  if (prtlev()>3) std::cout << " VC::correct(vb,Vout)" << std::endl;
   
   // Prepare output Cube<Complex> for its own in-place apply:
   //  (this is a no-op if referencing same storage)
@@ -393,7 +393,7 @@ void VisCal::correct(VisBuffer& vb, Cube<Complex>& Vout, Bool trial) {
 // void VisCal::corrupt(VisBuffer& vb, Cube<Complex>& Mout) {
 void VisCal::corrupt(VisBuffer& vb, Cube<Complex>& Mout) {
 
-  if (prtlev()>3) cout << " VC::corrupt()" << endl;
+  if (prtlev()>3) std::cout << " VC::corrupt()" << std::endl;
 
 
   // Ensure weight calibration off internally for corrupt
@@ -419,7 +419,7 @@ void VisCal::corrupt(VisBuffer& vb, Cube<Complex>& Mout) {
 
 void VisCal::corrupt2(vi::VisBuffer2& vb, Cube<Complex>& Mout) {
 
-  if (prtlev()>3) cout << " VC::corrupt2(VB2)" << endl;
+  if (prtlev()>3) std::cout << " VC::corrupt2(VB2)" << std::endl;
 
 
   // Ensure weight calibration off internally for corrupt
@@ -462,7 +462,7 @@ void VisCal::sizeApplyParCurrSpw(Int nVisChan) {
 
   // Sizes the solvePar arrays for the currSpw()
   
-  if (prtlev()>3) cout << " VC::sizeApplyParCurrSpw()" << endl;
+  if (prtlev()>3) std::cout << " VC::sizeApplyParCurrSpw()" << std::endl;
 
   // Use nVisChan only for freqDepPar() types
   Int nChan = ( freqDepPar() ? nVisChan : 1);
@@ -598,53 +598,53 @@ Record VisCal::actionRec() {
 
 void VisCal::state() {
 
-  cout << "===========================================================" << endl;
-  if (prtlev()>3) cout << "VC::state():" << endl;
-  cout << boolalpha;
-  cout << " Type=" << typeName() << " Enum=" << type() << endl;
-  cout << "  nSpw= " << nSpw() 
+  std::cout << "===========================================================" << std::endl;
+  if (prtlev()>3) std::cout << "VC::state():" << std::endl;
+  std::cout << boolalpha;
+  std::cout << " Type=" << typeName() << " Enum=" << type() << std::endl;
+  std::cout << "  nSpw= " << nSpw() 
        << "; nAnt= " << nAnt()
        << "; nBln= " << nBln()
        << "; nPar= " << nPar() 
        << "; nElem= " << nElem()
-       << "; nCalMat= " << nCalMat() << endl;
-  cout << "  isApplied= " << isApplied()
-       << ";  isSolvable= " << isSolvable() << endl;
-  cout << "  freqDepPar= " << freqDepPar()
+       << "; nCalMat= " << nCalMat() << std::endl;
+  std::cout << "  isApplied= " << isApplied()
+       << ";  isSolvable= " << isSolvable() << std::endl;
+  std::cout << "  freqDepPar= " << freqDepPar()
        << ";  freqDepMat= " << freqDepMat()
-       << ";  timeDepMat= " << timeDepMat() << endl;
-  cout << "  interval= " << interval() << endl;
-  cout << "  currSpw= " << currSpw() << endl;
-  cout << "  nChanPar= " << nChanPar()
+       << ";  timeDepMat= " << timeDepMat() << std::endl;
+  std::cout << "  interval= " << interval() << std::endl;
+  std::cout << "  currSpw= " << currSpw() << std::endl;
+  std::cout << "  nChanPar= " << nChanPar()
        << "; nChanMat= " << nChanMat()
-       << "; startChan= " << startChan() << endl;
-  cout << "  lastTime= " << lastTime()
+       << "; startChan= " << startChan() << std::endl;
+  std::cout << "  lastTime= " << lastTime()
        << "; currTime= " << currTime()
-       << "; refTime= " << refTime() << endl;
-  cout << "  refFreq= " << refFreq() << endl;
-  cout << "  currField=" << currField() << endl;
-  cout << "  currIntent=" << currIntent() << endl;
-  cout << "  PValid() = " << PValid() << endl;
-  cout << "  currCPar().shape() = " << currCPar().shape()
-       << " (" << currCPar().data() << ")" << endl;
-  cout << "  currRPar().shape() = " << currRPar().shape()
-       << " (" << currRPar().data() << ")" << endl;
-  cout << "  currParOK().shape() = " << currParOK().shape()
+       << "; refTime= " << refTime() << std::endl;
+  std::cout << "  refFreq= " << refFreq() << std::endl;
+  std::cout << "  currField=" << currField() << std::endl;
+  std::cout << "  currIntent=" << currIntent() << std::endl;
+  std::cout << "  PValid() = " << PValid() << std::endl;
+  std::cout << "  currCPar().shape() = " << currCPar().shape()
+       << " (" << currCPar().data() << ")" << std::endl;
+  std::cout << "  currRPar().shape() = " << currRPar().shape()
+       << " (" << currRPar().data() << ")" << std::endl;
+  std::cout << "  currParOK().shape() = " << currParOK().shape()
        << " (" << currParOK().data() << ") "
-       << " (ntrue=" << ntrue(currParOK()) << ")" << endl;
+       << " (ntrue=" << ntrue(currParOK()) << ")" << std::endl;
 
-  cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << endl;
+  std::cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << std::endl;
 
 }
 
 void VisCal::currMetaNote() {
 
-  cout << "   ("
+  std::cout << "   ("
        << "time=" << MVTime(refTime()/C::day).string(MVTime::YMD,7)
        << " field=" << currField()
        << " spw=" << currSpw()
        << ")"
-       << endl;
+       << std::endl;
 
 }
 
@@ -672,7 +672,7 @@ void VisCal::countOutFlag2(const vi::VisBuffer2& vb){
 void VisCal::syncCal(const VisBuffer& vb,
 		     const Bool& doInv) {
   
-  if (prtlev()>4) cout << "   VC::syncCal(vb)" << endl;
+  if (prtlev()>4) std::cout << "   VC::syncCal(vb)" << std::endl;
 
   // Set current meta date from the VisBuffer
   syncMeta(vb);
@@ -688,7 +688,7 @@ void VisCal::syncCal(const VisBuffer& vb,
 void VisCal::syncCal2(const vi::VisBuffer2& vb,
 		      const Bool& doInv) {
   
-  if (prtlev()>4) cout << "   VC::syncCal2(vb)" << endl;
+  if (prtlev()>4) std::cout << "   VC::syncCal2(vb)" << std::endl;
 
   // Set current meta date from the VisBuffer
   syncMeta2(vb);
@@ -705,7 +705,7 @@ void VisCal::syncCal2(const vi::VisBuffer2& vb,
 
 void VisCal::syncCal(VisCal& vc) {
   
-  if (prtlev()>4) cout << "   VC::syncCal(vc)" << endl;
+  if (prtlev()>4) std::cout << "   VC::syncCal(vc)" << std::endl;
 
   //  cout << "    VisCal::syncCal(VisCal): " << currCPar().data() 
   //       << endl;
@@ -727,7 +727,7 @@ void VisCal::syncCal(VisCal& vc) {
 
 void VisCal::syncMeta(const VisBuffer& vb) {
   
-  if (prtlev()>4) cout << "    VC::syncMeta(vb)" << endl;
+  if (prtlev()>4) std::cout << "    VC::syncMeta(vb)" << std::endl;
  
   syncMeta(vb.spectralWindow(),
 	   vb.time()(0),
@@ -747,7 +747,7 @@ void VisCal::syncMeta(const VisBuffer& vb) {
 
 void VisCal::syncMeta2(const vi::VisBuffer2& vb) {
   
-  if (prtlev()>4) cout << "    VC::syncMeta2(vb)" << endl;
+  if (prtlev()>4) std::cout << "    VC::syncMeta2(vb)" << std::endl;
  
   syncMeta(vb.spectralWindows()(0),
 	   vb.time()(0),
@@ -768,7 +768,7 @@ void VisCal::syncMeta2(const vi::VisBuffer2& vb) {
 
 void VisCal::syncMeta(VisCal& vc) {
   
-  if (prtlev()>4) cout << "    VC::syncMeta(vc)" << endl;
+  if (prtlev()>4) std::cout << "    VC::syncMeta(vc)" << std::endl;
 
 
   syncMeta(vc.currSpw(),
@@ -790,7 +790,7 @@ void VisCal::syncMeta(const Int& spw,
 		      const Vector<Double>& freq,
 		      const Int& nchan) {
 
-  if (prtlev()>4) cout << "     VC::syncMeta(...)" << endl;
+  if (prtlev()>4) std::cout << "     VC::syncMeta(...)" << std::endl;
 
   // Remember which spw this is---EVERYTHING below pivots on this
   currSpw()=spw;
@@ -810,12 +810,12 @@ void VisCal::syncMeta(const Int& spw,
   //  (in solve context, this is handled differently, outside this method)
   if (isApplied()) setCalChannelization(nchan);
 
-  if (prtlev()>5) cout << "      meta: t,fld,freq=" << time << field << freq << endl;
+  if (prtlev()>5) std::cout << "      meta: t,fld,freq=" << time << field << freq << std::endl;
 }
 
 void VisCal::setCalChannelization(const Int& nChanDat) {
 
-  if (prtlev()>4) cout << "     VC::setCalChannelization()" << endl;
+  if (prtlev()>4) std::cout << "     VC::setCalChannelization()" << std::endl;
 
   // This method sets up cal Matrix channelization for the current 
   //  spw according to the channel count supplied by the caller.
@@ -860,7 +860,7 @@ void VisCal::checkCurrCal() {
   //   trigger matrix reformation, independent of whether
   //   new pars are found ultimately found by CalInterp
 
-  if (prtlev()>4) cout << "    VC::checkCurrCal: " << endl;
+  if (prtlev()>4) std::cout << "    VC::checkCurrCal: " << std::endl;
 
   // We potentially need new calibration (for currSpw) IF...
 
@@ -883,7 +883,7 @@ void VisCal::checkCurrCal() {
 
 void VisCal::syncCal(const Bool& doInv) {
 
-  if (prtlev()>4) cout << "    VC::syncCal(doInv)" << endl;
+  if (prtlev()>4) std::cout << "    VC::syncCal(doInv)" << std::endl;
 
   //  cout << "     VisCal::syncCal(doInv): " << currCPar().data() 
   //       << endl;
@@ -910,8 +910,8 @@ void VisCal::syncCal(const Bool& doInv) {
 
 void VisCal::syncPar() {
 
-  if (prtlev()>5) cout << "     VC::syncPar()  (PValid()=" 
-		       << PValid() << ")" << endl;
+  if (prtlev()>5) std::cout << "     VC::syncPar()  (PValid()=" 
+		       << PValid() << ")" << std::endl;
 
   // If we require new parameters, calculate them by some means (e.g., interpolation):
   if (!PValid()) calcPar();
@@ -920,19 +920,19 @@ void VisCal::syncPar() {
 
 void VisCal::calcPar() {
 
-  if (prtlev()>6) cout << "      VC::calcPar()" << endl;
+  if (prtlev()>6) std::cout << "      VC::calcPar()" << std::endl;
 
   // Ensure we have some parameters
   if (parType()==VisCalEnum::COMPLEX && (currCPar().shape()!=IPosition(3,nPar(),nChanPar(),nElem()) ||
 				currParOK().shape()!=IPosition(3,nPar(),nChanPar(),nElem())) ) {
-    cout << "currCPar()   = " << currCPar() << endl;
-    cout << "currParOK() = " << currParOK() << endl;
+    std::cout << "currCPar()   = " << currCPar() << std::endl;
+    std::cout << "currParOK() = " << currParOK() << std::endl;
     throw(AipsError("No (complex) parameters available!"));
   }
   else if (parType()==VisCalEnum::REAL && (currRPar().shape()!=IPosition(3,nPar(),nChanPar(),nElem()) ||
 				     currParOK().shape()!=IPosition(3,nPar(),nChanPar(),nElem())) ) {
-    cout << "currRPar()   = " << currRPar() << endl;
-    cout << "currParOK() = " << currParOK() << endl;
+    std::cout << "currRPar()   = " << currRPar() << std::endl;
+    std::cout << "currParOK() = " << currParOK() << std::endl;
     throw(AipsError("No (real) parameters available!"));
   }
   else if (parType()==VisCalEnum::COMPLEXREAL)
@@ -953,7 +953,7 @@ void VisCal::calcPar() {
 
 void VisCal::initVisCal() {
 
-  if (prtlev()>2) cout << " VC::initVisCal()" << endl;
+  if (prtlev()>2) std::cout << " VC::initVisCal()" << std::endl;
 
   // Number of baselines (including ACs)
   nBln_ = nAnt_*(nAnt_+1)/2;
@@ -970,7 +970,7 @@ void VisCal::initVisCal() {
 
 void VisCal::deleteVisCal() {
 
-  if (prtlev()>2) cout << " VC::deleteVisCal()" << endl;
+  if (prtlev()>2) std::cout << " VC::deleteVisCal()" << std::endl;
 
   for (Int ispw=0; ispw<nSpw(); ispw++) {
     if (currCPar_[ispw])     delete currCPar_[ispw];
@@ -1002,7 +1002,7 @@ VisMueller::VisMueller(VisSet& vs) :
   MValid_(vs.numberSpw(),false)
 {
 
-  if (prtlev()>2) cout << "VM::VM(vs)" << endl;
+  if (prtlev()>2) std::cout << "VM::VM(vs)" << std::endl;
 
   initVisMueller();
 }
@@ -1015,7 +1015,7 @@ VisMueller::VisMueller(String msname,Int MSnAnt,Int MSnSpw) :
   MValid_(MSnSpw,false)
 {
 
-  if (prtlev()>2) cout << "VM::VM(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "VM::VM(msname,MSnAnt,MSnSpw)" << std::endl;
 
   initVisMueller();
 }
@@ -1028,7 +1028,7 @@ VisMueller::VisMueller(const MSMetaInfoForCal& msmc) :
   MValid_(nSpw(),False)
 {
 
-  if (prtlev()>2) cout << "VM::VM(MSMetaInfoForCal)" << endl;
+  if (prtlev()>2) std::cout << "VM::VM(MSMetaInfoForCal)" << std::endl;
 
   initVisMueller();
 }
@@ -1041,13 +1041,13 @@ VisMueller::VisMueller(const Int& nAnt) :
   currMElemOK_(1,NULL),
   MValid_(1,false)
 {
-  if (prtlev()>2) cout << "VM::VM(i,j,k)" << endl;
+  if (prtlev()>2) std::cout << "VM::VM(i,j,k)" << std::endl;
 
   initVisMueller();
 }
 
 VisMueller::~VisMueller() {
-  if (prtlev()>2) cout << "VM::~VM()" << endl;
+  if (prtlev()>2) std::cout << "VM::~VM()" << std::endl;
 
   deleteVisMueller();
 }
@@ -1059,22 +1059,22 @@ void VisMueller::state() {
   VisCal::state();
 
   if (applyByMueller()) {
-    if (prtlev()>3) cout << "VM::state()" << endl;
-    cout << boolalpha;
+    if (prtlev()>3) std::cout << "VM::state()" << std::endl;
+    std::cout << boolalpha;
     //    cout << "This is an baseline-based (Mueller) calibration." << endl;
-    cout << "  applyByMueller=" << applyByMueller() << endl;
-    cout << "  muellerType= " << muellerType() << endl;
-    cout << "  trivialMuellerElem= " << trivialMuellerElem() << endl;
-    cout << "  MValid() = " << MValid() << endl;
+    std::cout << "  applyByMueller=" << applyByMueller() << std::endl;
+    std::cout << "  muellerType= " << muellerType() << std::endl;
+    std::cout << "  trivialMuellerElem= " << trivialMuellerElem() << std::endl;
+    std::cout << "  MValid() = " << MValid() << std::endl;
 
-    cout << "  currMElem().shape() = " << currMElem().shape()
-	 << " (" << currMElem().data() << ")" << endl;
-    cout << "  currMElemOK().shape() = " << currMElemOK().shape()
+    std::cout << "  currMElem().shape() = " << currMElem().shape()
+	 << " (" << currMElem().data() << ")" << std::endl;
+    std::cout << "  currMElemOK().shape() = " << currMElemOK().shape()
 	 << " (" << currMElemOK().data() << ") "
-	 << " (ntrue=" << ntrue(currMElemOK()) << ")" << endl;
+	 << " (ntrue=" << ntrue(currMElemOK()) << ")" << std::endl;
 
 
-    cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << endl;
+    std::cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << std::endl;
   }
 }
 
@@ -1082,7 +1082,7 @@ void VisMueller::state() {
 void VisMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
 			  Bool trial) {
 
-  if (prtlev()>3) cout << "  VM::applyCal()" << endl;
+  if (prtlev()>3) std::cout << "  VM::applyCal()" << std::endl;
 
   // CURRENTLY ASSUMES ONLY *ONE* TIMESTAMP IN VISBUFFER
   /*
@@ -1170,7 +1170,7 @@ void VisMueller::applyCal2(vi::VisBuffer2& vb,
 			   Cube<Complex>& Vout, Cube<Float>& Wout,
 			   Bool trial) {
 
-  if (prtlev()>3) cout << "  VM::applyCal()" << endl;
+  if (prtlev()>3) std::cout << "  VM::applyCal()" << std::endl;
 
   // CURRENTLY ASSUMES ONLY *ONE* TIMESTAMP IN VISBUFFER
   /*
@@ -1259,8 +1259,8 @@ void VisMueller::applyCal2(vi::VisBuffer2& vb,
 
 void VisMueller::syncCalMat(const Bool& doInv) {
 
-  if (prtlev()>5) cout << "     VM::syncCalMat()" 
-		       << " (MValid()=" << MValid() << ")" << endl;
+  if (prtlev()>5) std::cout << "     VM::syncCalMat()" 
+		       << " (MValid()=" << MValid() << ")" << std::endl;
 
   // If Mueller matrices now invalid, re-sync them
   if (!MValid()) syncMueller(doInv);
@@ -1272,7 +1272,7 @@ void VisMueller::syncMueller(const Bool& doInv) {
   // RI
   //prtlev()=10;
 
-  if (prtlev()>6) cout << "      VM::syncMueller()" << endl;
+  if (prtlev()>6) std::cout << "      VM::syncMueller()" << std::endl;
 
   // If Mueller pars are just the matrix elements:
   if (trivialMuellerElem()) {
@@ -1322,7 +1322,7 @@ void VisMueller::syncMueller(const Bool& doInv) {
 // Calculate Mueller matrices for all baselines
 void VisMueller::calcAllMueller() {
 
-  if (prtlev()>6) cout << "       VM::calcAllMueller" << endl;
+  if (prtlev()>6) std::cout << "       VM::calcAllMueller" << std::endl;
 
   // Should handle OK flags in this method, and only
   //  do Mueller calc if OK
@@ -1375,7 +1375,7 @@ void VisMueller::calcAllMueller() {
 void VisMueller::calcOneMueller(Vector<Complex>& /*mat*/, Vector<Bool>& /*mOk*/,
 				const Vector<Complex>& /*par*/, const Vector<Bool>& /*pOk*/) {
 
-  if (prtlev()>10) cout << "        VM::calcOneMueller()" << endl;
+  if (prtlev()>10) std::cout << "        VM::calcOneMueller()" << std::endl;
 
   // If Mueller matrix is trivial, shouldn't get here
   if (trivialMuellerElem()) 
@@ -1392,7 +1392,7 @@ void VisMueller::invMueller() {
   // This method only called in apply context!
   AlwaysAssert((isApplied()),AipsError);
 
-  if (prtlev()>6) cout << "       VM::invMueller()" << endl;
+  if (prtlev()>6) std::cout << "       VM::invMueller()" << std::endl;
 
   M().sync(currMElem()(0,0,0),currMElemOK()(0,0,0));
   for (Int ibln=0;ibln<nCalMat();ibln++) 
@@ -1409,7 +1409,7 @@ void VisMueller::setMatByOk() {
   AlwaysAssert((isApplied()),AipsError);
 
   if (prtlev()>6) 
-    cout << "       VM::setMatByOk()" << endl;
+    std::cout << "       VM::setMatByOk()" << std::endl;
 
   M().sync(currMElem()(0,0,0),currMElemOK()(0,0,0));
   for (Int ibln=0;ibln<nCalMat();ibln++) 
@@ -1422,7 +1422,7 @@ void VisMueller::setMatByOk() {
 
 void VisMueller::createMueller() {
 
-  if (prtlev()>6) cout << "       VM::createMueller()" << endl;
+  if (prtlev()>6) std::cout << "       VM::createMueller()" << std::endl;
 
   // Delete current Mueller if wrong type
   Mueller::MuellerType mtype(this->muellerType());
@@ -1438,8 +1438,8 @@ void VisMueller::createMueller() {
   // Nominal synchronization is with currMElem()(0,0,0);
   M().sync(currMElem()(0,0,0),currMElemOK()(0,0,0));
 
-  if (prtlev()>6) cout << "       currMElem()(0,0,0) = " << currMElem()(0,0,0) << endl;
-  if (prtlev()>6) cout << "       currMElem()(0,0,1) = " << currMElem()(0,0,1) << endl;
+  if (prtlev()>6) std::cout << "       currMElem()(0,0,0) = " << currMElem()(0,0,0) << std::endl;
+  if (prtlev()>6) std::cout << "       currMElem()(0,0,1) = " << currMElem()(0,0,1) << std::endl;
 
       
 }
@@ -1508,7 +1508,7 @@ void VisMueller::updateWt(Vector<Float>& wt,const Int& a1,const Int& a2) {
 
 void VisMueller::initVisMueller() {
 
-  if (prtlev()>2) cout << " VM::initVisMueller()" << endl;
+  if (prtlev()>2) std::cout << " VM::initVisMueller()" << std::endl;
 
   for (Int ispw=0;ispw<nSpw(); ispw++) {
     currMElem_[ispw] = new Cube<Complex>();
@@ -1518,7 +1518,7 @@ void VisMueller::initVisMueller() {
 
 void VisMueller::deleteVisMueller() {
 
-  if (prtlev()>2) cout << " VM::deleteVisMueller()" << endl;
+  if (prtlev()>2) std::cout << " VM::deleteVisMueller()" << std::endl;
 
   for (Int ispw=0; ispw<nSpw(); ispw++) {
     if (currMElem_[ispw])   delete currMElem_[ispw];
@@ -1545,7 +1545,7 @@ VisJones::VisJones(VisSet& vs) :
   currJElemOK_(vs.numberSpw(),NULL),
   JValid_(vs.numberSpw(),false)
 {
-  if (prtlev()>2) cout << "VJ::VJ(vs)" << endl;
+  if (prtlev()>2) std::cout << "VJ::VJ(vs)" << std::endl;
 
   initVisJones();
 }
@@ -1559,7 +1559,7 @@ VisJones::VisJones(String msname,Int MSnAnt,Int MSnSpw) :
   currJElemOK_(MSnSpw,NULL),
   JValid_(MSnSpw,false)
 {
-  if (prtlev()>2) cout << "VJ::VJ(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "VJ::VJ(msname,MSnAnt,MSnSpw)" << std::endl;
 
   initVisJones();
 }
@@ -1574,7 +1574,7 @@ VisJones::VisJones(const MSMetaInfoForCal& msmc) :
   currJElemOK_(nSpw(),NULL),
   JValid_(nSpw(),False)
 {
-  if (prtlev()>2) cout << "VJ::VJ(MSMetaInfoForCal)" << endl;
+  if (prtlev()>2) std::cout << "VJ::VJ(MSMetaInfoForCal)" << std::endl;
 
   initVisJones();
 }
@@ -1588,13 +1588,13 @@ VisJones::VisJones(const Int& nAnt) :
   currJElemOK_(1,NULL),
   JValid_(1,false)
 {
-  if (prtlev()>2) cout << "VJ::VJ(i,j,k)" << endl;
+  if (prtlev()>2) std::cout << "VJ::VJ(i,j,k)" << std::endl;
 
   initVisJones();
 }
 
 VisJones::~VisJones() {
-  if (prtlev()>2) cout << "VJ::~VJ()" << endl;
+  if (prtlev()>2) std::cout << "VJ::~VJ()" << std::endl;
 
   deleteVisJones();
 }
@@ -1612,21 +1612,21 @@ void VisJones::state() {
   VisMueller::state();
 
   if (applyByJones()) {
-    if (prtlev()>3) cout << "VJ::state()" << endl;
-    cout << boolalpha;
+    if (prtlev()>3) std::cout << "VJ::state()" << std::endl;
+    std::cout << boolalpha;
     //    cout << "This is an antenna-based (Jones) calibration." << endl;
-    cout << "  applyByJones=" << applyByJones() << endl;
-    cout << "  jonesType= " << jonesType() << endl;
-    cout << "  trivialJonesElem= " << trivialJonesElem() << endl;
-    cout << "  JValid() = " << JValid() << endl;
+    std::cout << "  applyByJones=" << applyByJones() << std::endl;
+    std::cout << "  jonesType= " << jonesType() << std::endl;
+    std::cout << "  trivialJonesElem= " << trivialJonesElem() << std::endl;
+    std::cout << "  JValid() = " << JValid() << std::endl;
 
-    cout << "  currJElem().shape() = " << currJElem().shape()
-	 << " (" << currJElem().data() << ")" << endl;
-    cout << "  currJElemOK().shape() = " << currJElemOK().shape()
+    std::cout << "  currJElem().shape() = " << currJElem().shape()
+	 << " (" << currJElem().data() << ")" << std::endl;
+    std::cout << "  currJElemOK().shape() = " << currJElemOK().shape()
 	 << " (" << currJElemOK().data() << ") "
-	 << " (ntrue=" << ntrue(currJElemOK()) << ")" << endl;
+	 << " (ntrue=" << ntrue(currJElemOK()) << ")" << std::endl;
 
-    cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << endl;
+    std::cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << std::endl;
   }
 }
 
@@ -1637,7 +1637,7 @@ void VisJones::state() {
 void VisJones::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
 			Bool trial) {
 
-  if (prtlev()>3) cout << "  VJ::applyCal()" << endl;
+  if (prtlev()>3) std::cout << "  VJ::applyCal()" << std::endl;
 
   // CURRENTLY ASSUMES ONLY *ONE* TIMESTAMP IN VISBUFFER
 
@@ -1746,7 +1746,7 @@ void VisJones::applyCal2(vi::VisBuffer2& vb,
 			 Cube<Complex>& Vout, Cube<Float>& Wout,
 			 Bool trial) {
 
-  if (prtlev()>3) cout << "  VJ::applyCal()" << endl;
+  if (prtlev()>3) std::cout << "  VJ::applyCal()" << std::endl;
 
   // CURRENTLY ASSUMES ONLY *ONE* TIMESTAMP IN VISBUFFER
 
@@ -1859,8 +1859,8 @@ void VisJones::applyCal2(vi::VisBuffer2& vb,
 
 void VisJones::syncCalMat(const Bool& doInv) {
 
-  if (prtlev()>5) cout << "     VJ::syncCalMat()"
-		       << " (JValid()=" << JValid() << ")" << endl;
+  if (prtlev()>5) std::cout << "     VJ::syncCalMat()"
+		       << " (JValid()=" << JValid() << ")" << std::endl;
 
   //  cout << "      VisCal::syncCalMat(doInv): " << currCPar().data() <<" "<< currJElem().data()
   //       << endl;
@@ -1884,7 +1884,7 @@ void VisJones::syncCalMat(const Bool& doInv) {
 
 void VisJones::syncJones(const Bool& doInv) {
 
-  if (prtlev()>6) cout << "      VJ::syncJones()" << endl;
+  if (prtlev()>6) std::cout << "      VJ::syncJones()" << std::endl;
 
   // If Jones pars are just the matrix elements:
   if (trivialJonesElem()) {
@@ -1949,7 +1949,7 @@ void VisJones::syncJones(const Bool& doInv) {
 
 void VisJones::calcAllJones() {
 
-  if (prtlev()>6) cout << "       VJ::calcAllJones()" << endl;
+  if (prtlev()>6) std::cout << "       VJ::calcAllJones()" << std::endl;
 
   // Should handle OK flags in this method, and only
   //  do Jones calc if OK
@@ -1998,7 +1998,7 @@ void VisJones::calcAllJones() {
 void VisJones::calcOneJones(Vector<Complex>& /*mat*/, Vector<Bool>& /*mOk*/,
 			    const Vector<Complex>& /*par*/, const Vector<Bool>& /*pOk*/ ) {
 
-  if (prtlev()>10) cout << "        VJ::calcOneJones()" << endl;
+  if (prtlev()>10) std::cout << "        VJ::calcOneJones()" << std::endl;
 
   // If Jones matrices are trivial, should never reach here!
   if (trivialJonesElem())
@@ -2012,7 +2012,7 @@ void VisJones::calcOneJones(Vector<Complex>& /*mat*/, Vector<Bool>& /*mOk*/,
 
 void VisJones::invJones() {
 
-  if (prtlev()>6) cout << "       VJ::invJones()" << endl;
+  if (prtlev()>6) std::cout << "       VJ::invJones()" << std::endl;
 
   J1().sync(currJElem()(0,0,0),currJElemOK()(0,0,0));
   for (Int iant=0;iant<nAnt();iant++) 
@@ -2026,7 +2026,7 @@ void VisJones::invJones() {
 void VisJones::setMatByOk() {
 
   if (prtlev()>6) 
-    cout << "       VJ::setMatByOk" << endl;
+    std::cout << "       VJ::setMatByOk" << std::endl;
 
   J1().sync(currJElem()(0,0,0),currJElemOK()(0,0,0));
   for (Int iant=0;iant<nAnt();iant++) 
@@ -2039,7 +2039,7 @@ void VisJones::setMatByOk() {
 
 void VisJones::calcAllMueller() {
   
-  if (prtlev()>6) cout << "       VJ::calcAllMueller()" << endl;
+  if (prtlev()>6) std::cout << "       VJ::calcAllMueller()" << std::endl;
 
   M().sync(currMElem()(0,0,0));
   for (Int a1=0;a1<nAnt();++a1) {
@@ -2055,7 +2055,7 @@ void VisJones::calcAllMueller() {
  
 void VisJones::createJones() {
 
-  if (prtlev()>6) cout << "       VJ::createJones()" << endl;
+  if (prtlev()>6) std::cout << "       VJ::createJones()" << std::endl;
 
   // Delete current Jones if wrong type
   Jones::JonesType jtype(jonesType());
@@ -2233,7 +2233,7 @@ void VisJones::updateWt2(Matrix<Float>& wt,const Int& a1,const Int& a2) {
 
 void VisJones::initVisJones() {
 
-  if (prtlev()>2) cout << " VJ::initVisJones()" << endl;
+  if (prtlev()>2) std::cout << " VJ::initVisJones()" << std::endl;
 
   for (Int ispw=0;ispw<nSpw(); ispw++) {
     currJElem_[ispw] = new Cube<Complex>();
@@ -2243,7 +2243,7 @@ void VisJones::initVisJones() {
 
 void VisJones::deleteVisJones() {
   
-  if (prtlev()>2) cout << " VJ::deleteVisJones()" << endl;
+  if (prtlev()>2) std::cout << " VJ::deleteVisJones()" << std::endl;
 
   for (Int ispw=0; ispw<nSpw(); ispw++) {
     if (currJElem_[ispw])   delete currJElem_[ispw];   

@@ -222,10 +222,10 @@ Bool FluxStdPerleyButler2013::setSourceCoeffs()
       stddatapath = resolvepath;
   } else if(!Aipsrc::findDir(stddatapath,"./"+stdTabName)) {
     if(!Aipsrc::findDir(stddatapath, Aipsrc::aipsRoot()+"/data/nrao/VLA/standards/"+stdTabName)) {
-      ostringstream oss;
+      std::ostringstream oss;
       oss << "The coefficient data for Perley-Butler 2013, " <<  stdTabName
           << " is not found in ./ or in ~/data/nrao/VLA/standards/";
-      throw(AipsError(String(oss)));
+      throw(AipsError(oss.str()));
     }
   }
   //cerr<<"use stddatapath="<<stddatapath<<endl;
@@ -280,10 +280,10 @@ Bool FluxStdScaifeHeald2012::setSourceCoeffs()
       stddatapath = resolvepath;
   } else if(!Aipsrc::findDir(stddatapath,"./"+stdTabName)) {
     if(!Aipsrc::findDir(stddatapath, Aipsrc::aipsRoot()+"/data/nrao/VLA/standards/"+stdTabName)) {
-      ostringstream oss;
+      std::ostringstream oss;
       oss << "The coefficient data for Scaife-Healr 2012, " <<  stdTabName
           << " is not found in ./ or in ~/data/nrao/VLA/standards/";
-      throw(AipsError(String(oss)));
+      throw(AipsError(oss.str()));
     }
   }
   //cerr<<"use stddatapath="<<stddatapath<<endl;
@@ -352,10 +352,10 @@ Bool FluxStdPerleyButler2017::setSourceCoeffs()
       stddatapath = resolvepath;
   } else if(!Aipsrc::findDir(stddatapath,"./"+stdTabName)) {
     if(!Aipsrc::findDir(stddatapath, Aipsrc::aipsRoot()+"/data/nrao/VLA/standards/"+stdTabName)) {
-      ostringstream oss;
+      std::ostringstream oss;
       oss << "The coefficient data for Perley-Butler 2017, " <<  stdTabName
           << " is not found in ./ or in ~/data/nrao/VLA/standards/";
-      throw(AipsError(String(oss)));
+      throw(AipsError(oss.str()));
     }
   }
   //cerr<<"use stddatapath="<<stddatapath<<endl;

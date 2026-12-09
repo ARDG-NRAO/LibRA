@@ -33,9 +33,9 @@ ATM_NAMESPACE_BEGIN
 AtmException::AtmException(const char *msg) throw()
 {
   std::ostringstream oss;
-  oss << "";  file_m    = oss.str(); oss.str(string());
-  oss << "";	routine_m = oss.str(); oss.str(string());
-  oss << msg;	msg_m     = oss.str(); oss.str(string());
+  oss << "";  file_m    = oss.str(); oss.str(std::string());
+  oss << "";	routine_m = oss.str(); oss.str(std::string());
+  oss << msg;	msg_m     = oss.str(); oss.str(std::string());
   line_m = 0; // The first line of a file is the line number 1.
   what_m = msg_m;
 }
@@ -43,19 +43,19 @@ AtmException::AtmException(const char *msg) throw()
 AtmException::AtmException(const char* file, const char* routine, int line, const char* msg) throw()
 {
   std::ostringstream oss;
-  oss << file;    file_m    = oss.str(); oss.str(string());
-  oss << routine;	routine_m = oss.str(); oss.str(string());
+  oss << file;    file_m    = oss.str(); oss.str(std::string());
+  oss << routine;	routine_m = oss.str(); oss.str(std::string());
   oss << msg;	    msg_m     = oss.str();
   line_m = line;
   what_m = formatMsg(file, routine, line, msg);
 }
 
-string AtmException::formatMsg(const char* file, const char* routine, int line, const char* msg)
+std::string AtmException::formatMsg(const char* file, const char* routine, int line, const char* msg)
 {
   static const std::string pattern = "[%F, %R, %L]: %M";
   std::ostringstream oss;
 
-  for(string::const_iterator it(pattern.begin()), it_max(pattern.end()); it != it_max; ++it) {
+  for(std::string::const_iterator it(pattern.begin()), it_max(pattern.end()); it != it_max; ++it) {
     // A pattern character is found. Search for a known pattern.
     if((*it == '%') && (it + 1 != it_max)) {
       char next = *(it + 1);

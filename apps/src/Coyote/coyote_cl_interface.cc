@@ -40,20 +40,20 @@
 //#define RestartUI(Label)  {if(clIsInteractive()) {clRetry();goto Label;}}
 //
 void UI(bool restart, int argc, char **argv, bool interactive,
-	string& MSNBuf,
+	std::string& MSNBuf,
 	//string& imageName,
-	string& telescopeName, int& ImSize, 
-	float& cellSize, string& stokes, string& refFreqStr,
-	int& nW, string& CFCache, 
-	bool& WBAwp, bool& aTerm, bool& psTerm, string& mType,
+	std::string& telescopeName, int& ImSize, 
+	float& cellSize, std::string& stokes, std::string& refFreqStr,
+	int& nW, std::string& CFCache, 
+	bool& WBAwp, bool& aTerm, bool& psTerm, std::string& mType,
 	float& pa, float& dpa,
-	string& fieldStr, string& spwStr, string& phaseCenter,
+	std::string& fieldStr, std::string& spwStr, std::string& phaseCenter,
 	bool& conjBeams,
 	int& cfBufferSize,
 	int& cfOversampling,
 	std::vector<std::string>& cfList,
 	//	std::vector<std::string>& wtCFList,
-	string& mode)
+	std::string& mode)
 {
   clSetPrompt(interactive);
   
@@ -128,7 +128,7 @@ void UI(bool restart, int argc, char **argv, bool interactive,
       EndCL();
       
       // do some input parameter checking now.
-      string mesgs;
+      std::string mesgs;
       if (CFCache == "")
 	mesgs += "The cfcache parameter needs to be set.\n ";
       
@@ -148,7 +148,7 @@ void UI(bool restart, int argc, char **argv, bool interactive,
     }
   catch (clError& x)
     {
-       x << x << endl;
+       x << x << std::endl;
       if (x.Severity() == CL_FATAL) {throw;} // Re-throw instead of exit - allows proper exception handling
     }
 }
@@ -162,7 +162,7 @@ int main(int argc, char **argv)
   // -------------------------------------- Just the UI -------------------------------------------------------------------
   //
   // The Factory Settings.
-  string MSNBuf="", cfCache="", fieldStr="", spwStr="*",
+  std::string MSNBuf="", cfCache="", fieldStr="", spwStr="*",
     imageName,cmplxGridName="",phaseCenter, stokes="I",
     refFreqStr, telescopeName="EVLA", mType="diagonal",
     mode="dryrun";
@@ -212,11 +212,11 @@ int main(int argc, char **argv)
     }
   catch(clError& er)
     {
-      cerr << er.what() << endl;
+      std::cerr << er.what() << std::endl;
     }
   catch(AipsError& er)
     {
-      cerr << er.what() << endl;
+      std::cerr << er.what() << std::endl;
     }
   return 0;
 }

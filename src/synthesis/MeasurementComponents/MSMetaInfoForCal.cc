@@ -164,7 +164,7 @@ const SimpleSimVi2Parameters& MSMetaInfoForCal::ssp() const {
 String MSMetaInfoForCal::antennaName(uInt iant) const {
   if (msOk_ && msmd_) {
     std::map<String, uInt> mymap;
-    vector<uInt> ids(1);
+    std::vector<uInt> ids(1);
     ids[0]=iant;
     uInt nAnt=msmd_->nAntennas();
     if (iant < nAnt)
@@ -172,20 +172,20 @@ String MSMetaInfoForCal::antennaName(uInt iant) const {
     else {
       throw(AipsError(
 		      "Specified iant="+
-		      String::toString(iant)+
+		      std::to_string(iant)+
 		      " > nAnt="+
-		      String::toString(nAnt)));
+		      std::to_string(nAnt)));
     }
   }
   else {
     if (iant < nAnt_)
-      return "AntennaId"+String::toString(iant);
+      return "AntennaId"+std::to_string(iant);
     else {
       throw(AipsError(
 		      "Specified iant="+
-		      String::toString(iant)+
+		      std::to_string(iant)+
 		      " > nAnt="+
-		      String::toString(nAnt_)));
+		      std::to_string(nAnt_)));
     }
   }
 }
@@ -200,7 +200,7 @@ void MSMetaInfoForCal::antennaNames(Vector<String>& antnames) const {
   else {
     antnames.resize(nAnt_);
     for (uInt iant=0;iant<nAnt_;++iant)
-      antnames[iant]="AntennaId"+String::toString(iant);
+      antnames[iant]="AntennaId"+std::to_string(iant);
   }
 }
 
@@ -214,20 +214,20 @@ String MSMetaInfoForCal::spwName(uInt ispw) const {
     else {
       throw(AipsError(
 		      "Specified ispw="+
-		      String::toString(ispw)+
+		      std::to_string(ispw)+
 		      " > nSpw="+
-		      String::toString(nSpw)));
+		      std::to_string(nSpw)));
     }
   }
   else
     if (ispw<nSpw_)
-      return "SpwId"+String::toString(ispw);
+      return "SpwId"+std::to_string(ispw);
     else {
       throw(AipsError(
 		      "Specified ispw="+
-		      String::toString(ispw)+
+		      std::to_string(ispw)+
 		      " > nSpw="+
-		      String::toString(nSpw_)));
+		      std::to_string(nSpw_)));
     }
 
 }
@@ -236,7 +236,7 @@ String MSMetaInfoForCal::spwName(uInt ispw) const {
 String MSMetaInfoForCal::fieldName(uInt ifld) const {
 
   if (msOk_ && msmd_) {
-    vector<uInt> ids(1);
+    std::vector<uInt> ids(1);
     ids[0]=ifld;
     uInt nFld=msmd_->nFields();
     if (ifld<nFld)
@@ -244,20 +244,20 @@ String MSMetaInfoForCal::fieldName(uInt ifld) const {
     else {
       throw(AipsError(
 		      "Specified ifld="+
-		      String::toString(ifld)+
+		      std::to_string(ifld)+
 		      " > nFld="+
-		      String::toString(nFld)));
+		      std::to_string(nFld)));
     }
   }
   else
     if (ifld<nFld_)
-      return "FieldId"+String::toString(ifld);
+      return "FieldId"+std::to_string(ifld);
     else {
       throw(AipsError(
 		      "Specified ifld="+
-		      String::toString(ifld)+
+		      std::to_string(ifld)+
 		      " > nFld="+
-		      String::toString(nFld_)));
+		      std::to_string(nFld_)));
     }
 
 }
@@ -270,7 +270,7 @@ void MSMetaInfoForCal::fieldNames(Vector<String>& fldnames) const {
   else {
     fldnames.resize(nFld_);
     for (uInt ifld=0;ifld<nFld_;++ifld)
-      fldnames[ifld]="FieldId"+String::toString(ifld);
+      fldnames[ifld]="FieldId"+std::to_string(ifld);
   }
 }
 
@@ -301,7 +301,7 @@ Double MSMetaInfoForCal::centerFreq(uInt ispw) const {
   if (centerFreqs_.nelements()==0) {
     if (msOk_ && msmd_) {
       centerFreqs_.resize(nSpw());
-      vector<Quantity> centerFreqQ=msmd_->getCenterFreqs();
+      std::vector<Quantity> centerFreqQ=msmd_->getCenterFreqs();
       for (uInt ispw=0;ispw<nSpw();++ispw) {
 	centerFreqs_[ispw]=centerFreqQ[ispw].getValue("GHz");
       }

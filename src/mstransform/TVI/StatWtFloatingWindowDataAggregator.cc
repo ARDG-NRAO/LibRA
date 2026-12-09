@@ -39,16 +39,16 @@ namespace vi {
 StatWtFloatingWindowDataAggregator::StatWtFloatingWindowDataAggregator(
     ViImplementation2 *const vii,
     const std::map<casacore::Int, std::vector<StatWtTypes::ChanBin>>& chanBins,
-    std::shared_ptr<map<uInt, pair<uInt, uInt>>>& samples,
+    std::shared_ptr<std::map<uInt, std::pair<uInt, uInt>>>& samples,
     StatWtTypes::Column column, Bool noModel,
-    const map<uInt, Cube<Bool>>& chanSelFlags, Bool combineCorr,
+    const std::map<uInt, Cube<Bool>>& chanSelFlags, Bool combineCorr,
     shared_ptr<
         ClassicalStatistics<
             Double, Array<Float>::const_iterator,
             Array<Bool>::const_iterator
         >
     >& wtStats,
-    shared_ptr<const pair<Double, Double>> wtrange,
+    shared_ptr<const std::pair<Double, Double>> wtrange,
     shared_ptr<const Double> binWidthInSeconds,
     shared_ptr<const Int> nTimeStampsInBin, const Bool timeBlockProcessing,
     shared_ptr<
@@ -127,7 +127,7 @@ void StatWtFloatingWindowDataAggregator::aggregate() {
             = chunkNeededToIDsThatNeedChunkIDMap[subChunkID].first;
         auto subchunkTime = vb->time()[0];
         auto rowInChunk = subchunkStartRowNum;
-        pair<StatWtTypes::Baseline, uInt> mypair;
+        std::pair<StatWtTypes::Baseline, uInt> mypair;
         mypair.second = subChunkID;
         for (rownr_t row=0; row<nrows; ++row, ++rowInChunk) {
             // loop over rows in sub chunk, grouping baseline specific data
@@ -364,7 +364,7 @@ void StatWtFloatingWindowDataAggregator::_limits(
     std::vector<std::pair<uInt, uInt>>& idToChunksNeededByIDMap,
     std::vector<std::pair<uInt, uInt>>& chunkNeededToIDsThatNeedChunkIDMap
 ) const {
-    pair<uInt, uInt> p, q;
+    std::pair<uInt, uInt> p, q;
     const uInt nTimes = _vii->nTimes();
     if (_nTimeStampsInBin) {
         // fixed number of time stamps specified
@@ -457,7 +457,7 @@ void StatWtFloatingWindowDataAggregator::_limits(
             );
             const auto halfBinWidth = *_binWidthInSeconds/2;
             auto vb = _vii->getVisBuffer();
-            vector<Double> times;
+            std::vector<Double> times;
             for (_vii->origin(); _vii->more(); _vii->next()) {
                 times.push_back(vb->time()[0]);
             }

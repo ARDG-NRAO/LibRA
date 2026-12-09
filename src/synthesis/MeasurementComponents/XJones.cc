@@ -75,7 +75,7 @@ XMueller::XMueller(VisSet& vs) :
   VisMueller(vs),         // virtual base
   SolvableVisMueller(vs)    // immediate parent
 {
-  if (prtlev()>2) cout << "X::X(vs)" << endl;
+  if (prtlev()>2) std::cout << "X::X(vs)" << std::endl;
 }
 
 XMueller::XMueller(String msname,Int MSnAnt,Int MSnSpw) :
@@ -83,7 +83,7 @@ XMueller::XMueller(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisMueller(msname,MSnAnt,MSnSpw)    // immediate parent
 {
-  if (prtlev()>2) cout << "X::X(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "X::X(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 XMueller::XMueller(const MSMetaInfoForCal& msmc) :
@@ -91,7 +91,7 @@ XMueller::XMueller(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   SolvableVisMueller(msmc)    // immediate parent
 {
-  if (prtlev()>2) cout << "X::X(msmc)" << endl;
+  if (prtlev()>2) std::cout << "X::X(msmc)" << std::endl;
 }
 
 XMueller::XMueller(const Int& nAnt) :
@@ -99,11 +99,11 @@ XMueller::XMueller(const Int& nAnt) :
   VisMueller(nAnt),
   SolvableVisMueller(nAnt)
 {
-  if (prtlev()>2) cout << "X::X(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "X::X(nAnt)" << std::endl;
 }
 
 XMueller::~XMueller() {
-  if (prtlev()>2) cout << "X::~X()" << endl;
+  if (prtlev()>2) std::cout << "X::~X()" << std::endl;
 }
 
 void XMueller::setApply(const Record& apply) {
@@ -118,7 +118,7 @@ void XMueller::setApply(const Record& apply) {
 
 void XMueller::setSolve(const Record& solvepar) {
 
-  cout << "XMueller: parType() = " << this->parType() << endl;
+  std::cout << "XMueller: parType() = " << this->parType() << std::endl;
 
   SolvableVisCal::setSolve(solvepar);
 
@@ -130,14 +130,14 @@ void XMueller::setSolve(const Record& solvepar) {
     preavg()=300.0;
 
   
-  cout << "ct_ = " << ct_ << endl;
+  std::cout << "ct_ = " << ct_ << std::endl;
 
 
 }
 
 void XMueller::newselfSolve(VisSet& vs, VisEquation& ve) {
 
-  if (prtlev()>4) cout << "   M::selfSolve(ve)" << endl;
+  if (prtlev()>4) std::cout << "   M::selfSolve(ve)" << std::endl;
 
   // Inform logger/history
   logSink() << "Solving for " << typeName()
@@ -380,7 +380,7 @@ XJones::XJones(VisSet& vs) :
   VisMueller(vs),         // virtual base
   SolvableVisJones(vs)    // immediate parent
 {
-  if (prtlev()>2) cout << "X::X(vs)" << endl;
+  if (prtlev()>2) std::cout << "X::X(vs)" << std::endl;
 }
 
 XJones::XJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -388,7 +388,7 @@ XJones::XJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw)    // immediate parent
 {
-  if (prtlev()>2) cout << "X::X(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "X::X(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 XJones::XJones(const MSMetaInfoForCal& msmc) :
@@ -396,7 +396,7 @@ XJones::XJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   SolvableVisJones(msmc)    // immediate parent
 {
-  if (prtlev()>2) cout << "X::X(msmc)" << endl;
+  if (prtlev()>2) std::cout << "X::X(msmc)" << std::endl;
 }
 
 XJones::XJones(const Int& nAnt) :
@@ -404,11 +404,11 @@ XJones::XJones(const Int& nAnt) :
   VisMueller(nAnt),
   SolvableVisJones(nAnt)
 {
-  if (prtlev()>2) cout << "X::X(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "X::X(nAnt)" << std::endl;
 }
 
 XJones::~XJones() {
-  if (prtlev()>2) cout << "X::~X()" << endl;
+  if (prtlev()>2) std::cout << "X::~X()" << std::endl;
 }
 
 void XJones::setApply(const Record& apply) {
@@ -446,7 +446,7 @@ void XJones::setSolve(const Record& solvepar) {
 
 void XJones::newselfSolve(VisSet& vs, VisEquation& ve) {
 
-  if (prtlev()>4) cout << "   Xj::newselfSolve(ve)" << endl;
+  if (prtlev()>4) std::cout << "   Xj::newselfSolve(ve)" << std::endl;
 
   // Inform logger/history
   logSink() << "Solving for " << typeName()
@@ -954,7 +954,7 @@ XfJones::XfJones(VisSet& vs) :
   VisMueller(vs),         // virtual base
   XJones(vs)              // immediate parent
 {
-  if (prtlev()>2) cout << "Xf::Xf(vs)" << endl;
+  if (prtlev()>2) std::cout << "Xf::Xf(vs)" << std::endl;
 }
 
 XfJones::XfJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -962,7 +962,7 @@ XfJones::XfJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   XJones(msname,MSnAnt,MSnSpw)              // immediate parent
 {
-  if (prtlev()>2) cout << "Xf::Xf(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Xf::Xf(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 XfJones::XfJones(const MSMetaInfoForCal& msmc) :
@@ -970,7 +970,7 @@ XfJones::XfJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   XJones(msmc)              // immediate parent
 {
-  if (prtlev()>2) cout << "Xf::Xf(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Xf::Xf(msmc)" << std::endl;
 }
 
 XfJones::XfJones(const Int& nAnt) :
@@ -978,11 +978,11 @@ XfJones::XfJones(const Int& nAnt) :
   VisMueller(nAnt),
   XJones(nAnt)
 {
-  if (prtlev()>2) cout << "Xf::Xf(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Xf::Xf(nAnt)" << std::endl;
 }
 
 XfJones::~XfJones() {
-  if (prtlev()>2) cout << "Xf::~Xf()" << endl;
+  if (prtlev()>2) std::cout << "Xf::~Xf()" << std::endl;
 }
 
 void XfJones::initSolvePar() {
@@ -1005,7 +1005,7 @@ XparangJones::XparangJones(VisSet& vs) :
   QU_(),
   QURec_()
 {
-  if (prtlev()>2) cout << "Xparang::Xparang(vs)" << endl;
+  if (prtlev()>2) std::cout << "Xparang::Xparang(vs)" << std::endl;
 }
 
 XparangJones::XparangJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -1015,7 +1015,7 @@ XparangJones::XparangJones(String msname,Int MSnAnt,Int MSnSpw) :
   QU_(),
   QURec_()
 {
-  if (prtlev()>2) cout << "Xparang::Xparang(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Xparang::Xparang(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 XparangJones::XparangJones(const MSMetaInfoForCal& msmc) :
@@ -1025,7 +1025,7 @@ XparangJones::XparangJones(const MSMetaInfoForCal& msmc) :
   QU_(),
   QURec_()
 {
-  if (prtlev()>2) cout << "Xparang::Xparang(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Xparang::Xparang(msmc)" << std::endl;
 }
 
 XparangJones::XparangJones(const Int& nAnt) :
@@ -1035,11 +1035,11 @@ XparangJones::XparangJones(const Int& nAnt) :
   QU_(),
   QURec_()
 {
-  if (prtlev()>2) cout << "Xparang::Xparang(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Xparang::Xparang(nAnt)" << std::endl;
 }
 
 XparangJones::~XparangJones() {
-  if (prtlev()>2) cout << "Xparang::~Xparang()" << endl;
+  if (prtlev()>2) std::cout << "Xparang::~Xparang()" << std::endl;
 }
 
 void XparangJones::setApply(const Record& apply) {
@@ -1055,7 +1055,7 @@ void XparangJones::setApply(const Record& apply) {
 
 void XparangJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
 
-  if (prtlev()>4) cout << "   GlnXph::selfGatherAndSolve(ve)" << endl;
+  if (prtlev()>4) std::cout << "   GlnXph::selfGatherAndSolve(ve)" << std::endl;
 
   // Inform logger/history
   logSink() << "Solving for " << typeName()
@@ -1328,10 +1328,10 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
   }
 
   if (report)
-    cout << endl 
+    std::cout << std::endl 
 	 << "Spw = " << thisSpw
-	 << " (ich=" << nChan/2 << "/" << nChan << "): " << endl
-	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << endl;
+	 << " (ich=" << nChan/2 << "/" << nChan << "): " << std::endl
+	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << std::endl;
       
 
   // Now fit for the source polarization
@@ -1395,14 +1395,14 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
     QU_(0,thisSpw) = soln(0);
     QU_(1,thisSpw) = soln(1);
 
-    cout << " Fractional Poln: "
+    std::cout << " Fractional Poln: "
 	 << "Q = " << QU_(0,thisSpw) << ", "
 	 << "U = " << QU_(1,thisSpw) << "; "
 	 << "P = " << sqrt(soln(0)*soln(0)+soln(1)*soln(1)) << ", "
 	 << "X = " << atan2(soln(1),soln(0))*90.0/M_PI << "deg."
-	 << endl;
-    cout << " Net (over baselines) instrumental polarization: " 
-	 << soln(2) << endl;
+	 << std::endl;
+    std::cout << " Net (over baselines) instrumental polarization: " 
+	 << soln(2) << std::endl;
 
   }	
 
@@ -1642,15 +1642,15 @@ void XparangJones::solveOne(SDBList& sdbs) {
   else
     logSink() << " Fld = " << msmc().fieldName(currField())
 	      << ", Spw = " << thisSpw
-	      << " (ich=" << nChan/2 << "/" << nChan << "): " << endl
+	      << " (ich=" << nChan/2 << "/" << nChan << "): " << std::endl
 	      << " CROSS-HAND PHASE was not determined (insufficient data)."
 	      << LogIO::POST;
 
   if (report)
-    cout << endl 
+    std::cout << std::endl 
 	 << "Spw = " << thisSpw
 	 << " (ich=" << nChan/2 << "/" << nChan << "): " // << endl
-	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << endl;
+	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << std::endl;
       
 
 
@@ -1848,15 +1848,15 @@ void XparangJones::solveOne(SDBList& sdbs) {
   else
     logSink() << " Fld = " << msmc().fieldName(currField())
 	      << ", Spw = " << thisSpw
-	      << " (ich=" << nChan/2 << "/" << nChan << "): " << endl
+	      << " (ich=" << nChan/2 << "/" << nChan << "): " << std::endl
 	      << " CROSS-HAND PHASE was not determined (insufficient data)."
 	      << LogIO::POST;
 
   if (false)
-    cout << endl 
+    std::cout << std::endl 
 	 << "Spw = " << thisSpw
 	 << " (ich=" << nChan/2 << "/" << nChan << "): " // << endl
-	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << endl;
+	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << std::endl;
       
 
 
@@ -1932,9 +1932,9 @@ void XparangJones::solveOne(SDBList& sdbs) {
   fStokes(1)=QU_(0,thisSpw);  // Q
   fStokes(2)=QU_(1,thisSpw);  // U
 
-  ostringstream os;
+  std::ostringstream os;
   os << "Spw" << thisSpw;
-  String spwName(os);
+  String spwName(os.str());
   String fldName(msmc().fieldName(currField()));
   Record fld;
   if (QURec_.isDefined(fldName))
@@ -1991,7 +1991,7 @@ XfparangJones::XfparangJones(VisSet& vs)  :
   VisMueller(vs),         // virtual base
   XparangJones(vs)        // immediate parent
 {
-  if (prtlev()>2) cout << "Xfparangf::Xfparang(vs)" << endl;
+  if (prtlev()>2) std::cout << "Xfparangf::Xfparang(vs)" << std::endl;
 }
 
 XfparangJones::XfparangJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -1999,7 +1999,7 @@ XfparangJones::XfparangJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   XparangJones(msname,MSnAnt,MSnSpw)        // immediate parent
 {
-  if (prtlev()>2) cout << "Xfparang::Xfparang(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Xfparang::Xfparang(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 XfparangJones::XfparangJones(const MSMetaInfoForCal& msmc) :
@@ -2007,7 +2007,7 @@ XfparangJones::XfparangJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   XparangJones(msmc)        // immediate parent
 {
-  if (prtlev()>2) cout << "Xfparang::Xfparang(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Xfparang::Xfparang(msmc)" << std::endl;
 }
 
 XfparangJones::XfparangJones(const Int& nAnt) :
@@ -2015,11 +2015,11 @@ XfparangJones::XfparangJones(const Int& nAnt) :
   VisMueller(nAnt),
   XparangJones(nAnt)
 {
-  if (prtlev()>2) cout << "Xfparang::Xfparang(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Xfparang::Xfparang(nAnt)" << std::endl;
 }
 
 XfparangJones::~XfparangJones() {
-  if (prtlev()>2) cout << "Xfparang::~Xfparang()" << endl;
+  if (prtlev()>2) std::cout << "Xfparang::~Xfparang()" << std::endl;
 }
 
 
@@ -2033,7 +2033,7 @@ PosAngJones::PosAngJones(VisSet& vs) :
   XJones(vs),             // immediate parent
   jonestype_(Jones::Diagonal)
 {
-  if (prtlev()>2) cout << "PosAng::PosAng(vs)" << endl;
+  if (prtlev()>2) std::cout << "PosAng::PosAng(vs)" << std::endl;
 }
 
 PosAngJones::PosAngJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -2042,7 +2042,7 @@ PosAngJones::PosAngJones(String msname,Int MSnAnt,Int MSnSpw) :
   XJones(msname,MSnAnt,MSnSpw),             // immediate parent
   jonestype_(Jones::Diagonal)
 {
-  if (prtlev()>2) cout << "PosAng::PosAng(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "PosAng::PosAng(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 PosAngJones::PosAngJones(const MSMetaInfoForCal& msmc) :
@@ -2051,7 +2051,7 @@ PosAngJones::PosAngJones(const MSMetaInfoForCal& msmc) :
   XJones(msmc),             // immediate parent
   jonestype_(Jones::Diagonal)
 {
-  if (prtlev()>2) cout << "PosAng::PosAng(msmc)" << endl;
+  if (prtlev()>2) std::cout << "PosAng::PosAng(msmc)" << std::endl;
 }
 
 PosAngJones::PosAngJones(const Int& nAnt) :
@@ -2060,11 +2060,11 @@ PosAngJones::PosAngJones(const Int& nAnt) :
   XJones(nAnt),
   jonestype_(Jones::Diagonal)
 {
-  if (prtlev()>2) cout << "PosAng::PosAng(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "PosAng::PosAng(nAnt)" << std::endl;
 }
 
 PosAngJones::~PosAngJones() {
-  if (prtlev()>2) cout << "PosAng::~PosAng()" << endl;
+  if (prtlev()>2) std::cout << "PosAng::~PosAng()" << std::endl;
 }
 
 void PosAngJones::setApply(const Record& apply) {
@@ -2177,7 +2177,7 @@ void PosAngJones::calcAllJones() {
 void PosAngJones::calcOneJonesRPar(Vector<Complex>& mat, Vector<Bool>& mOk,
 				   const Vector<Float>& par, const Vector<Bool>& pOk ) {
 
-  if (prtlev()>10) cout << "       PosAng::calcOneJones()" << endl;
+  if (prtlev()>10) std::cout << "       PosAng::calcOneJones()" << std::endl;
 
   if (pOk(0)) {
 
@@ -2362,7 +2362,7 @@ GlinXphJones::GlinXphJones(VisSet& vs) :
   GJones(vs),             // immediate parent
   QU_()
 {
-  if (prtlev()>2) cout << "GlinXph::GlinXph(vs)" << endl;
+  if (prtlev()>2) std::cout << "GlinXph::GlinXph(vs)" << std::endl;
 }
 
 GlinXphJones::GlinXphJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -2371,7 +2371,7 @@ GlinXphJones::GlinXphJones(String msname,Int MSnAnt,Int MSnSpw) :
   GJones(msname,MSnAnt,MSnSpw),             // immediate parent
   QU_()
 {
-  if (prtlev()>2) cout << "GlinXph::GlinXph(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "GlinXph::GlinXph(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 GlinXphJones::GlinXphJones(const MSMetaInfoForCal& msmc) :
@@ -2380,7 +2380,7 @@ GlinXphJones::GlinXphJones(const MSMetaInfoForCal& msmc) :
   GJones(msmc),             // immediate parent
   QU_()
 {
-  if (prtlev()>2) cout << "GlinXph::GlinXph(msmc)" << endl;
+  if (prtlev()>2) std::cout << "GlinXph::GlinXph(msmc)" << std::endl;
 }
 
 GlinXphJones::GlinXphJones(const Int& nAnt) :
@@ -2389,11 +2389,11 @@ GlinXphJones::GlinXphJones(const Int& nAnt) :
   GJones(nAnt),
   QU_()
 {
-  if (prtlev()>2) cout << "GlinXph::GlinXph(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "GlinXph::GlinXph(nAnt)" << std::endl;
 }
 
 GlinXphJones::~GlinXphJones() {
-  if (prtlev()>2) cout << "GlinXph::~GlinXph()" << endl;
+  if (prtlev()>2) std::cout << "GlinXph::~GlinXph()" << std::endl;
 }
 
 void GlinXphJones::setApply(const Record& apply) {
@@ -2409,7 +2409,7 @@ void GlinXphJones::setApply(const Record& apply) {
 
 void GlinXphJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
 
-  if (prtlev()>4) cout << "   GlnXph::selfGatherAndSolve(ve)" << endl;
+  if (prtlev()>4) std::cout << "   GlnXph::selfGatherAndSolve(ve)" << std::endl;
 
   // Inform logger/history
   logSink() << "Solving for " << typeName()
@@ -2681,10 +2681,10 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
   }
 
   if (report)
-    cout << endl 
+    std::cout << std::endl 
 	 << "Spw = " << thisSpw
-	 << " (ich=" << nChan/2 << "/" << nChan << "): " << endl
-	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << endl;
+	 << " (ich=" << nChan/2 << "/" << nChan << "): " << std::endl
+	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << std::endl;
       
 
   // Now fit for the source polarization
@@ -2748,14 +2748,14 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
     QU_(0,thisSpw) = soln(0);
     QU_(1,thisSpw) = soln(1);
 
-    cout << " Fractional Poln: "
+    std::cout << " Fractional Poln: "
 	 << "Q = " << QU_(0,thisSpw) << ", "
 	 << "U = " << QU_(1,thisSpw) << "; "
 	 << "P = " << sqrt(soln(0)*soln(0)+soln(1)*soln(1)) << ", "
 	 << "X = " << atan2(soln(1),soln(0))*90.0/M_PI << "deg."
-	 << endl;
-    cout << " Net (over baselines) instrumental polarization: " 
-	 << soln(2) << endl;
+	 << std::endl;
+    std::cout << " Net (over baselines) instrumental polarization: " 
+	 << soln(2) << std::endl;
 
   }	
 
@@ -2898,10 +2898,10 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
   }
 
   if (report)
-    cout << endl 
+    std::cout << std::endl 
 	 << "Spw = " << thisSpw
-	 << " (ich=" << nChan/2 << "/" << nChan << "): " << endl
-	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << endl;
+	 << " (ich=" << nChan/2 << "/" << nChan << "): " << std::endl
+	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << std::endl;
       
 
   // Now fit for the source polarization
@@ -2972,14 +2972,14 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
     QU_(0,thisSpw) = soln(0);
     QU_(1,thisSpw) = soln(1);
 
-    cout << " Fractional Poln: "
+    std::cout << " Fractional Poln: "
 	 << "Q = " << QU_(0,thisSpw) << ", "
 	 << "U = " << QU_(1,thisSpw) << "; "
 	 << "P = " << sqrt(soln(0)*soln(0)+soln(1)*soln(1)) << ", "
 	 << "X = " << atan2(soln(1),soln(0))*90.0/M_PI << "deg."
-	 << endl;
-    cout << " Net (over baselines) instrumental polarization: " 
-	 << soln(2) << endl;
+	 << std::endl;
+    std::cout << " Net (over baselines) instrumental polarization: " 
+	 << soln(2) << std::endl;
 
   }	
 
@@ -3006,7 +3006,7 @@ GlinXphfJones::GlinXphfJones(VisSet& vs)  :
   VisMueller(vs),         // virtual base
   GlinXphJones(vs)        // immediate parent
 {
-  if (prtlev()>2) cout << "GlinXphf::GlinXphf(vs)" << endl;
+  if (prtlev()>2) std::cout << "GlinXphf::GlinXphf(vs)" << std::endl;
 }
 
 GlinXphfJones::GlinXphfJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -3014,7 +3014,7 @@ GlinXphfJones::GlinXphfJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GlinXphJones(msname,MSnAnt,MSnSpw)        // immediate parent
 {
-  if (prtlev()>2) cout << "GlinXphf::GlinXphf(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "GlinXphf::GlinXphf(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 GlinXphfJones::GlinXphfJones(const MSMetaInfoForCal& msmc) :
@@ -3022,7 +3022,7 @@ GlinXphfJones::GlinXphfJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   GlinXphJones(msmc)        // immediate parent
 {
-  if (prtlev()>2) cout << "GlinXphf::GlinXphf(msmc)" << endl;
+  if (prtlev()>2) std::cout << "GlinXphf::GlinXphf(msmc)" << std::endl;
 }
 
 GlinXphfJones::GlinXphfJones(const Int& nAnt) :
@@ -3030,11 +3030,11 @@ GlinXphfJones::GlinXphfJones(const Int& nAnt) :
   VisMueller(nAnt),
   GlinXphJones(nAnt)
 {
-  if (prtlev()>2) cout << "GlinXphf::GlinXphf(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "GlinXphf::GlinXphf(nAnt)" << std::endl;
 }
 
 GlinXphfJones::~GlinXphfJones() {
-  if (prtlev()>2) cout << "GlinXphf::~GlinXphf()" << endl;
+  if (prtlev()>2) std::cout << "GlinXphf::~GlinXphf()" << std::endl;
 }
 
 

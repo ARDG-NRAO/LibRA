@@ -75,7 +75,7 @@ namespace casa{
   {
     Int Nx,Ny,NPol, NCol;
     Vector<Int> origin(2);
-    ifstream inp(fileName.c_str());
+    std::ifstream inp(fileName.c_str());
     Vector<Float> line;
     Float Freq, Dia;
     
@@ -306,7 +306,7 @@ namespace casa{
     
     Int index;
     //Double timeValue = getCurrentTimeStamp(vb);
-    cerr << "###########" << endl << "vb2.feedPa1()(0) used in VLAIlluminationConvFunc::regridAperture()" << endl;
+    std::cerr << "###########" << std::endl << "vb2.feedPa1()(0) used in VLAIlluminationConvFunc::regridAperture()" << std::endl;
     Float pa = vb.feedPa1()(0);
     
     IPosition imsize(skyShape);
@@ -545,16 +545,16 @@ namespace casa{
   
   void VLAIlluminationConvFunc::storeImg(String& fileName,ImageInterface<Complex>& theImg)
   {
-    ostringstream reName,imName;
+    std::ostringstream reName,imName;
     reName << "re" << fileName;
     imName << "im" << fileName;
     {
-      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName);
+      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
       LatticeExpr<Float> le(abs(theImg));
       tmp.copyData(le);
     }
     {
-      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName);
+      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
       LatticeExpr<Float> le(arg(theImg));
       tmp.copyData(le);
     }
@@ -570,22 +570,22 @@ namespace casa{
   void VLAIlluminationConvFunc::storePB(String& fileName)
   {
     {
-      ostringstream Name;
+      std::ostringstream Name;
       Name << "re" << fileName;
       IPosition newShape(convFunc_p.shape());
       newShape(0)=newShape(1)=200;
-      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name);
+      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name.str());
       //    PagedImage<Float> tmp(convFunc_p.shape(), FTCoords, Name);
       LatticeExpr<Float> le(real(convFunc_p));
       tmp.copyData(le);
     }
     {
-      ostringstream Name;
+      std::ostringstream Name;
       Name << "im" << fileName;
       
       IPosition newShape(convFunc_p.shape());
       newShape(0)=newShape(1)=200;
-      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name);
+      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name.str());
       //    PagedImage<Float> tmp(convFunc_p.shape(), FTCoords, Name);
       LatticeExpr<Float> le(imag(convFunc_p));
       tmp.copyData(le);

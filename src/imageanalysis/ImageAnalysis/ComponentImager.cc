@@ -116,10 +116,10 @@ void ComponentImager::modify(Bool verbose) {
     LatticeExpr<Float> expr;
 	const auto& imageUnitName = subImage->units().getName();
 	static const Unit solidAngleUnit("arcsec.arcsec");
-	if (imageUnitName.contains("pixel")) {
+	if (imageUnitName.find("pixel") != std::string::npos) {
 	    // nothing needs to be done
 	}
-	else if (imageUnitName.contains("beam")) {
+	else if (imageUnitName.find("beam") != std::string::npos) {
 	    const auto& imageInfo = subImage->imageInfo();
 	    const auto& csys = subImage->coordinates();
 	    const auto& dc = csys.directionCoordinate();
@@ -293,21 +293,21 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 		);
 		// redefine is required to reset Unit Cache
 		const Unit pixel("pixel");
-		if (imageUnitName.contains("pixel")) {
+		if (imageUnitName.find("pixel") != std::string::npos) {
 			// Get the new definition of the imageUnit which uses the new
 			// definition of the pixels unit.
 			imageUnit = image.units();
 			fluxUnits.setValue(imageUnit.getValue() * pixel.getValue());
 			fluxUnits.setName(imageUnitName + String(".") + pixel.getName());
 		}
-		else if (imageUnitName.contains("beam")) {
+		else if (imageUnitName.find("beam") != std::string::npos) {
 			const ImageInfo imageInfo = image.imageInfo();
 			// FIXME this needs to support multiple beams
 			const GaussianBeam beam = imageInfo.restoringBeam();
 			if (beam.isNull()) {
 				os << LogIO::WARN
 					<< "No beam defined even though the image units contain a beam"
-					<< endl << "Assuming the beam is one pixel" << LogIO::POST;
+					<< std::endl << "Assuming the beam is one pixel" << LogIO::POST;
 				UnitMap::putUser("beam", pixel.getValue());
 			}
 			else {
@@ -341,7 +341,7 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 		if (fluxUnits != jy) {
 			os << LogIO::WARN
 					<< "Image units [" << fluxUnits.getName() << "] are not dimensionally equivalent to "
-					<< "Jy/pixel or Jy/beam " << endl
+					<< "Jy/pixel or Jy/beam " << std::endl
 					<< "Ignoring the specified units and proceeding on the assumption"
 					<< " they are Jy/pixel" << LogIO::POST;
 			fluxUnits = jy;
@@ -497,7 +497,7 @@ std::unique_ptr<ComponentList> ComponentImager::_doPoints(
 	const MeasRef<MFrequency>& freqRef, Int freqAxis, Int polAxis, uInt nStokes
 ) {
 	// deal with point sources separately
-	vector<Int> pointSourceIdx;
+	std::vector<Int> pointSourceIdx;
 	auto n = list.nelements();
 	Vector<Double> pixel;
 	MVDirection imageWorld;

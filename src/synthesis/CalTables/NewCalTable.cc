@@ -256,7 +256,7 @@ NewCalTable::NewCalTable(String tableName, String CorF,
 
   if (disk) {
     // Write it out to disk
-    if (verbose) cout << "Writing out to disk: "+tableName << endl;
+    if (verbose) std::cout << "Writing out to disk: "+tableName << std::endl;
     this->writeToDisk(tableName);
   }
 
@@ -294,7 +294,7 @@ NewCalTable::NewCalTable(String tableName, String CorF, String caltype,
 
   if (disk) {
     // Write it out to disk
-    if (verbose) cout << "Writing out to disk: "+tableName << endl;
+    if (verbose) std::cout << "Writing out to disk: "+tableName << std::endl;
     this->writeToDisk(tableName);
   }
 
@@ -588,7 +588,7 @@ Bool NewCalTable::conformant(const TableDesc& tabDesc)
   TableDesc requiredCalTD = calTD.calMainDesc();
   Bool isCalTableDesc = tabDesc.columnDescSet().isSuperset(requiredCalTD.columnDescSet(), eqDType);
   if (!isCalTableDesc) {
-    cerr<<"NewCalTable::conformant: tabDesc is not superset of requiredCalMain"<<endl;
+    std::cerr<<"NewCalTable::conformant: tabDesc is not superset of requiredCalMain"<<std::endl;
   };
   Vector<String> colNames(requiredCalTD.columnNames());
   Vector<String> incolNames(tabDesc.columnNames());
@@ -602,13 +602,13 @@ Bool NewCalTable::conformant(const TableDesc& tabDesc)
     if (reqKeySet.isDefined("QuantumUnits")) {
       check = keySet.isDefined("QuantumUnits");
       if (!check) {
-        cerr<<"NewCalTable::conformant: column:"<<colNames(i)<<" does not have a unit"<<endl;
+        std::cerr<<"NewCalTable::conformant: column:"<<colNames(i)<<" does not have a unit"<<std::endl;
       }
       else {
         check =  allEQ(keySet.asArrayString("QuantumUnits"), reqKeySet.asArrayString("QuantumUnits"));
         if (!check) {
-          cerr<<"NewCalTable::conformant column:"<<colNames(i)
-               <<" has an invalid QuantumUnits:"<<keySet.asArrayString("QuantumUnits")<<endl;
+          std::cerr<<"NewCalTable::conformant column:"<<colNames(i)
+               <<" has an invalid QuantumUnits:"<<keySet.asArrayString("QuantumUnits")<<std::endl;
         }
       }
     }
@@ -658,15 +658,15 @@ void NewCalTable::fillGenericContents(Int nObs, Int nScanPerObs,Int nTimePerScan
   if (tint==0.0) tint=60.0;
 
   if (verbose) {
-    cout << nFld << " "
+    std::cout << nFld << " "
 	 << nAnt << " "
 	 << nSpw << " "
 	 << nChan << " "
 	 << nObs << " "
 	 << nScanPerObs << " "
 	 << nTimePerScan << " "
-	 << endl;
-    cout.precision(15);
+	 << std::endl;
+    std::cout.precision(15);
   }
   
   // fill subtables
@@ -689,27 +689,27 @@ void NewCalTable::fillGenericContents(Int nObs, Int nScanPerObs,Int nTimePerScan
 
   Int thisscan(0);
   for (Int iobs=0;iobs<nObs;++iobs) {
-    if (verbose) cout << "Obs=" << iobs << endl;
+    if (verbose) std::cout << "Obs=" << iobs << std::endl;
     Int thisfield(-1);
     for (Int iscan=0;iscan<nScanPerObs;++iscan) {
       thisscan+=1;    //  unique scans
       thisfield+=1;   // each scan is a new field
       thisfield=thisfield%nFld;   // never more than nFld-1
-      if (verbose) cout << " Scan=" << thisscan << "  Field=" <<thisfield << endl; 
+      if (verbose) std::cout << " Scan=" << thisscan << "  Field=" <<thisfield << std::endl; 
       for (Int itime=0;itime<nTimePerScan;++itime) {
 	thistime+=tint; // every tint
-	if (verbose) cout << "  Time="<< thistime << endl;
+	if (verbose) std::cout << "  Time="<< thistime << std::endl;
 
 	for (Int ispw=0;ispw<nSpw;++ispw) {
 
-	  if (verbose) cout << "   Spw=" << ispw << endl;
+	  if (verbose) std::cout << "   Spw=" << ispw << std::endl;
 	  
 	  // add rows
 	  Int nAddRows=nAnt;
 	  RefRows rows(this->nrow(),this->nrow()+nAddRows-1,1); 
 	  this->addRow(nAddRows);
 
-	  if (verbose) cout << "    Adding " << nAnt << " rows; total=" << this->nrow() << endl;
+	  if (verbose) std::cout << "    Adding " << nAnt << " rows; total=" << this->nrow() << std::endl;
 	  
 	  // fill columns in new rows
 	  ncmc.time().putColumnCells(rows,Vector<Double>(nAddRows,thistime));
@@ -782,7 +782,7 @@ void NewCalTable::fillGenericField(Int nFld) {
   this->field().addRow(nFld);
   MSFieldColumns fc(this->field());
   for (Int ifld=0;ifld<nFld;++ifld) {
-    fc.name().put(ifld,("Field_"+String::toString(ifld)));
+    fc.name().put(ifld,("Field_"+std::to_string(ifld)));
     fc.flagRow().put(ifld,false);
   }
 }
@@ -795,8 +795,8 @@ void NewCalTable::fillGenericAntenna(Int nAnt) {
   this->antenna().addRow(nAnt);
   MSAntennaColumns ac(this->antenna());
   for (Int iant=0;iant<nAnt;++iant) {
-    ac.name().put(iant,("Antenna_"+String::toString(iant)));
-    ac.station().put(iant,("Station_"+String::toString(iant)));
+    ac.name().put(iant,("Antenna_"+std::to_string(iant)));
+    ac.station().put(iant,("Station_"+std::to_string(iant)));
     ac.type().put(iant,"GROUND-BASED");
     ac.mount().put(iant,"ALT-AZ");
     ac.dishDiameter().put(iant,25.0);
@@ -819,7 +819,7 @@ void NewCalTable::fillGenericSpw(Int nSpw,Vector<Int>& nChan) {
     Vector<Double> chanfreq(nChan(ispw),refFreq);
     for (Int ich=0;ich<nChan(ispw);++ich) chanfreq(ich)+=(Double(ich)+0.5)*width;
 
-    sc.name().put(ispw,("SPW_"+String::toString(ispw)));
+    sc.name().put(ispw,("SPW_"+std::to_string(ispw)));
     sc.refFrequency().put(ispw,refFreq);
     sc.numChan().put(ispw,nChan(ispw));
     sc.chanFreq().put(ispw,chanfreq);
@@ -865,7 +865,7 @@ void NewCalTable::fillGenericSpw(const vi::SimpleSimVi2Parameters& ssp) {
     Vector<Double> chanfreq(nChan(ispw),refFreq);
     for (Int ich=0;ich<nChan(ispw);++ich) chanfreq(ich)+=(Double(ich)+0.5)*width;
 
-    sc.name().put(ispw,("SPW_"+String::toString(ispw)));
+    sc.name().put(ispw,("SPW_"+std::to_string(ispw)));
     sc.refFrequency().put(ispw,refFreq);
     sc.numChan().put(ispw,nChan(ispw));
     sc.chanFreq().put(ispw,chanfreq);
@@ -1136,7 +1136,7 @@ void NewCalTable::mergeSpwMetaInfo(const NewCalTable& other) {
 	  AlwaysAssert( spwcols.totalBandwidth()(ispw)==ospwcols.totalBandwidth()(ispw), AipsError);
 	}
 	catch ( AipsError &err ) {
-	  throw(AipsError("Error merging spw="+String::toString(ispw)+"'s meta info"));
+	  throw(AipsError("Error merging spw="+std::to_string(ispw)+"'s meta info"));
 	}
       }
     } 
@@ -1212,8 +1212,8 @@ void NewCalTable::addPhoneyObs() {
 
   TableType ntype(this->tableType());
 
-  ostringstream msg;
-  msg << "Found pre-v4.1 caltable (" << this->tableName() << "); attempting to update..." << endl;
+  std::ostringstream msg;
+  msg << "Found pre-v4.1 caltable (" << this->tableName() << "); attempting to update..." << std::endl;
 
   // If absent, add OBSERVATION_ID column and OBSERVATION
   //  ONLY if caltable is writable (on disk) or a Memory table

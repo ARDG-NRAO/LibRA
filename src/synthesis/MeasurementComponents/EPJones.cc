@@ -65,7 +65,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     maxTimePerSolution(0), minTimePerSolution(10000000), avgTimePerSolution(0),
     timer(), polMap_p(), tolerance_p(1e-9), gain_p(0.01), niter_p(250)
   {
-    if (prtlev()>2) cout << "EP::EP(vs)" << endl;
+    if (prtlev()>2) std::cout << "EP::EP(vs)" << std::endl;
     pbwp_p = NULL;
     //   String msName = vs.msName();
     //   ms_p = new MeasurementSet(msName);
@@ -80,7 +80,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     maxTimePerSolution(0), minTimePerSolution(10000000), avgTimePerSolution(0),
     timer(), polMap_p(), tolerance_p(1e-12), gain_p(0.01), niter_p(500)
   {
-    if (prtlev()>2) cout << "EP::EP(vs)" << endl;
+    if (prtlev()>2) std::cout << "EP::EP(vs)" << std::endl;
     pbwp_p = NULL;
     //   String msName = vs.msName();
     //   ms_p = new MeasurementSet(msName);
@@ -91,7 +91,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   EPJones::~EPJones() 
   {
-    if (prtlev()>2) cout << "EP::~EP()" << endl;
+    if (prtlev()>2) std::cout << "EP::~EP()" << std::endl;
   }
   //
   //-----------------------------------------------------------------------
@@ -288,7 +288,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Yet again, this assumes a complex CalSet!
     //    SolvableVisCal::setApply(applypar);
-  if (prtlev()>2) cout << "EPJones::setApply(apply)" << endl;
+  if (prtlev()>2) std::cout << "EPJones::setApply(apply)" << std::endl;
 
   // Call VisCal version for generic stuff
   // Sets the value returned by currSpw().
@@ -503,7 +503,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   void EPJones::keep(const Int& slot)
   {
-    if (prtlev()>4) cout << " SVC::keep(i)" << endl;
+    if (prtlev()>4) std::cout << " SVC::keep(i)" << std::endl;
     
     if (slot<rcs().nTime(currSpw())) 
       {
@@ -544,7 +544,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void EPJones::setSolve() 
   {
-    if (prtlev()>2)  cout << "EPJ::setSolve()" << endl;
+    if (prtlev()>2)  std::cout << "EPJ::setSolve()" << std::endl;
     
     interval()=10.0;
     refant()=-1;
@@ -565,7 +565,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void EPJones::inflate(const Vector<Int>& nChan,const Vector<Int>& startChan,
 			const Vector<Int>& nSlot) 
   {
-    if (prtlev()>3) cout << "  EPJ::inflate(,,)" << endl;
+    if (prtlev()>3) std::cout << "  EPJ::inflate(,,)" << std::endl;
     //
     // Size up the CalSet
     //
@@ -577,7 +577,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void EPJones::initSolve(VisSet& vs) 
   {
-    if (prtlev()>2) cout << "EPJ::initSolve(vs)" << endl;
+    if (prtlev()>2) std::cout << "EPJ::initSolve(vs)" << std::endl;
     
     // Determine solving channelization according to VisSet & type
     setSolveChannelization(vs);
@@ -600,7 +600,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void EPJones::initSolvePar() 
   {
-    if (prtlev()>3) cout << " EPJ::initSolvePar()" << endl;
+    if (prtlev()>3) std::cout << " EPJ::initSolvePar()" << std::endl;
     
     for (Int ispw=0;ispw<nSpw();++ispw) 
       {
@@ -625,7 +625,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void EPJones::store() 
   {
-    if (prtlev()>3) cout << " EPJ::store()" << endl;
+    if (prtlev()>3) std::cout << " EPJ::store()" << std::endl;
     
     if (append())
       logSink() << "Appending solutions to table: " << calTableName()
@@ -641,7 +641,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void EPJones::store(const String& table,const Bool& append) 
   {
-    if (prtlev()>3) cout << " EPJ::store(table,append)" << endl;
+    if (prtlev()>3) std::cout << " EPJ::store(table,append)" << std::endl;
     
     // Override tablename
     calTableName()=table;
@@ -805,7 +805,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     SteepestDescentSolver sds(nPar(),polMap_p,niter_p,tolerance_p);
     logSink() << LogOrigin("EPJones","selfGatherAndSolve")
-	      << "Pol map = " << polMap_p << endl;
+	      << "Pol map = " << polMap_p << std::endl;
     sds.setGain(gain_p);
     //sds.setGain(1);
     //
@@ -1146,11 +1146,11 @@ void EPJones::printRPar()
 {
      Int n=solveRPar().shape()(2);
      for(Int i=0;i<n;i++)
-	cout << solveRPar()(0,0,i) << " "
+	std::cout << solveRPar()(0,0,i) << " "
              << solveRPar()(1,0,i) << " "
              << solveRPar()(2,0,i) << " "
              << solveRPar()(3,0,i) 
-             << endl;
+             << std::endl;
 }
 
 } //# NAMESPACE CASA - END

@@ -85,7 +85,7 @@ void ImageMaskedPixelReplacer<T>::replace(
 	);
 	casacore::Block<casacore::LatticeExprNode> temps;
 	casacore::Record tempRegions;
-	casacore::PtrBlock<const casacore::ImageRegion*> tempRegs;
+	casacore::Block<const casacore::ImageRegion*> tempRegs;
 	_makeRegionBlock(tempRegs, tempRegions);
 	casacore::LatticeExprNode node = casacore::ImageExprParse::command(expr, temps, tempRegs);
 	// Delete the ImageRegions (by using an empty casacore::Record).
@@ -107,7 +107,7 @@ void ImageMaskedPixelReplacer<T>::replace(
 }
 
 template <class T>void ImageMaskedPixelReplacer<T>::_makeRegionBlock(
-	casacore::PtrBlock<const casacore::ImageRegion*>& imageRegions,
+	casacore::Block<const casacore::ImageRegion*>& imageRegions,
 	const casacore::Record& regions
 ) {
 	for (casacore::uInt j = 0; j < imageRegions.nelements(); j++) {

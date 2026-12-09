@@ -215,7 +215,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				     casacore::Vector<casacore::Int>& cfShape,
 				     casacore::Vector<int>& support,
 				     int& muellerElement,
-				     CountedPtr<CFBuffer>& cfb,
+				     std::shared_ptr<CFBuffer>& cfb,
 				     casacore::Double& wVal, casacore::Int& fndx, 
 				     casacore::Int& wndx,
 				     PolMapType& mNdx, PolMapType& conjMNdx,

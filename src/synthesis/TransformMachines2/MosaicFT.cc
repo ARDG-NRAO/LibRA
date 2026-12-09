@@ -104,7 +104,7 @@ using namespace casa::refim;
   lastIndex_p=0;
   doneWeightImage_p=false;
   convWeightImage_p=0;
-  pbConvFunc_p=new SimplePBConvFunc();
+  pbConvFunc_p.reset(new SimplePBConvFunc());
     
   mLocation_p=mloc;
   useDoubleGrid_p=useDoublePrec;  
@@ -152,7 +152,7 @@ MosaicFT& MosaicFT::operator=(const MosaicFT& other)
     doneWeightImage_p=other.doneWeightImage_p;
     pbConvFunc_p=other.pbConvFunc_p;
     stokes_p=other.stokes_p;
-    if(!other.skyCoverage_p.null())
+    if(!(other.skyCoverage_p == nullptr))
       skyCoverage_p=other.skyCoverage_p;
     else
       skyCoverage_p=0;
@@ -259,7 +259,7 @@ MosaicFT::~MosaicFT() {
 }
 
 
-void MosaicFT::setConvFunc(CountedPtr<SimplePBConvFunc>& pbconvFunc){
+void MosaicFT::setConvFunc(std::shared_ptr<SimplePBConvFunc>& pbconvFunc){
 
 
   pbConvFunc_p=pbconvFunc;
@@ -267,7 +267,7 @@ void MosaicFT::setConvFunc(CountedPtr<SimplePBConvFunc>& pbconvFunc){
 
 }
 
-CountedPtr<SimplePBConvFunc>& MosaicFT::getConvFunc(){
+std::shared_ptr<SimplePBConvFunc>& MosaicFT::getConvFunc(){
   return pbConvFunc_p;
 }
 
@@ -280,8 +280,8 @@ void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
   convSampling=(max(nx, ny) < 50) ? 100: Int(ceil(5000.0/max(nx, ny)));
   if(convSampling <1) 
     convSampling=1;
-  if(pbConvFunc_p.null())
-    pbConvFunc_p=new SimplePBConvFunc();
+  if((pbConvFunc_p == nullptr))
+    pbConvFunc_p.reset(new SimplePBConvFunc());
   if(sj_p)
     pbConvFunc_p->setSkyJones(sj_p.get());
   ////TEST for HetArray only for now
@@ -290,9 +290,9 @@ void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
       convSampling=10;
     AipsrcValue<Int>::find (convSampling, "mosaic.oversampling", 10);
   }
-  if((pbConvFunc_p->getVBUtil()).null()){
-    if(vbutil_p.null()){
-	vbutil_p=new VisBufferUtil(vb);
+  if(((pbConvFunc_p->getVBUtil()) == nullptr)){
+    if((vbutil_p == nullptr)){
+	vbutil_p.reset(new VisBufferUtil(vb));
     }
     pbConvFunc_p->setVBUtil(vbutil_p);
   }
@@ -331,7 +331,7 @@ void MosaicFT::initializeToVis(ImageInterface<Complex>& iimage,
   pbConvFunc_p->setUsePointing(usePointingTable_p);
  //make sure we rotate the first field too
   lastFieldId_p=-1;
-  phaseShifter_p=new UVWMachine(*uvwMachine_p);
+  phaseShifter_p.reset(new UVWMachine(*uvwMachine_p));
   //This is needed here as we need to know the grid correction before FFTing 
   findConvFunction(*image, vb);
   
@@ -363,7 +363,7 @@ void MosaicFT::prepGridForDegrid(){
   
   image->clearCache();
     //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-  arrayLattice = new ArrayLattice<Complex>(griddedData);
+  arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
   lattice=arrayLattice;
    {///UnDo the grid correction
       Int inx = lattice->shape()(0);
@@ -442,8 +442,8 @@ void MosaicFT::finalizeToVis()
   logIO()<< LogIO::NORMAL2 << "Time degrid " << timedegrid_p << LogIO::POST;
   timedegrid_p=0.0;
   
-  if(!arrayLattice.null()) arrayLattice=0;
-  if(!lattice.null()) lattice=0;
+  if(!(arrayLattice == nullptr)) arrayLattice=0;
+  if(!(lattice == nullptr)) lattice=0;
   griddedData.resize();
 
   /*
@@ -490,7 +490,7 @@ void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
   pbConvFunc_p->setUsePointing(usePointingTable_p);
   //make sure we rotate the first field too
   lastFieldId_p=-1;
-  phaseShifter_p=new UVWMachine(*uvwMachine_p);
+  phaseShifter_p.reset(new UVWMachine(*uvwMachine_p));
   //findConvFunction(*image, vb);
   /*if((image->shape().product())>cachesize) {
     isTiled=true;
@@ -517,7 +517,7 @@ void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
   /*if(isTiled) {
     imageCache->flush();
     image->set(Complex(0.0));
-    lattice=CountedPtr<Lattice<Complex> >(image, false);
+    lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
     if( !doneWeightImage_p && (convWeightImage_p==0)){
       
       convWeightImage_p=new  TempImage<Complex> (iimage.shape(), 
@@ -568,7 +568,7 @@ void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
 	griddedWeight=Complex(0.0);
       }
       //if(weightLattice) delete weightLattice; weightLattice=0;
-      weightLattice = new ArrayLattice<Complex>(griddedWeight);
+      weightLattice.reset(new ArrayLattice<Complex>(griddedWeight));
 
     }
 
@@ -675,7 +675,7 @@ void MosaicFT::finalizeToSky()
     imshp(2)=npol;
 
 
-    skyCoverage_p=new TempImage<Float> (imshp, coords,1.0);
+    skyCoverage_p.reset(new TempImage<Float> (imshp, coords,1.0));
     IPosition blc(4, (nx-image->shape()(0)+(nx%2==0))/2,
 		    (ny-image->shape()(1)+(ny%2==0))/2, 0, 0);
     IPosition stride(4, 1);
@@ -717,16 +717,16 @@ void MosaicFT::finalizeToSky()
 
   }
 
-  if(!weightLattice.null()) weightLattice=0;
+  if(!(weightLattice == nullptr)) weightLattice=0;
   griddedWeight.resize();
   if(pointingToImage) delete pointingToImage; 
   pointingToImage=0;
 }
 
-void MosaicFT::setWeightImage(CountedPtr<ImageInterface<Float> >& wgtimage){
+void MosaicFT::setWeightImage(std::shared_ptr<ImageInterface<Float> >& wgtimage){
   IPosition shp=wgtimage->shape();
   CoordinateSystem cs=wgtimage->coordinates();
-  CountedPtr<TempImage<Float> > wgtim=new TempImage<Float>(shp, cs);
+  std::shared_ptr<TempImage<Float> > wgtim(new TempImage<Float>(shp, cs));
   wgtim->copyData(*(wgtimage));
   skyCoverage_p=wgtim;
   Record rec=skyCoverage_p->miscInfo();
@@ -1939,12 +1939,12 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
       
       //Don't need the double-prec grid anymore...
       griddedData2.resize();
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
       lattice=arrayLattice;
 
     }
     else{
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
       lattice=arrayLattice;
       ft_p.c2cFFT(*lattice,false);
     }
@@ -2018,8 +2018,8 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
       image->put(griddedData(blc, trc));
     }
   }
-  if(!arrayLattice.null()) arrayLattice=0;
-  if(!lattice.null()) lattice=0;
+  if(!(arrayLattice == nullptr)) arrayLattice=0;
+  if(!(lattice == nullptr)) lattice=0;
    griddedData.resize();
   image->clearCache();
   return *image;
@@ -2083,11 +2083,11 @@ void MosaicFT::getFluxImage(ImageInterface<Float>& fluxImage) {
   }
   else{
     //Should not reach here but the we're getting old
-    cout << "Bad case of shape mismatch in flux image shape" << endl;
+    std::cout << "Bad case of shape mismatch in flux image shape" << std::endl;
   }
 }
 
-CountedPtr<TempImage<Float> >& MosaicFT::getConvWeightImage(){
+std::shared_ptr<TempImage<Float> >& MosaicFT::getConvWeightImage(){
   if(!doneWeightImage_p)
     finalizeToSky();
   return skyCoverage_p;
@@ -2129,7 +2129,7 @@ Bool MosaicFT::toRecord(String&  error,
   outRec.define("stokes", stokes_p);
   outRec.define("useconjconvfunc", useConjConvFunc_p);
   outRec.define("usepointingtable", usePointingTable_p);
-  if(!pbConvFunc_p.null()){
+  if(!(pbConvFunc_p == nullptr)){
     Record subRec;
     //cerr << "Doing pbconvrec " << endl;
     pbConvFunc_p->toRecord(subRec);
@@ -2195,10 +2195,10 @@ Bool MosaicFT::fromRecord(String& error,
     // if we are predicting only ...no need to estimate fluxscale
     if(elname=="HetArrayConvFunc"){
     
-      pbConvFunc_p=new HetArrayConvFunc(subRec, !toVis_p);
+      pbConvFunc_p.reset(new HetArrayConvFunc(subRec, !toVis_p));
     }
     else{
-      pbConvFunc_p=new SimplePBConvFunc(subRec, !toVis_p);
+      pbConvFunc_p.reset(new SimplePBConvFunc(subRec, !toVis_p));
       if(!sj_p)
 	throw(AipsError("Failed to recovermosaic FTmachine;\n If you are seeing this message when try to get model vis \n then either try to reset the model or use scratch column for now"));
     }

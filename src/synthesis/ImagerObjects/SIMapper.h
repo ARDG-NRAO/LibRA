@@ -59,14 +59,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  public:
   // Default constructor
 
-  SIMapper( casacore::CountedPtr<SIImageStore>& imagestore,
-            casacore::CountedPtr<FTMachine>& ftm, 
-	    casacore::CountedPtr<FTMachine>& iftm);
+  SIMapper( std::shared_ptr<SIImageStore>& imagestore,
+            std::shared_ptr<FTMachine>& ftm, 
+	    std::shared_ptr<FTMachine>& iftm);
 
   ///Vi2/VisBuffer2 constructor
-   SIMapper( casacore::CountedPtr<SIImageStore>& imagestore,
-	     casacore::CountedPtr<refim::FTMachine>& ftm, 
-	     casacore::CountedPtr<refim::FTMachine>& iftm);
+   SIMapper( std::shared_ptr<SIImageStore>& imagestore,
+	     std::shared_ptr<refim::FTMachine>& ftm, 
+	     std::shared_ptr<refim::FTMachine>& iftm);
 
   SIMapper(const ComponentList& cl, 
 	   casacore::String& whichMachine);
@@ -94,11 +94,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   casacore::Bool getFTMRecord(casacore::Record& rec, const casacore::String diskimage="");
 
   virtual casacore::String getImageName(){return itsImages->getName();};
-  virtual casacore::CountedPtr<SIImageStore> imageStore(){return itsImages;};
+  virtual std::shared_ptr<SIImageStore> imageStore(){return itsImages;};
   virtual casacore::Bool releaseImageLocks(){return itsImages->releaseLocks();};
 
-  const casacore::CountedPtr<FTMachine>& getFTM(const casacore::Bool ift=true) {if (ift) return ift_p; else return ft_p;};
-  const casacore::CountedPtr<refim::FTMachine>& getFTM2(const casacore::Bool ift=true) {if (ift) return ift2_p; else return ft2_p;};
+  const std::shared_ptr<FTMachine>& getFTM(const casacore::Bool ift=true) {if (ift) return ift_p; else return ft_p;};
+  const std::shared_ptr<refim::FTMachine>& getFTM2(const casacore::Bool ift=true) {if (ift) return ift2_p; else return ft2_p;};
 
   
   virtual void initPB();
@@ -106,13 +106,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 protected:
 
-  casacore::CountedPtr<FTMachine> ft_p, ift_p; 
-  casacore::CountedPtr<refim::FTMachine> ft2_p, ift2_p; 
-  casacore::CountedPtr<ComponentFTMachine> cft_p;
-  casacore::CountedPtr<refim::ComponentFTMachine> cft2_p;
+  std::shared_ptr<FTMachine> ft_p, ift_p; 
+  std::shared_ptr<refim::FTMachine> ft2_p, ift2_p; 
+  std::shared_ptr<ComponentFTMachine> cft_p;
+  std::shared_ptr<refim::ComponentFTMachine> cft2_p;
   ComponentList cl_p;
   casacore::Bool useViVb2_p;
-  casacore::CountedPtr<SIImageStore> itsImages;
+  std::shared_ptr<SIImageStore> itsImages;
 
 };
 

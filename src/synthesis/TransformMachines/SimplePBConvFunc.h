@@ -31,7 +31,7 @@
 #include <casacore/casa/Arrays/Vector.h>
 #include <synthesis/TransformMachines/PBMathInterface.h>
 #include <casacore/casa/Containers/Block.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <msvis/MSVis/VisBufferUtil.h>
 #include <synthesis/Utilities/FFT2D.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
@@ -113,7 +113,7 @@ namespace casa{
       virtual void sliceFluxScale(casacore::Int npol);
       //This is a function to just store the final weight image
       //as FT machines will share this object ...they can get share this too
-      virtual void setWeightImage(casacore::CountedPtr<casacore::TempImage<casacore::Float> >& wgtimage);
+      virtual void setWeightImage(std::shared_ptr<casacore::TempImage<casacore::Float> >& wgtimage);
 
       virtual void setSkyJones(SkyJones* sj);
 
@@ -163,7 +163,7 @@ namespace casa{
       //return the direction pixel corresponding to a direction
       virtual void toPix(const VisBuffer& vb);
       FFT2D ft_p;
-      casacore::CountedPtr<casacore::TempImage<casacore::Float> > convWeightImage_p;
+      std::shared_ptr<casacore::TempImage<casacore::Float> > convWeightImage_p;
     private:
       casacore::Bool checkPBOfField(const VisBuffer& vb);
       void addPBToFlux(const VisBuffer& vb);
@@ -179,10 +179,10 @@ namespace casa{
       casacore::Int convSupport_p;
       //These are Arrays of 5 dimension (x, y, npol, nchan, nrow)
       //Thus every baseline may have its own.
-      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convFunctions_p;
-      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convWeights_p;
-      casacore::Block<casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSizes_p;
-      casacore::Block <casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
+      casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convFunctions_p;
+      casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convWeights_p;
+      casacore::Block<std::shared_ptr<casacore::Vector<casacore::Int> > > convSizes_p;
+      casacore::Block <std::shared_ptr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
       casacore::Matrix<casacore::Bool> pointingPix_p;
       VisBufferUtil vbUtil_p;
       

@@ -25,7 +25,7 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
     //Double *freq = vbs.freq_p.getStorage(Dummy);
     Double cfRefFreq,dataWVal=0,fIncr, wIncr;
 
-    CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[irow];
+    std::shared_ptr<CFBuffer> cfb = (*vb2CFBMap_p)[irow];
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
 
     nWCF = wNdxList.nelements();

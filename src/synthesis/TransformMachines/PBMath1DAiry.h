@@ -117,7 +117,7 @@ public:
   PBMath1DAiry& operator=(const PBMath1DAiry& other);
 
   // Clone the object
-  //  casacore::CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   //destructor
   ~PBMath1DAiry();  

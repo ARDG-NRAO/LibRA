@@ -31,7 +31,7 @@
 #include <casacore/casa/Arrays/Vector.h>
 #include <synthesis/TransformMachines/PBMathInterface.h>
 #include <casacore/casa/Containers/Block.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <msvis/MSVis/VisBufferUtil.h>
 #include <synthesis/Utilities/FFT2D.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
@@ -120,11 +120,11 @@ namespace refim{ //namespace for imaging refactor
       virtual void sliceFluxScale(casacore::Int npol);
       //This is a function to just store the final weight image
       //as FT machines will share this object ...they can get share this too
-      virtual void setWeightImage(casacore::CountedPtr<casacore::TempImage<casacore::Float> >& wgtimage);
+      virtual void setWeightImage(std::shared_ptr<casacore::TempImage<casacore::Float> >& wgtimage);
 
       virtual void setSkyJones(SkyJones* sj);
-      virtual void setVBUtil(casacore::CountedPtr<VisBufferUtil> vbutil) {vbutil_p=vbutil;};
-      virtual  casacore::CountedPtr<VisBufferUtil> getVBUtil() {return vbutil_p;};
+      virtual void setVBUtil(std::shared_ptr<VisBufferUtil> vbutil) {vbutil_p=vbutil;};
+      virtual  std::shared_ptr<VisBufferUtil> getVBUtil() {return vbutil_p;};
       casacore::Bool findSupport(casacore::Array<casacore::Complex>& /*func*/, casacore::Float& /*threshold*/,casacore::Int& /*origin*/, casacore::Int& /*R*/) 
       {throw(casacore::AipsError("SimplePBConvFunc::findSupport() not implemented"));};
       virtual casacore::Bool makeAverageResponse(const vi::VisBuffer2& /*vb*/, 
@@ -172,9 +172,9 @@ namespace refim{ //namespace for imaging refactor
       //return the direction pixel corresponding to a direction
       virtual void toPix(const vi::VisBuffer2& vb, const casacore::MVDirection& extraShift=casacore::MVDirection(0.0), const casacore::Bool useExtraShift=casacore::False);
       FFT2D ft_p;
-      casacore::CountedPtr<casacore::TempImage<casacore::Float> > convWeightImage_p;
+      std::shared_ptr<casacore::TempImage<casacore::Float> > convWeightImage_p;
       casacore::String bandName_p;
-      casacore::CountedPtr<VisBufferUtil> vbutil_p;
+      std::shared_ptr<VisBufferUtil> vbutil_p;
       casacore::Bool usePointingTable_p;
     private:
       casacore::Bool checkPBOfField(const vi::VisBuffer2& vb);
@@ -191,10 +191,10 @@ namespace refim{ //namespace for imaging refactor
       casacore::Int convSupport_p;
       //These are Arrays of 5 dimension (x, y, npol, nchan, nrow)
       //Thus every baseline may have its own.
-      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convFunctions_p;
-      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convWeights_p;
-      casacore::Block<casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSizes_p;
-      casacore::Block <casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
+      casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convFunctions_p;
+      casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convWeights_p;
+      casacore::Block<std::shared_ptr<casacore::Vector<casacore::Int> > > convSizes_p;
+      casacore::Block <std::shared_ptr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
       casacore::Matrix<casacore::Bool> pointingPix_p;
       
     };

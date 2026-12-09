@@ -131,7 +131,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return NULL;
   }
 
-  CountedPtr<ConvolutionFunction> AWProjectFT::makeCFObject(const String& telescopeName,
+  std::shared_ptr<ConvolutionFunction> AWProjectFT::makeCFObject(const String& telescopeName,
 							    const Bool aTermOn,
 							    const Bool psTermOn,
 							    const Bool wTermOn,
@@ -143,9 +143,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if ((psTermOn==false) && (aTermOn==false))
 	log_l << "Both, psterm and aterm cannot be False.  Please set one or both to True." << LogIO::EXCEPTION;
 
-    CountedPtr<ATerm> apertureFunction = AWProjectFT::createTelescopeATerm(telescopeName, aTermOn);
-    CountedPtr<PSTerm> psTerm = new PSTerm();
-    CountedPtr<WTerm> wTerm = new WTerm();
+    std::shared_ptr<ATerm> apertureFunction(AWProjectFT::createTelescopeATerm(telescopeName, aTermOn));
+    std::shared_ptr<PSTerm> psTerm(new PSTerm());
+    std::shared_ptr<WTerm> wTerm(new WTerm());
     
     //
     // Selectively switch off CFTerms.
@@ -156,13 +156,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Construct the CF object with appropriate CFTerms.
     //
-    CountedPtr<ConvolutionFunction> awConvFunc;
+    std::shared_ptr<ConvolutionFunction> awConvFunc;
     //    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP);
     //if ((ftmName=="mawprojectft") || (mTermOn))
     if (mTermOn)
-      awConvFunc = new AWConvFuncEPJones(apertureFunction,psTerm,wTerm,wbAWP,conjBeams);
+      awConvFunc.reset(new AWConvFuncEPJones(apertureFunction,psTerm,wTerm,wbAWP,conjBeams));
     else
-      awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP, conjBeams);
+      awConvFunc.reset(new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP, conjBeams));
     return awConvFunc;
   }
   //
@@ -216,9 +216,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------
   //
   AWProjectFT::AWProjectFT(Int nWPlanes, Long icachesize, 
-			   CountedPtr<CFCache>& cfcache,
-			   CountedPtr<ConvolutionFunction>& cf,
-			   CountedPtr<VisibilityResamplerBase>& visResampler,
+			   std::shared_ptr<CFCache>& cfcache,
+			   std::shared_ptr<ConvolutionFunction>& cf,
+			   std::shared_ptr<VisibilityResamplerBase>& visResampler,
 			   Bool applyPointingOffset,
 			   Bool doPBCorr,
 			   Int itilesize, 
@@ -264,10 +264,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (cachesize > hostRAM) cachesize=hostRAM;
     sigma=1.0;
     canComputeResiduals_p=DORES;
-    if (!cfCache_p.null())
+    if (!(cfCache_p == nullptr))
       {
-	cfs2_p = CountedPtr<CFStore2>(&(cfCache_p->memCache2_p)[0],false);//new CFStore2;
-	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
+	cfs2_p = std::shared_ptr<CFStore2>(&(cfCache_p->memCache2_p)[0], [](CFStore2*){});//new CFStore2;
+	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0], [](CFStore2*){});//new CFStore2;
       }
     pop_p->init();
     useDoubleGrid_p=doublePrecGrid;
@@ -295,10 +295,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     visResampler_p->init(useDoubleGrid_p);
     //convSize=CONVSIZE;
     canComputeResiduals_p=DORES;
-    if (!cfCache_p.null())
+    if (!(cfCache_p == nullptr))
       {
-	cfs2_p = CountedPtr<CFStore2>(&cfCache_p->memCache2_p[0],false);//new CFStore2;
-	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
+	cfs2_p = std::shared_ptr<CFStore2>(&cfCache_p->memCache2_p[0], [](CFStore2*){});//new CFStore2;
+	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0], [](CFStore2*){});//new CFStore2;
       }
     pop_p->init();
   }
@@ -579,7 +579,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MEpoch LAST;
     Double thisTime = getCurrentTimeStamp(vb);
     //    Array<Float> pointingOffsets = epJ->nearest(thisTime);
-    if (epJ_p.null()) return 0;
+    if ((epJ_p == nullptr)) return 0;
     Array<Float> pointingOffsets; epJ_p->nearest(thisTime,pointingOffsets);
     NAnt=pointingOffsets.shape()(2);
     l_off.resize(IPosition(3,1,1,NAnt)); // Poln x NChan x NAnt 
@@ -1072,7 +1072,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     paList   = cfs.getPAList();
 
     if (paNdxProcessed_p.nelements() == 0) {paNdxProcessed_p.resize(1); paNdxProcessed_p[0]=false;}
-    CountedPtr<CFBuffer> cfb_l, cfb_clone;
+    std::shared_ptr<CFBuffer> cfb_l, cfb_clone;
     Quantity dPA(360.0,"deg");
     for (uInt pa=0;pa<paList.nelements();pa++)
       for (uint a1=0;a1<ant1List.nelements(); a1++)
@@ -1100,7 +1100,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		//      << fVals << " " << endl
 		//      << conjMVals << " " << endl;
 
-		CountedPtr<Array<Complex> > cfc_l, conjCFC_l, result_l;
+		std::shared_ptr<Array<Complex> > cfc_l, conjCFC_l, result_l;
 		//
 		// Damn!  Convolver does not work for complex convolution!
 		//		Convolver<Complex> convolver;
@@ -1129,7 +1129,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 			  // {
-			  //   CountedPtr<CFCell> cfc_t, conjCFC_t;
+			  //   std::shared_ptr<CFCell> cfc_t, conjCFC_t;
 			  //   cfc_t = cfb_l->getCFCellPtr(nf,nw,conjMNdx[ipol][mRow]);
 			  //   conjCFC_t = cfb_l->getCFCellPtr(conjNF,nw,conjMNdx[ipol][mRow]);
 			  //   cout << "-------------------------------" << " " << f << " " << cf << " " 
@@ -1305,10 +1305,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // and supplies flat-sky model for prediction.  This can probably be
   // achieve with fewer operations and same memory buffers....but that
   // for later (SB)
-  void AWProjectFT::initializeToVis(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec,
-				    PtrBlock<SubImage<Float> *> & modelImageVec, 
-				    PtrBlock<SubImage<Float> *>& weightImageVec, 
-				    PtrBlock<SubImage<Float> *>& /*fluxScaleVec*/, 
+  void AWProjectFT::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
+				    Block<SubImage<Float> *> & modelImageVec, 
+				    Block<SubImage<Float> *>& weightImageVec, 
+				    Block<SubImage<Float> *>& /*fluxScaleVec*/, 
 				    Block<Matrix<Float> >& weightsVec,
 				    const VisBuffer& vb)
   {
@@ -1415,7 +1415,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     isTiled=false;
 
     if(isTiled){
-    	lattice=CountedPtr<Lattice<Complex> > (image, false);
+    	lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
     }
     else 
       {
@@ -1431,7 +1431,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	IPosition start(4, 0);
 	griddedData(blc, trc) = image->getSlice(start, image->shape());
 	
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	lattice=arrayLattice;
       }
 
@@ -1535,15 +1535,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    cerr << "De-gridding run time = " << visResampler_p->runTimeDG_p << endl;
     visResampler_p->runTimeDG_p=0.0;
 
-  if(!arrayLattice.null()) arrayLattice=0;
-  if(!lattice.null()) lattice=0;
+  if(!(arrayLattice == nullptr)) arrayLattice=0;
+  if(!(lattice == nullptr)) lattice=0;
   griddedData.resize();
 
     if(isTiled) 
       {
 	AlwaysAssert(imageCache, AipsError);
 	AlwaysAssert(image, AipsError);
-	ostringstream o;
+	std::ostringstream o;
 	imageCache->flush();
 	imageCache->showCacheStatistics(o);
 	log_l << o.str() << LogIO::POST;
@@ -1595,7 +1595,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	imageCache->flush();
 	image->set(Complex(0.0));
-	lattice=CountedPtr<Lattice<Complex> > (image, false);
+	lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
       }
     else 
       {
@@ -1635,7 +1635,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	AlwaysAssert(image, AipsError);
 	AlwaysAssert(imageCache, AipsError);
 	imageCache->flush();
-	ostringstream o;
+	std::ostringstream o;
 	imageCache->showCacheStatistics(o);
 	log_l << o.str() << LogIO::POST;
       }
@@ -1957,12 +1957,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	    //Don't need the double-prec grid anymore...
 	    griddedData2.resize();
-	    arrayLattice = new ArrayLattice<Complex>(griddedData);
+	    arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	    lattice=arrayLattice;
 	  }
 	else
 	  {
-	    arrayLattice = new ArrayLattice<Complex>(griddedData);
+	    arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	    //cerr << "##### " << griddedData2.shape() << endl;
 	    //if (!makingPSF) storeArrayAsImage(String("cgrid_awp.im"), image->coordinates(), griddedData);
 	    lattice=arrayLattice;
@@ -2030,8 +2030,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    image->put(griddedData(blc, trc));
 	    
 
-	    if(!arrayLattice.null()) arrayLattice=0;
-	    if(!lattice.null()) lattice=0;
+	    if(!(arrayLattice == nullptr)) arrayLattice=0;
+	    if(!(lattice == nullptr)) lattice=0;
 	    griddedData.resize(IPosition(1,0));
 	  }
       }
@@ -2187,7 +2187,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	init(); 
 	
 	if(isTiled) 
-    	  lattice=CountedPtr<Lattice<Complex> > (image, false);
+    	  lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
 	else 
 	  {
 	    //
@@ -2205,7 +2205,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    IPosition trc(blc+image->shape()-stride);
 	    griddedData(blc, trc) = image->getSlice(start, image->shape());
 	    
-	    arrayLattice = new ArrayLattice<Complex>(griddedData);
+	    arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
 	    lattice=arrayLattice;
 	  }
 	
@@ -2326,7 +2326,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     paChangeDetector.setTolerance(computePAIncrement);
     visResampler_p->setPATolerance(computePAIncrement.getValue("rad"));
     log_l << LogIO::NORMAL <<"Setting PA increment to " 
-	  << computePAIncrement.getValue("deg") << " deg" << endl;
+	  << computePAIncrement.getValue("deg") << " deg" << std::endl;
     cfCache_p->setPAChangeDetector(paChangeDetector);
   }
   //

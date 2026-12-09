@@ -52,7 +52,7 @@ main(int argc, char **argv){
 
 
   if (argc<2) {
-    cout <<"Usage: tVisModelData ms-table-name "<<endl;
+    std::cout <<"Usage: tVisModelData ms-table-name "<<std::endl;
     exit(1);
   }
   try{
@@ -64,7 +64,7 @@ main(int argc, char **argv){
     //selector.setFieldExpr(MSSelection::indexExprStr(field));
     selector.setSpwExpr(spwsel);
     TableExprNode exprNode=selector.toTableExprNode(&myms);
-    cerr << "is expr null " << exprNode.isNull() << endl;
+    std::cerr << "is expr null " << exprNode.isNull() << std::endl;
     MeasurementSet mssel(myms(exprNode));
     
 
@@ -83,7 +83,7 @@ main(int argc, char **argv){
 	
 	//meanval+=mean(vb.visCube());
 	//vm.getModelVis(vb);
-	cerr << "field " << vb->fieldId()(0) << "  spw " << vb->spectralWindows()(0) << " stddev " << stddev(vb->visCubeModel()) << "   mean " << mean(vb->visCubeModel()) <<" max " <<  max(amplitude(vb->visCubeModel())) << "  min " << min(vb->visCubeModel()) << endl;
+	std::cerr << "field " << vb->fieldId()(0) << "  spw " << vb->spectralWindows()(0) << " stddev " << stddev(vb->visCubeModel()) << "   mean " << mean(vb->visCubeModel()) <<" max " <<  max(amplitude(vb->visCubeModel())) << "  min " << min(vb->visCubeModel()) << std::endl;
 	//	cerr << vb->visCubeModel().xyPlane(40) << endl;
 	//vb.visCube();
       }
@@ -94,8 +94,8 @@ main(int argc, char **argv){
 
 
     } catch (AipsError x) {
-    cout << "Caught exception " << endl;
-    cout << x.getMesg() << endl;
+    std::cout << "Caught exception " << std::endl;
+    std::cout << x.getMesg() << std::endl;
     return(1);
   }
 
@@ -112,7 +112,7 @@ main(int argc, char **argv){
 
 
 
-  cout << "Done" << endl;
+  std::cout << "Done" << std::endl;
   exit(0);
 
 }

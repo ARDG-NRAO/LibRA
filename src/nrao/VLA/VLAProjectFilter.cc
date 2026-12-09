@@ -41,7 +41,7 @@ VLAProjectFilter::VLAProjectFilter()
 VLAProjectFilter::VLAProjectFilter(const String& projectName) 
   :itsProject(projectName)
 {
-  itsProject.upcase();
+  casacore::ToUpperCaseInPlace(itsProject);
   DebugAssert(ok(), AipsError);
 }
 
@@ -69,7 +69,7 @@ Bool VLAProjectFilter::passThru(const VLALogicalRecord& record) const {
 //        << "| \trequired ID: |" << itsProject << "|";
   if (itsProject.empty()) return true;
   const String thisProject = upcase(record.SDA().obsId());
-  if (thisProject.matches(itsProject)) {
+  if (casacore::EqualStringsAndNotEmpty(thisProject, itsProject)) {
     //     cerr << " match" << endl;
     return true;
   } else {

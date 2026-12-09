@@ -400,12 +400,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     // casacore::Array lattice
     //casacore::Lattice<casacore::Complex> * arrayLattice;
-    casacore::CountedPtr<casacore::Lattice<casacore::Complex> > arrayLattice;
+    std::shared_ptr<casacore::Lattice<casacore::Complex> > arrayLattice;
     
     // Lattice. For non-tiled gridding, this will point to arrayLattice,
     //  whereas for tiled gridding, this points to the image
     //casacore::Lattice<casacore::Complex>* lattice;
-    casacore::CountedPtr<casacore::Lattice<casacore::Complex> > lattice;
+    std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
     
     casacore::Float maxAbsData;
     
@@ -453,7 +453,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // convolution function itself is a complex 3D array (U,V,W) per
     // PA.
     //
-    casacore::PtrBlock < casacore::Array<casacore::Complex> *> convFuncCache, convWeightsCache;
+    casacore::Block < casacore::Array<casacore::Complex> *> convFuncCache, convWeightsCache;
     //    casacore::Array<casacore::Complex>* convFunc_p;
 
     //

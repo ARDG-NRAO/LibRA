@@ -284,7 +284,7 @@ void BeamSkyJones::update(const VisBuffer& vb, Int row)
   lastMSId_p=vb.msId();
   lastTime_p=vb.time()(0);
   if(!vbutil_p){
-    vbutil_p=new VisBufferUtil(vb);
+    vbutil_p.reset(new VisBufferUtil(vb));
   }
   // The pointing direction depends on feed, antenna, pointing errors, etc  
   //MDirection pointingDirection1_p = vb.direction1()(row);
@@ -496,13 +496,13 @@ BeamSkyJones::apply(SkyComponent& in,
 	     fs[k]=MVFrequency(Quantity(freqs(k), "Hz"));
 	     
 	   }
-	   CountedPtr<SpectralModel> spModel;
+	   std::shared_ptr<SpectralModel> spModel;
 	   if(fs.nelements() >1){
-	     spModel=new TabularSpectrum();
+	     spModel.reset(new TabularSpectrum());
 	     static_cast<TabularSpectrum *>(spModel.get())->setValues(fs, vals, MFrequency::Ref(MFrequency::LSRK));
 	   }
 	   else{
-	      spModel=new ConstantSpectrum();
+	      spModel.reset(new ConstantSpectrum());
 	   }
 	   out=tmp.copy();
 	   spModel->setRefFrequency(MFrequency(fs[nchan-1], MFrequency::LSRK));
@@ -758,7 +758,7 @@ MDirection BeamSkyJones::convertDir(const VisBuffer& vb, const MDirection& inDir
    if (vb.msColumns().observation().nrow() > 0) {
      tel = vb.msColumns().observation().telescopeName()(vb.msColumns().observationId()(0));
    }
-   if (tel.length() == 0 || !tel.contains("VLA") ||
+   if (tel.length() == 0 || !(tel.find("VLA") != std::string::npos) ||
        !MeasTable::Observatory(pos,tel)) {
      // unknown observatory, use first antenna
      Int ant1=vb.antenna1()(0);

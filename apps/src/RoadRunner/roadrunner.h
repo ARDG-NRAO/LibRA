@@ -105,7 +105,7 @@ std::string remove_extension(const std::string& path);
 // The engine that loads the required CFs from the cache and copies
 // them to the hpg::CFArray.
 /**
- * @fn std::tuple<bool, std::shared_ptr<hpg::RWDeviceCFArray>> prepCFEngine(casa::refim::MakeCFArray& mkCF, bool WBAwp, int nW, int ispw, double spwRefFreq, int nDataPol, casacore::ImageInterface<casacore::Float>& skyImage, casacore::Vector<Int>& polMap, casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l)
+ * @fn std::tuple<bool, std::shared_ptr<hpg::RWDeviceCFArray>> prepCFEngine(casa::refim::MakeCFArray& mkCF, bool WBAwp, int nW, int ispw, double spwRefFreq, int nDataPol, casacore::ImageInterface<casacore::Float>& skyImage, casacore::Vector<Int>& polMap, std::shared_ptr<casa::refim::CFStore2>& cfs2_l)
  * @brief Prepares the CF Engine.
  * @param mkCF A reference to the MakeCFArray object.
  * @param WBAwp A boolean indicating whether to use wideband AWP.
@@ -125,7 +125,7 @@ prepCFEngine(casa::refim::MakeCFArray& mkCF,
 	     int nDataPol,
 	     casacore::ImageInterface<casacore::Float>& skyImage,
 	     casacore::Vector<Int>& polMap,
-	     casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l
+	     std::shared_ptr<casa::refim::CFStore2>& cfs2_l
 	     );
 
 
@@ -137,7 +137,7 @@ prepCFEngine(casa::refim::MakeCFArray& mkCF,
 // between the thread is managed by the ThreadCoordinator object.
 //
 /**
- * @fn void CFServer(ThreadCoordinator& thcoord, casa::refim::MakeCFArray& mkCF, bool& WBAwp, int& nW, casacore::ImageInterface<casacore::Float>& skyImage, casacore::Vector<Int>& polMap, casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l, casacore::Vector<int>& spwidList, casacore::Vector<double>& spwRefFreqList, int& nDataPol)
+ * @fn void CFServer(ThreadCoordinator& thcoord, casa::refim::MakeCFArray& mkCF, bool& WBAwp, int& nW, casacore::ImageInterface<casacore::Float>& skyImage, casacore::Vector<Int>& polMap, std::shared_ptr<casa::refim::CFStore2>& cfs2_l, casacore::Vector<int>& spwidList, casacore::Vector<double>& spwRefFreqList, int& nDataPol)
  * @brief Server function that triggers the prepCFEngine() for each SPW in the spwidList.
  * @param thcoord A reference to the ThreadCoordinator object.
  * @param mkCF A reference to the MakeCFArray object.
@@ -155,7 +155,7 @@ void CFServer(libracore::ThreadCoordinator& thcoord,
 	      bool& WBAwp, int& nW,
 	      casacore::ImageInterface<casacore::Float>& skyImage,
 	      casacore::Vector<Int>& polMap,
-	      casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l,
+	      std::shared_ptr<casa::refim::CFStore2>& cfs2_l,
 	      std::vector<int>& spwidList,
 	      std::vector<double>& spwRefFreqList,
 	      int& nDataPol);
@@ -172,7 +172,7 @@ void CFServer(libracore::ThreadCoordinator& thcoord,
  * @return A 2D vector of integers read from the file.
  */
 std::vector<std::vector<int>>
-readMNdxText(const string& fileName);
+readMNdxText(const std::string& fileName);
 
 //
 //--------------------------------------------------------------------------------------------
@@ -196,7 +196,7 @@ readMNdxText(const string& fileName);
  * @return A tuple containing the vis-to-imageplane map and its conjugate.
  */
 std::tuple<PolMapType, PolMapType>
-makeMNdx(const string& fileName,
+makeMNdx(const std::string& fileName,
 	 const Vector<int>& polMap,
 	 const int& nGridPlanes);
 
@@ -234,37 +234,37 @@ makeMNdx(const string& fileName,
  * @param doSPWDataIter A boolean indicating whether to do SPW data iteration.
  */
 RRReturnType Roadrunner(//bool& restartUI, int& argc, char** argv,
-		string& MSNBuf, string& imageName, string& modelImageName,
-		string& dataColumnName,
-		string& sowImageExt, string& cmplxGridName,
+		std::string& MSNBuf, std::string& imageName, std::string& modelImageName,
+		std::string& dataColumnName,
+		std::string& sowImageExt, std::string& cmplxGridName,
 		int& NX, int& nW, float& cellSize,
-		string& stokes, string& refFreqStr, string& phaseCenter,
-		string& weighting, string& rmode,  float& robust,
-		string& ftmName, string& cfCache, string& imagingMode,
+		std::string& stokes, std::string& refFreqStr, std::string& phaseCenter,
+		std::string& weighting, std::string& rmode,  float& robust,
+		std::string& ftmName, std::string& cfCache, std::string& imagingMode,
 		bool& WBAwp,
-		string& fieldStr, string& spwStr, string& uvDistStr,
+		std::string& fieldStr, std::string& spwStr, std::string& uvDistStr,
 		bool& doPointing, bool& normalize, bool& doPBCorr,
-		bool& conjBeams, float& pbLimit, vector<float>& posigdev,
+		bool& conjBeams, float& pbLimit, std::vector<float>& posigdev,
 		bool& doSPWDataIter);
 
 
 
 void UI(Bool restart, int argc, char **argv, bool interactive, 
-  string& MSNBuf,
-  string& imageName, string& modelImageName,string& dataColumnName,
-  string& sowImageExt,
-  string& cmplxGridName, int& ImSize, int& nW,
-  float& cellSize, string& stokes, string& refFreqStr,
-  string& phaseCenter, string& weighting,
-  string& rmode, float& robust,
-  string& FTMName, string& CFCache, string& imagingMode,
-  Bool& WBAwp,string& fieldStr, string& spwStr,
-  string& uvDistStr,
+  std::string& MSNBuf,
+  std::string& imageName, std::string& modelImageName,std::string& dataColumnName,
+  std::string& sowImageExt,
+  std::string& cmplxGridName, int& ImSize, int& nW,
+  float& cellSize, std::string& stokes, std::string& refFreqStr,
+  std::string& phaseCenter, std::string& weighting,
+  std::string& rmode, float& robust,
+  std::string& FTMName, std::string& CFCache, std::string& imagingMode,
+  Bool& WBAwp,std::string& fieldStr, std::string& spwStr,
+  std::string& uvDistStr,
   Bool& doPointing, Bool& normalize,
   Bool& doPBCorr,
   Bool& conjBeams,
   Float& pbLimit,
-  vector<float> &posigdev,
+  std::vector<float> &posigdev,
   Bool& doSPWDataIter);
 
 

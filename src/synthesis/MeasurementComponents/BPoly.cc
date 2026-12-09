@@ -341,7 +341,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
 
   Int nPH(0);
   Double minfreq(DBL_MAX), maxfreq(0.0), maxdf(0.0);
-  PtrBlock<Vector<Double>*> freq; freq.resize(nSpw()); freq=0;
+  Block<Vector<Double>*> freq; freq.resize(nSpw()); freq=0;
 
   for (Int ibuf=0;ibuf<vbga.nBuf();++ibuf) {
 
@@ -394,7 +394,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
       for (Int ichan=0;ichan<numFreqChan(ispw);ichan++) {
 	Int chanidx=(Int) floor(((*freq[ispw])(ichan)-minfreq)/freqstep);
 	if(chanidx >= nFreqGrid){
-	  cout << "spw " << ispw <<" " <<  chanidx << endl;
+	  std::cout << "spw " << ispw <<" " <<  chanidx << std::endl;
 	}
 	freqGridOk(chanidx)=true;
       }
@@ -454,10 +454,10 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   ant1idx.resize(nBln());
   ant2idx.resize(nBln());
 
-  PtrBlock<Matrix<Complex>*> accumVis(nPH,NULL);
-  PtrBlock<Matrix<Double>*> accumWeight(nPH,NULL);
-  PtrBlock<Vector<Complex>*> normVis(nPH,NULL);
-  PtrBlock<Vector<Double>*> normWeight(nPH,NULL);
+  Block<Matrix<Complex>*> accumVis(nPH,NULL);
+  Block<Matrix<Double>*> accumWeight(nPH,NULL);
+  Block<Vector<Complex>*> normVis(nPH,NULL);
+  Block<Vector<Double>*> normWeight(nPH,NULL);
 
   for (Int i=0;i<nPH;++i) {
     accumVis[i] = new Matrix<Complex>(nFreqGrid, nBln()); (*accumVis[i])=Complex(0.0,0.0);
@@ -612,7 +612,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   Matrix<Double> ampCoeff(nAnt(), 2*(degamp_p+1),0.0);       // solutions stored here later
   Matrix<Double> phaseCoeff(nAnt(), 2*(degphase_p+1), 0.0);  // solutions stored here later
 
-  PtrBlock<Matrix<Double>*> totalWeight(nPH,NULL), totalPhase(nPH,NULL), totalAmp(nPH,NULL);
+  Block<Matrix<Double>*> totalWeight(nPH,NULL), totalPhase(nPH,NULL), totalAmp(nPH,NULL);
 
   for (Int iph=0;iph<nPH;++iph) {
 
@@ -1324,7 +1324,7 @@ Vector<Int> BJonesPoly::spwIdsInGroup (const String& freqGrpName)
 //
   // Open a SPECTRAL_WINDOW sub-table index
   if (!vs_p) throw(AipsError("Error in BJones::spwIdsInGroup"));
-  MeasurementSet ms(vs_p->msName().before("/SELECTED"));
+  MeasurementSet ms(std::string(casacore::GetStringUpToExcluding(vs_p->msName(), "/SELECTED")));
   MSSpWindowIndex spwIndex(ms.spectralWindow());
   return spwIndex.matchFreqGrpName(freqGrpName);
 }
@@ -1548,7 +1548,7 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
       pg.page();
 
       // arrange labels
-      ostringstream titlelab, xlab, ampdeg, phadeg, pharms, amprms;
+      std::ostringstream titlelab, xlab, ampdeg, phadeg, pharms, amprms;
       xlab.precision(12);
       xlab << "Frequency in kHz (-" << minfreq/1.0e9 << " GHz)";
       titlelab << "B polynomial for baseline " 
@@ -1581,10 +1581,10 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
 */
       pg.sci(1); pg.sch(1.5);
       pg.lab(" ", "Phase (deg)", " ");
-      pg.mtxt("T",0.75,0.5,0.5,titlelab);
+      pg.mtxt("T",0.75,0.5,0.5,titlelab.str());
       pg.sch(1.2);
-      pg.mtxt("T",-1.5,0.95,1.0,phadeg);
-      pg.mtxt("B",-1.5,0.95,1.0,pharms);
+      pg.mtxt("T",-1.5,0.95,1.0,phadeg.str());
+      pg.mtxt("B",-1.5,0.95,1.0,pharms.str());
 
 
       // plot amp in upper half
@@ -1607,10 +1607,10 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
       pg.sls(1);
 */
       pg.sci(1) ; pg.sch(1.5);
-      pg.lab(xlab, "Amp", " ");
+      pg.lab(xlab.str(), "Amp", " ");
       pg.sch(1.2);
-      pg.mtxt("T",-1.5,0.95,1.0,ampdeg);
-      pg.mtxt("B",-1.5,0.95,1.0,amprms);
+      pg.mtxt("T",-1.5,0.95,1.0,ampdeg.str());
+      pg.mtxt("B",-1.5,0.95,1.0,amprms.str());
 
 
     } else {
@@ -1618,9 +1618,9 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
       pg.sci(1);
       pg.env(0.0,1.0,0.0,1.0,0,-2);
       pg.sch(2.0);
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "No data for baseline " << ant1idx(ibl) << " & " << ant2idx(ibl);
-      pg.ptxt(0.5,0.5,0.0,0.5,oos);
+      pg.ptxt(0.5,0.5,0.0,0.5,oos.str());
       pg.sch(1.0);
     }
   }

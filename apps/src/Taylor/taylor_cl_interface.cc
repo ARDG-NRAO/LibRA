@@ -55,33 +55,33 @@ void setuptaylor(std::vector<std::string> &taylorImages,
 {
   LogIO log_l(LogOrigin("taylor", "taylor"));
 
-  log_l << "Taylor: " << LogIO::NORMAL << endl;
+  log_l << "Taylor: " << LogIO::NORMAL << std::endl;
   log_l << "  taylorImages: ";
   for (const auto &img : taylorImages)
   {
     log_l << img << " ";
   }
 
-  log_l << LogIO::NORMAL << endl;
+  log_l << LogIO::NORMAL << std::endl;
 
   log_l << "  cubeImage: ";
   for (const auto &img : cubeImage)
   {
     log_l << img << " ";
   }
-  log_l << endl << " pbImage: ";
+  log_l << std::endl << " pbImage: ";
   for (const auto &img : pbImage)
   {
     log_l << img << " ";
   }
 
-  log_l << LogIO::NORMAL << endl;
-  log_l << "  overWrite: " << overWrite << LogIO::NORMAL << endl;
-  log_l << "  mode: " << mode << LogIO::NORMAL << endl;
-  log_l << "  reffreq: " << reffreq << LogIO::NORMAL << endl;
-  log_l << "  pblimit: " << pblimit << LogIO::NORMAL << endl;
-  log_l << "  nTerms: " << nTerms << LogIO::NORMAL << endl;
-  log_l << "  imType: " << imType << LogIO::NORMAL << endl;
+  log_l << LogIO::NORMAL << std::endl;
+  log_l << "  overWrite: " << overWrite << LogIO::NORMAL << std::endl;
+  log_l << "  mode: " << mode << LogIO::NORMAL << std::endl;
+  log_l << "  reffreq: " << reffreq << LogIO::NORMAL << std::endl;
+  log_l << "  pblimit: " << pblimit << LogIO::NORMAL << std::endl;
+  log_l << "  nTerms: " << nTerms << LogIO::NORMAL << std::endl;
+  log_l << "  imType: " << imType << LogIO::NORMAL << std::endl;
 
   // 1. Check if the output image already exists and overWrite is false
   if (!overWrite && !cubeImage.empty() && casacore::Table::isReadable(cubeImage[0]))
@@ -209,9 +209,9 @@ void setuptaylor(std::vector<std::string> &taylorImages,
 void UI(bool restart, int argc, char **argv, bool interactive,
         std::vector<std::string> &taylorImages, std::vector<std::string> &cubeImage,
         std::vector<std::string> &pbImage, std::vector<std::string> &sumwtImage,
-        bool &overWrite, string &mode, string &reffreq, float &pblimit,
-        int &nTerms, string &imType, string &pbMode, string &avgpbname,
-        string &minfreqpbname, string &avgpbmode)
+        bool &overWrite, std::string &mode, std::string &reffreq, float &pblimit,
+        int &nTerms, std::string &imType, std::string &pbMode, std::string &avgpbname,
+        std::string &minfreqpbname, std::string &avgpbmode)
 {
   clSetPrompt(interactive);
 
@@ -291,7 +291,7 @@ void UI(bool restart, int argc, char **argv, bool interactive,
   }
   catch (clError x)
   {
-    x << x << endl;
+    x << x << std::endl;
     clRetry();
   }
   // if (taylorImages.empty())
@@ -318,15 +318,15 @@ int main(int argc, char **argv)
   bool restartUI = false;
   bool interactive = true;
   bool overWrite = false;
-  string mode = "cube2taylor";
-  string reffreq = "";
+  std::string mode = "cube2taylor";
+  std::string reffreq = "";
   float pblimit = 0.0;
   int nTerms = 0;
-  string imType = "residual";
-  string pbMode = "multiply";
-  string avgpbname = "";
-  string minfreqpbname = "";
-  string avgpbmode = "mean";
+  std::string imType = "residual";
+  std::string pbMode = "multiply";
+  std::string avgpbname = "";
+  std::string minfreqpbname = "";
+  std::string avgpbmode = "mean";
 
 RENTER: // UI re-entry point.
   try
@@ -345,7 +345,7 @@ RENTER: // UI re-entry point.
   }
   catch (clError &x)
   {
-    x << x.what() << endl;
+    x << x.what() << std::endl;
     restartUI = True;
   }
   //
@@ -356,7 +356,7 @@ RENTER: // UI re-entry point.
   //
   catch (AipsError &x)
   {
-    cerr << "###AipsError: " << x.getMesg() << endl;
+    std::cerr << "###AipsError: " << x.getMesg() << std::endl;
     restartUI = True;
     //      exit(0);
   }

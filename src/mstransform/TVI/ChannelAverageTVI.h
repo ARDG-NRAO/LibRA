@@ -50,14 +50,14 @@ public:
     Tfl_=Tws_=Tss_=Tcd_=Tmd_=Tchave_=0.0;  getVii()->originChunks(forceRewind); } 
  #ifdef REPORT_TIMING
   virtual ~ChannelAverageTVI() {
-    cout << "ChannelAverageTVI: " << endl
-	 << " T_flagCube            =" << Tfl_ << endl 
-	 << " T_weightSpectrum      =" << Tws_ << endl
-	 << " T_sigmaSpectrum       =" << Tss_ << endl
-	 << " T_visibilityCorrected =" << Tcd_ << endl
-	 << " T_visibilityModel     =" << Tmd_ << endl
+    std::cout << "ChannelAverageTVI: " << std::endl
+	 << " T_flagCube            =" << Tfl_ << std::endl 
+	 << " T_weightSpectrum      =" << Tws_ << std::endl
+	 << " T_sigmaSpectrum       =" << Tss_ << std::endl
+	 << " T_visibilityCorrected =" << Tcd_ << std::endl
+	 << " T_visibilityModel     =" << Tmd_ << std::endl
 	 << " T_total               =" << Tfl_+Tws_+Tss_+Tcd_+Tmd_
-	 << endl;
+	 << std::endl;
   }
  #endif
 #endif

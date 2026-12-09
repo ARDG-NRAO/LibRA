@@ -63,7 +63,7 @@ std::string run_shell_script() {
 
 TEST(HtcleanTest, Loops) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -88,7 +88,7 @@ TEST(HtcleanTest, Loops) {
   
 
   // Run the script
-  string output = run_shell_script();
+  std::string output = run_shell_script();
 
   // Check that the images are generated
   path p1("cygA.psf");

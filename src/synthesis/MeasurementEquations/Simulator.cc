@@ -439,12 +439,12 @@ String Simulator::name() const
 
 String Simulator::state()
 {
-  ostringstream os;
+  std::ostringstream os;
   os << "Need to write the state() method!" << LogIO::POST;
   if(doVP_p) {
-    os << "  Primary beam correction is enabled" << endl;
+    os << "  Primary beam correction is enabled" << std::endl;
   }
-  return String(os);
+  return os.str();
 }
 
 Bool Simulator::summary()
@@ -681,7 +681,7 @@ Bool Simulator::settimes(const Quantity& integrationTime,
     useHourAngle_p=useHourAngle;
     refTime_p=refTime;
 
-    os << "Times " << endl
+    os << "Times " << std::endl
        <<  "     Integration time " << integrationTime.getValue("s") << "s" << LogIO::POST;
     if(useHourAngle) {
       os << "     Times will be interpreted as hour angles for first source" << LogIO::POST;
@@ -903,11 +903,11 @@ Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
             Quantity newdirdec(newdecval, "rad");
             MDirection newdir(newdirra, newdirdec);
 	    newdir.setRefString(fieldcenter.getRefString());
-	    ostringstream oos;
+	    std::ostringstream oos;
 	    oos << sourcename << "_" << k ;
   
 
-           setfield(String(oos), newdir, calcode, distance); 
+           setfield(oos.str(), newdir, calcode, distance); 
     
             ++k;
           }
@@ -1121,8 +1121,8 @@ Bool Simulator::setnoise(const String& mode,
     // RI todo setnoise2 if tau0 is not defined, use freqdep
 
     String caltbl=caltable;
-    caltbl.trim();
-    string::size_type strlen;
+    casacore::TrimInPlace(caltbl);
+    std::string::size_type strlen;
     strlen=caltbl.length();
     if (strlen>3) 
       if (caltbl.substr(strlen-3,3)=="cal") {
@@ -1203,7 +1203,7 @@ Bool Simulator::setnoise(const String& mode,
 
       if (pwv.getValue("mm")>0.) {
 	if (pwv.getValue("mm")>100.) 
-	  throw(AipsError(" you input PWV="+String::toString(pwv.getValue("mm"))+"mm. The most common reason for this error is forgetting to set units, which default to meters"));
+	  throw(AipsError(" you input PWV="+casacore::ValueToString(pwv.getValue("mm"))+"mm. The most common reason for this error is forgetting to set units, which default to meters"));
  
 	simpar.define ("mean_pwv", pwv.getValue("mm"));
       } else {
@@ -1724,7 +1724,7 @@ Bool Simulator::create_corrupt(Record& simpar)
     makeVisSet();
     
     String upType=simpar.asString("type");
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
     os << LogIO::NORMAL << "Creating "<< upType <<" Calibration structure for data corruption." << LogIO::POST;
     
     svc = createSolvableVisCal(upType,*vs_p);
@@ -1811,7 +1811,7 @@ Bool Simulator::setapply(const String& type,
       upType = calTableType(table);
 
     // Must be upper case
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
     
     os << LogIO::NORMAL
        << "Arranging to CORRUPT with:"
@@ -1927,9 +1927,9 @@ Bool Simulator::corrupt() {
 	//	  "spwok = " << vc_p[i]->spwOK() << LogIO::POST;
 	os << vc_p[i]->siminfo() << "spwok = " << vc_p[i]->spwOK();
 	if (vc_p[i]->type() >= ve_p.pivot()) 
-	  os << " in corrupt mode." << endl << LogIO::POST;
+	  os << " in corrupt mode." << std::endl << LogIO::POST;
 	else 
-	  os << " in correct mode." << endl << LogIO::POST;
+	  os << " in correct mode." << std::endl << LogIO::POST;
       }
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	// Only if 
@@ -1955,7 +1955,7 @@ Bool Simulator::corrupt() {
 	  }
 	}
 	else 
-	  cout << "Encountered data spw " << vi.spectralWindow() << " for which there is no (simulated) calibration." << endl;
+	  std::cout << "Encountered data spw " << vi.spectralWindow() << " for which there is no (simulated) calibration." << std::endl;
       }
     }
 
@@ -2042,7 +2042,7 @@ Bool Simulator::observe(const String&   sourcename,
       feedsInitialized = true;
     }
     if(!timesHaveBeenSet_p) {
-      os << "Times have not been set - using defaults " << endl
+      os << "Times have not been set - using defaults " << std::endl
 	 << "     Times will be interpreted as hour angles for first source"
 	 << LogIO::WARN;
     }
@@ -2098,7 +2098,7 @@ Bool Simulator::observemany(const Vector<String>&   sourcenames,
       feedsInitialized = true;
     }
     if(!timesHaveBeenSet_p) {
-      os << "Times have not been set - using defaults " << endl
+      os << "Times have not been set - using defaults " << std::endl
 	 << "     Times will be interpreted as hour angles for first source"
 	 << LogIO::WARN;
     }
@@ -2439,7 +2439,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
 	  } else {
 	    os << "For model images, will use Airy PB scaled to dish diameter."<<LogIO::POST;
 	  }
-	  CountedPtr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, "");
+	  std::shared_ptr<SimplePBConvFunc> mospb(new HetArrayConvFunc(pbtype, ""));
 	  static_cast<MosaicFTNew &>(*ft_p).setConvFunc(mospb);
 	}
 	//gvp_p->summary();
@@ -2710,14 +2710,14 @@ Bool Simulator::detached() const
 String Simulator::formatDirection(const MDirection& direction) {
   MVAngle mvRa=direction.getAngle().getValue()(0);
   MVAngle mvDec=direction.getAngle().getValue()(1);
-  ostringstream oss;
+  std::ostringstream oss;
   oss.setf(ios::left, ios::adjustfield);
   oss.width(14);
   oss << mvRa(0.0).string(MVAngle::TIME,8);
   oss.width(14);
   oss << mvDec.string(MVAngle::DIG2,8);
   oss << "     " << MDirection::showType(direction.getRefPtr()->getType());
-  return String(oss);
+  return oss.str();
 }
 
 String Simulator::formatTime(const Double time) {
@@ -2815,7 +2815,7 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
     }
     {
       Int len = msSelect.length();
-      Int nspace = msSelect.freq (' ');
+      Int nspace = std::count(msSelect.begin(), msSelect.end(), ' ');
       Bool nullSelect=(msSelect.empty() || nspace==len);
       if (!nullSelect) {
 	os << "Now applying selection string " << msSelect << LogIO::POST;

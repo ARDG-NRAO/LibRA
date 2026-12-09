@@ -937,7 +937,7 @@ private:
     VisBuffer * This;
     casacore::Bool twoWayConnection_p;
     ROVisibilityIterator * visIter_p;
-    casacore::CountedPtr <VisModelDataI> visModelData_p;
+    std::shared_ptr <VisModelDataI> visModelData_p;
 
     // +-------------------------------------------------+
     // | Cache Declarations (fillers, statuses and data) |

@@ -34,14 +34,14 @@ void showTableCache()
 
   Int n=lockedTables.nelements();
   if(n > 0)
-    cout << endl << "####WARNING!!!!: The Table Cache has the following " << n << " entries:"  << endl;
+    std::cout << std::endl << "####WARNING!!!!: The Table Cache has the following " << n << " entries:"  << std::endl;
   
   for (Int i=0; i<n; ++i) 
-    cout << "    " << i << ": \"" <<  lockedTables(i) << "\"" << endl;
+    std::cout << "    " << i << ": \"" <<  lockedTables(i) << "\"" << std::endl;
 }
 
 
-void printBaselineList(Matrix<Int> list,ostream& os)
+void printBaselineList(Matrix<Int> list,std::ostream& os)
 {
   os << "Baselines = ";
   IPosition shp=list.shape();
@@ -49,43 +49,43 @@ void printBaselineList(Matrix<Int> list,ostream& os)
     {
       for(Int i=0;i<shp(0);i++)
 	os << list(i,j) << " ";
-      os << endl << "            " ;
+      os << std::endl << "            " ;
     }
-  os << endl;
+  os << std::endl;
 }
 
 
 void printInfo(casacore::MSSelection& msSelection)
 {
-  cout << "Ant1         = " << msSelection.getAntenna1List() << endl;
-  cout << "Ant2         = " << msSelection.getAntenna2List() << endl;
+  std::cout << "Ant1         = " << msSelection.getAntenna1List() << std::endl;
+  std::cout << "Ant2         = " << msSelection.getAntenna2List() << std::endl;
   //  cout << "Baselines    = " << msSelection.getBaselineList() << endl;
-  cout << "Field        = " << msSelection.getFieldList()    << endl;
-  cout << "SPW          = " << msSelection.getSpwList()      << endl;
-  cout << "Chan         = " << msSelection.getChanList(NULL,1,True)     << endl;
-  cout << "Freq         = " << msSelection.getChanFreqList(NULL,True)     << endl;
-  cout << "Scan         = " << msSelection.getScanList()     << endl;
-  cout << "StateObsMode = " << msSelection.getStateObsModeList()     << endl;
-  cout << "Array        = " << msSelection.getSubArrayList() << endl;
-  cout << "Time         = " << msSelection.getTimeList()     << endl;
-  cout << "UVRange      = " << msSelection.getUVList()       << endl;
-  cout << "UV in meters = " << msSelection.getUVUnitsList()  << endl;
-  cout << "DDIDs(Poln)  = " << msSelection.getDDIDList()     << endl;
-  cout << "DDIDs(SPW)   = " << msSelection.getSPWDDIDList()     << endl;
-  cout << "PolMap       = "; for(auto m : msSelection.getPolMap()) cout << m.first << " " << m.second << endl;cout << endl;
-  cout << "CorrMap       = "; for(auto m : msSelection.getCorrMap()) cout << m.first << " " << m.second << endl;cout << endl;
+  std::cout << "Field        = " << msSelection.getFieldList()    << std::endl;
+  std::cout << "SPW          = " << msSelection.getSpwList()      << std::endl;
+  std::cout << "Chan         = " << msSelection.getChanList(NULL,1,True)     << std::endl;
+  std::cout << "Freq         = " << msSelection.getChanFreqList(NULL,True)     << std::endl;
+  std::cout << "Scan         = " << msSelection.getScanList()     << std::endl;
+  std::cout << "StateObsMode = " << msSelection.getStateObsModeList()     << std::endl;
+  std::cout << "Array        = " << msSelection.getSubArrayList() << std::endl;
+  std::cout << "Time         = " << msSelection.getTimeList()     << std::endl;
+  std::cout << "UVRange      = " << msSelection.getUVList()       << std::endl;
+  std::cout << "UV in meters = " << msSelection.getUVUnitsList()  << std::endl;
+  std::cout << "DDIDs(Poln)  = " << msSelection.getDDIDList()     << std::endl;
+  std::cout << "DDIDs(SPW)   = " << msSelection.getSPWDDIDList()     << std::endl;
+  std::cout << "PolMap       = "; for(auto m : msSelection.getPolMap()) std::cout << m.first << " " << m.second << std::endl;std::cout << std::endl;
+  std::cout << "CorrMap       = "; for(auto m : msSelection.getCorrMap()) std::cout << m.first << " " << m.second << std::endl;std::cout << std::endl;
   //  cout << "CorrMap      = " << msSelection.getCorrMap( )     << endl;
-  cout << "StateList    = " << msSelection.getStateObsModeList() << endl;
-  cout << "ObservationIDList    = " << msSelection.getObservationList() << endl;
+  std::cout << "StateList    = " << msSelection.getStateObsModeList() << std::endl;
+  std::cout << "ObservationIDList    = " << msSelection.getObservationList() << std::endl;
   //  printBaselineList(msSelection.getBaselineList(),cout);
 }
 
 
-void MSSplit_func(const string& MSNBuf, const string& OutMSBuf, const bool& deepCopy, const string& fieldStr,
-		 const string& timeStr, const string &spwStr, const string& baselineStr,
-		 const string& uvdistStr, const string& taqlStr, const string& scanStr,
-		 const string& arrayStr, const string& polnStr, const string& stateObsModeStr,
-		 const string& observationStr)
+void MSSplit_func(const std::string& MSNBuf, const std::string& OutMSBuf, const bool& deepCopy, const std::string& fieldStr,
+		 const std::string& timeStr, const std::string &spwStr, const std::string& baselineStr,
+		 const std::string& uvdistStr, const std::string& taqlStr, const std::string& scanStr,
+		 const std::string& arrayStr, const std::string& polnStr, const std::string& stateObsModeStr,
+		 const std::string& observationStr)
 
 {
   //
@@ -119,11 +119,11 @@ void MSSplit_func(const string& MSNBuf, const string& OutMSBuf, const bool& deep
 	
     	if (!msSelection.getSelectedMS(selectedMS))
     	  {
-    	    cerr << "###Informational:  Nothing selected.  ";
+    	    std::cerr << "###Informational:  Nothing selected.  ";
     	    if (OutMSBuf != "")
-    	      cout << "New MS not written." << endl;
+    	      std::cout << "New MS not written." << std::endl;
     	    else
-    	      cout << endl;
+    	      std::cout << std::endl;
     	  }
     	else
     	  if (OutMSBuf != "")
@@ -131,7 +131,7 @@ void MSSplit_func(const string& MSNBuf, const string& OutMSBuf, const bool& deep
 	      if (deepCopy) selectedMS.deepCopy(OutMSBuf,Table::New);
 	      else          selectedMS.rename(OutMSBuf,Table::New);
 	    }
-    	cerr << "Number of selected rows: " << selectedMS.nrow() << endl;
+    	std::cerr << "Number of selected rows: " << selectedMS.nrow() << std::endl;
       }
     // catch (MSSelectionError& x)
     //   {

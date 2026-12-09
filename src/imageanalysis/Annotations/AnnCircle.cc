@@ -83,7 +83,7 @@ Quantity AnnCircle::getRadius() const {
 	return _convertedRadius;
 }
 
-ostream& AnnCircle::print(ostream &os) const {
+std::ostream& AnnCircle::print(std::ostream &os) const {
 	_printPrefix(os);
 	os << "circle [["
 		<< _printDirection(_inputCenter[0].first, _inputCenter[0].second)

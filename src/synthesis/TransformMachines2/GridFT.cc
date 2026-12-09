@@ -167,7 +167,7 @@ GridFT& GridFT::operator=(const GridFT& other)
     cachesize=other.cachesize;
     tilesize=other.tilesize;
     convType=other.convType;
-    convType.upcase();
+    casacore::ToUpperCaseInPlace(convType);
     uvScale.resize();
     uvOffset.resize();
     uvScale.assign(other.uvScale);
@@ -214,7 +214,7 @@ GridFT::GridFT(const GridFT& other) : FTMachine(), machineName_p("GridFT")
   }
 
   //===============================
- Long GridFT::estimateRAM(const CountedPtr<SIImageStore>& imstor){
+ Long GridFT::estimateRAM(const std::shared_ptr<SIImageStore>& imstor){
    Long mem=FTMachine::estimateRAM(imstor);
    mem=mem*padding_p*padding_p;
    return mem;
@@ -272,7 +272,7 @@ void GridFT::init() {
   // Now set up the gridder. The possibilities are BOX and SF
   if(gridder) delete gridder;
   gridder=0;
-  convType.upcase();
+  casacore::ToUpperCaseInPlace(convType);
   gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
 						 uvScale, uvOffset,
 						 convType);
@@ -346,7 +346,7 @@ void GridFT::initializeToVis(ImageInterface<Complex>& iimage,
   // If we are memory-based then read the image in and create an
   // ArrayLattice otherwise just use the PagedImage
   /*if(isTiled) {
-    lattice=std::shared_ptr<Lattice<Complex> >(image, false);
+    lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
   }
   else {
      
@@ -421,7 +421,7 @@ void GridFT::finalizeToVis()
 
     AlwaysAssert(imageCache, AipsError);
     AlwaysAssert(image, AipsError);
-    ostringstream o;
+    std::ostringstream o;
     imageCache->flush();
     imageCache->showCacheStatistics(o);
     logIO() << o.str() << LogIO::POST;
@@ -488,7 +488,7 @@ void GridFT::finalizeToSky()
     AlwaysAssert(image, AipsError);
     AlwaysAssert(imageCache, AipsError);
     imageCache->flush();
-    ostringstream o;
+    std::ostringstream o;
     imageCache->showCacheStatistics(o);
     logIO() << o.str() << LogIO::POST;
   }
@@ -1413,7 +1413,7 @@ Bool GridFT::fromRecord(String& error,
     // Might be changing the shape of sumWeight
 
     if(isTiled) {
-      lattice=std::shared_ptr<Lattice<Complex> >(image, false);
+      lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
     }
     else {
       // Make the grid the correct shape and turn it into an array lattice

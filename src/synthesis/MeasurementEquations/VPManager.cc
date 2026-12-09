@@ -113,8 +113,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if(!aR_p.init(antRespPath)){
 	  if(verbose){
 	    os << LogIO::WARN
-	       << "Invalid path defined in Observatories table for \"" << telName << "\":" << endl
-	       << antRespPath << endl
+	       << "Invalid path defined in Observatories table for \"" << telName << "\":" << std::endl
+	       << antRespPath << std::endl
 	       << LogIO::POST;
 	  }
 	}
@@ -235,7 +235,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if((vplistnum < -1) || (vplistnum>=(Int)tempvplist.nfields())){
 	os << "Error: invalid vplist number " << vplistnum 
 	   << " in subtable VPLIST_DEFAULTS of table " 
-	   << tablename << endl
+	   << tablename << std::endl
 	   << "Valid value range is -1 to " << (Int)tempvplist.nfields()-1 
 	   << LogIO::POST;
 	return false;
@@ -300,7 +300,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	else{
 	  os << i << "     ";
 	}
-        os << String(telName+ "           ").resize(11);
+        os << String(telName+ "           ").substr(0, 11);
 	os << antRec.asString("name");
 	
 	if(antRec.asString("name")=="REFERENCE"){
@@ -332,7 +332,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	os << LogIO::POST;
         if (verbose) {
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  antRec.print(oss);
 	  os << oss.str() << LogIO::POST;
         }
@@ -980,7 +980,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     os <<  LogOrigin("VPManager", "setuserdefault");
 
     if((vplistfield < -2) || ((Int)(vplist_p.nfields()) <= vplistfield)){
-      os << LogIO::SEVERE << "Vplist number " << vplistfield << " invalid." << endl
+      os << LogIO::SEVERE << "Vplist number " << vplistfield << " invalid." << std::endl
 	 << "Valid entries are -2 (none), -1 (default), up to " << vplist_p.nfields()-1
 	 << LogIO::POST;
       return false;
@@ -1081,8 +1081,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	String antRespPath = antRec.asString("antresppath");
 	if(!aR_p.init(antRespPath)){
 	  os << LogIO::SEVERE
-	     << "Invalid path defined in vpmanager for \"" << telescope << "\":" << endl
-	     << antRespPath << endl
+	     << "Invalid path defined in vpmanager for \"" << telescope << "\":" << std::endl
+	     << antRespPath << std::endl
 	     << LogIO::POST;
 	}
 	else{ // init successful
@@ -1216,8 +1216,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	String antRespPath = antRec.asString("antresppath");
 	if(!aR_p.init(antRespPath)){
 	  os << LogIO::SEVERE
-	     << "Invalid path defined in vpmanager for \"" << telescope << "\":" << endl
-	     << antRespPath << endl
+	     << "Invalid path defined in vpmanager for \"" << telescope << "\":" << std::endl
+	     << antRespPath << std::endl
 	     << LogIO::POST;
 	  return false;
 	}
@@ -1272,8 +1272,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	Unit uHz("Hz");
 	switch(fType){
 	case AntennaResponses::AIF: // complex aperture illumination function
-	  os << LogIO::WARN << "Responses type AIF provided for " << telescope << " in " << endl
-	     << antRespPath << endl
+	  os << LogIO::WARN << "Responses type AIF provided for " << telescope << " in " << std::endl
+	     << antRespPath << std::endl
 	     << " not yet supported."
 	     << LogIO::POST;
 	  rval = false;
@@ -1333,20 +1333,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      MFrequency::Ref toFrame = MFrequency::Ref(MFrequency::TOPO, MeasFrame(obsdirection, obsPos, obstime));
 	      MFrequency::Convert freqTrans(uHz, fromFrame, toFrame);
 	      refFreqHz = freqTrans(mFreq.get(uHz).getValue()).get(uHz).getValue();
-	      cout << "old freq " << mFreq.get(uHz).getValue() << ", new freq " << refFreqHz << endl;
+	      std::cout << "old freq " << mFreq.get(uHz).getValue() << ", new freq " << refFreqHz << std::endl;
 	    }
 	    else{
 	      refFreqHz = mFreq.get(uHz).getValue();
 	    }
 
 	    String beamCalcedImagePath = "./BeamCalcTmpImage_"+telescope+"_"+antennatype+"_"
-	      +String::toString(refFreqHz/1E6)+"MHz";
+	      +casacore::ValueToString(refFreqHz/1E6)+"MHz";
 	  
 	    // calculate the beam
 	    
 	    if(!(telescope=="ALMA" || telescope=="ACA" || telescope =="OSF")){
-	      os << LogIO::WARN << "Responses type INTERNAL provided for \"" << telescope << " in " << endl
-		 << antRespPath << endl
+	      os << LogIO::WARN << "Responses type INTERNAL provided for \"" << telescope << " in " << std::endl
+		 << antRespPath << std::endl
 		 << " not yet supported."
 		 << LogIO::POST;
 	      rval = false;
@@ -1424,7 +1424,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		} // endif exists
 	      } catch (AipsError &x) {
 		os << LogIO::SEVERE
-		   << "BeamCalc failed with message " << endl
+		   << "BeamCalc failed with message " << std::endl
 		   << "   " << x.getMesg()
 		   << LogIO::POST;
 		return false;
@@ -1544,8 +1544,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     unique_out_rec_list.resize(0);
     beam_index.resize(0);
 
-    vector<Record> recList;
-    vector<vector<uInt> > beamIndex;
+    std::vector<Record> recList;
+    std::vector<std::vector<uInt> > beamIndex;
 
     if(!(telescope=="ALMA" || telescope=="ACA" || telescope=="OSF")){
       os << LogIO::WARN << "Don't know how to determine antenna type from antenna name for telescope " << telescope << LogIO::POST;
@@ -1554,7 +1554,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     for(uInt k=0; k<AntennaNames.size(); k++){
 
-      vector<uInt> index;
+      std::vector<uInt> index;
 
       for(uInt i=0; i<inpFreqRange.size(); i++){
 
@@ -1565,7 +1565,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	String antennatype=AntennaNames[k];
 	if(telescope=="ALMA" || telescope=="ACA" || telescope=="OSF"){
-	  antennatype=antennatype(0,2);
+	  antennatype=antennatype.substr(0,2);
 	}
 	//else {} // warning is given above, outside of the loop
 

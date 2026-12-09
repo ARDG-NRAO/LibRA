@@ -140,7 +140,7 @@ void MakeApproxPSFAlgorithm::task(){
     ms.unlock();
 
   } catch (AipsError &x) {
-    cout <<  "Exceptionally yours: " << x.getMesg() << endl;
+    std::cout <<  "Exceptionally yours: " << x.getMesg() << std::endl;
   };
 };
 

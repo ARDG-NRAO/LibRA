@@ -58,9 +58,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
 
   AWProjectWBFT::AWProjectWBFT(Int nWPlanes, Long icachesize, 
-			       CountedPtr<CFCache>& cfcache,
-			       CountedPtr<ConvolutionFunction>& cf,
-			       CountedPtr<VisibilityResamplerBase>& visResampler,
+			       std::shared_ptr<CFCache>& cfcache,
+			       std::shared_ptr<ConvolutionFunction>& cf,
+			       std::shared_ptr<VisibilityResamplerBase>& visResampler,
 			       Bool applyPointingOffset,
 			       Bool doPBCorr,
 			       Int itilesize, 
@@ -292,7 +292,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	log_l << "Setting up for weights accumulation ";
 	if (sensitivityPatternQualifierStr_p != "") log_l << "for term " << sensitivityPatternQualifier_p << " ";
 	log_l << "during gridding to compute sensitivity pattern." 
-	      << endl
+	      << std::endl
 	      << "Consequently, the first gridding cycle will be slower than the subsequent ones." 
 	      << LogIO::WARN;
 	oneTimeMessage_p=true;
@@ -1306,7 +1306,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // 	imageCache->flush();
 // 	image->set(Complex(0.0));
 // 	//lattice=image;
-// 	lattice=CountedPtr<Lattice<Complex> > (image, false);
+// 	lattice=std::shared_ptr<Lattice<Complex> > (image, [](Lattice<Complex>*){});
 //       }
 //     else 
 //       {
@@ -1336,7 +1336,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (!avgPBReady_p)
       {
 	// Make a copy of the re-sampler and set it up.
-	if (visResamplerWt_p.null()) visResamplerWt_p = visResampler_p->clone();
+	if ((visResamplerWt_p == nullptr)) visResamplerWt_p.reset(visResampler_p->clone());
 	visResamplerWt_p = visResampler_p;
 	visResamplerWt_p->setMaps(chanMap, polMap);
 	Array<Complex> gwts; Bool removeDegenerateAxis=false;
@@ -1481,13 +1481,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   };
   //  void AWProjectWBFT::resampleGridToData(VBStore& vbs, const VisBuffer& vb) {};
   
-  void AWProjectWBFT::setCFCache(CountedPtr<CFCache>& cfc, const Bool resetCFC) 
+  void AWProjectWBFT::setCFCache(std::shared_ptr<CFCache>& cfc, const Bool resetCFC) 
   {
     if (resetCFC) cfCache_p = cfc;
-    if (!cfCache_p.null())
+    if (!(cfCache_p == nullptr))
       {
-	cfs2_p = CountedPtr<CFStore2>(&cfCache_p->memCache2_p[0],false);//new CFStore2;
-	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
+	cfs2_p = std::shared_ptr<CFStore2>(&cfCache_p->memCache2_p[0], [](CFStore2*){});//new CFStore2;
+	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0], [](CFStore2*){});//new CFStore2;
 	
 	// cfCache_p->summarize(cfCache_p->memCache2_p,String("New CFC"));
 	// cfCache_p->summarize(cfCache_p->memCacheWt2_p,String(""));

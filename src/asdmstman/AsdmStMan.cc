@@ -270,13 +270,13 @@ namespace casa {
       catch (AipsError &x){
 	LogIO os(LogOrigin("AsdmStMan", "init()"));
 	os <<  LogIO::WARN 
-	   << "An error occured when accessing the ASDM referenced by this table:" << endl
-	   << x.what() << endl
-	   << "This means you will not be able to access the columns" << endl;
+	   << "An error occured when accessing the ASDM referenced by this table:" << std::endl
+	   << x.what() << std::endl
+	   << "This means you will not be able to access the columns" << std::endl;
 	for(uInt i=0; i<itsColumns.size(); i++){
-	  os << itsColumns[i]->columnName() << endl;
+	  os << itsColumns[i]->columnName() << std::endl;
 	}
-	os << "You may have (re)moved the ASDM from its import location." << endl
+	os << "You may have (re)moved the ASDM from its import location." << std::endl
 	   << "If you want to access the above columns, please restore the ASDM\nor correct the reference to it." 
 	   << LogIO::POST;
       }
@@ -657,9 +657,9 @@ namespace casa {
     //cerr << "AsdmStMan::setTransposeBLNum, numAnt=" << numAnt << endl;
     
     uInt blNum = 0;
-    map<uInt, map<uInt, uInt> > _mm;
+    std::map<uInt, std::map<uInt, uInt> > _mm;
     for (uInt i2 = 1; i2 < numAnt; i2++) {
-      map<uInt, uInt> _m;
+      std::map<uInt, uInt> _m;
       for (uInt i1 = 0; i1 < i2; i1++) {
 	_m[i1] = blNum;
 	blNum++;

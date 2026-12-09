@@ -83,10 +83,10 @@ void ImageProfileFitterResults::createResults() {
     _resultsToLog();
 }
 
-std::unique_ptr<vector<vector<Array<Double> > > > ImageProfileFitterResults::_createPCFArrays() const {
-    std::unique_ptr<vector<vector<Array<Double> > > > pcfArrays(
-        new vector<vector<Array<Double> > >(
-            NGSOLMATRICES, vector<Array<Double> >(_nGaussMultiplets+_nOthers)
+std::unique_ptr<std::vector<std::vector<Array<Double> > > > ImageProfileFitterResults::_createPCFArrays() const {
+    std::unique_ptr<std::vector<std::vector<Array<Double> > > > pcfArrays(
+        new std::vector<std::vector<Array<Double> > >(
+            NGSOLMATRICES, std::vector<Array<Double> >(_nGaussMultiplets+_nOthers)
         )
     );
     uInt nSubcomps = 0;
@@ -127,12 +127,12 @@ std::unique_ptr<vector<vector<Array<Double> > > > ImageProfileFitterResults::_cr
     return pcfArrays;
 }
 
-vector<String> ImageProfileFitterResults::logSummary(
+std::vector<String> ImageProfileFitterResults::logSummary(
     uInt nProfiles, uInt nAttempted, uInt nSucceeded, uInt nConverged, uInt nValid
 ) {
-    vector<String> ret;
+    std::vector<String> ret;
     *_log << LogOrigin(_class, __func__);
-    ostringstream oss;
+    std::ostringstream oss;
     oss << "Number of profiles       = " << nProfiles;
     String str = oss.str();
     *_log << LogIO::NORMAL << str << LogIO::POST;
@@ -160,7 +160,7 @@ vector<String> ImageProfileFitterResults::logSummary(
     _writeLogfile(str + "\n", False, False);
     ret.push_back(str);
     oss.str("");
-    oss << "Number valid             = " << nValid << endl;
+    oss << "Number valid             = " << nValid << std::endl;
     str = oss.str();
     *_log << LogOrigin(_class, __func__);
     *_log << LogIO::NORMAL << str << LogIO::POST;
@@ -181,36 +181,36 @@ Bool ImageProfileFitterResults::_setAxisTypes() {
         ? &csysSub.stokesCoordinate() : 0;
     Vector<String> axisNames = csysSub.worldAxisNames();
     for (uInt i=0; i<axisNames.size(); i++) {
-        axisNames[i].upcase();
+        casacore::ToUpperCaseInPlace(axisNames[i]);
     }
     Bool hasLat = False;
     Bool hasLong = False;
-    _axisTypes = vector<axisType>(axisNames.size(), NAXISTYPES);
+    _axisTypes = std::vector<axisType>(axisNames.size(), NAXISTYPES);
     for (uInt i=0; i<axisNames.size(); i++) {
         if ((Int)i != _fitAxis) {
             if (
                 dcoord
-                && (axisNames[i].startsWith("RIG") || axisNames[i].startsWith("LONG"))
+                && (axisNames[i].starts_with("RIG") || axisNames[i].starts_with("LONG"))
             ) {
                 _axisTypes[i] = LONGITUDE;
                 hasLat = True;
             }
             else if (
                 dcoord
-                && (axisNames[i].startsWith("DEC") || axisNames[i].startsWith("LAT"))
+                && (axisNames[i].starts_with("DEC") || axisNames[i].starts_with("LAT"))
             ) {
                 _axisTypes[i] = LATITUDE;
                 hasLong = True;
             }
             else if (
                 spcoord
-                && (axisNames[i].startsWith("FREQ") || axisNames[i].startsWith("VEL"))
+                && (axisNames[i].starts_with("FREQ") || axisNames[i].starts_with("VEL"))
             ) {
                 _axisTypes[i] = FREQUENCY;
             }
             else if (
                 polcoord
-                && axisNames[i].startsWith("STO")
+                && axisNames[i].starts_with("STO")
             ) {
                 _axisTypes[i] = POLARIZATION;
             }
@@ -223,8 +223,8 @@ void ImageProfileFitterResults::_marshalFitResults(
     Array<Bool>& attemptedArr, Array<Bool>& successArr,
     Array<Bool>& convergedArr, Array<Bool>& validArr,
     Array<String>& typeMat, Array<Int>& niterArr,
-    Array<Int>& nCompArr, std::unique_ptr<vector<vector<Array<Double> > > >& pcfArrays,
-    vector<Array<Double> >& plpArrays, vector<Array<Double> >& ltpArrays,
+    Array<Int>& nCompArr, std::unique_ptr<std::vector<std::vector<Array<Double> > > >& pcfArrays,
+    std::vector<Array<Double> >& plpArrays, std::vector<Array<Double> >& ltpArrays,
     Bool returnDirection, Array<String>& directionInfo
 ) {
     IPosition inTileShape = _subImage->niceCursorShape();
@@ -270,8 +270,8 @@ void ImageProfileFitterResults::_processSolutions(
     Array<String>& typeMat, Array<Int>& niterArr,
     Array<Int>& nCompArr, const IPosition& pixel,
     std::shared_ptr<const ProfileFitResults> fitter,
-    std::unique_ptr<vector<vector<Array<Double> > > >& pcfArrays,
-    vector<Array<Double> >& plpArrays, vector<Array<Double> >& ltpArrays,
+    std::unique_ptr<std::vector<std::vector<Array<Double> > > >& pcfArrays,
+    std::vector<Array<Double> >& plpArrays, std::vector<Array<Double> >& ltpArrays,
     Double increment
 ) {
     // mask(pixel) = anyTrue(inIter.getMask());
@@ -451,7 +451,7 @@ void ImageProfileFitterResults::_setResults() {
     // correspond location in the _fitters array. Final structure index
     // corresponds to the sub component number (eg for multiple singlets or
     // for gaussian multiplet components
-    std::unique_ptr<vector<vector<Array<Double> > > > pcfArrays = _createPCFArrays();
+    std::unique_ptr<std::vector<std::vector<Array<Double> > > > pcfArrays = _createPCFArrays();
     IPosition bShape(1, max(_nPLPCoeffs, _nLTPCoeffs));
     bShape.prepend(fitterShape);
     Array<Double> blank(bShape, fNAN);
@@ -459,8 +459,8 @@ void ImageProfileFitterResults::_setResults() {
     // index. The next n indices (the first n indices of the Array) correspond to the position in the _fitters
     // array. The final index of the structure (also the final index of the Array) corresponds to
     // the componenet number being solved for.
-    vector<Array<Double> > plpArrays(NSPXSOLMATRICES);
-    vector<Array<Double> > ltpArrays(NSPXSOLMATRICES);
+    std::vector<Array<Double> > plpArrays(NSPXSOLMATRICES);
+    std::vector<Array<Double> > ltpArrays(NSPXSOLMATRICES);
     for (uInt i=0; i<NSPXSOLMATRICES; i++) {
         // because assignmet of Arrays is by reference, which is horribly confusing
         if (_nPLPCoeffs > 0) {
@@ -517,7 +517,7 @@ void ImageProfileFitterResults::_setResults() {
             ? "Gaussian singlets results"
             : i == _lsPlane
               ? "Lorentzian singlets"
-              : "Gaussian multiplet number " + String::toString(i-1) + " results";
+              : "Gaussian multiplet number " + std::to_string(i-1) + " results";
         rec.define("description", description);
         _results.defineRecord(_getTag(i), rec);
     }
@@ -540,11 +540,11 @@ String ImageProfileFitterResults::_getTag(const uInt i) const {
         ? "gs"
         : i == _lsPlane
             ? "ls"
-            : "gm" + String::toString(i-2);
+            : "gm" + std::to_string(i-2);
 }
 
 void ImageProfileFitterResults::_insertPCF(
-    vector<vector<Array<Double> > >& pcfArrays,
+    std::vector<std::vector<Array<Double> > >& pcfArrays,
     const IPosition& pixel, const PCFSpectralElement& pcf,
     const uInt idx, const uInt col,
     const Double increment
@@ -637,8 +637,8 @@ void ImageProfileFitterResults::_writeImages(
     const CoordinateSystem& xcsys,
     const Array<Bool>& mask, const String& yUnit
 ) const {
-    map<String, String> mymap;
-    map<String, String> unitmap;
+    std::map<String, String> mymap;
+    std::map<String, String> unitmap;
     mymap["center"] = _centerName;
     mymap["centerErr"] = _centerErrName;
     mymap["fwhm"] = _fwhmName;
@@ -671,7 +671,7 @@ void ImageProfileFitterResults::_writeImages(
                   ? "_ls"
                   : _nGaussMultiplets <= 1
                     ? "_gm"
-                    : "_gm" + String::toString(i-_nOthers);
+                    : "_gm" + std::to_string(i-_nOthers);
             imagename += suffix;
             if (! p.second.empty()) {
                 _makeSolutionImages(
@@ -774,41 +774,41 @@ void ImageProfileFitterResults::_resultsToLog() {
     if (! _logResults && _logfile.get() == 0) {
         return;
     }
-    ostringstream summary;
-    summary << "****** Fit performed at " << Time().toString() << "******" << endl << endl;
+    std::ostringstream summary;
+    summary << "****** Fit performed at " << Time().toString() << "******" << std::endl << std::endl;
     summary << _summaryHeader;
     if (_nPLPCoeffs + _nLTPCoeffs == 0) {
         if (_goodAmpRange.size() == 2) {
-            summary << "       --- valid amplitude range: " << _goodAmpRange << endl;
+            summary << "       --- valid amplitude range: " << _goodAmpRange << std::endl;
         }
         if (_goodCenterRange.size() == 2) {
-            summary << "       --- valid center range: " << _goodCenterRange << endl;
+            summary << "       --- valid center range: " << _goodCenterRange << std::endl;
         }
         if (_goodFWHMRange.size() == 2) {
-            summary << "       --- valid FWHM range: " << _goodFWHMRange << endl;
+            summary << "       --- valid FWHM range: " << _goodFWHMRange << std::endl;
         }
-        summary << "       --- number of Gaussian singlets: " << _nGaussSinglets << endl;
-        summary << "       --- number of Gaussian multiplets: " << _nGaussMultiplets << endl;
+        summary << "       --- number of Gaussian singlets: " << _nGaussSinglets << std::endl;
+        summary << "       --- number of Gaussian multiplets: " << _nGaussMultiplets << std::endl;
         if (_nGaussMultiplets > 0) {
             for (uInt i=0; i<_nGaussMultiplets; i++) {
-                Array<Double> amp = _results.asRecord("gm" + String::toString(i)).asArrayDouble(AMP);
+                Array<Double> amp = _results.asRecord("gm" + std::to_string(i)).asArrayDouble(AMP);
                 uInt n = amp.shape()[amp.ndim()-1];
                 summary << "           --- number of components in Gaussian multiplet "
-                    << i << ": " << n << endl;
+                    << i << ": " << n << std::endl;
             }
         }
         if (_polyOrder >= 0) {
-            summary << "       --- polynomial order:    " << _polyOrder << endl;
+            summary << "       --- polynomial order:    " << _polyOrder << std::endl;
         }
         else {
-            summary << "       --- no polynomial fit " << endl;
+            summary << "       --- no polynomial fit " << std::endl;
         }
     }
     if (_multiFit) {
-        summary << "       --- Multiple profiles fit, one per pixel over selected region" << endl;
+        summary << "       --- Multiple profiles fit, one per pixel over selected region" << std::endl;
     }
     else {
-        summary << "       --- One profile fit, averaged over several pixels if necessary" << endl;
+        summary << "       --- One profile fit, averaged over several pixels if necessary" << std::endl;
     }
     if (_logResults) {
         *_log << LogIO::NORMAL << summary.str() << LogIO::POST;
@@ -855,25 +855,25 @@ void ImageProfileFitterResults::_resultsToLog() {
         Int basePrecision = summary.precision(1);
         summary.precision(basePrecision);
         if (csysSub.toWorld(world, subimPos)) {
-            summary << "Fit   :" << endl;
+            summary << "Fit   :" << std::endl;
             for (uInt i=0; i<world.size(); i++) {
                 if ((Int)i != _fitAxis) {
                     IPosition x(1, _axisTypes[i]);
                     x.append(subimPos);
                     if (_axisTypes[i] == LONGITUDE) {
                         summary << "    RA           :   "
-                            << _worldCoords(x) << endl;
+                            << _worldCoords(x) << std::endl;
                     }
                     else if (_axisTypes[i] == LATITUDE) {
                         summary << "    Dec          :  "
-                            << _worldCoords(x) << endl;
+                            << _worldCoords(x) << std::endl;
                     }
                     else if (_axisTypes[i] == FREQUENCY) {
                         summary << "    Freq         : "
-                            << _worldCoords(x) <<  endl;
+                            << _worldCoords(x) <<  std::endl;
                     }
                     else if (_axisTypes[i] == POLARIZATION) {
-                        summary << "    Stokes       : " << _worldCoords(x) << endl;
+                        summary << "    Stokes       : " << _worldCoords(x) << std::endl;
                     }
                 }
             }
@@ -886,7 +886,7 @@ void ImageProfileFitterResults::_resultsToLog() {
         }
         _pixelPositions[index] = imPix;
         summary.setf(ios::fixed);
-        summary << setprecision(pixPrecision) << "    Pixel        : [";
+        summary << std::setprecision(pixPrecision) << "    Pixel        : [";
         for (uInt i=0; i<imPix.size(); i++) {
             if (i == (uInt)_fitAxis) {
                 summary << " *";
@@ -898,24 +898,24 @@ void ImageProfileFitterResults::_resultsToLog() {
                 summary << ", ";
             }
         }
-        summary << "]" << setprecision(basePrecision) << endl;
+        summary << "]" << std::setprecision(basePrecision) << std::endl;
         summary.unsetf(ios::fixed);
         Bool attempted = fitter->getList().nelements() > 0;
         summary << "    Attempted    : "
-            << (attempted ? "YES" : "NO") << endl;
+            << (attempted ? "YES" : "NO") << std::endl;
         if (attempted) {
             String converged = fitter->converged() ? "YES" : "NO";
-            summary << "    Converged    : " << converged << endl;
+            summary << "    Converged    : " << converged << std::endl;
             if (fitter->converged()) {
-                summary << "    Iterations   : " << fitter->getNumberIterations() << endl;
+                summary << "    Iterations   : " << fitter->getNumberIterations() << std::endl;
                 String valid = fitter->isValid() ? "YES" : "NO";
-                summary << "    Valid        : " << valid << endl;
+                summary << "    Valid        : " << valid << std::endl;
                 if (fitter->isValid()) {
                     solutions = fitter->getList();
                     for (uInt i=0; i<solutions.nelements(); i++) {
                         SpectralElement::Types type = solutions[i]->getType();
                         if (solutions.nelements() > 1) {
-                            summary << "    Results for component " << i << ":" << endl;
+                            summary << "    Results for component " << i << ":" << std::endl;
                         }
                         switch(type) {
                         case SpectralElement::GAUSSIAN:
@@ -969,7 +969,7 @@ void ImageProfileFitterResults::_resultsToLog() {
             }
         }
         if (_logResults) {
-            *_log << LogIO::NORMAL << summary.str() << endl << LogIO::POST;
+            *_log << LogIO::NORMAL << summary.str() << std::endl << LogIO::POST;
         }
         _writeLogfile(summary.str(), False, False);
     }
@@ -1037,8 +1037,8 @@ String ImageProfileFitterResults::_elementToString(
     valErr[1] = qErr.getValue();
 
     uInt precision = precisionForValueErrorPairs(valErr, Vector<Double>());
-    ostringstream out;
-    out << std::fixed << setprecision(precision);
+    std::ostringstream out;
+    out << std::fixed << std::setprecision(precision);
     out << qVal.getValue();
     if (isFixed && qErr.getValue() == 0) {
         out << " (fixed)";
@@ -1057,16 +1057,16 @@ String ImageProfileFitterResults::_pcfToString(
 ) const {
     Vector<Double> myWorld = world;
     String yUnit = _subImage->units().getName();
-    ostringstream summary;
+    std::ostringstream summary;
     Vector<Bool> fixed = pcf->fixed();
     if (showTypeString) {
         summary << indent << "        Type     : "
-            << SpectralElement::fromType(pcf->getType()) << endl;
+            << SpectralElement::fromType(pcf->getType()) << std::endl;
     }
     summary << indent << "        Peak     : "
         << _elementToString(
             pcf->getAmpl(), pcf->getAmplErr(), yUnit, fixed[0]
-        ) << endl;
+        ) << std::endl;
     Double center = _centerWorld(
         *pcf, imPos
     );
@@ -1115,39 +1115,39 @@ String ImageProfileFitterResults::_pcfToString(
     summary << indent << "        Center   : "
         << _elementToString(
             center, centerErr, _xUnit, fixed[1]
-        ) << endl;
+        ) << std::endl;
     if (convertedCenterToPix) {
         summary << indent << "                   "
             << _elementToString(
                 pCenter, pCenterErr, "pixel", fixed[1]
-            ) << endl;
+            ) << std::endl;
     }
     else {
-        summary << indent << "                  Could not convert world to pixel for center" << endl;
+        summary << indent << "                  Could not convert world to pixel for center" << std::endl;
     }
     summary << indent << "        FWHM     : "
         << _elementToString(
             fwhm, fwhmErr, _xUnit, fixed[2]
         )
-        << endl;
+        << std::endl;
     if (convertedFWHMToPix) {
         summary << indent << "                   "
             << _elementToString(pFWHM, pFWHMErr, "pixel", fixed[2])
-            << endl;
+            << std::endl;
     }
     else {
-        summary << indent << "                  Could not convert FWHM to pixel" << endl;
+        summary << indent << "                  Could not convert FWHM to pixel" << std::endl;
     }
     Double integral = pcf->getIntegral()*increment;
     Double integralErr = pcf->getIntegralErr()*increment;
     String integUnit = (Quantity(1.0 ,yUnit)*Quantity(1.0, _xUnit)).getUnit();
     summary << indent << "        Integral : "
         << _elementToString(integral, integralErr, integUnit, fixed[0] && fixed[2])
-        << endl;
+        << std::endl;
     if (fwhm/increment <= 3) {
         summary << indent << "WARNING: The FWHM is only " << (fwhm/increment)
             << " times the channel width. Be aware that instrumental channelization effects"
-            << " may be important." << endl;
+            << " may be important." << std::endl;
     }
     return summary.str();
 }
@@ -1158,14 +1158,14 @@ String ImageProfileFitterResults::_gaussianMultipletToString(
     const Vector<Double>& world, const IPosition& imPos
 ) const {
     Vector<GaussianSpectralElement> g(gm.getGaussians());
-    ostringstream summary;
-    summary << "        Type     : GAUSSIAN MULTIPLET" << endl;
+    std::ostringstream summary;
+    summary << "        Type     : GAUSSIAN MULTIPLET" << std::endl;
     for (uInt i=0; i<g.size(); i++) {
         summary << "        Results for subcomponent "
-            << i << ":" << endl;
+            << i << ":" << std::endl;
         summary
             << _pcfToString(&g[i], csys, world, imPos, False, "    ")
-            << endl;
+            << std::endl;
     }
     return summary.str();
 }
@@ -1174,8 +1174,8 @@ String ImageProfileFitterResults::_polynomialToString(
     const PolynomialSpectralElement& poly, const CoordinateSystem& csys,
     const Vector<Double>& imPix, const Vector<Double>& world
 ) const {
-    ostringstream summary;
-    summary << "        Type: POLYNOMIAL" << endl;
+    std::ostringstream summary;
+    summary << "        Type: POLYNOMIAL" << std::endl;
     Vector<Double> parms, errs;
     poly.get(parms);
     poly.getError(errs);
@@ -1187,11 +1187,11 @@ String ImageProfileFitterResults::_polynomialToString(
                 unit += "/(pixel)";
             }
             else {
-                unit += "/((pixel)" + String::toString(j) + ")";
+                unit += "/((pixel)" + std::to_string(j) + ")";
             }
         }
         summary << "         c" << j << " : "
-            << _elementToString(parms[j], errs[j], unit, false) << endl;
+            << _elementToString(parms[j], errs[j], unit, false) << std::endl;
     }
     // coefficients in pixel coordinates
     Double x0;
@@ -1230,10 +1230,10 @@ String ImageProfileFitterResults::_polynomialToString(
                 unit += "/(" + _xUnit + ")";
             }
             else {
-                unit += "/((" + _xUnit + ")" + String::toString(j) + ")";
+                unit += "/((" + _xUnit + ")" + std::to_string(j) + ")";
             }
         }
-        summary << _elementToString(pCoeff[j], pCoeffErr[j], unit, false) << endl;
+        summary << _elementToString(pCoeff[j], pCoeffErr[j], unit, false) << std::endl;
     }
     return summary.str();
 }
@@ -1242,8 +1242,8 @@ String ImageProfileFitterResults::_polynomialToString(
 String ImageProfileFitterResults::_powerLogPolyToString(
     const PowerLogPolynomialSpectralElement& plp
 ) const {
-    ostringstream summary;
-    summary << "    Type         : POWER LOGARITHMIC POLYNOMIAL" << endl;
+    std::ostringstream summary;
+    summary << "    Type         : POWER LOGARITHMIC POLYNOMIAL" << std::endl;
     summary << "    Function     : c0*(x/D)**(c1";
     uInt nElements = plp.get().size();
     for (uInt i=2; i<nElements; i++) {
@@ -1252,15 +1252,15 @@ String ImageProfileFitterResults::_powerLogPolyToString(
             summary << "**" << (i - 1);
         }
     }
-    summary << ")" << endl;
-    summary << "    D            : " << _plpDivisor << endl;
+    summary << ")" << std::endl;
+    summary << "    D            : " << _plpDivisor << std::endl;
     Vector<Double> parms = plp.get();
     Vector<Double> errs = plp.getError();
     Vector<Bool> fixed = plp.fixed();
 
     for (uInt j=0; j<parms.size(); j++) {
         summary << "    c" << j << "           : "
-            << _elementToString(parms[j], errs[j], "", fixed[j]) << endl;
+            << _elementToString(parms[j], errs[j], "", fixed[j]) << std::endl;
     }
     return summary.str();
 }
@@ -1268,8 +1268,8 @@ String ImageProfileFitterResults::_powerLogPolyToString(
 String ImageProfileFitterResults::_logTransPolyToString(
     const LogTransformedPolynomialSpectralElement& ltp
 ) const {
-    ostringstream summary;
-    summary << "    Type         : LOGARITHMIC TRANSFORMED POLYNOMIAL" << endl;
+    std::ostringstream summary;
+    summary << "    Type         : LOGARITHMIC TRANSFORMED POLYNOMIAL" << std::endl;
     summary << "    Function     : ln(y) = c0";
     uInt nElements = ltp.get().size();
     for (uInt i=1; i<nElements; i++) {
@@ -1278,15 +1278,15 @@ String ImageProfileFitterResults::_logTransPolyToString(
             summary << "**" << i;
         }
     }
-    summary << ")" << endl;
-    summary << "    D            : " << _plpDivisor << endl;
+    summary << ")" << std::endl;
+    summary << "    D            : " << _plpDivisor << std::endl;
     Vector<Double> parms = ltp.get();
     Vector<Double> errs = ltp.getError();
     Vector<Bool> fixed = ltp.fixed();
 
     for (uInt j=0; j<parms.size(); j++) {
         summary << "    c" << j << "           : "
-            << _elementToString(parms[j], errs[j], "", fixed[j]) << endl;
+            << _elementToString(parms[j], errs[j], "", fixed[j]) << std::endl;
     }
     return summary.str();
 }
@@ -1314,7 +1314,7 @@ void ImageProfileFitterResults::_makeSolutionImages(
     for (uInt i=0; i<nImages; ++i) {
         auto myname = nImages == 0
             ? name
-            : name + "_" + String::toString(i);
+            : String(name + "_" + std::to_string(i));
         PagedImage<Float> image(imageShape, csys, myname);
         start[start.size() - 1] = i;
         end[end.size() - 1] = i;

@@ -303,7 +303,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    * @return integer value (memory amount, etc.)
    */
   Int SynthesisUtilMethods::parseProcStatusLine(const std::string &str) {
-    istringstream is(str);
+    std::istringstream is(str);
     std::string token;
     is >> token;
     is >> token;
@@ -338,7 +338,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       g_startTimestamp = timestr;
     }
 
-    return String("casa.synthesis.imager.memprofile." + String::toString(pid) +
+    return String("casa.synthesis.imager.memprofile." + std::to_string(pid) +
 		  "." + g_hostname + "." + g_startTimestamp + ".txt");
   }
 
@@ -467,7 +467,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      int fdSize = -1;
 
      // TODO: this won't probably work on anything but linux
-     ifstream procFile("/proc/self/status");
+     std::ifstream procFile("/proc/self/status");
      if (procFile.is_open()) {
        std::string line;
        while (not procFile.eof()) {
@@ -510,7 +510,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        vmHWM = usage.ru_maxrss;
      }
 
-     ostringstream oss;
+     std::ostringstream oss;
      oss << "PID: " << pid ;
      oss << " MemRSS (VmRSS): " << vmRSS << " MB.";
      oss << " VmWHM: " << vmHWM << " MB.";
@@ -527,18 +527,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        if (fname.empty()) {
          fname = makeResourceFilename(pid);
        }
-       ofstream ofile(fname, ios::app);
+       std::ofstream ofile(fname, ios::app);
        if (ofile.is_open()) {
          if (0 == ofile.tellp()) {
              casalog << g_enableOptMemProfile << " is enabled, initializing output file for "
                  "imager profiling information (memory and run time): " << fname <<
                  LogIO::NORMAL <<  LogIO::POST;
-             ostringstream header;
+             std::ostringstream header;
              header << "# PID, MemRSS_(VmRSS)_MB, VmWHM_MB, VirtMem_(VmSize)_MB, VmPeak_MB, "
                  "VmSwap_MB, ProcTime_sec, FDSize, label_checkpoint";
              ofile << header.str() << '\n';
          }
-         ostringstream line;
+         std::ostringstream line;
          line << pid << ',' << vmRSS << ',' << vmHWM << ',' << vmSize << ','
               << vmPeak << ','<< vmSwap << ',' << now.tv_sec << '.' << now.tv_usec << ','
               << fdSize << ',' << '[' << label << ']';
@@ -588,7 +588,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Modify each sub-record according to partition id.
     for (uInt msID=0;msID<selpars.nfields();msID++)
       {
-	Record thisMS= selpars.subRecord(RecordFieldId("ms"+String::toString(msID)));
+	Record thisMS= selpars.subRecord(RecordFieldId("ms"+std::to_string(msID)));
 	String msName = thisMS.asString("msname");
 	timeSelPerPart[msID].resize(npart,true);
 	//
@@ -638,7 +638,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    //	    rowBeg=rowNumbers[rowBegID]; rowEnd = rowNumbers[rowEndID];
 	    rowBeg=rowBegID+1; rowEnd = rowEndID+1;
-	    stringstream taql;
+	    std::stringstream taql;
 	    taql << "ROWNUMBER() >= " << rowBeg << " && ROWNUMBER() <= " << rowEnd;
 	    timeSelPerPart[msID][partNo] = taql.str();
 
@@ -650,11 +650,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 
 	//rowBeg=rowNumbers[rowBegID]; rowEnd = rowNumbers[nRows-1];
-	stringstream taql;
+	std::stringstream taql;
 	rowBeg=rowBegID+1; rowEnd = nRows-1+1;
 	taql << "ROWNUMBER() >= " << rowBeg << " && ROWNUMBER() <= " << rowEnd;
 	timeSelPerPart[msID][partNo] = taql.str();
-	os << endl << "Rows = " << rowBeg << " " << rowEnd << " "
+	os << std::endl << "Rows = " << rowBeg << " " << rowEnd << " "
 	   << "[P][M]: " << msID << ":" << partNo << " " << timeSelPerPart[msID][partNo]
 	   << LogIO::POST;	    
       }
@@ -674,12 +674,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	thisPart.assign(selpars);
 	for (uInt msID=0; msID<selpars.nfields(); msID++)	  
 	  {
-	    Record thisMS = thisPart.subRecord(RecordFieldId("ms"+String::toString(msID)));
+	    Record thisMS = thisPart.subRecord(RecordFieldId("ms"+std::to_string(msID)));
 
 	    thisMS.define("taql",timeSelPerPart[msID][iPart]);
-	    thisPart.defineRecord(RecordFieldId("ms"+String::toString(msID)) , thisMS);
+	    thisPart.defineRecord(RecordFieldId("ms"+std::to_string(msID)) , thisMS);
 	  }
-	allparts.defineRecord(RecordFieldId(String::toString(iPart)), thisPart);
+	allparts.defineRecord(RecordFieldId(std::to_string(iPart)), thisPart);
       }
     //    cerr << allparts << endl;
     return allparts;
@@ -779,8 +779,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      //os << "freqStart="<<freqStart<<" freqend="<<freqEnd<< "eltype="<<eltype<<LogIO::POST;
      Record rec=cubeDataPartition(selpars, freqStart, freqEnd, eltype);
      for (Int k=0; k < npart ; ++k){
-       outCsys[k].save(rec.asrwRecord(String::toString(k)), "coordsys");
-       rec.asrwRecord(String::toString(k)).define("nchan", outnChan[k]);
+       outCsys[k].save(rec.asrwRecord(std::to_string(k)), "coordsys");
+       rec.asrwRecord(std::to_string(k)).define("nchan", outnChan[k]);
      }
      return rec;
   }
@@ -793,8 +793,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Int nms=selpars.nfields();
       Record partRec;
       for(Int j=0; j < nms; ++j){
-    	  if(selpars.isDefined(String("ms"+String::toString(j)))){
-    		  Record msRec=selpars.asRecord(String("ms"+String::toString(j)));
+    	  if(selpars.isDefined(String("ms"+std::to_string(j)))){
+    		  Record msRec=selpars.asRecord(String("ms"+std::to_string(j)));
     		  if(!msRec.isDefined("msname"))
     			  throw(AipsError("No msname key in ms record"));
     		  String msname=msRec.asString("msname");
@@ -847,11 +847,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  //String newspw=mergeSpwSel(freqSpw, freqStart, freqNchan, spwsel);
 		  if(newspw=="") newspw="-1";
     		  msRec.define("spw", newspw);
-    		  partRec.defineRecord(String("ms"+String::toString(j)),msRec);
+    		  partRec.defineRecord(String("ms"+std::to_string(j)),msRec);
     	  }
 
       }
-      retRec.defineRecord(String::toString(k), partRec);
+      retRec.defineRecord(std::to_string(k), partRec);
     }
 
 
@@ -876,7 +876,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  if(cstart < spwsel(j,1)) cstart=spwsel(j,1);
 			  if(cend > spwsel(j,2)) cend= spwsel(j,2);
   				if(!retval.empty()) retval=retval+(",");
-  				retval=retval+String::toString(fspw[k])+":"+String::toString(cstart)+"~"+String::toString(cend);
+  				retval=retval+std::to_string(fspw[k])+":"+std::to_string(cstart)+"~"+std::to_string(cend);
   			}
   		  }
   	  }
@@ -904,7 +904,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// WARNING : This is special-case code for two specific datasets
 	for ( uInt imfld=0; imfld<impars.nfields(); imfld++)
 	  {
-	    Record onefld = onepart.subRecord( RecordFieldId(String::toString(imfld)) );
+	    Record onefld = onepart.subRecord( RecordFieldId(std::to_string(imfld)) );
 	    Int nchan = onefld.asInt("nchan");
 	    //String freqstart = onems.asString("freqstart");
 
@@ -912,13 +912,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    onefld.define("freqstart", (((Bool)part)?("1.2GHz"):("1.0GHz"))  );
 
 	    String imname = onefld.asString("imagename");
-	    onefld.define("imagename", imname+".n"+String::toString(part));
+	    onefld.define("imagename", imname+".n"+std::to_string(part));
 
-	    onepart.defineRecord( RecordFieldId( String::toString(imfld) ), onefld );
+	    onepart.defineRecord( RecordFieldId( std::to_string(imfld) ), onefld );
 	  }// end ms loop
 	//-------------------------------------------------
 
-	allparts.defineRecord( RecordFieldId(String::toString(part)), onepart );
+	allparts.defineRecord( RecordFieldId(std::to_string(part)), onepart );
 
       }// end partition loop
 
@@ -931,7 +931,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     MVAngle mvRa=direction.getAngle().getValue()(0);
     MVAngle mvDec=direction.getAngle().getValue()(1);
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "     ";
     Int widthRA=20;
     Int widthDec=20;
@@ -940,7 +940,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     oos.width(widthDec); oos << mvDec.string(MVAngle::DIG2,8);
     oos << "     "
         << MDirection::showType(direction.getRefPtr()->getType());
-    return String(oos);
+    return oos.str();
   }
 
   uLong SynthesisUtilMethods::getAllocatedMemoryInBytes()
@@ -1150,7 +1150,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	casacore::Quantity::read(tmpQRA, tmpRA);
 	casacore::Quantity::read(tmpQDEC, tmpDEC);
 
-	if(tmpQDEC.getFullUnit()==Unit("deg") && tmpDEC.contains(":")){
+	if(tmpQDEC.getFullUnit()==Unit("deg") && (tmpDEC.find(":") != std::string::npos)){
 	  LogIO os( LogOrigin("SynthesisParams","stringToMDirection",WHERE) );
 	  os << LogIO::WARN 
 	     << "You provided the Declination/Latitude value \""<< tmpDEC
@@ -1239,7 +1239,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
          rec.get("value",val);
          rec.get("unit",unit);
        }
-     return String::toString(val) + unit;
+     return casacore::ValueToString(val) + unit;
   } 
 
 
@@ -1585,7 +1585,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	//// stokes
 	err += readVal( inrec, String("stokes"), stokes);
-	if(stokes.matches("pseudoI"))
+	if(stokes == "pseudoI")
 	  {
 	    stokes="I";
 	    pseudoi=true;
@@ -1643,7 +1643,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		try
 		  {
-		    if( pstr.matches("NCP") )
+		    if( pstr == "NCP" )
 		      {
 			pstr ="SIN";
 			useNCP=true;
@@ -1675,18 +1675,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             if( inrec.dataType("start") == TpInt ) 
               {
 	        err += readVal( inrec, String("start"), chanStart);
-	        start = String::toString(chanStart);
+	        start = std::to_string(chanStart);
                 startType="chan";
               }
             else if( inrec.dataType("start") == TpString ) 
               {
 	        err += readVal( inrec, String("start"), start);
-                if( start.contains("Hz") ) 
+                if( start.find("Hz") != std::string::npos ) 
                   {
                     stringToQuantity(start,freqStart);
                     startType="freq";
                   }
-                else if( start.contains("m/s") )
+                else if( start.find("m/s") != std::string::npos )
                   {
                     stringToQuantity(start,velStart); 
                     startType="vel";
@@ -1710,7 +1710,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                         if ( frame!="" && frame!=qmframe)
                           {
                             // should emit warning to the logger
-                            cerr<<"The frame in start:"<<qmframe<<" Override frame="<<frame<<endl;
+                            std::cerr<<"The frame in start:"<<qmframe<<" Override frame="<<frame<<std::endl;
                           }
                         start = recordQMToString(startRecord);
                         stringToQuantity(start,freqStart);
@@ -1723,7 +1723,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                         if ( frame!="" && frame!=qmframe)
                           {
                             // should emit warning to the logger
-                            cerr<<"The frame in start:"<<qmframe<<" Override frame="<<frame<<endl;
+                            std::cerr<<"The frame in start:"<<qmframe<<" Override frame="<<frame<<std::endl;
                           }
                         start = recordQMToString(startRecord);
                         stringToQuantity(start,velStart);
@@ -1736,19 +1736,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                         start = recordQMToString(startRecord);
                         stringToQuantity(start,velStart);
                         startRecord.get(String("refer"), mveltype);
-                        mveltype.downcase();
+                        casacore::ToLowerCaseInPlace(mveltype);
                         startType="vel";
                       }
                   }
                 else 
                   {
                     start = recordQMToString(startRecord);
-                    if ( start.contains("Hz") ) 
+                    if ( start.find("Hz") != std::string::npos ) 
                       { 
                          stringToQuantity(start,freqStart);
                          startType="freq";
                       }
-                    else if ( start.contains("m/s") ) 
+                    else if ( start.find("m/s") != std::string::npos ) 
                       { 
                          stringToQuantity(start,velStart);
                          startType="vel";
@@ -1765,18 +1765,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             if( inrec.dataType("width") == TpInt )
               {           
 	        err += readVal( inrec, String("width"), chanStep);
-                step = String::toString(chanStep);
+                step = std::to_string(chanStep);
                 widthType="chan";
               }
             else if( inrec.dataType("width") == TpString ) 
               {
 	        err += readVal( inrec, String("width"), step);
-                if( step.contains("Hz") ) 
+                if( step.find("Hz") != std::string::npos ) 
                   {
                     stringToQuantity(step,freqStep);
                     widthType="freq";
                   }
-                else if( step.contains("m/s") )
+                else if( step.find("m/s") != std::string::npos )
                   {
                     stringToQuantity(step,velStep); 
                     widthType="vel";
@@ -1800,7 +1800,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                         if ( frame!="" && frame!=qmframe)
                           {
                             // should emit warning to the logger
-                            cerr<<"The frame in step:"<<qmframe<<" Override frame="<<frame<<endl;
+                            std::cerr<<"The frame in step:"<<qmframe<<" Override frame="<<frame<<std::endl;
                           }
                         step = recordQMToString(stepRecord);
                         stringToQuantity(step, freqStep);
@@ -1813,7 +1813,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                         if ( frame!="" && frame!=qmframe)
                           {
                             // should emit warning to the logger
-                            cerr<<"The frame in step:"<<qmframe<<" Override frame="<<frame<<endl;
+                            std::cerr<<"The frame in step:"<<qmframe<<" Override frame="<<frame<<std::endl;
                           }
                         step = recordQMToString(stepRecord);
                         stringToQuantity(step,velStep);
@@ -1825,19 +1825,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                         step = recordQMToString(stepRecord);
                         stringToQuantity(step,velStep);
                         startRecord.get(String("refer"), mveltype);
-                        mveltype.downcase();
+                        casacore::ToLowerCaseInPlace(mveltype);
                         widthType="vel";
                       }
                   }
                 else 
                   {
                     step = recordQMToString(stepRecord);
-                    if ( step.contains("Hz") ) 
+                    if ( step.find("Hz") != std::string::npos ) 
                       { 
                         stringToQuantity(step,freqStep);
                         widthType="freq";
                       }
-                    else if ( step.contains("m/s") ) 
+                    else if ( step.find("m/s") != std::string::npos ) 
                       { 
                         stringToQuantity(step,velStep);
                         widthType="vel";
@@ -1877,7 +1877,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 else  
                   {
                     reffreqstr = recordQMToString(reffreqRecord);
-                    if( reffreqstr.contains("Hz") ) { stringToQuantity(reffreqstr,refFreq);}
+                    if( reffreqstr.find("Hz") != std::string::npos ) { stringToQuantity(reffreqstr,refFreq);}
                     else { err+= String("Unrecognized Quantity unit for reffreq, must contain Hz\n");}
                   }
               }
@@ -1897,7 +1897,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               {
                 sysvelRecord = inrec.subRecord("sysvel"); 
                 sysvel = recordQMToString(sysvelRecord);
-                if( sysvel=="" || !sysvel.contains("m/s") )
+                if( sysvel=="" || !(sysvel.find("m/s") != std::string::npos) )
                   { err+= String("Unrecognized Quantity unit for sysvel, must contain m/s\n");}
               }
             else
@@ -1919,7 +1919,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                     rfreqs.resize( restfreqRecord.nfields() );
                     for( uInt fr=0; fr<restfreqRecord.nfields(); fr++)
                       {
-                        restfreqSubRecord = restfreqRecord.subRecord(String::toString(fr));
+                        restfreqSubRecord = restfreqRecord.subRecord(std::to_string(fr));
                         rfreqs[fr] = recordQMToString(restfreqSubRecord);
                       }
                   }
@@ -2051,7 +2051,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             MDoppler dop(Quantity(val,unit), mdType);
             MRadialVelocity mRadVel(MRadialVelocity::fromDoppler(dop, mvType));
             Double velval = mRadVel.get("m/s").getValue();
-            return start = String::toString(velval) + String("m/s");
+            return start = casacore::ValueToString(velval) + String("m/s");
           }
         else
           { return String("");}
@@ -2073,17 +2073,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //  {err += "Cannot have more than one channel with ntaylorterms>1\n";}
 
     if( (mode=="mfs") && nchan>1 )
-      { err += "specmode=mfs cannot have nchan="+String::toString(nchan)+" (must be 1)\n";}
+      { err += "specmode=mfs cannot have nchan="+std::to_string(nchan)+" (must be 1)\n";}
 
-    if( ! stokes.matches("I") && ! stokes.matches("Q") && 
-	! stokes.matches("U") && ! stokes.matches("V") && 
-	! stokes.matches("RR") && ! stokes.matches("LL") && 
-	! stokes.matches("XX") && ! stokes.matches("YY") && 
-	! stokes.matches("IV") && ! stokes.matches("IQ") && 
-	! stokes.matches("RRLL") && ! stokes.matches("XXYY") &&
-	! stokes.matches("QU") && ! stokes.matches("UV") && 
-	! stokes.matches("IQU") && ! stokes.matches("IUV") && 
-	! stokes.matches("IQUV") ) 
+    if( ! (stokes == "I") && ! (stokes == "Q") && 
+	! (stokes == "U") && ! (stokes == "V") && 
+	! (stokes == "RR") && ! (stokes == "LL") && 
+	! (stokes == "XX") && ! (stokes == "YY") && 
+	! (stokes == "IV") && ! (stokes == "IQ") && 
+	! (stokes == "RRLL") && ! (stokes == "XXYY") &&
+	! (stokes == "QU") && ! (stokes == "UV") && 
+	! (stokes == "IQU") && ! (stokes == "IUV") && 
+	! (stokes == "IQUV") ) 
       { err += "Stokes " + stokes + " is an unsupported option \n";}
 
     ///    err += verifySpectralSetup();  
@@ -2126,8 +2126,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( imxnew != imsize[0]  || imynew != imsize[1] )
       {
 	LogIO os( LogOrigin("SynthesisParamsImage","buildCoordinateSystem",WHERE) );
-	if( imxnew != imsize[0] ) {os << LogIO::WARN << "imsize with "+String::toString(imsize[0])+" pixels is not an efficient imagesize. Try "+String::toString(imxnew)+" instead." << LogIO::POST;}
-	if( imsize[0] != imsize[1] && imynew != imsize[1] ) {os << LogIO::WARN << "imsize with "+String::toString(imsize[1])+" pixels is not an efficient imagesize. Try "+String::toString(imynew)+" instead." << LogIO::POST;}
+	if( imxnew != imsize[0] ) {os << LogIO::WARN << "imsize with "+std::to_string(imsize[0])+" pixels is not an efficient imagesize. Try "+std::to_string(imxnew)+" instead." << LogIO::POST;}
+	if( imsize[0] != imsize[1] && imynew != imsize[1] ) {os << LogIO::WARN << "imsize with "+std::to_string(imsize[1])+" pixels is not an efficient imagesize. Try "+std::to_string(imynew)+" instead." << LogIO::POST;}
 	//err += "blah";
       }
     
@@ -2214,8 +2214,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // start and step can be one of these types
     if( start!="" )
       { 
-        if( !start.contains("Hz") && !start.contains("m/s") && 
-           String::toInt(start) == chanStart )
+        if( !(start.find("Hz") != std::string::npos) && !(start.find("m/s") != std::string::npos) && 
+           casacore::StringToInt(start) == chanStart )
           {
             impar.define("start",chanStart); 
           }
@@ -2233,8 +2233,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     if( step!="" )
       {
-        if( !step.contains("Hz") && !step.contains("m/s") && 
-           String::toInt(step) == chanStep )
+        if( !(step.find("Hz") != std::string::npos) && !(step.find("m/s") != std::string::npos) && 
+           casacore::StringToInt(step) == chanStep )
           {
             impar.define("width", chanStep);
           }
@@ -2348,7 +2348,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	for (auto forMS0=chansel.begin(); forMS0 !=chansel.end(); ++forMS0, ++j){
     //auto forMS0=chansel.find(0);
-	  map<Int, Vector<Int> > spwsels=forMS0->second;
+	  std::map<Int, Vector<Int> > spwsels=forMS0->second;
 	  Int nspws=spwsels.size();
 	  Vector<Int> spwids(nspws);
 	  Vector<Int> nChannels(nspws);
@@ -2454,7 +2454,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if(sourceMsWithStartFreq.size() > 1){
           auto result = std::find(std::begin(sourceMsWithStartFreq), std::end(sourceMsWithStartFreq), 0);
           if(result == std::end(sourceMsWithStartFreq)){
-            throw(AipsError("Reorder the input list of MSs so that MS "+String::toString( sourceMsWithStartFreq[0])+ "is first to match startfreq you provided"));
+            throw(AipsError("Reorder the input list of MSs so that MS "+std::to_string( sourceMsWithStartFreq[0])+ "is first to match startfreq you provided"));
           }
         }
     MeasurementSet msobj = *mss[minfmsid];
@@ -2722,7 +2722,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       dataChanWidth=mdop.shiftFrequency(dataChanWidth);
       if (std::isnan(dataChanFreq[0]) || std::isnan(dataChanFreq[dataChanFreq.nelements()-1])) {
 	throw(AipsError("The Doppler shift correction of the data channel frequencies resulted in 'NaN' using the radial velocity = "+
-              String::toString(sysvelvalue)+". Typically this indicates a problem in the ephemeris data being used.")); 
+              casacore::ValueToString(sysvelvalue)+". Typically this indicates a problem in the ephemeris data being used.")); 
       }
     }
     
@@ -2733,9 +2733,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     Bool nonLinearFreq(false);
     String veltype_p=veltype;
-    veltype_p.upcase(); 
-    if(veltype_p.contains("OPTICAL") || veltype_p.matches("Z") || veltype_p.contains("BETA") ||
-         veltype_p.contains("RELATI") || veltype_p.contains("GAMMA")) 
+    casacore::ToUpperCaseInPlace(veltype_p); 
+    if((veltype_p.find("OPTICAL") != std::string::npos) || (veltype_p == "Z") || (veltype_p.find("BETA") != std::string::npos) ||
+         (veltype_p.find("RELATI") != std::string::npos) || (veltype_p.find("GAMMA") != std::string::npos)) 
       {
         nonLinearFreq= true;
       }
@@ -3185,7 +3185,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Bool descendingfreq(false);
     Bool descendingoutfreq(false);
 
-    if( mode.contains("cube") )
+    if( mode.find("cube") != std::string::npos )
       { 
         String restfreq=QuantityToString(qrestfreq);
         // use frame from input start or width in MFreaquency or MRadialVelocity
@@ -3196,10 +3196,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         inStep = step;
         if( specmode=="channel" ) 
           {
-            inStart = String::toString(chanStart);
-            inStep = String::toString(chanStep); 
+            inStart = std::to_string(chanStart);
+            inStep = std::to_string(chanStep); 
             // negative step -> descending channel indices 
-            if (inStep.contains(casacore::Regex("^-"))) descendingfreq=true;
+            if (std::regex_search(inStep, casacore::Regex("^-"))) descendingfreq=true;
             // input frame is the data frame
             //freqframe = MFrequency::showType(dataFrame);
           }
@@ -3213,7 +3213,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             //}
             //step = String::toString( freqStep.getValue(freqStep.getUnit()) )+freqStep.getUnit();  
             // negative freq width -> descending freq ordering
-            if(inStep.contains(casacore::Regex("^-"))) descendingfreq=true;
+            if(std::regex_search(inStep, casacore::Regex("^-"))) descendingfreq=true;
           }
         else if( specmode=="velocity" ) 
           {
@@ -3226,7 +3226,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             //}
             //step = String::toString( velStep.getValue(velStep.getUnit()) )+velStep.getUnit();  
             // positive velocity width -> descending freq ordering
-            if (!inStep.contains(casacore::Regex("^-"))) descendingfreq=true;
+            if (!std::regex_search(inStep, casacore::Regex("^-"))) descendingfreq=true;
           }
 
       if (inStep=='0') inStep="";
@@ -3274,9 +3274,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
          <<" inStep="<<inStep<<" restfreq="<<restfreq<<" freqframe="<<freqframe
          <<" dataFrame="<<dataFrame <<" veltype="<<veltype<<" nchan="<<nchan
          << LogIO::POST;
-      ostringstream ostr;
+      std::ostringstream ostr;
       ostr << " phaseCenter='" << phaseCenter;
-      os << String(ostr)<<"' ";
+      os << ostr.str()<<"' ";
 
       Double dummy; // dummy variable  - weightScale is not used here
       Bool rst=MSTransformRegridder::calcChanFreqs(os,
@@ -3370,7 +3370,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Double SynthesisParamsImage::getCubeImageStartFreq(){
     Double inStartFreq=-1.0;
     String checkspecmode("");
-    if(mode.contains("cube")) {
+    if(mode.find("cube") != std::string::npos) {
       checkspecmode = findSpecMode(mode);
     } 
     if(checkspecmode!="") {
@@ -3400,7 +3400,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     String specmode;
     specmode="channel";
-    if ( mode.contains("cube") ) {
+    if ( mode.find("cube") != std::string::npos ) {
       // if velstart or velstep is defined -> specmode='vel'
       // else if freqstart or freqstep is defined -> specmode='freq'
       // velocity: assume unset if velStart => 0.0 with no unit
@@ -3463,7 +3463,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( imsize[0]<=0 || imsize[1]<=0 || nStokes<=0 || nchan<=0 )
       {
-	throw(AipsError("Internal Error : Image shape is invalid : [" + String::toString(imsize[0]) + "," + String::toString(imsize[1]) + "," + String::toString(nStokes) + "," + String::toString(nchan) + "]" )); 
+	throw(AipsError("Internal Error : Image shape is invalid : [" + std::to_string(imsize[0]) + "," + std::to_string(imsize[1]) + "," + std::to_string(nStokes) + "," + std::to_string(nchan) + "]" )); 
       }
 
     return IPosition( 4, imsize[0], imsize[1], nStokes, nchan );
@@ -3488,8 +3488,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                Record dirRec = newimpar.subRecord("direction0");
                Vector<Double> cdelta = dirRec.asArrayDouble("cdelt");
                Vector<String> cells(2);
-               cells[0] = String::toString(-1*cdelta[0]) + "rad";
-               cells[1] = String::toString(-1*cdelta[1]) + "rad";
+               cells[0] = casacore::ValueToString(-1*cdelta[0]) + "rad";
+               cells[1] = casacore::ValueToString(-1*cdelta[1]) + "rad";
                newimpar.define("cell", cells );
              } 
            if ( newimpar.isDefined("stokes1") )
@@ -3513,7 +3513,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                  {
                    Vector<Double> restfs = specRec.asArrayDouble("restfreqs");
                    Vector<String> restfstrs(restfs.nelements());
-                   for(uInt restf=0; restf<restfs.nelements(); restf++){restfstrs[restf] = String::toString(restfs[restf]) + "Hz";}
+                   for(uInt restf=0; restf<restfs.nelements(); restf++){restfstrs[restf] = casacore::ValueToString(restfs[restf]) + "Hz";}
                    newimpar.define("restfreq",restfstrs);
                  }
                //reffreq?
@@ -3942,7 +3942,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   {
                     // maskthreshold is sigma ( * rms = threshold) 
                     //
-                    maskThreshold=String::toString(fracOfPeak);
+                    maskThreshold=casacore::ValueToString(fracOfPeak);
                     fracOfPeak=0.0;
                   }
               }
@@ -4088,10 +4088,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             else 
               {
                 if (inrec.dataType("minbeamfrac")==TpInt) {
-                  cerr<<"minbeamfrac is int"<<endl;
+                  std::cerr<<"minbeamfrac is int"<<std::endl;
                 }
                 if (inrec.dataType("minbeamfrac")==TpString) {
-                  cerr<<"minbeamfrac is String"<<endl;
+                  std::cerr<<"minbeamfrac is String"<<std::endl;
                 }
                 err+= "minbeamfrac must be a float or double";
               }
@@ -4186,7 +4186,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           // FIXME ! usebeam.length() == 0 is a poorly formed conditional, it
           // probably needs simplification or parenthesis, the compiler is
           // compaining about it
-		  if( (! usebeam.matches("common")) && usebeam.length()!=0 )
+		  if( (! (usebeam == "common")) && usebeam.length()!=0 )
 		    {
 		      Quantity bsize;
 		      err += readVal( inrec, String("restoringbeam"), bsize );
@@ -4274,8 +4274,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
         if( maskString!="" || (maskList.nelements()!=0 && maskList[0]!="") )
           {
-           cerr<<"maskString="<<maskString<<endl;
-           cerr<<"maskList.nelements()="<<maskList.nelements()<<" maskList[0]="<<maskList[0]<<endl;
+           std::cerr<<"maskString="<<maskString<<std::endl;
+           std::cerr<<"maskList.nelements()="<<maskList.nelements()<<" maskList[0]="<<maskList[0]<<std::endl;
            err += "mask is specified but usemask='none'. Please set usemask='user' to use the mask parameter\n";}
       } 
     if ( fracOfPeak >= 1.0) 

@@ -43,20 +43,20 @@
 
 namespace Dale
 {
-  void printImageMax(const string& imType,
+  void printImageMax(const std::string& imType,
 		     const ImageInterface<float>& target,
 		     const ImageInterface<float>& weight,
 		     const ImageInterface<float>& sumwt,
 		     LogIO& logio,
-		     const string& when)
+		     const std::string& when)
   {
     float sow = max(sumwt.get());
     float mwt = max(weight.get());
     float mim = max(target.get());
     
     {
-      stringstream os;
-      os << fixed << setprecision(numeric_limits<float>::max_digits10)
+      std::stringstream os;
+      os << fixed << std::setprecision(numeric_limits<float>::max_digits10)
 	 << "Image values " << when << " normalization: "
 	 << "sumwt = " << sow << ", max(weight) = "
 	 << mwt << ", max(" << imType << ") = " << mim;
@@ -67,7 +67,7 @@ namespace Dale
   //-------------------------------------------------------------------------
   //
   template <class T>
-  void compute_pb(const string& pbName,
+  void compute_pb(const std::string& pbName,
 		  const ImageInterface<T>& weight,
 		  const ImageInterface<T>& sumwt,
 		  const float& pblimit,
@@ -79,8 +79,8 @@ namespace Dale
     PagedImage<T> tmp(weight.shape(), weight.coordinates(), pbName);
     tmp.copyData(pbImage);
     float mpb = max(tmp.get());
-    stringstream os;
-    os << fixed << setprecision(numeric_limits<float>::max_digits10)
+    std::stringstream os;
+    os << fixed << std::setprecision(numeric_limits<float>::max_digits10)
        << "Max PB value is " << mpb;
     logio << os.str() << LogIO::POST;
   }
@@ -111,8 +111,8 @@ namespace Dale
     LatticeExpr<T> ratio, deno;
     deno = sqrt(abs(weight)) / itsPBScaleFactor;
     
-    stringstream os;
-    os << fixed << setprecision(numeric_limits<float>::max_digits10)
+    std::stringstream os;
+    os << fixed << std::setprecision(numeric_limits<float>::max_digits10)
        << "Dividing " << name << " by [ sqrt(weightimage) / "
        << itsPBScaleFactor << " ] to get to flat sky model before prediction.";
     logio << os.str() << LogIO::POST;
@@ -123,10 +123,10 @@ namespace Dale
     LatticeExpr<T> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
     ratio = ((newTarget) * mask / (deno + maskinv));
     
-    string newModelName = name + ".divmodel";
+    std::string newModelName = name + ".divmodel";
     PagedImage<T> tmp(weight.shape(), weight.coordinates(), newModelName);
     tmp.copyData(ratio);
-    printImageMax(string("model"), tmp, weight, sumwt, logio, "after");
+    printImageMax(std::string("model"), tmp, weight, sumwt, logio, "after");
   }
   //
   //-------------------------------------------------------------------------
@@ -190,14 +190,14 @@ namespace Dale
 	// no major-cycle roadrunner pass clobbers.
 	if (imType == "taylorpsf")
 	  {
-	    string taylorWtName = librautils::removeExtension(imageName) + ".taylorwt";
+	    std::string taylorWtName = librautils::removeExtension(imageName) + ".taylorwt";
 	    casacore::File twf(taylorWtName);
 	    if (twf.exists()) casacore::Directory(taylorWtName).removeRecursive();
 	    PagedImage<T> taylorWt(sumwt.shape(), sumwt.coordinates(), taylorWtName);
 	    casacore::Array<T> sowArr(sumwt.shape(), (T)psfFactor);
 	    taylorWt.put(sowArr);
 	    taylorWt.flush();
-	    stringstream os;
+	    std::stringstream os;
 	    os << "taylorpsf: wrote PSF peak=" << psfFactor << " to "
 	       << taylorWtName << " (gridding sumwt SoW=" << SoW << " left intact)";
 	    logio << os.str() << LogIO::POST;
@@ -218,8 +218,8 @@ namespace Dale
 	if (imType == "residual")
 	  {
 	    deno = sqrt(abs(normWt)) * itsPBScaleFactor;
-	    stringstream os;
-	    os << fixed << setprecision(numeric_limits<float>::max_digits10)
+	    std::stringstream os;
+	    os << fixed << std::setprecision(numeric_limits<float>::max_digits10)
 	       << "Dividing " << imageName << " by [ sqrt(weightimage) * "
 	       << itsPBScaleFactor << " ] to get flat noise with unit pb peak."
 	       << " SoW=" << SoW
@@ -234,8 +234,8 @@ namespace Dale
 	  {
 	    deno = sqrt(abs(normWt)) / itsPBScaleFactor;
 
-	    stringstream os;
-	    os << fixed << setprecision(numeric_limits<float>::max_digits10)
+	    std::stringstream os;
+	    os << fixed << std::setprecision(numeric_limits<float>::max_digits10)
 	       << "Dividing " << imageName << " by [ sqrt(weightimage) / "
 	       << itsPBScaleFactor << " ] to get to flat sky model before prediction."
 	       << " SoW=" << SoW
@@ -255,7 +255,7 @@ namespace Dale
           target.copyData(ratio);
 	else
 	  {
-	    string newModelName = librautils::removeExtension(imageName) + ".divmodel";
+	    std::string newModelName = librautils::removeExtension(imageName) + ".divmodel";
 	    PagedImage<T> tmp(normWt.shape(), weight.coordinates(), newModelName);
 	    tmp.copyData(ratio);
 	    printImageMax(imType, tmp, weight, sumwt, logio, "after");
@@ -266,7 +266,7 @@ namespace Dale
   //-------------------------------------------------------------------------
   //
   template <class T>
-  std::unique_ptr<PagedImage<T>> checkAndOpen(const string& name)
+  std::unique_ptr<PagedImage<T>> checkAndOpen(const std::string& name)
   {
     if (! librautils::imageExists(name))
       throw(AipsError("Image " + name + " does not exist."));
@@ -297,7 +297,7 @@ namespace Dale
     //
     //---------------------------------------------------
     //
-    string type="", subType="", targetName=imageName, weightName=wtImageName, sumwtName=sowImageName, pbName="";
+    std::string type="", subType="", targetName=imageName, weightName=wtImageName, sumwtName=sowImageName, pbName="";
     
     LogIO logio(LogOrigin("Dale","dale"));
     
@@ -308,7 +308,7 @@ namespace Dale
 	  {
 	    // Use name extension conventions only if targetName did not have an extension.
 	    // taylorpsf operates on the .psf image (same file, extra sumwt update).
-	    string extToAppend = (imType == "taylorpsf") ? "psf" : imType;
+	    std::string extToAppend = (imType == "taylorpsf") ? "psf" : imType;
 	    if ( librautils::getExtension(targetName)=="") targetName += "." + extToAppend;
 	    logio << "Running normalization for " << targetName << LogIO::POST;
 	  }
@@ -340,7 +340,7 @@ namespace Dale
 		  << type << " "
 		  << "subType: " << subType << " "
 		  << targetImage->name() << " "
-		  << endl;
+		  << std::endl;
 	
 	    printImageMax(imType, *targetImage, *wImage, *swImage, logio, "before");
 	    // Read the tt0 weight (the term-0 PSF peak roadrunner wrote) if one

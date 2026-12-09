@@ -183,7 +183,7 @@ Bool MultiTermMatrixCleaner::initialise(Int nx, Int ny)
   psfsupport_p = IPosition(2,psupport,psupport);
   psfpeak_p = IPosition(2,psupport/2, psupport/2);
 
-  os << "Using a PSF patch of " << psupport << " pixels on each side for minor-cycle updates." << endl;
+  os << "Using a PSF patch of " << psupport << " pixels on each side for minor-cycle updates." << std::endl;
 
   /* Force the scale images to be */
   
@@ -275,8 +275,8 @@ Bool MultiTermMatrixCleaner::setmodel(int order, Matrix<Float> & model)
 
 Bool MultiTermMatrixCleaner::setmask(Matrix<Float> & mask)
 {
-  if(itsMask.null()) 
-       itsMask = new Matrix<Float>(mask);  // it's a counted ptr
+  if((itsMask == nullptr)) 
+       itsMask.reset(new Matrix<Float>(mask));  // it's a counted ptr
   else
     {
       AlwaysAssert(itsMask->shape()==mask.shape(), AipsError);
@@ -655,7 +655,7 @@ Int MultiTermMatrixCleaner::allocateMemory()
 /* At the end, force a scale-dependent border */
 Int MultiTermMatrixCleaner::setupUserMask()
 {
-    if(itsMask.null())
+    if((itsMask == nullptr))
     {
            /* Make a mask the full size, for all scales */
            for(Int scale=0;scale<nscales_p;scale++)
@@ -904,7 +904,7 @@ Int MultiTermMatrixCleaner::computeHessianPeak()
 	      
 	      if(stopnow)
 	      {
-                os << "Multi-Term Hessian has exact zeros on its main diagonal. Not proceeding further." << LogIO::WARN << endl;
+                os << "Multi-Term Hessian has exact zeros on its main diagonal. Not proceeding further." << LogIO::WARN << std::endl;
                 os << "The Matrix [A] is : " << (matA_p[scale]) << LogIO::POST;
 	        return -2;
 	      }
@@ -929,7 +929,7 @@ Int MultiTermMatrixCleaner::computeHessianPeak()
 
 	      if(stopnow)
 	      {
-                os << "Multi-Term Hessian has linearly-dependent rows/cols. Not proceeding further." << LogIO::WARN << endl;
+                os << "Multi-Term Hessian has linearly-dependent rows/cols. Not proceeding further." << LogIO::WARN << std::endl;
                 os << "The Matrix [A] is : " << (matA_p[scale]) << LogIO::POST;
 	        return -2;
 	      }
@@ -1371,7 +1371,7 @@ Int MultiTermMatrixCleaner::checkConvergence(Int /*criterion*/, Float &fluxlimit
     {
       LogIO os(LogOrigin("MultiTermMatrixCleaner", "mtclean()", WHERE));
       os << "Reached stopping threshold at iteration " << totalIters_p << ". Peak residual " << fabs(rmaxval) ;
-      if( ! itsMask.null()){os << " (within mask) " ;}
+      if( ! (itsMask == nullptr)){os << " (within mask) " ;}
 	os << LogIO::POST;
        convergedflag=1; 
     }
@@ -1440,7 +1440,7 @@ Int MultiTermMatrixCleaner::checkConvergence(Int /*criterion*/, Float &fluxlimit
 	 //        os << "Peak convolved residual : " << rmaxval << "    Minor cycle stopping threshold : " << itsThreshold.getValue("Jy")  << LogIO::POST;
 	 LogIO os(LogOrigin("MultiTermMatrixCleaner", "mtclean()", WHERE));
 	 os << "Peak convolved residual" ;
-	 if( ! itsMask.null() ){os << " (within mask) ";}
+	 if( ! (itsMask == nullptr) ){os << " (within mask) ";}
 	 os << " : " << rmaxval;
 	 if( fluxlimit > 0.0 ){ os << "  : Minor cycle stopping threshold : " << fluxlimit;}
 	 os << LogIO::POST;

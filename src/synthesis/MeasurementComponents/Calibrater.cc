@@ -246,12 +246,12 @@ Calibrater* Calibrater::factory(String msname, Bool old) {
 LogIO& Calibrater::logSink() {return sink_p;};
 
 String Calibrater::timerString() {
-  ostringstream o;
+  std::ostringstream o;
   o <<" [user:   " << timer_p.user () << 
     "  system: " << timer_p.system () <<
     "  real:   " << timer_p.real () << "]"; 
   timer_p.mark();
-  return o;
+  return o.str();
 };
 
 Bool Calibrater::initialize(MeasurementSet& inputMS, 
@@ -379,7 +379,7 @@ void Calibrater::selectvis(const String& time,
     logSink() << "Selecting data" << LogIO::POST;
     
     // Apply selection to the original MeasurementSet
-    logSink() << "Performing selection on MeasurementSet" << endl;
+    logSink() << "Performing selection on MeasurementSet" << std::endl;
     
     if (mssel_p) {
       delete mssel_p;
@@ -388,23 +388,23 @@ void Calibrater::selectvis(const String& time,
 
     // Report non-trivial user selections
     if (time!="")
-      logSink() << " Selecting on time: '" << time << "'" << endl;
+      logSink() << " Selecting on time: '" << time << "'" << std::endl;
     if (spw!="")
-      logSink() << " Selecting on spw: '" << spw << "'" << endl;
+      logSink() << " Selecting on spw: '" << spw << "'" << std::endl;
     if (scan!="")
-      logSink() << " Selecting on scan: '" << scan << "'" << endl;
+      logSink() << " Selecting on scan: '" << scan << "'" << std::endl;
     if (field!="")
-      logSink() << " Selecting on field: '" << field << "'" << endl;
+      logSink() << " Selecting on field: '" << field << "'" << std::endl;
     if (intent!="")
-      logSink() << " Selecting on intent: '" << intent << "'" << endl;
+      logSink() << " Selecting on intent: '" << intent << "'" << std::endl;
     if(obsIDs != "")
-      logSink() << " Selecting by observation IDs: '" << obsIDs << "'" << endl;
+      logSink() << " Selecting by observation IDs: '" << obsIDs << "'" << std::endl;
     if (baseline!="")
-      logSink() << " Selecting on antenna/baseline: '" << baseline << "'" << endl;
+      logSink() << " Selecting on antenna/baseline: '" << baseline << "'" << std::endl;
     if (uvrange!="")
-      logSink() << " Selecting on uvrange: '" << uvrange << "'" << endl;
+      logSink() << " Selecting on uvrange: '" << uvrange << "'" << std::endl;
     if (msSelect!="")
-      logSink() << " Selecting with TaQL: '" << msSelect << "'" << endl;
+      logSink() << " Selecting with TaQL: '" << msSelect << "'" << std::endl;
     logSink() << LogIO::POST;
 
 
@@ -452,9 +452,9 @@ void Calibrater::selectvis(const String& time,
     else {
       // Old-fashioned way now deprecated
       logSink() << LogIO::WARN 
-		<< "You have used the old-fashioned mode parameter" << endl
-		<< "for channel selection." << endl
-		<< "Please begin using the new channel selection" << endl
+		<< "You have used the old-fashioned mode parameter" << std::endl
+		<< "for channel selection." << std::endl
+		<< "Please begin using the new channel selection" << std::endl
 		<< "syntax in the spw parameter." << LogIO::POST;
       throw(AipsError("Old-fashioned chanmode selection is no longer supported!"));
     }
@@ -531,7 +531,7 @@ Bool Calibrater::setapply(const String& type,
   applypar.define ("opacity", opacity);
   
   String upType=type;
-  upType.upcase();
+  casacore::ToUpperCaseInPlace(upType);
   if (upType=="")
     // Get type from table
     upType = calTableType(table);
@@ -554,7 +554,7 @@ Bool Calibrater::setapply (const String& type,
       throw(AipsError("Calibrater not prepared for setapply."));
 
     String upType=type;
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     logSink() << LogIO::NORMAL 
 	      << "Arranging to APPLY:"
@@ -694,7 +694,7 @@ Bool Calibrater::setcallib2(Record callib, const MeasurementSet* ms) {
 
     // Get the type from the table
     String upType=calTableType(tabname);
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     // Add table name to the record
     Record thistabrec=callib.asrwRecord(itab);
@@ -854,7 +854,7 @@ Bool Calibrater::setsolve (const String& type,
   solvepar.define ("solint", solint);
   solvepar.define ("preavg", preavg);
   String upmode=apmode;
-  upmode.upcase();
+  casacore::ToUpperCaseInPlace(upmode);
   solvepar.define ("apmode", upmode);
   solvepar.define ("refant", getRefantIdxList(refant));
   solvepar.define ("refantmode", refantmode);
@@ -875,11 +875,11 @@ Bool Calibrater::setsolve (const String& type,
   solvepar.define ("paramactive", paramactive);
   
   String uptype=type;
-  uptype.upcase();
+  casacore::ToUpperCaseInPlace(uptype);
   solvepar.define ("type", uptype);
   
   String upcomb=combine;
-  upcomb.upcase();
+  casacore::ToUpperCaseInPlace(upcomb);
   solvepar.define("combine",upcomb);
   solvepar.define("maxgap",fillgaps);
   solvepar.define ("cfcache", cfcache);
@@ -932,7 +932,7 @@ Bool Calibrater::setsolvebandpoly(const String& table,
     solvepar.define ("append", append);
     solvepar.define ("solint",solint);
     String upcomb=combine;
-    upcomb.upcase();
+    casacore::ToUpperCaseInPlace(upcomb);
     solvepar.define ("combine",combine);
     solvepar.define ("degree", degree);
     solvepar.define ("visnorm", visnorm);
@@ -978,7 +978,7 @@ Bool Calibrater::setsolvegainspline(const String& table,
   solvepar.define ("table", table);
   solvepar.define ("append", append);
   String upMode=apmode;
-  upMode.upcase();
+  casacore::ToUpperCaseInPlace(upMode);
   solvepar.define ("apmode", upMode);
   solvepar.define ("splinetime",splinetime);
   solvepar.define ("preavg", preavg);
@@ -1001,7 +1001,7 @@ Bool Calibrater::setsolve (const String& type,
       throw(AipsError("Calibrater not prepared for setsolve."));
 
     String upType = type;
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     // Clean out any old solve that was lying around
     unsetsolve();
@@ -1061,17 +1061,17 @@ Vector<String> Calibrater::getSelectedIntents() {
 Vector<String> Calibrater::getApplyTables() {
   set<String> applytableset;
   Int numtables = vc_p.nelements();
-  string space_delimiter = " ";
-  vector<string> words{};
+  std::string space_delimiter = " ";
+  std::vector<std::string> words{};
   size_t pos = 0;
-  string applyinf;
+  std::string applyinf;
   
   // parse through the apply info
   // Grab all the tables and put them in a vector
   if (numtables > 0){
     for (Int i=0;i<numtables;i++){
       applyinf = vc_p[i]->applyinfo();
-      while ((pos=applyinf.find(space_delimiter))!=string::npos) {
+      while ((pos=applyinf.find(space_delimiter))!=std::string::npos) {
         words.push_back(applyinf.substr(0, pos));
         applyinf.erase(0, pos+space_delimiter.length());
       }
@@ -1087,17 +1087,17 @@ Vector<String> Calibrater::getApplyTables() {
 }
 
 Vector<String> Calibrater::getSolveTable() {
-  string solveinf;
+  std::string solveinf;
   set<String> solvetableset;
-  string space_delimiter = " ";
-  vector<string> words{};
+  std::string space_delimiter = " ";
+  std::vector<std::string> words{};
   size_t pos = 0;
   
   // Parse through the solve info
   // and extract the applied solve table into a vector
   if (svc_p){
     solveinf = svc_p->solveinfo();
-    while ((pos=solveinf.find(space_delimiter)) !=string::npos) {
+    while ((pos=solveinf.find(space_delimiter)) !=std::string::npos) {
       words.push_back(solveinf.substr(0, pos));
       solveinf.erase(0, pos+space_delimiter.length());
     }
@@ -1351,12 +1351,12 @@ Calibrater::correct2(String mode)
 
       // make mode all-caps
       String upmode=mode;
-      upmode.upcase();
+      casacore::ToUpperCaseInPlace(upmode);
 
       // If trialmode=T, only the flags will be set
       //   (and only written if not TRIAL)
-      Bool trialmode=(upmode.contains("TRIAL") || 
-		      upmode.contains("FLAGONLY"));
+      Bool trialmode=((upmode.find("TRIAL") != std::string::npos) || 
+		      (upmode.find("FLAGONLY") != std::string::npos));
 
 
       // Arrange for iteration over data
@@ -1428,7 +1428,7 @@ Calibrater::correct2(String mode)
 	      // Only if not a trial run, manage writes to disk
 	      if (upmode!="TRIAL") {
 		
-		if (upmode.contains("CAL")) {
+		if (upmode.find("CAL") != std::string::npos) {
 		  vb->setVisCubeCorrected(vb->visCubeCorrected());
 
 		  if (calWt()) {
@@ -1443,7 +1443,7 @@ Calibrater::correct2(String mode)
 		  }
 		}
 
-		if (upmode.contains("FLAG"))
+		if (upmode.find("FLAG") != std::string::npos)
 		  vb->setFlagCube(vb->flagCube());
 		
 		// Push the calibrated data etc. back to the MS
@@ -1457,7 +1457,7 @@ Calibrater::correct2(String mode)
 
 	      // set the flags, if we are being strict
 	      // (don't touch the data/weights, which are initialized)
-	      if (upmode.contains("STRICT")) {
+	      if (upmode.find("STRICT") != std::string::npos) {
 
 		// reference (to avoid copy) and set the flags
 		Cube<Bool> fC(vb->flagCube());   // reference
@@ -1490,7 +1490,7 @@ Calibrater::correct2(String mode)
         // Now that we're out of the loop, summarize any errors.
 
         retval = summarize_uncalspws(uncalspw, "correct",
- 				     upmode.contains("STRICT"));
+ 				     (upmode.find("STRICT") != std::string::npos));
 	
 	actRec_=Record();
 	actRec_.define("origin","Calibrater::correct");
@@ -1636,7 +1636,7 @@ Bool Calibrater::initWeightsWithTsys(String wtmode, Bool dowtsp,
 			throw(AipsError("Calibrater not prepared for initWeights!"));
 
 		String uptype = calTableType(tsystable);
-		if (!uptype.contains("TSYS")) {
+		if (!(uptype.find("TSYS") != std::string::npos)) {
 			throw(AipsError(
 					"Invalid calibration table type for Tsys weighting."));
 		}
@@ -1672,7 +1672,7 @@ Bool Calibrater::initWeightsWithTsys(String wtmode, Bool dowtsp,
 		vc.setApply(applypar);
 
 		logSink() << LogIO::NORMAL << ".   " << vc.applyinfo() << LogIO::POST;
-		PtrBlock<VisCal*> vcb(1, &vc);
+		Block<VisCal*> vcb(1, &vc);
 		// Maintain sort of apply list
 		ve_p->setapply(vcb);
 
@@ -2300,7 +2300,7 @@ Bool Calibrater::initWeights(Bool doBT, Bool dowtsp) {
       //   (often it exists but is empty)
       TableDesc mstd = ms_p->actualTableDesc();
       if (!mstd.isColumn("WEIGHT_SPECTRUM")) {
-	cout << "Creating WEIGHT_SPECTRUM!" << endl;
+	std::cout << "Creating WEIGHT_SPECTRUM!" << std::endl;
 
 	// Nominal defaulttileshape
 	IPosition dts(3,4,32,1024); 
@@ -2312,7 +2312,7 @@ Bool Calibrater::initWeights(Bool doBT, Bool dowtsp) {
 	  //if (upcase(col.asString("NAME"))=="TILEDDATA") {
 	  if (anyEQ(col.asArrayString("COLUMNS"),String("DATA"))) {
 	    dts=IPosition(col.asRecord("SPEC").asArrayInt("DEFAULTTILESHAPE"));
-	    cout << "Found DATA's default tile: " << dts << endl;
+	    std::cout << "Found DATA's default tile: " << dts << std::endl;
 	    break;
 	  }
 	}
@@ -2631,7 +2631,7 @@ void Calibrater::fluxscale(const String& infile,
 	Vector<Int> allflds = concatenateArray(refField,tranField);
 	
 	// Assemble TaQL
-	ostringstream selectstr;
+	std::ostringstream selectstr;
 	selectstr << "FIELD_ID IN [";
 	for (Int iFld=0; iFld<allflds.shape(); iFld++) {
 	  if (iFld>0) selectstr << ", ";
@@ -2648,7 +2648,7 @@ void Calibrater::fluxscale(const String& infile,
 	fsvj_ = createSolvableVisCal("T",*msmc_p);
       } else {
 	// Can't process other than G and T (add B?)
-	ostringstream typeErr;
+	std::ostringstream typeErr;
 	typeErr << "Type " << caltype 
 	       << " not supported in fluxscale.";
 
@@ -2694,7 +2694,7 @@ void Calibrater::fluxscale(const String& infile,
 
     } else {
       // Table not found/unreadable, or not Calibration
-      ostringstream tabErr;
+      std::ostringstream tabErr;
       tabErr << "File " << infile
 	     << " does not exist or is not a Calibration Table.";
 
@@ -2774,33 +2774,33 @@ void Calibrater::specifycal(const String& type,
 
     // Now do it
     String utype=upcase(type);
-    if (utype=="G" || utype.contains("AMP") || utype.contains("PH"))
+    if (utype=="G" || (utype.find("AMP") != std::string::npos) || (utype.find("PH") != std::string::npos))
       cal_ = createSolvableVisCal("G",*msmc_p);
-    else if (utype=='K' || utype.contains("SBD") || utype.contains("DELAY"))
+    else if (utype=='K' || (utype.find("SBD") != std::string::npos) || (utype.find("DELAY") != std::string::npos))
       cal_ = createSolvableVisCal("K",*msmc_p);
-    else if (utype.contains("MBD"))
+    else if (utype.find("MBD") != std::string::npos)
       cal_ = createSolvableVisCal("K",*msmc_p);  // As of 5.3, MBD is ordinary K
-    else if (utype.contains("ANTPOS"))
+    else if (utype.find("ANTPOS") != std::string::npos)
       cal_ = createSolvableVisCal("KANTPOS",*msmc_p);
-    else if (utype.contains("TSYS"))
+    else if (utype.find("TSYS") != std::string::npos)
       cal_ = createSolvableVisCal("TSYS",*msmc_p);
-    else if (utype.contains("EVLAGAIN") ||
-	     utype.contains("SWP") ||
-	     utype.contains("RQ"))
+    else if ((utype.find("EVLAGAIN") != std::string::npos) ||
+	     (utype.find("SWP") != std::string::npos) ||
+	     (utype.find("RQ") != std::string::npos))
       cal_ = createSolvableVisCal("EVLASWP",*msmc_p);
-    else if (utype.contains("OPAC"))
+    else if (utype.find("OPAC") != std::string::npos)
       cal_ = createSolvableVisCal("TOPAC",*msmc_p);
-    else if (utype.contains("GC") && ms_p && ms_p->keywordSet().isDefined("GAIN_CURVE"))
+    else if ((utype.find("GC") != std::string::npos) && ms_p && ms_p->keywordSet().isDefined("GAIN_CURVE"))
       cal_ = createSolvableVisCal("POWERCURVE",*msmc_p);
-    else if (utype.contains("GC") || utype.contains("EFF"))
+    else if ((utype.find("GC") != std::string::npos) || (utype.find("EFF") != std::string::npos))
       cal_ = createSolvableVisCal("GAINCURVE",*msmc_p);
-    else if (utype.contains("TEC"))
+    else if (utype.find("TEC") != std::string::npos)
       cal_ = createSolvableVisCal("TEC",*msmc_p);
-    else if (utype.contains("SDSKY_PS"))
+    else if (utype.find("SDSKY_PS") != std::string::npos)
       cal_ = createSolvableVisCal("SDSKY_PS",*msmc_p);
-    else if (utype.contains("SDSKY_RASTER"))
+    else if (utype.find("SDSKY_RASTER") != std::string::npos)
       cal_ = createSolvableVisCal("SDSKY_RASTER",*msmc_p);
-    else if (utype.contains("SDSKY_OTF"))
+    else if (utype.find("SDSKY_OTF") != std::string::npos)
       cal_ = createSolvableVisCal("SDSKY_OTF",*msmc_p);
     else
       throw(AipsError("Unrecognized caltype."));
@@ -3036,7 +3036,7 @@ Bool Calibrater::listCal(const String& infile,
         if (spw.empty()) { // list all channels (default)
             defaultSelect = true;
             newSpw = "*"; 
-            logSink() << LogIO::NORMAL1 << "Spws selected: ALL" << endl
+            logSink() << LogIO::NORMAL1 << "Spws selected: ALL" << std::endl
                       << "Channels selected: ALL" << LogIO::POST;
         }
         // Get user's selected spw and channels
@@ -3044,11 +3044,11 @@ Bool Calibrater::listCal(const String& infile,
         Matrix<Int> uchanids=getChanIdx(newSpw);
         if (!defaultSelect) {
             logSink() << LogIO::NORMAL1 << "Spw and Channel selection matrix: "
-                      << endl << "Each rows shows: [ Spw , Start Chan , Stop Chan , Chan Step ]"
-                      << endl << uchanids << LogIO::POST;
+                      << std::endl << "Each rows shows: [ Spw , Start Chan , Stop Chan , Chan Step ]"
+                      << std::endl << uchanids << LogIO::POST;
         }
         logSink() << LogIO::DEBUG2 
-                  << "uspwids = "  << uspwids  << endl
+                  << "uspwids = "  << uspwids  << std::endl
                   << "uchanids = " << uchanids << LogIO::POST;
         
         // By default, do first spw, first chan
@@ -3154,7 +3154,7 @@ void Calibrater::selectChannel(const String& spw) {
 		<< ustart(i) << "~" << uend(i) 
 		<< " (" << uend(i)-ustart(i)+1 << " channels,"
 		<< " step by " << ustep(i) << ")"
-		<< endl;
+		<< std::endl;
 	
     } // i
     logSink() << LogIO::POST;
@@ -3201,7 +3201,7 @@ Vector<Int> Calibrater::getRefantIdxList(const String& refant) {
     msselect.setAntennaExpr(refant);
     Vector<Int> iref=msselect.getAntenna1List(mssel_p);
     if (anyLT(iref,0))
-      cout << "Negated selection (via '!') not yet implemented for refant," << endl << " and will be ignored." << endl;
+      std::cout << "Negated selection (via '!') not yet implemented for refant," << std::endl << " and will be ignored." << std::endl;
     irefant=iref(iref>-1).getCompressedArray();
     if (irefant.nelements()==0) {
       irefant.resize(1);
@@ -3332,7 +3332,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 
   // Add ad hoc SD section layer (e.g., OTF select of raster boundaries, etc.)
   // only double circle gain calibration is implemented
-  bool SD = svc_p->longTypeName().startsWith("SDGAIN_OTFD");
+  bool SD = svc_p->longTypeName().starts_with("SDGAIN_OTFD");
   if (SD) {
     vi2org.addCalFilter(calFilterConfig_p);
   }
@@ -3371,7 +3371,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   //cout << "svc_p->solint() = " << svc_p->solint() << endl;
   //cout << "svc_p->solTimeInterval() = " << svc_p->solTimeInterval() << endl;
   //cout << "svc_p->preavg() = " << svc_p->preavg() << endl;
-  if (!svc_p->solint().contains("int") &&      // i.e., not "int")
+  if (!(svc_p->solint().find("int") != std::string::npos) &&      // i.e., not "int")
       svc_p->preavg() != -DBL_MAX) {
     Float avetime(svc_p->solTimeInterval());   // avetime is solint, nominally
     // Use preavg instead, if...
@@ -3673,7 +3673,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
     else {
       // Synchronize meta-info in SVC
       svc_p->syncSolveMeta(sdbs);
-      cout << "Found no unflagged data at:";
+      std::cout << "Found no unflagged data at:";
       svc_p->currMetaNote();
     }
     //cout << endl;
@@ -3695,14 +3695,14 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 
 #ifdef _OPENMP
  #ifdef REPORT_CAL_TIMING
-  cout << "Calibrater::genericGatherAndSolve Timing: " << endl;
-  cout << " setup=" << Tsetup
+  std::cout << "Calibrater::genericGatherAndSolve Timing: " << std::endl;
+  std::cout << " setup=" << Tsetup
        << " gather=" << Tgather 
        << " (SDBadd=" << Tadd << ")"
        << " solve=" << Tsolve 
        << " total=" << Tsetup+Tgather+Tsolve
     //       << " tick=" << omp_get_wtick()
-       << endl;
+       << std::endl;
  #endif
 #endif
 
@@ -3782,7 +3782,7 @@ void Calibrater::writeHistory(LogIO& /*os*/, Bool /*cliCommand*/)
 void Calibrater::setCalFilterConfiguration(String const &type,
     Record const &config) {
   // currently only SDDoubleCircleGainCal requires data filtering
-  if (type.startsWith("SDGAIN_OTFD")) {
+  if (type.starts_with("SDGAIN_OTFD")) {
     calFilterConfig_p.define("mode", "SDGAIN_OTFD");
     if (config.isDefined("smooth")) {
       calFilterConfig_p.define("smooth", config.asBool("smooth"));
@@ -3887,7 +3887,7 @@ void OldCalibrater::selectvis(const String& time,
     logSink() << "Selecting data" << LogIO::POST;
     
     // Apply selection to the original MeasurementSet
-    logSink() << "Performing selection on MeasurementSet" << endl;
+    logSink() << "Performing selection on MeasurementSet" << std::endl;
     
     if (mssel_p) {
       delete mssel_p;
@@ -3896,23 +3896,23 @@ void OldCalibrater::selectvis(const String& time,
 
     // Report non-trivial user selections
     if (time!="")
-      logSink() << " Selecting on time: '" << time << "'" << endl;
+      logSink() << " Selecting on time: '" << time << "'" << std::endl;
     if (spw!="")
-      logSink() << " Selecting on spw: '" << spw << "'" << endl;
+      logSink() << " Selecting on spw: '" << spw << "'" << std::endl;
     if (scan!="")
-      logSink() << " Selecting on scan: '" << scan << "'" << endl;
+      logSink() << " Selecting on scan: '" << scan << "'" << std::endl;
     if (field!="")
-      logSink() << " Selecting on field: '" << field << "'" << endl;
+      logSink() << " Selecting on field: '" << field << "'" << std::endl;
     if (intent!="")
-      logSink() << " Selecting on intent: '" << intent << "'" << endl;
+      logSink() << " Selecting on intent: '" << intent << "'" << std::endl;
     if(obsIDs != "")
-      logSink() << " Selecting by observation IDs: '" << obsIDs << "'" << endl;
+      logSink() << " Selecting by observation IDs: '" << obsIDs << "'" << std::endl;
     if (baseline!="")
-      logSink() << " Selecting on antenna/baseline: '" << baseline << "'" << endl;
+      logSink() << " Selecting on antenna/baseline: '" << baseline << "'" << std::endl;
     if (uvrange!="")
-      logSink() << " Selecting on uvrange: '" << uvrange << "'" << endl;
+      logSink() << " Selecting on uvrange: '" << uvrange << "'" << std::endl;
     if (msSelect!="")
-      logSink() << " Selecting with TaQL: '" << msSelect << "'" << endl;
+      logSink() << " Selecting with TaQL: '" << msSelect << "'" << std::endl;
     logSink() << LogIO::POST;
 
 
@@ -3971,10 +3971,10 @@ void OldCalibrater::selectvis(const String& time,
     else {
       // Reluctantly use the old-fashioned way
       logSink() << LogIO::WARN 
-		<< "You have used the old-fashioned mode parameter" << endl
-		<< "for channel selection.  It still works, for now," << endl
-		<< "but this will be eliminated in the near future." << endl
-		<< "Please begin using the new channel selection" << endl
+		<< "You have used the old-fashioned mode parameter" << std::endl
+		<< "for channel selection.  It still works, for now," << std::endl
+		<< "but this will be eliminated in the near future." << std::endl
+		<< "Please begin using the new channel selection" << std::endl
 		<< "syntax in the spw parameter." << LogIO::POST;
       selectChannel(chanmode,nchan,start,step,mStart,mStep);
     }
@@ -4015,7 +4015,7 @@ Bool OldCalibrater::setapply (const String& type,
       throw(AipsError("Calibrater not prepared for setapply."));
 
     String upType=type;
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     logSink() << LogIO::NORMAL 
 	      << "Arranging to APPLY:"
@@ -4093,7 +4093,7 @@ Bool OldCalibrater::setcallib(Record callib) {
 
     // Get the type from the table
     String upType=calTableType(tabname);
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     // Add table name to the record
     Record thistabrec=callib.asrwRecord(itab);
@@ -4212,7 +4212,7 @@ Bool OldCalibrater::setcallib2(Record callib, const casacore::MeasurementSet* ms
 
     // Get the type from the table
     String upType=calTableType(tabname);
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     // Add table name to the record
     Record thistabrec=callib.asrwRecord(itab);
@@ -4282,7 +4282,7 @@ Bool OldCalibrater::setsolve (const String& type,
       throw(AipsError("Calibrater not prepared for setsolve."));
 
     String upType = type;
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
 
     // Clean out any old solve that was lying around
     unsetsolve();
@@ -4326,12 +4326,12 @@ Bool OldCalibrater::correct(String mode)
 
         // make mode all-caps
         String upmode=mode;
-	upmode.upcase();
+	casacore::ToUpperCaseInPlace(upmode);
 
 	// If trialmode=T, only the flags will be set
 	//   (and only written if not TRIAL)
-	Bool trialmode=(upmode.contains("TRIAL") || 
-			upmode.contains("FLAGONLY"));
+	Bool trialmode=((upmode.find("TRIAL") != std::string::npos) || 
+			(upmode.find("FLAGONLY") != std::string::npos));
 
         // Set up VisSet and its VisibilityIterator.
 
@@ -4370,21 +4370,21 @@ Bool OldCalibrater::correct(String mode)
 		  // set uncalspw for warning message
 		  uncalspw[spw] = true;
 		  // set the flags, if we are being strict
-		  if (upmode.contains("STRICT"))
+		  if (upmode.find("STRICT") != std::string::npos)
 		    // set the flags
 		    // (don't touch the data/weights, which are initialized)
 		    vb->flag().set(true);
                 }
 
 		// Only if not a trial run, trigger write to disk
-		if (!upmode.contains("TRIAL")) {
+		if (!(upmode.find("TRIAL") != std::string::npos)) {
 		      
-		  if (upmode.contains("CAL")) {
+		  if (upmode.find("CAL") != std::string::npos) {
 		    vi.setVis (vb->visCube(), whichOutCol);
 		    vi.setWeightMat(vb->weightMat()); 
 		  }
 		  
-		  if (upmode.contains("FLAG"))
+		  if (upmode.find("FLAG") != std::string::npos)
 		    vi.setFlag (vb->flag());
 		  
 		}
@@ -4397,7 +4397,7 @@ Bool OldCalibrater::correct(String mode)
         // Now that we're out of the loop, summarize any errors.
 
         retval = summarize_uncalspws(uncalspw, "correct",
- 				     upmode.contains("STRICT"));
+ 				     (upmode.find("STRICT") != std::string::npos));
 
 	actRec_=Record();
 	actRec_.define("origin","Calibrater::correct");
@@ -4506,7 +4506,7 @@ Bool OldCalibrater::initWeightsWithTsys(String wtmode, Bool dowtsp,
 			throw(AipsError("Calibrater not prepared for initWeights!"));
 
 		String uptype = calTableType(tsystable);
-		if (!uptype.contains("TSYS")) {
+		if (!(uptype.find("TSYS") != std::string::npos)) {
 			throw(AipsError(
 					"Invalid calibration table type for Tsys weighting."));
 		}
@@ -4542,7 +4542,7 @@ Bool OldCalibrater::initWeightsWithTsys(String wtmode, Bool dowtsp,
 		vc.setApply(applypar);
 
 		logSink() << LogIO::NORMAL << ".   " << vc.applyinfo() << LogIO::POST;
-		PtrBlock<VisCal*> vcb(1, &vc);
+		Block<VisCal*> vcb(1, &vc);
 		// Maintain sort of apply list
 		ve_p->setapply(vcb);
 
@@ -4991,7 +4991,7 @@ void OldCalibrater::fluxscale(const String& infile,
 	Vector<Int> allflds = concatenateArray(refField,tranField);
 	
 	// Assemble TaQL
-	ostringstream selectstr;
+	std::ostringstream selectstr;
 	selectstr << "FIELD_ID IN [";
 	for (Int iFld=0; iFld<allflds.shape(); iFld++) {
 	  if (iFld>0) selectstr << ", ";
@@ -5008,7 +5008,7 @@ void OldCalibrater::fluxscale(const String& infile,
 	fsvj_ = createSolvableVisCal("T",*vs_p);
       } else {
 	// Can't process other than G and T (add B?)
-	ostringstream typeErr;
+	std::ostringstream typeErr;
 	typeErr << "Type " << caltype 
 	       << " not supported in fluxscale.";
 
@@ -5054,7 +5054,7 @@ void OldCalibrater::fluxscale(const String& infile,
 
     } else {
       // Table not found/unreadable, or not Calibration
-      ostringstream tabErr;
+      std::ostringstream tabErr;
       tabErr << "File " << infile
 	     << " does not exist or is not a Calibration Table.";
 
@@ -5124,7 +5124,7 @@ void OldCalibrater::accumulate(const String& intab,
 
       if (intype!=caltype) {
       
-	ostringstream typeErr;
+	std::ostringstream typeErr;
 	typeErr << "Table " << intab
 		<< " is not the same type as "
 		<< incrtab << " (" << caltype << ")";
@@ -5158,7 +5158,7 @@ void OldCalibrater::accumulate(const String& intab,
     
     // TBD: move to svj.setAccumulate?
     if ( !(incal_->accumulatable()) ) {
-      ostringstream typeErr;
+      std::ostringstream typeErr;
       typeErr << "Type " << caltype 
 	      << " not yet supported in accumulate.";
       throw(AipsError(typeErr.str()));
@@ -5301,31 +5301,31 @@ void OldCalibrater::specifycal(const String& type,
 
     // Now do it
     String utype=upcase(type);
-    if (utype=="G" || utype.contains("AMP") || utype.contains("PH"))
+    if (utype=="G" || (utype.find("AMP") != std::string::npos) || (utype.find("PH") != std::string::npos))
       cal_ = createSolvableVisCal("G",*vs_p);
-    else if (utype=='K' || utype.contains("SBD") || utype.contains("DELAY"))
+    else if (utype=='K' || (utype.find("SBD") != std::string::npos) || (utype.find("DELAY") != std::string::npos))
       cal_ = createSolvableVisCal("K",*vs_p);
-    else if (utype.contains("MBD"))
+    else if (utype.find("MBD") != std::string::npos)
       cal_ = createSolvableVisCal("K",*vs_p);  // as of 5.3, KMBD is just K
-    else if (utype.contains("ANTPOS"))
+    else if (utype.find("ANTPOS") != std::string::npos)
       cal_ = createSolvableVisCal("KANTPOS",*vs_p);
-    else if (utype.contains("TSYS"))
+    else if (utype.find("TSYS") != std::string::npos)
       cal_ = createSolvableVisCal("TSYS",*vs_p);
-    else if (utype.contains("EVLAGAIN") ||
-	     utype.contains("SWP") ||
-	     utype.contains("RQ"))
+    else if ((utype.find("EVLAGAIN") != std::string::npos) ||
+	     (utype.find("SWP") != std::string::npos) ||
+	     (utype.find("RQ") != std::string::npos))
       cal_ = createSolvableVisCal("EVLASWP",*vs_p);
-    else if (utype.contains("OPAC"))
+    else if (utype.find("OPAC") != std::string::npos)
       cal_ = createSolvableVisCal("TOPAC",*vs_p);
-    else if (utype.contains("GC") || utype.contains("EFF"))
+    else if ((utype.find("GC") != std::string::npos) || (utype.find("EFF") != std::string::npos))
       cal_ = createSolvableVisCal("GAINCURVE",*vs_p);
-    else if (utype.contains("TEC"))
+    else if (utype.find("TEC") != std::string::npos)
       cal_ = createSolvableVisCal("TEC",*vs_p);
-    else if (utype.contains("SDSKY_PS"))
+    else if (utype.find("SDSKY_PS") != std::string::npos)
       cal_ = createSolvableVisCal("SDSKY_PS",*vs_p);
-    else if (utype.contains("SDSKY_RASTER"))
+    else if (utype.find("SDSKY_RASTER") != std::string::npos)
       cal_ = createSolvableVisCal("SDSKY_RASTER",*vs_p);
-    else if (utype.contains("SDSKY_OTF"))
+    else if (utype.find("SDSKY_OTF") != std::string::npos)
       cal_ = createSolvableVisCal("SDSKY_OTF",*vs_p);
     else
       throw(AipsError("Unrecognized caltype."));
@@ -5480,7 +5480,7 @@ Bool OldCalibrater::listCal(const String& infile,
         if (spw.empty()) { // list all channels (default)
             defaultSelect = true;
             newSpw = "*"; 
-            logSink() << LogIO::NORMAL1 << "Spws selected: ALL" << endl
+            logSink() << LogIO::NORMAL1 << "Spws selected: ALL" << std::endl
                       << "Channels selected: ALL" << LogIO::POST;
         }
         // Get user's selected spw and channels
@@ -5488,11 +5488,11 @@ Bool OldCalibrater::listCal(const String& infile,
         Matrix<Int> uchanids=getChanIdx(newSpw);
         if (!defaultSelect) {
             logSink() << LogIO::NORMAL1 << "Spw and Channel selection matrix: "
-                      << endl << "Each rows shows: [ Spw , Start Chan , Stop Chan , Chan Step ]"
-                      << endl << uchanids << LogIO::POST;
+                      << std::endl << "Each rows shows: [ Spw , Start Chan , Stop Chan , Chan Step ]"
+                      << std::endl << uchanids << LogIO::POST;
         }
         logSink() << LogIO::DEBUG2 
-                  << "uspwids = "  << uspwids  << endl
+                  << "uspwids = "  << uspwids  << std::endl
                   << "uchanids = " << uchanids << LogIO::POST;
         
         // By default, do first spw, first chan
@@ -5795,7 +5795,7 @@ void OldCalibrater::selectChannel(const String& spw) {
 		<< ustart(i) << "~" << uend(i) 
 		<< " (" << uend(i)-ustart(i)+1 << " channels,"
 		<< " step by " << step << ")"
-		<< endl;
+		<< std::endl;
 
   /*
       cout << i << " " << spw << " {" 
@@ -5824,11 +5824,11 @@ void OldCalibrater::selectChannel(const String& spw) {
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
       vi.origin();
       //      for (vi.origin(); vi.more(); vi++)
-	cout << vb.spectralWindow() << " "
+	std::cout << vb.spectralWindow() << " "
 	     << vb.nChannel() << " "
 	     << vb.channel() << " "
 	     << vb.visCube().shape()
-	     << endl;
+	     << std::endl;
     }
   }
 
@@ -6212,12 +6212,12 @@ Bool OldCalibrater::genericGatherAndSolve() {
 	    << LogIO::POST;
 #ifdef _OPENMP
  #ifdef REPORT_CAL_TIMING
-  cout << "OldCalibrater::genericGatherAndSolve Timing: " << endl;
-  cout << " setup=" << Tsetup
+  std::cout << "OldCalibrater::genericGatherAndSolve Timing: " << std::endl;
+  std::cout << " setup=" << Tsetup
        << " gather=" << Tgather 
        << " solve=" << Tsolve 
        << " total=" << Tsetup+Tgather+Tsolve
-       << endl;
+       << std::endl;
  #endif
 #endif
 

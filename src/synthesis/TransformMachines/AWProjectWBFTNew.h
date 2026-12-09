@@ -40,9 +40,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   public:
     AWProjectWBFTNew(casacore::Int nFacets, casacore::Long cachesize,
-		     casacore::CountedPtr<CFCache>& cfcache,
-		     casacore::CountedPtr<ConvolutionFunction>& cf,
-		     casacore::CountedPtr<VisibilityResamplerBase>& visResampler,
+		     std::shared_ptr<CFCache>& cfcache,
+		     std::shared_ptr<ConvolutionFunction>& cf,
+		     std::shared_ptr<VisibilityResamplerBase>& visResampler,
 		     casacore::Bool applyPointingOffset=true,
 		     casacore::Bool doPBCorr=true,
 		     casacore::Int tilesize=16, 

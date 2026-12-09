@@ -231,7 +231,7 @@ Bool ImageMoments<T>::setSmoothMethod(
 }
 
 template <class T>
-vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMoments(
+std::vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMoments(
     casacore::Bool doTemp, const casacore::String& outName, casacore::Bool removeAxis
 ) {
     casacore::LogOrigin myOrigin("ImageMoments", __func__);
@@ -259,7 +259,7 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
         && (cSys.spectralCoordinate().restFrequency() > 0);
     os_p << myOrigin;
     casacore::String momentAxisUnits = cSys.worldAxisUnits()(worldMomentAxis_p);
-    os_p << casacore::LogIO::NORMAL << endl << "Moment axis type is "
+    os_p << casacore::LogIO::NORMAL << std::endl << "Moment axis type is "
         << cSys.worldAxisNames()(worldMomentAxis_p) << casacore::LogIO::POST;
     // If the moment axis is a spectral axis, indicate we want to convert to velocity
     // Check the user's requests are allowed
@@ -304,7 +304,7 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
     );
     auto nMoments = moments_p.nelements();
     // Resize the vector of pointers for output images
-    vector<std::shared_ptr<casacore::MaskedLattice<T> > > outPt(nMoments);
+    std::vector<std::shared_ptr<casacore::MaskedLattice<T> > > outPt(nMoments);
     // Loop over desired output moments
     casacore::String suffix;
     casacore::Bool goodUnits;
@@ -367,7 +367,7 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
         else {
             if (giveMessage) {
                 os_p << casacore::LogIO::NORMAL
-                        << "Could not determine the units of the moment image(s) so the units " << endl;
+                        << "Could not determine the units of the moment image(s) so the units " << std::endl;
                 os_p << "will be the same as those of the input image. This may not be very useful." << casacore::LogIO::POST;
                 giveMessage = false;
             }
@@ -417,7 +417,7 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
         }
     }
     casacore::uInt n = outPt.size();
-    casacore::PtrBlock<casacore::MaskedLattice<T>* > ptrBlock(n);
+    casacore::Block<casacore::MaskedLattice<T>* > ptrBlock(n);
     for (casacore::uInt i=0; i<n; ++i) {
         ptrBlock[i] = outPt[i].get();
     }
@@ -579,11 +579,11 @@ void ImageMoments<T>::_whatIsTheNoise (
             sigma = T(abs(solution(2)) / sqrt(2));
             os_p << casacore::LogIO::NORMAL
                     << "*** The fitted standard deviation of the noise is " << sigma
-                    << endl << casacore::LogIO::POST;
+                    << std::endl << casacore::LogIO::POST;
         }
         else {
-            os_p << casacore::LogIO::WARN << "The fit to determine the noise level failed." << endl;
-            os_p << "Try inputting it directly" << endl;
+            os_p << casacore::LogIO::WARN << "The fit to determine the noise level failed." << std::endl;
+            os_p << "Try inputting it directly" << std::endl;
         }
         // Another go
         more = false;

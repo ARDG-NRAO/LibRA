@@ -62,7 +62,7 @@ enum ImageType {
 
 
 // Helper function to flatten a 4D array
-vector<float> flatten4DArray(const casacore::Array<casacore::Float>& arr) 
+std::vector<float> flatten4DArray(const casacore::Array<casacore::Float>& arr) 
 {
     const auto shape = arr.shape();
     size_t nx = static_cast<size_t>(shape(0));
@@ -70,7 +70,7 @@ vector<float> flatten4DArray(const casacore::Array<casacore::Float>& arr)
     size_t np = static_cast<size_t>(shape(2));
     size_t nc = static_cast<size_t>(shape(3));
 
-    vector<float> flattened;
+    std::vector<float> flattened;
     flattened.reserve(nx * ny * np * nc);
 
     for (size_t k = 0; k < nc; ++k) {
@@ -87,7 +87,7 @@ vector<float> flatten4DArray(const casacore::Array<casacore::Float>& arr)
 }
 
 
-py::array_t<float> getchunk(const string& imageName, ImageType type) 
+py::array_t<float> getchunk(const std::string& imageName, ImageType type) 
 {
     shared_ptr<casa::SIImageStore> itsImages;
     itsImages.reset(new casa::SIImageStore(imageName, true, true));
@@ -107,7 +107,7 @@ py::array_t<float> getchunk(const string& imageName, ImageType type)
     size_t nc = static_cast<size_t>(shape(3));
 
     // Flatten the appropriate array based on the type
-    vector<float> flattened;
+    std::vector<float> flattened;
     switch (type) {
         case ImageType::PSF:
             flattened = flatten4DArray(itsPsf);
@@ -142,7 +142,7 @@ py::array_t<float> getchunk(const string& imageName, ImageType type)
 // casatools' ia.getchunk().
 
 template <class T>
-py::array_t<T> getchunkFromPath(const string& imagePath)
+py::array_t<T> getchunkFromPath(const std::string& imagePath)
 {
     casacore::Array<T> arr = librautils::getChunkFromPath<T>(imagePath);
 
@@ -168,7 +168,7 @@ py::array_t<T> getchunkFromPath(const string& imagePath)
 // recorded in the image on disk, and hand Python back a NumPy array whose
 // dtype matches it.
 
-py::object getchunkFromPathAuto(const string& imagePath)
+py::object getchunkFromPathAuto(const std::string& imagePath)
 {
     switch (casacore::imagePixelType(imagePath)) {
         case casacore::TpFloat:
@@ -193,7 +193,7 @@ py::object getchunkFromPathAuto(const string& imagePath)
 // writability/shape checks, are in librautils::putChunkToPath; 
 
 template <class T>
-void putChunkToPath(const string& imagePath,
+void putChunkToPath(const std::string& imagePath,
     py::array_t<T, py::array::f_style | py::array::forcecast> array)
 {
     // f_style | forcecast makes pybind11 hand us an array already laid out
@@ -210,7 +210,7 @@ void putChunkToPath(const string& imagePath,
     librautils::putChunkToPath<T>(imagePath, arr);
 }
 
-py::object putChunkToPathAuto(const string& imagePath, py::array array)
+py::object putChunkToPathAuto(const std::string& imagePath, py::array array)
 {
     switch (casacore::imagePixelType(imagePath)) {
         case casacore::TpFloat:

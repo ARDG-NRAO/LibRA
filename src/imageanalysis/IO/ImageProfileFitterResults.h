@@ -191,7 +191,7 @@ private:
 
     casacore::String _getTag(const casacore::uInt i) const;
 
-    std::unique_ptr<std::vector<vector<casacore::Array<casacore::Double> > > > _createPCFArrays() const;
+    std::unique_ptr<std::vector<std::vector<casacore::Array<casacore::Double> > > > _createPCFArrays() const;
 
     casacore::String _elementToString(
     	const casacore::Double value, const casacore::Double error,
@@ -229,7 +229,7 @@ private:
     	casacore::Array<casacore::Bool>& attemptedArr, casacore::Array<casacore::Bool>& successArr,
         casacore::Array<casacore::Bool>& convergedArr, casacore::Array<casacore::Bool>& validArr,
         casacore::Array<casacore::String>& typeMat, casacore::Array<casacore::Int>& niterArr,
-        casacore::Array<casacore::Int>& nCompArr, std::unique_ptr<std::vector<vector<casacore::Array<casacore::Double> > > >& pcfArrays,
+        casacore::Array<casacore::Int>& nCompArr, std::unique_ptr<std::vector<std::vector<casacore::Array<casacore::Double> > > >& pcfArrays,
         std::vector<casacore::Array<casacore::Double> >& plpArrayss, std::vector<casacore::Array<casacore::Double> >& ltpArrays, casacore::Bool returnDirection,
         casacore::Array<casacore::String>& directionInfo /*, casacore::Array<casacore::Bool>& mask */
     ); 
@@ -241,7 +241,7 @@ private:
     );
 
     void _insertPCF(
-        vector<vector<casacore::Array<casacore::Double> > >& pcfArrays, /*casacore::Bool& isSolutionSane,*/
+        std::vector<std::vector<casacore::Array<casacore::Double> > >& pcfArrays, /*casacore::Bool& isSolutionSane,*/
         const casacore::IPosition& pixel, const PCFSpectralElement& pcf, 
         const casacore::uInt row, const casacore::uInt col, 
         const casacore::Double increment/*, const casacore::uInt npix*/
@@ -280,7 +280,7 @@ private:
     	casacore::Array<casacore::Int>& nCompArr, const casacore::IPosition& pixel,
         std::shared_ptr<const ProfileFitResults> fitter,
     	/* const casacore::RO_MaskedLatticeIterator<casacore::Float>& inIter, */
-    	std::unique_ptr<std::vector<vector<casacore::Array<casacore::Double> > > >& pcfArrays,
+    	std::unique_ptr<std::vector<std::vector<casacore::Array<casacore::Double> > > >& pcfArrays,
     	std::vector<casacore::Array<casacore::Double> >& plpArrays, std::vector<casacore::Array<casacore::Double> >& ltpArrays,
     	casacore::Double increment
     );

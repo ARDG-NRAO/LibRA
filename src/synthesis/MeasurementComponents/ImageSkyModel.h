@@ -292,26 +292,26 @@ protected:
   // Images
   casacore::Vector<casacore::String> imageNames_p;
   // Everything here can be just interface
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > image_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > residual_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > image_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > residual_p;
 
   // We actually create these
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Complex> * > cimage_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Complex> * > cxfr_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > residualImage_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > gS_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > psf_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > ggS_p;
+  casacore::Block<casacore::ImageInterface<casacore::Complex> * > cimage_p;
+  casacore::Block<casacore::ImageInterface<casacore::Complex> * > cxfr_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > residualImage_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > gS_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > psf_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > ggS_p;
   // if (doFluxScale_p), image_p * fluxScale_p gives the true brightness
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > fluxScale_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > work_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > deltaimage_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > fluxScale_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > work_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > deltaimage_p;
   casacore::Block<casacore::Bool> solve_p;
   casacore::Block<casacore::Bool> doFluxScale_p;
 
-  casacore::PtrBlock<casacore::Matrix<casacore::Float> * > weight_p;
+  casacore::Block<casacore::Matrix<casacore::Float> * > weight_p;
 
-  casacore::PtrBlock<casacore::ImageBeamSet * > beam_p;
+  casacore::Block<casacore::ImageBeamSet * > beam_p;
 
   casacore::LogSink logSink_p;
   casacore::LogSink& logSink() {return logSink_p;};

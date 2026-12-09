@@ -65,7 +65,7 @@ SpectralList ProfileFitterEstimatesFileParser::getEstimates() const {
 	return _spectralList;
 }
 
-vector<String> ProfileFitterEstimatesFileParser::getFixed() const {
+std::vector<String> ProfileFitterEstimatesFileParser::getFixed() const {
 	return _fixedValues;
 }
 
@@ -97,17 +97,17 @@ void ProfileFitterEstimatesFileParser::_parseFile(
 	Vector<String> lines = stringToVector(_contents, '\n');
 	Regex blankLine("^[ \n\t\r\v\f]+$",1000);
 	for(Vector<String>::iterator iter=lines.begin(); iter!=lines.end(); iter++) {
-		if (iter->empty() || iter->firstchar() == '#' ||  iter->matches(blankLine)) {
+		if (iter->empty() || iter->front() == '#' ||  std::regex_match((*iter), blankLine)) {
 			// ignore comments and blank lines
 			continue;
 		}
-		uInt commaCount = iter->freq(',');
+		uInt commaCount = std::count((*iter).begin(), (*iter).end(), ',');
 		if (commaCount < 2 || commaCount > 3) {
 			_log << "bad format for line " << *iter << LogIO::EXCEPTION;
 		}
 		Vector<String> parts = stringToVector(*iter);
 		for (Vector<String>::iterator viter = parts.begin(); viter != parts.end(); viter++) {
-			viter->trim();
+			casacore::TrimInPlace(*viter);
 		}
 		String filename = myFile.path().dirName() + "/" + myFile.path().baseName();
 		String peak = parts[0];
@@ -116,26 +116,26 @@ void ProfileFitterEstimatesFileParser::_parseFile(
 
 		String fixedMask;
 
-		if (! peak.matches(RXdouble) ) {
+		if (! std::regex_match(peak, RXdouble) ) {
 			_log << "File " << filename << ", line " << *iter
 				<< ": peak value " << peak << " is not numeric"
 				<< LogIO::EXCEPTION;
 		}
-		_peakValues.push_back(String::toDouble(peak));
+		_peakValues.push_back(casacore::StringToDouble(peak));
 
-		if (! center.matches(RXdouble) ) {
+		if (! std::regex_match(center, RXdouble) ) {
 			_log << "File " << filename << ", line " << *iter
 				<< ": x position value " << center << " is not numeric"
 				<< LogIO::EXCEPTION;
 		}
-		_centerValues.push_back(String::toDouble(center));
+		_centerValues.push_back(casacore::StringToDouble(center));
 
-		if (! fwhm.matches(RXdouble)) {
+		if (! std::regex_match(fwhm, RXdouble)) {
 			_log << "File " << filename << ", line " << *iter
 				<< ": Major axis value " << fwhm << " is not numeric"
 				<< LogIO::EXCEPTION;
 		}
-		_fwhmValues.push_back(String::toDouble(fwhm));
+		_fwhmValues.push_back(casacore::StringToDouble(fwhm));
 
 		if (parts.size() == 4) {
 			fixedMask = parts[3];
@@ -146,7 +146,7 @@ void ProfileFitterEstimatesFileParser::_parseFile(
 				if (
 					*siter != 'c' && *siter != 'f' && *siter != 'p'
 				) {
-					_log << "fixed parameter ID " << String(*siter) << " is not recognized"
+					_log << "fixed parameter ID " << String(1, *siter) << " is not recognized"
 						<< LogIO::EXCEPTION;
 				}
 			}

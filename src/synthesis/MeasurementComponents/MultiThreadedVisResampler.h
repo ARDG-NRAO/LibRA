@@ -63,7 +63,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				     const casacore::Int& n=DEFAULTNOOFCORES);
 
     MultiThreadedVisibilityResampler(const casacore::Bool& doublePrecision, 
-				     casacore::CountedPtr<VisibilityResamplerBase>& visResampler, 
+				     std::shared_ptr<VisibilityResamplerBase>& visResampler, 
 				     const casacore::Int& n=DEFAULTNOOFCORES);
     virtual ~MultiThreadedVisibilityResampler()
     {
@@ -172,21 +172,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     casacore::Int nelements_p;
     casacore::Bool doublePrecision_p;
-    casacore::Vector<casacore::CountedPtr<VisibilityResamplerBase> > resamplers_p;
-    casacore::Vector<casacore::CountedPtr<casacore::Array<casacore::DComplex> > > doubleGriddedData_p;
-    casacore::Vector<casacore::CountedPtr<casacore::Array<casacore::Complex> > > singleGriddedData_p;
-    casacore::Vector<casacore::CountedPtr<casacore::Matrix<casacore::Double> > > sumwt_p;
-    casacore::Vector<casacore::CountedPtr<ResamplerWorklet> > gridderWorklets_p;
+    casacore::Vector<std::shared_ptr<VisibilityResamplerBase> > resamplers_p;
+    casacore::Vector<std::shared_ptr<casacore::Array<casacore::DComplex> > > doubleGriddedData_p;
+    casacore::Vector<std::shared_ptr<casacore::Array<casacore::Complex> > > singleGriddedData_p;
+    casacore::Vector<std::shared_ptr<casacore::Matrix<casacore::Double> > > sumwt_p;
+    casacore::Vector<std::shared_ptr<ResamplerWorklet> > gridderWorklets_p;
     //    casacore::Vector<VBStore> vbsVec_p;
     casacore::Matrix<VBStore> vbsVec_p;
 
-    casacore::CountedPtr<ThreadCoordinator<casacore::Int> > threadClerk_p;
+    std::shared_ptr<ThreadCoordinator<casacore::Int> > threadClerk_p;
     casacore::Bool threadStarted_p;
     casa::utilj::DeltaThreadTimes tSetupG, tSendDataG, tWaitForWorkG, tOutsideG;
     casa::utilj::DeltaThreadTimes tSetupDG, tSendDataDG, tWaitForWorkDG, tOutsideDG;
     casa::utilj::ThreadTimes t4G_p,t4DG_p;
     //    async::Mutex *mutexForResamplers_p;
-    casacore::CountedPtr<VisibilityResamplerBase> visResamplerCtor_p;
+    std::shared_ptr<VisibilityResamplerBase> visResamplerCtor_p;
     casacore::Int whoLoadedVB_p;
     casacore::Int currentVBS_p;
  };

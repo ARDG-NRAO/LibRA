@@ -36,7 +36,7 @@
 #include <msvis/MSVis/VisBuffer2.h>
 #include <msvis/MSVis/VisBufferComponents2.h>
 #include <msvis/MSVis/ViiLayerFactory.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 #include <map>
 #include <set>
@@ -106,7 +106,7 @@ public:
     // which are provided as part of the casacore::MSColumns object returned by
     // MSIter::msColumns.
 
-    SubtableColumns (casacore::CountedPtr <casacore::MSIter> msIter);
+    SubtableColumns (std::shared_ptr <casacore::MSIter> msIter);
 
     const casacore::MSAntennaColumns& antenna() const;
     const casacore::MSDataDescColumns& dataDescription() const;
@@ -128,7 +128,7 @@ public:
 
 private:
 
-    casacore::CountedPtr <casacore::MSIter> msIter_p;
+    std::shared_ptr <casacore::MSIter> msIter_p;
 };
 
 ///////////////////////////////////////////////////////////////////
@@ -197,9 +197,9 @@ public:
     virtual ~WeightScaling () {}
     casacore::Float operator() (casacore::Float x) { return apply (x);}
 
-    static casacore::CountedPtr<WeightScaling> generateUnityWeightScaling ();
-    static casacore::CountedPtr<WeightScaling> generateIdentityWeightScaling ();
-    static casacore::CountedPtr<WeightScaling> generateSquareWeightScaling ();
+    static std::shared_ptr<WeightScaling> generateUnityWeightScaling ();
+    static std::shared_ptr<WeightScaling> generateIdentityWeightScaling ();
+    static std::shared_ptr<WeightScaling> generateSquareWeightScaling ();
 
 protected:
 
@@ -227,7 +227,7 @@ private:
 
 
 template<typename F>
-casacore::CountedPtr <WeightScaling> generateWeightScaling (F f) { return new WeightScalingImpl<F> (f);}
+std::shared_ptr <WeightScaling> generateWeightScaling (F f) { return std::shared_ptr<WeightScaling> (new WeightScalingImpl<F> (f));}
 
 class SortColumns {
 public:
@@ -680,7 +680,7 @@ public:
   // way for VI to know if the user has passed in the identity function;
   // doing so will still cause hasWeightScaling to return true.
 
-  virtual void setWeightScaling (casacore::CountedPtr<WeightScaling> weightscaling);
+  virtual void setWeightScaling (std::shared_ptr<WeightScaling> weightscaling);
   virtual casacore::Bool hasWeightScaling () const;
 
   // Return number of spws, polids, ddids for the current MS

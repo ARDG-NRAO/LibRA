@@ -246,7 +246,7 @@ private:
   // std::tuple<int, double>
   // iterVB(vi::VisibilityIterator2 *vi2,
   // 	     vi::VisBuffer2 *vb,
-  // 	     const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
+  // 	     const std::shared_ptr<casa::refim::FTMachine>& ftm,
   // 	     const bool doPSF,
   // 	     const casa::refim::FTMachine::Type dataCol,
   // 	     int& nVB,
@@ -333,7 +333,7 @@ private:
   // std::tuple<int, int, double,double>
   // dataIter(vi::VisibilityIterator2 *vi2,
   // 	   vi::VisBuffer2 *vb2,
-  // 	   const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
+  // 	   const std::shared_ptr<casa::refim::FTMachine>& ftm,
   // 	   const bool& doPSF,
   // 	   const std::string& imagingMode,
   // 	   std::function<void(int&, int& )> waitForCFReady=[](int&, int&){},//NoOp

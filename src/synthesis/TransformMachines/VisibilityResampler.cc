@@ -462,9 +462,9 @@ namespace casa{
 static Bool beenThereDoneThat = false;
 if (! beenThereDoneThat){
 #if DoOld
-    cerr << "==> Doing it the old way" << endl;
+    std::cerr << "==> Doing it the old way" << std::endl;
 #else
-    cerr << "==> Doing it the new way" << endl;
+    std::cerr << "==> Doing it the new way" << std::endl;
 #endif
     beenThereDoneThat = true;
 }

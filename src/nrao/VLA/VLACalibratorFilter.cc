@@ -42,7 +42,7 @@ VLACalibratorFilter::VLACalibratorFilter()
 VLACalibratorFilter::VLACalibratorFilter(const Char calcode) 
   :itsCode(calcode)
 {
-  itsCode = upcase(String(calcode)).elem(0);
+  itsCode = upcase(String(1, calcode)).front();
   DebugAssert(ok(), AipsError);
 }
 
@@ -67,7 +67,7 @@ operator=(const VLACalibratorFilter& other) {
 
 Bool VLACalibratorFilter::passThru(const VLALogicalRecord& record) const {
   DebugAssert(ok(), AipsError);
-  const Char thisCode = record.SDA().calCode().elem(0);
+  const Char thisCode = record.SDA().calCode().front();
 //   cerr << "This record:" << thisCode
 //         << ": required code: " << itsCode;
   if (itsCode == '#') {
@@ -99,11 +99,11 @@ Bool VLACalibratorFilter::ok() const {
   // where considered and rejected for this purpose.
   if (!VLAFilter::ok()) return false; 
   Regex allowedCodes("[[:upper:][:digit:] *#]");
-  if (!String(itsCode).matches(allowedCodes)) {
+  if (!std::regex_match(String(1, itsCode), allowedCodes)) {
     LogIO logErr(LogOrigin("VLACalibratorFilter", "ok()"));
     logErr << LogIO::SEVERE 
 	   << "The calibrator code is not one of the allowed values"
-	   << "It is:" << String(itsCode) << ":"
+	   << "It is:" << String(1, itsCode) << ":"
 	   << LogIO::POST;
     return false;
   }

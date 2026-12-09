@@ -139,7 +139,7 @@ public:
    
 private:
 
-  //  casacore::PtrBlock<casacore::MultiTermLatticeCleaner<casacore::Float>* > lc_p;
+  //  casacore::Block<casacore::MultiTermLatticeCleaner<casacore::Float>* > lc_p;
   casacore::Block<MultiTermMatrixCleaner> lc_p;
    
   casacore::Vector<casacore::Float> scaleSizes_p; // casacore::Vector of scale sizes in pixels.

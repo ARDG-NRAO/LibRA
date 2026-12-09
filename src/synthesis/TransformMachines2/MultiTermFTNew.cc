@@ -79,7 +79,7 @@ using namespace casa::vi;
   //---------------------------------------------------------------------- 
   //-------------------- constructors and descructors ---------------------- 
   //---------------------------------------------------------------------- 
-  MultiTermFTNew::MultiTermFTNew(CountedPtr<FTMachine>&subftm,  Int nterms, Bool forward)
+  MultiTermFTNew::MultiTermFTNew(std::shared_ptr<FTMachine>&subftm,  Int nterms, Bool forward)
     :FTMachine(), nterms_p(nterms), 
      reffreq_p(0.0), imweights_p(Matrix<Float>(0,0)), machineName_p("MultiTermFTNew")
      //     donePSF_p(false)
@@ -168,10 +168,10 @@ using namespace casa::vi;
     
   }
   
-  CountedPtr<FTMachine> MultiTermFTNew::getNewFTM(const CountedPtr<FTMachine>& ftm)
+  std::shared_ptr<FTMachine> MultiTermFTNew::getNewFTM(const std::shared_ptr<FTMachine>& ftm)
   {
 
-    return ftm->cloneFTM();
+    return std::shared_ptr<FTMachine>(ftm->cloneFTM());
 
     /*
     if(ftm->name()=="GridFT")
@@ -307,10 +307,10 @@ using namespace casa::vi;
   //----------------------  Prediction and De-gridding -----------------------------------
   //---------------------------------------------------------------------------------------------------
 
-//  void MultiTermFTNew::initializeToVis(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec,PtrBlock<SubImage<Float> *> & modelImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec,Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
+//  void MultiTermFTNew::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,Block<SubImage<Float> *> & modelImageVec, Block<SubImage<Float> *>& weightImageVec, Block<SubImage<Float> *>& fluxScaleVec,Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
   
 void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
-				     CountedPtr<SIImageStore> imstore)
+				     std::shared_ptr<SIImageStore> imstore)
 {
   
   // Convert Stokes planes to correlation planes..
@@ -318,7 +318,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
     {
       
       if(!(imstore->forwardGrid(taylor)).get())
-        throw(AipsError("MultiTermFTNew::InitializeToVisNew error imagestore has no valid grid initialized for taylor term "+String::toString(taylor)));
+        throw(AipsError("MultiTermFTNew::InitializeToVisNew error imagestore has no valid grid initialized for taylor term "+std::to_string(taylor)));
       stokesToCorrelation( *(imstore->model(taylor)) , *(imstore->forwardGrid(taylor) ) );
       
       if(vb.polarizationFrame()==MSIter::Linear) {
@@ -383,9 +383,9 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
   //----------------------  Gridding --------------------------------------------------------------
   //---------------------------------------------------------------------------------------------------
 
-///  void MultiTermFTNew::initializeToSky(Block<CountedPtr<ImageInterface<Complex> > > & compImageV
+///  void MultiTermFTNew::initializeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageV
 //ec, Block<Matrix<Float> >& weightsVec, const VisBuffer& vb, const Bool dopsf)
- Long MultiTermFTNew::estimateRAM(const CountedPtr<SIImageStore>& imstor){
+ Long MultiTermFTNew::estimateRAM(const std::shared_ptr<SIImageStore>& imstor){
    Long mem=0;
    for(uInt k=0; k < subftms_p.nelements(); ++k){
 
@@ -397,7 +397,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
 
   void MultiTermFTNew::initializeToSkyNew(const Bool dopsf, 
 					const VisBuffer2& vb,
-					CountedPtr<SIImageStore> imstore)
+					std::shared_ptr<SIImageStore> imstore)
 {
   
   // If PSF is already done, don't ask again !
@@ -427,7 +427,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
     {
 
         if(! (imstore->backwardGrid(taylor)).get())
-        throw(AipsError("MultiTermFTNew::InitializeToSkyNew error imagestore has no valid grid initialized for taylor term "+String::toString(taylor)));
+        throw(AipsError("MultiTermFTNew::InitializeToSkyNew error imagestore has no valid grid initialized for taylor term "+std::to_string(taylor)));
       subftms_p[taylor]->initializeToSky(*(imstore->backwardGrid(taylor) ), sumWeight,vb);
     }
   
@@ -494,11 +494,11 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
 
 
 ////---------------------------
-//  void MultiTermFTNew::finalizeToSky(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec, PtrBlock<SubImage<Float> *> & resImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec, Bool dopsf, Block<Matrix<Float> >& weightsVec, const VisBuffer& /*vb*/)
+//  void MultiTermFTNew::finalizeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, Block<SubImage<Float> *> & resImageVec, Block<SubImage<Float> *>& weightImageVec, Block<SubImage<Float> *>& fluxScaleVec, Bool dopsf, Block<Matrix<Float> >& weightsVec, const VisBuffer& /*vb*/)
 
 void MultiTermFTNew::finalizeToSkyNew(Bool dopsf, 
 				   const VisBuffer2& /*vb*/,
-				   CountedPtr<SIImageStore> imstore  )			
+				   std::shared_ptr<SIImageStore> imstore  )			
   {
     
     // Collect images and weights from all FTMs
@@ -537,7 +537,7 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
 
 //////-------------------------------------------------------------------
   void MultiTermFTNew::finalizeToWeightImage(const VisBuffer2& /*vb*/,
-                                           CountedPtr<SIImageStore> imstore  ){
+                                           std::shared_ptr<SIImageStore> imstore  ){
 
     for(uInt taylor=0;taylor< psfnterms_p  ;taylor++) 
       {
@@ -578,8 +578,8 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
   }
   void MultiTermFTNew::makeMTImages(refim::FTMachine::Type type,
 				    vi::VisibilityIterator2& vi,
-				    casacore::Vector<casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > >& theImage,
-				    casacore::Vector<casacore::CountedPtr<casacore::Matrix<casacore::Float> > >& weight){
+				    casacore::Vector<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > >& theImage,
+				    casacore::Vector<std::shared_ptr<casacore::Matrix<casacore::Float> > >& weight){
     Int ntaylor= (type== refim::FTMachine::PSF) ? psfnterms_p : nterms_p; 
     
 
@@ -661,10 +661,10 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
 	Record subFTContainer;
 	String elimage="";
 	if(diskimage != ""){
-	  elimage=diskimage+String("_term_")+String::toString(tix);
+	  elimage=diskimage+String("_term_")+std::to_string(tix);
 	}
 	subftms_p[tix]->toRecord(error, subFTContainer,withImage, elimage);
-	outRec.defineRecord("subftm_"+String::toString(tix),subFTContainer);
+	outRec.defineRecord("subftm_"+std::to_string(tix),subFTContainer);
       }
     
     return retval;
@@ -689,12 +689,12 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
     //cerr << "number of ft " << nftms << endl;
     for(Int tix=0;tix<nftms;tix++)
       {
-	Record subFTMRec=inRec.asRecord("subftm_"+String::toString(tix));
-	subftms_p[tix]=VisModelData::NEW_FT(subFTMRec);
-	if(subftms_p[tix].null())
-	  throw(AipsError("Could not recover from record term "+String::toString(tix)+" ftmachine"));
+	Record subFTMRec=inRec.asRecord("subftm_"+std::to_string(tix));
+	subftms_p[tix].reset(VisModelData::NEW_FT(subFTMRec));
+	if((subftms_p[tix] == nullptr))
+	  throw(AipsError("Could not recover from record term "+std::to_string(tix)+" ftmachine"));
 	retval = (retval || subftms_p[tix]->fromRecord(error, subFTMRec));
-	if(!retval) throw(AipsError("Could not recover term "+String::toString(tix)+" ftmachine; \n Error being "+error));
+	if(!retval) throw(AipsError("Could not recover term "+std::to_string(tix)+" ftmachine; \n Error being "+error));
       }
     
     
@@ -712,7 +712,7 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
   //
   // Set the supplied CFCache for all internal FTMs if they do use CFCache mechanism
   //
-  void MultiTermFTNew::setCFCache(casacore::CountedPtr<CFCache>& cfc, const casacore::Bool resetCFC)
+  void MultiTermFTNew::setCFCache(std::shared_ptr<CFCache>& cfc, const casacore::Bool resetCFC)
   {
     for (unsigned int i=0;i<subftms_p.nelements();i++)
       {

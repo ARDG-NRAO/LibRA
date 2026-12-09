@@ -33,7 +33,7 @@
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/Logging/LogSink.h>
 #include <casacore/casa/Logging/LogOrigin.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/images/Images/ImageInterface.h>
 #include <msvis/MSVis/VisBuffer2.h>
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -54,13 +54,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       data(),rdata(), coordSys(cs), sampling(samp),
       xSupport(xsup), ySupport(ysup), maxXSupport(maxXSup),
       maxYSupport(maxYSup), pa(PA), mosPointingPos(mosPointing)
-    {data = new CFType(*dataPtr);};
+    {data.reset(new CFType(*dataPtr));};
 
     ~CFStore() {};
 
     CFStore& operator=(const CFStore& other);
     void show(const char *Mesg=NULL,std::ostream &os=std::cerr);
-    casacore::Bool null() {return data.null();};
+    casacore::Bool null() {return (data == nullptr);};
     void set(const CFStore& other)
     {
       coordSys = other.coordSys; sampling.assign(other.sampling); 
@@ -72,7 +72,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	     casacore::Vector<casacore::Int>& xsup, casacore::Vector<casacore::Int>& ysup, casacore::Int maxXSup, casacore::Int maxYSup,
 	     casacore::Quantity PA, const casacore::Int mosPointing=0)
     {
-      data=dataPtr; coordSys=cs; sampling.assign(samp); 
+      data.reset(dataPtr); coordSys=cs; sampling.assign(samp); 
       xSupport.assign(xsup); ySupport.assign(ysup);
       maxXSupport=maxXSup;maxYSupport=maxYSup;
       pa=PA;
@@ -83,8 +83,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void resize(casacore::IPosition imShape, casacore::Bool retainValues=false);
 
 
-    casacore::CountedPtr<CFType> data;
-    casacore::CountedPtr<CFTypeReal> rdata;
+    std::shared_ptr<CFType> data;
+    std::shared_ptr<CFTypeReal> rdata;
     casacore::CoordinateSystem coordSys;
     casacore::Vector<casacore::Float> sampling;
     casacore::Vector<casacore::Int> xSupport,ySupport;

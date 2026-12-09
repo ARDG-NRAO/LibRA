@@ -217,7 +217,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os(LogOrigin("ImageMSCleaner", "setupclean()", WHERE));
     
     String algorithm=alg;
-    algorithm.downcase();
+    casacore::ToLowerCaseInPlace(algorithm);
     if((algorithm=="msclean")||(algorithm=="fullmsclean" )|| (algorithm=="multiscale") 
        || (algorithm=="fullmultiscale")) {
       //os << "Cleaning image using multi-scale algorithm" << LogIO::POST;

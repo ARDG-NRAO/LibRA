@@ -277,9 +277,9 @@ const Vector<Int>& VisBuffGroupAcc::outToInRow(const Int spw,
 
 void VisBuffGroupAcc::reportData()
 {
-  cout << "nBuf=" << nBuf_p << endl;
+  std::cout << "nBuf=" << nBuf_p << std::endl;
   for(Int ibuf = 0; ibuf < nBuf_p; ++ibuf) {
-    cout << "iBuf=" << ibuf << endl;
+    std::cout << "iBuf=" << ibuf << std::endl;
     if (VBA_p[ibuf]) VBA_p[ibuf]->reportData();
   }
 

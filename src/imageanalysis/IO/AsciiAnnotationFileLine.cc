@@ -42,14 +42,14 @@ AsciiAnnotationFileLine::AsciiAnnotationFileLine(
 	  _annotationBase(0),
 	  _globals() {
 	String b = _comment;
-	b.trim();
-	if (! b.empty() && ! b.startsWith("#")) {
+	casacore::TrimInPlace(b);
+	if (! b.empty() && ! b.starts_with("#")) {
 		_comment = "#" + comment;
 	}
 }
 
 AsciiAnnotationFileLine::AsciiAnnotationFileLine(
-	CountedPtr<const AnnotationBase> annotationBase
+	std::shared_ptr<const AnnotationBase> annotationBase
 ) : _type(ANNOTATION), _comment(""),
 	_annotationBase(annotationBase),
 	_globals() {}
@@ -81,7 +81,7 @@ std::map<AnnotationBase::Keyword, String> AsciiAnnotationFileLine::getGloabalPar
 	return _globals;
 }
 
-CountedPtr<const AnnotationBase> AsciiAnnotationFileLine::getAnnotationBase() const {
+std::shared_ptr<const AnnotationBase> AsciiAnnotationFileLine::getAnnotationBase() const {
 	return _annotationBase;
 }
 
@@ -89,7 +89,7 @@ AsciiAnnotationFileLine::Type AsciiAnnotationFileLine::getType() const {
 	return _type;
 }
 
-ostream& AsciiAnnotationFileLine::print(ostream& os) const {
+std::ostream& AsciiAnnotationFileLine::print(std::ostream& os) const {
 	switch(_type) {
 	case COMMENT:
 		os << _comment;

@@ -53,7 +53,7 @@ AnnSymbol::AnnSymbol(
 	_init(x, y);
 	if ((_symbol = charToSymbol(symbolChar)) == UNKNOWN) {
 		throw AipsError(
-			String(symbolChar)
+			String(1, symbolChar)
 				+ " does not correspond to a known symbol"
 		);
 	}
@@ -147,13 +147,13 @@ Char AnnSymbol::symbolToChar(const AnnSymbol::Symbol s) {
 			return iter->first;
 		}
 	}
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << _class << "::" << __FUNCTION__
 		<< ": Logic error. No corresponding character found for symbol " << s;
 	throw AipsError(oss.str());
 }
 
-ostream& AnnSymbol::print(ostream &os) const {
+std::ostream& AnnSymbol::print(std::ostream &os) const {
 	os << "symbol [["
 		<< _printDirection(_inputDirection[0].first, _inputDirection[0].second)
 		<< "], " << _symbolChar << "]";

@@ -43,7 +43,7 @@ namespace casa{
   //
   void ConvFuncDiskCache::initCache()
   {
-    ostringstream name;
+    std::ostringstream name;
     String line;
     Directory dirObj(Dir);
 
@@ -64,9 +64,9 @@ namespace casa{
     try
       {
 	name << Dir << "/" << aux;
-	File file(name);
+	File file(name.str());
 	Int Npa=0,Nw=0;
-	ifstream aux;
+	std::ifstream aux;
 	Bool readFromFile=false;
 	if (file.exists() && file.isRegular()) 
 	  {
@@ -74,7 +74,7 @@ namespace casa{
 	    aux.open(name.str().c_str());
 	    if (readFromFile && aux.good()) aux >> Npa >> Nw;
 	    else
-	      throw(SynthesisFTMachineError(string("Error while reading convolution function cache file ")+name.str( )));
+	      throw(SynthesisFTMachineError(std::string("Error while reading convolution function cache file ")+name.str( )));
 	  }
 
 	if (Npa > 0)
@@ -173,12 +173,12 @@ namespace casa{
 // 	    cout << dc.increment() << " " << ftdc->increment() << endl;
 	    ftCoords.replaceCoordinate(*ftdc, directionIndex);
 	    {
-	      ostringstream name;
+	      std::ostringstream name;
 	      name << Dir << "/" << cfPrefix << nameQualifier << iw << "_" << which;
 	      
 	      IPosition screenShape(4,newConvShape(0),newConvShape(1),newConvShape(3),1);
 	      
-	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	      
 	      Array<Complex> buf;
 	      buf=((cf(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -260,12 +260,12 @@ namespace casa{
 	    delete ftdc; ftdc=0;
 	
 	    {
-	      ostringstream name;
+	      std::ostringstream name;
 	      name << Dir << "/" << cfPrefix << "WT" << iw << "_" << which;
 	      
 	      IPosition screenShape(4,newConvShape(0),newConvShape(1),newConvShape(3),1);
 	      
-	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	      
 	      Array<Complex> buf;
 	      buf=((cfWt(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -398,26 +398,26 @@ namespace casa{
   void ConvFuncDiskCache::finalize()
   {
     if (Dir.length() == 0) return;
-    ostringstream name;
+    std::ostringstream name;
     name << Dir << "/aux.dat";
     try
       {
 	//    cout << "Writing to " << name.str() << endl;
 	IPosition supportShape=XSup.shape();
-	ofstream aux(name.str().c_str());
-	aux << paList.nelements() << " " << supportShape[0] << endl;
+	std::ofstream aux(name.str().c_str());
+	aux << paList.nelements() << " " << supportShape[0] << std::endl;
 	for(uInt ipa=0;ipa<paList.nelements();ipa++)
 	  {
 	    aux << paList[ipa]*180.0/M_PI << " ";
 	    for(int iw=0;iw<supportShape[0];iw++)
 	      aux << XSup(iw,0,ipa) << " " << YSup(iw,0,ipa) << " ";
-	    aux << " " << Sampling[ipa] <<endl;
+	    aux << " " << Sampling[ipa] <<std::endl;
 	  }
       }
     catch(AipsError &x)
       {
-	throw(SynthesisFTMachineError(string("Error while writing ")
-				      + name.str( ) + (string) x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while writing ")
+				      + name.str( ) + (std::string) x.getMesg()));
       }
   }
   //
@@ -428,20 +428,20 @@ namespace casa{
   {
     if (Dir.length() == 0) return;
     finalize();
-    ostringstream Name;
+    std::ostringstream Name;
     Name << Dir <<"/avgPB";
     try
       {
 	IPosition newShape(avgPB.shape());
-	PagedImage<Float> tmp(newShape, avgPB.coordinates(), Name);
+	PagedImage<Float> tmp(newShape, avgPB.coordinates(), Name.str());
 	
 	LatticeExpr<Float> le(avgPB);
 	tmp.copyData(le);
       }
     catch(AipsError &x)
       {
-	throw(SynthesisFTMachineError(string("Error while writing ")
-				      + Name.str( ) + (string) x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while writing ")
+				      + Name.str( ) + (std::string) x.getMesg()));
       }
   }
   //
@@ -451,7 +451,7 @@ namespace casa{
   void ConvFuncDiskCache::loadAvgPB(ImageInterface<Float>& avgPB)
   {
     if (Dir.length() == 0) return;
-    ostringstream name;
+    std::ostringstream name;
     name << Dir << "/avgPB";
     //    cout << name.str() << endl;
     try
@@ -464,8 +464,8 @@ namespace casa{
                         // Ultimately, this should be used to make
 			// the state of this object consistant.
       {
-	throw(SynthesisFTMachineError(string("Error while loading \"")+
-				      name.str( ) + string("\": ") + (string) x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while loading \"")+
+				      name.str( ) + std::string("\": ") + (std::string) x.getMesg()));
       }
   }
   //
@@ -481,7 +481,7 @@ namespace casa{
   //it like this for now.
   //
   Bool ConvFuncDiskCache::loadConvFunction(Int where, Int Nw, 
-					   PtrBlock < Array<Complex> *> &convFuncCache,
+					   Block < Array<Complex> *> &convFuncCache,
 					   Cube<Int> &convSupport,
 					   Vector<Float>& convSampling,
 					   Double& cfRefFreq, CoordinateSystem& coordSys,
@@ -511,7 +511,7 @@ namespace casa{
     wConvSize = Nw;
     for(Int iw=0;iw<Nw;iw++)
       {
-	ostringstream name;
+	std::ostringstream name;
 	//	name << Dir << "/CF" << iw << "_" << where;
 	name << Dir << prefix << iw << "_" << where;
 	//	cout << "CF File name = " << name.str() << endl;
@@ -544,8 +544,8 @@ namespace casa{
 	  }
 	catch(AipsError &x)
 	  {
-	    throw(SynthesisFTMachineError(string("Error while loading \"")+
-					  name.str( ) + string("\": ") + (string) x.getMesg()));
+	    throw(SynthesisFTMachineError(std::string("Error while loading \"")+
+					  name.str( ) + std::string("\": ") + (std::string) x.getMesg()));
 	  }
 	
       }

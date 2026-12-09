@@ -101,15 +101,15 @@ Double LorentzianSpectralElement::getIntegral() const {
 	return getAmpl() * getFWHM() * (M_PI / 2);
 }
 
-ostream &operator<<(ostream &os, const LorentzianSpectralElement &elem) {
-	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
+std::ostream &operator<<(std::ostream &os, const LorentzianSpectralElement &elem) {
+	os << SpectralElement::fromType((elem.getType())) << " element: " << std::endl;
     os << "  Amplitude: " << elem.getAmpl() << ", " << elem.getAmplErr();
     if (elem.fixedAmpl()) os << " (fixed)";
-    os << endl << "  Center:    " << elem.getCenter() << ", " << elem.getCenterErr();
+    os << std::endl << "  Center:    " << elem.getCenter() << ", " << elem.getCenterErr();
     if (elem.fixedCenter()) os << " (fixed)";
-    os << endl << "  FWHM:     " << elem.getFWHM() << ", " << elem.getFWHMErr();
+    os << std::endl << "  FWHM:     " << elem.getFWHM() << ", " << elem.getFWHMErr();
     if (elem.fixedFWHM()) os << " (fixed)";
-    os << endl;
+    os << std::endl;
     return os;
 }
 

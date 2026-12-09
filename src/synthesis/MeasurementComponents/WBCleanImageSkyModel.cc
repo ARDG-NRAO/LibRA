@@ -237,7 +237,7 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 	      os << "Could not make PSFs. Please check image co-ordinate system : " << x.getMesg() << LogIO::EXCEPTION;
 	    }
 
-	    if(adbg) cout << "Shape of lc_p : " << lc_p.nelements() << endl;
+	    if(adbg) std::cout << "Shape of lc_p : " << lc_p.nelements() << std::endl;
 	    /* Initialize MTMC, allocate memory, and send in all 2N-1 psfs */
 	    if(lc_p.nelements()==0 && numberIterations()>=0)
 	      {
@@ -303,7 +303,7 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 
 	/* Return if niter=0 */
 	/* Check if this is an interactive-clean run, or if niter=0 */
-	if(adbg) cout << "NumberIterations - before any cycles: " << numberIterations() << endl;
+	if(adbg) std::cout << "NumberIterations - before any cycles: " << numberIterations() << std::endl;
 	if(numberIterations() < 1)
 	{
 		return true;
@@ -417,7 +417,7 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 		
 	      }// end of model loop
 	    
-            if(adbg) cout << "end of major cycle : " << itercountmaj << " -> iterationcount : " << iterationcount << "  thiscycleniter : " << thiscycleniter << "  stopflag : " << stopflag << endl;
+            if(adbg) std::cout << "end of major cycle : " << itercountmaj << " -> iterationcount : " << iterationcount << "  thiscycleniter : " << thiscycleniter << "  stopflag : " << stopflag << std::endl;
 	    
 	    /* Exit without further ado if MTMC cannot invert matrices */
 	    if(stopflag == -2)
@@ -514,7 +514,7 @@ Float WBCleanImageSkyModel::computeFluxLimit(Float &fractionOfPsf)
   
   /* Pick the peak residual across all fields */
   maxres = max(fmaxres);
-  if(adbg) cout << "Peak Residual across fields (over all pixels) : " << maxres << endl;
+  if(adbg) std::cout << "Peak Residual across fields (over all pixels) : " << maxres << std::endl;
   
   /* If we've already converged, return */
   if(maxres < threshold()) 
@@ -574,7 +574,7 @@ Bool WBCleanImageSkyModel::calculateAlphaBeta(const Vector<String> &restoredName
     {
       Int baseindex = getModelIndex(field,0);
       String alphaname,betaname, alphaerrorname;
-      if(  ( (restoredNames[baseindex]).substr( (restoredNames[baseindex]).length()-3 , 3 ) ).matches("tt0") )
+      if(  ( (restoredNames[baseindex]).substr( (restoredNames[baseindex]).length()-3 , 3 ) ) == "tt0" )
 	{
 	  alphaname = (restoredNames[baseindex]).substr(0,(restoredNames[baseindex]).length()-3) + "alpha";
 	  betaname = (restoredNames[baseindex]).substr(0,(restoredNames[baseindex]).length()-3) + "beta";
@@ -720,7 +720,7 @@ Bool WBCleanImageSkyModel::calculateCoeffResiduals()
       
       Int tindex;
       LatticeExprNode len_p;
-      PtrBlock<TempLattice<Float>* > coeffresiduals(ntaylor_p); //,smoothresiduals(ntaylor_p);
+      Block<TempLattice<Float>* > coeffresiduals(ntaylor_p); //,smoothresiduals(ntaylor_p);
       for(Int taylor1=0;taylor1<ntaylor_p;taylor1++)
 	{
 	  coeffresiduals[taylor1] = new TempLattice<Float>(gip,memoryMB_p);
@@ -773,13 +773,13 @@ Int WBCleanImageSkyModel::writeResultsToDisk()
   
   for(Int field=0;field<nfields_p;field++)
     {
-      PtrBlock<TempLattice<Float>* > smoothed;
+      Block<TempLattice<Float>* > smoothed;
       if(ntaylor_p>2) smoothed.resize(3);
       else if(ntaylor_p==2) smoothed.resize(2);
       
       Int baseindex = getModelIndex(field,0);
       String alphaname,betaname;
-      if(  ( (imageNames[baseindex]).substr( (imageNames[baseindex]).length()-3 , 3 ) ).matches("tt0") )
+      if(  ( (imageNames[baseindex]).substr( (imageNames[baseindex]).length()-3 , 3 ) ) == "tt0" )
 	{
 	  alphaname = (imageNames[baseindex]).substr(0,(imageNames[baseindex]).length()-3) + "alpha";
 	  betaname = (imageNames[baseindex]).substr(0,(imageNames[baseindex]).length()-3) + "beta";
@@ -804,7 +804,7 @@ Int WBCleanImageSkyModel::writeResultsToDisk()
       
       Int tindex;
       LatticeExprNode len_p;
-      PtrBlock<TempLattice<Float>* > coeffresiduals(ntaylor_p); //,smoothresiduals(ntaylor_p);
+      Block<TempLattice<Float>* > coeffresiduals(ntaylor_p); //,smoothresiduals(ntaylor_p);
       for(Int taylor1=0;taylor1<ntaylor_p;taylor1++)
 	{
 	  coeffresiduals[taylor1] = new TempLattice<Float>(gip,memoryMB_p);
@@ -1029,7 +1029,7 @@ Int WBCleanImageSkyModel::makeSpectralPSFs(SkyEquation& se, Bool writeToDisk)
 	      //same workingdir
 	      String tmpName=image_p[thismodel]->name();
 	      tmpName.del(String(".model.tt0"), 0);
-	      storeAsImg(tmpName+String(".TempPsf.")+String::toString(taylor),PSF(index));
+	      storeAsImg(tmpName+String(".TempPsf.")+std::to_string(taylor),PSF(index));
 	    }
 	}
       

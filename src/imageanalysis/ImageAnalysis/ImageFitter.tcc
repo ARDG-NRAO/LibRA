@@ -536,7 +536,7 @@ template <class T> void ImageFitter<T>::unsetZeroLevelEstimate() {
 }
 
 template <class T> void ImageFitter<T>::getZeroLevelSolution(
-    vector<Double>& solution, vector<Double>& error
+    std::vector<Double>& solution, std::vector<Double>& error
 ) {
     ThrowIf(! _fitDone, "Fit hasn't been done yet");
     ThrowIf(! _doZeroLevel, "Zero level was not fit");
@@ -894,19 +894,19 @@ template <class T> Double ImageFitter<T>::_getStatistic(const String& type, cons
     return statVec[index];
 }
 
-template <class T> vector<OutputDestinationChecker::OutputStruct> ImageFitter<T>::_getOutputStruct() {
+template <class T> std::vector<OutputDestinationChecker::OutputStruct> ImageFitter<T>::_getOutputStruct() {
     OutputDestinationChecker::OutputStruct newEstFile;
     newEstFile.label = "new estimates file";
     newEstFile.outputFile = &_newEstimatesFileName;
     newEstFile.required = false;
     newEstFile.replaceable = true;
-    vector<OutputDestinationChecker::OutputStruct> outputs(1);
+    std::vector<OutputDestinationChecker::OutputStruct> outputs(1);
     outputs[0] = newEstFile;
     return outputs;
 }
 
-template <class T> vector<Coordinate::Type> ImageFitter<T>::_getNecessaryCoordinates() const {
-    vector<Coordinate::Type> coordType(1);
+template <class T> std::vector<Coordinate::Type> ImageFitter<T>::_getNecessaryCoordinates() const {
+    std::vector<Coordinate::Type> coordType(1);
     coordType[0] = Coordinate::DIRECTION;
     return coordType;
 }
@@ -1001,9 +1001,9 @@ template <class T> void ImageFitter<T>::_finishConstruction(const String& estima
 }
 
 template <class T> String ImageFitter<T>::_resultsToString(uInt nPixels) {
-    ostringstream summary;
-    summary << "*** Details of fit for channel number " << _curChan << endl;
-    summary << "Number of pixels used in fit: " << nPixels <<  endl;
+    std::ostringstream summary;
+    summary << "*** Details of fit for channel number " << _curChan << std::endl;
+    summary << "Number of pixels used in fit: " << nPixels <<  std::endl;
     uInt relChan = _curChan - _chanVec[0];
     if (_fitConverged[relChan]) {
         if (_noBeam) {
@@ -1011,7 +1011,7 @@ template <class T> String ImageFitter<T>::_resultsToString(uInt nPixels) {
                 << "there is no clean beam in image header so these quantities cannot "
                 << "be calculated" << LogIO::POST;
         }
-        summary << _statisticsToString() << endl;
+        summary << _statisticsToString() << std::endl;
         if (_doZeroLevel) {
             String units = this->_getImage()->units().getName();
             if (units.empty()) {
@@ -1019,44 +1019,44 @@ template <class T> String ImageFitter<T>::_resultsToString(uInt nPixels) {
             }
             summary << "Zero level offset fit: " << _zeroLevelOffsetSolution[relChan]
                 << " +/- " << _zeroLevelOffsetError[relChan] << " "
-                << units << endl;
+                << units << std::endl;
         }
         uInt n = _curConvolvedList.nelements();
         for (uInt i=0; i<n; ++i) {
             shared_ptr<Vector<Double>> x;
 
-            summary << "Fit on " << this->_getImage()->name(true) << " component " << i << endl;
+            summary << "Fit on " << this->_getImage()->name(true) << " component " << i << std::endl;
             summary << _curConvolvedList.component(i).positionToString(
                 x, &(this->_getImage()->coordinates().directionCoordinate()), true
-            ) << endl;
+            ) << std::endl;
             _pixelCoords.push_back(x);
-            summary << _sizeToString(i) << endl;
-            summary << _results.fluxToString(i, ! _noBeam) << endl;
-            summary << _spectrumToString(i) << endl;
+            summary << _sizeToString(i) << std::endl;
+            summary << _results.fluxToString(i, ! _noBeam) << std::endl;
+            summary << _spectrumToString(i) << std::endl;
         }
     }
     else {
-        summary << "*** FIT FAILED ***" << endl;
+        summary << "*** FIT FAILED ***" << std::endl;
     }
     return summary.str();
 }
 
 template <class T> String ImageFitter<T>::_statisticsToString() const {
-    ostringstream stats;
+    std::ostringstream stats;
     // TODO It is not clear how this chi squared value is calculated and atm it does not
     // appear to be useful, so don't report it. In the future, investigate more deeply
     // how it is calculated and see if a useful value for reporting can be derived from
     // it.
     // stats << "       --- Chi-squared of fit " << chiSquared << endl;
-    stats << "Input and residual image statistics (to be used as a rough guide only as to goodness of fit)" << endl;
+    stats << "Input and residual image statistics (to be used as a rough guide only as to goodness of fit)" << std::endl;
     Double inputStdDev, residStdDev, inputRMS, residRMS;
     _getStandardDeviations(inputStdDev, residStdDev);
     _getRMSs(inputRMS, residRMS);
     String unit = _fluxDensities[0].getUnit();
-    stats << "       --- Standard deviation of input image: " << inputStdDev << " " << unit << endl;
-    stats << "       --- Standard deviation of residual image: " << residStdDev << " " << unit << endl;
-    stats << "       --- RMS of input image: " << inputRMS << " " << unit << endl;
-    stats << "       --- RMS of residual image: " << residRMS << " " << unit << endl;
+    stats << "       --- Standard deviation of input image: " << inputStdDev << " " << unit << std::endl;
+    stats << "       --- Standard deviation of residual image: " << residStdDev << " " << unit << std::endl;
+    stats << "       --- RMS of input image: " << inputRMS << " " << unit << std::endl;
+    stats << "       --- RMS of residual image: " << residRMS << " " << unit << std::endl;
     return stats.str();
 }
 
@@ -1107,11 +1107,11 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
             isPointSource = true;
         }
         _isPoint.push_back(isPointSource);
-        ostringstream size;
+        std::ostringstream size;
         Angular2DGaussian decon;
         if(fitSuccess) {
             if (isPointSource) {
-                size << "    Component is a point source" << endl;
+                size << "    Component is a point source" << std::endl;
                 gaussShape->setWidth(tiny, tiny, zero);
                 Angular2DGaussian largest(
                     maj + emaj,
@@ -1148,27 +1148,27 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
                 }
                 if (isPointSource2) {
                     if (isPointSource1) {
-                        size << "    An upper limit on its size cannot be determined" << endl;
+                        size << "    An upper limit on its size cannot be determined" << std::endl;
                         point.reset(new PointShape());
                         point->copyDirectionInfo(*gaussShape);
                     }
                     else {
                         size << "    It may be as large as " << std::setprecision(2) << lsize.getMajor()
-                            << " x " << lsize.getMinor() << endl;
+                            << " x " << lsize.getMinor() << std::endl;
                         gaussShape->setErrors(lsize.getMajor(), lsize.getMinor(), zero);
                     }
                 }
                 else {
                     if (isPointSource1) {
                         size << "    It may be as large as " << std::setprecision(2) << decon.getMajor()
-                            << " x " << decon.getMinor() << endl;
+                            << " x " << decon.getMinor() << std::endl;
                         gaussShape->setErrors(decon.getMajor(), decon.getMinor(), zero);
                     }
                     else {
                         Quantity lmaj = max(decon.getMajor(), lsize.getMajor());
                         Quantity lmin = max(decon.getMinor(), lsize.getMinor());
                         size << "    It may be as large as " << std::setprecision(2) << lmaj
-                            << " x " << lmin << endl;
+                            << " x " << lmin << std::endl;
                         gaussShape->setErrors(lmaj, lmin, zero);
                     }
                 }
@@ -1243,7 +1243,7 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
 }
 
 template <class T> String ImageFitter<T>::_sizeToString(const uInt compNumber) const {
-    ostringstream size;
+    std::ostringstream size;
     const ComponentShape* compShape = _curConvolvedList.getShape(compNumber);
     AlwaysAssert(compShape->type() == ComponentType::GAUSSIAN, AipsError);
     Bool hasBeam = this->_getImage()->imageInfo().hasBeam();
@@ -1251,25 +1251,25 @@ template <class T> String ImageFitter<T>::_sizeToString(const uInt compNumber) c
     if (hasBeam) {
         size << " (convolved with beam)";
     }
-    size << " ---" << endl;
+    size << " ---" << std::endl;
     if (
         _fixed[compNumber].contains("b")
         && ! _fixed[compNumber].contains("a")
     ) {
-        size << "       AXIAL RATIO WAS HELD FIXED DURING THE FIT" << endl;
+        size << "       AXIAL RATIO WAS HELD FIXED DURING THE FIT" << std::endl;
     }
-    size << compShape->sizeToString() << endl;
+    size << compShape->sizeToString() << std::endl;
     if (hasBeam) {
         GaussianBeam beam = this->_getImage()->imageInfo().restoringBeam(
             _chanPixNumber, _stokesPixNumber
         );
-        size << "Clean beam size ---" << endl;
+        size << "Clean beam size ---" << std::endl;
         // CAS-4577, users want two digits, so just do it explicitly here rather than using
         // TwoSidedShape::sizeToString
-        size << std::fixed << std::setprecision(2) << "       --- major axis FWHM: " << beam.getMajor() << endl;
-        size << "       --- minor axis FWHM: " << beam.getMinor() << endl;
-        size << "       --- position angle: " << beam.getPA(true) << endl;
-        size << "Image component size (deconvolved from beam) ---" << endl;
+        size << std::fixed << std::setprecision(2) << "       --- major axis FWHM: " << beam.getMajor() << std::endl;
+        size << "       --- minor axis FWHM: " << beam.getMinor() << std::endl;
+        size << "       --- position angle: " << beam.getPA(true) << std::endl;
+        size << "Image component size (deconvolved from beam) ---" << std::endl;
         size << _deconvolvedMessages[compNumber];
     }
     return size.str();
@@ -1277,7 +1277,7 @@ template <class T> String ImageFitter<T>::_sizeToString(const uInt compNumber) c
 
 template <class T> String ImageFitter<T>::_spectrumToString(uInt compNumber) const {
     const auto unitPrefix = ImageFitterResults<T>::unitPrefixes(true);
-    ostringstream spec;
+    std::ostringstream spec;
     const SpectralModel& spectrum = _curConvolvedList.component(compNumber).spectrum();
     auto frequency = spectrum.refFrequency().get("MHz");
     Quantity c(C::c, "m/s");
@@ -1298,8 +1298,8 @@ template <class T> String ImageFitter<T>::_spectrumToString(uInt compNumber) con
         }
     }
 
-    spec << "Spectrum ---" << endl;
-    spec << std::setprecision(7) << std::showpoint << "      --- frequency:        " << frequency << " (" << wavelength << ")" << endl;
+    spec << "Spectrum ---" << std::endl;
+    spec << std::setprecision(7) << std::showpoint << "      --- frequency:        " << frequency << " (" << wavelength << ")" << std::endl;
     return spec.str();
 }
 
@@ -1529,7 +1529,7 @@ template <class T> void ImageFitter<T>::_fitsky(
                 );
             }
             catch (const AipsError& x) {
-                ostringstream os;
+                std::ostringstream os;
                 os << "Fit converged but transforming fit in pixel to world coordinates failed. "
                     << "Fit may be nonsensical, especially if any of the following fitted values "
                     << "are extremely large: " << solution
