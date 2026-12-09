@@ -160,13 +160,13 @@ void MSContinuumSubtractor::setSolutionInterval(String solInt)
 
   os << LogIO::NORMAL << "Fitting continuum on ";
 
-  if (upcase(solInt).contains("INF")) {
+  if (upcase(solInt).find("INF") != std::string::npos) {
     // ~Infinite (this actually means per-scan in UV contsub)
     solInt="inf";
     itsSolInt=0.0;  
     os <<"per-scan ";
   }
-  else if (upcase(solInt).contains("INT")) {
+  else if (upcase(solInt).find("INT") != std::string::npos) {
     // Per integration
     itsSolInt=-1.0;
     os << "per-integration ";
@@ -228,7 +228,7 @@ void MSContinuumSubtractor::subtract()
 	<< LogIO::POST;
   }
 
-  ostringstream select;
+  std::ostringstream select;
   select <<"select from $1 where ANTENNA1!=ANTENNA2";
   if (itsFieldIds.nelements()>0) {
     select<<" && FIELD_ID IN ["<<itsFieldIds(0);
@@ -242,12 +242,12 @@ void MSContinuumSubtractor::subtract()
   }
   //os <<"Selection string: "<<select.str()<<LogIO::POST;
   //os <<" nrow="<<ms_p->nrow()<<LogIO::POST;
-  MeasurementSet selectedMS(tableCommand(select,*ms_p).table());
+  MeasurementSet selectedMS(tableCommand(select.str(),*ms_p).table());
   MSSelector msSel(selectedMS);
   //os <<" nrow="<<msSel.nrow()<<LogIO::POST;
   MSColumns msc(selectedMS);
   if (itsDDIds.nelements()>1) {
-    cout<<"Processing "<<itsDDIds.nelements()<<" spectral windows"<<endl;
+    std::cout<<"Processing "<<itsDDIds.nelements()<<" spectral windows"<<std::endl;
   }
   for (uInt iDD=0; iDD<itsDDIds.nelements(); iDD++) {
     Vector<Int> ddIDs(1,itsDDIds(iDD));
@@ -420,7 +420,7 @@ void MSContinuumSubtractor::subtract2()
   }
 
   // Use taQL for selection (no DDiD sel in MSSelection)
-  ostringstream select;
+  std::ostringstream select;
   select << "select from $1 where ANTENNA1!=ANTENNA2";
   if (itsFieldIds.nelements() > 0) {
     select << " && FIELD_ID IN [" << itsFieldIds(0);
@@ -434,7 +434,7 @@ void MSContinuumSubtractor::subtract2()
         select << ", " << itsDDIds(j);
     select << "]";
   }
-  MeasurementSet selectedMS(tableCommand(select, *ms_p).table());
+  MeasurementSet selectedMS(tableCommand(select.str(), *ms_p).table());
   MSColumns msc(selectedMS);
   MSSelection mssel;  // for channel and poln selection
 
@@ -503,7 +503,7 @@ void MSContinuumSubtractor::subtract2()
         }
     }
     // apply selection to get correlation slices
-    String spwExpr = String::toString(thisDDId);
+    String spwExpr = std::to_string(thisDDId);
     MeasurementSet spwSelMS(selectedMS);
     Vector<Vector<Slice> > chansel;
     Vector<Vector<Slice> > corrsel;
@@ -558,8 +558,8 @@ void MSContinuumSubtractor::subtract2()
     Vector<Complex> tmp(nChan);
     Cube<Complex> avgCorrData;
     // map is <scan, fit model>
-    map<Int, Cube<Complex>> fitCorrData;
-    map<Int, Vector<Int>> fitCorrIfr;
+    std::map<Int, Cube<Complex>> fitCorrData;
+    std::map<Int, Vector<Int>> fitCorrIfr;
     Int nIter(0);
     IPosition start(3,0,0,0), end(3,0,nChan-1,0);
     for (vi2->originChunks(); vi2->moreChunks(); vi2->nextChunk()){

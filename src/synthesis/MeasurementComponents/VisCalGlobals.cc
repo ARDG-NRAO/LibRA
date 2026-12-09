@@ -53,7 +53,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 VisCal* createVisCal(const String& type, VisSet& vs) {
 
   String uptype=type;
-  uptype.upcase();
+  casacore::ToUpperCaseInPlace(uptype);
 
   if (uptype=="P" || uptype=="P JONES") 
     return new PJones(vs);
@@ -67,7 +67,7 @@ VisCal* createVisCal(const String& type, VisSet& vs) {
 VisCal* createVisCal(const String& type, String msname, Int MSnAnt, Int MSnSpw) {
 
   String uptype=type;
-  uptype.upcase();
+  casacore::ToUpperCaseInPlace(uptype);
 
   if (uptype=="P" || uptype=="P JONES") 
     return new PJones(msname,MSnAnt,MSnSpw);
@@ -81,7 +81,7 @@ VisCal* createVisCal(const String& type, String msname, Int MSnAnt, Int MSnSpw) 
 VisCal* createVisCal(const String& type, const MSMetaInfoForCal& msmc) {
 
   String uptype=type;
-  uptype.upcase();
+  casacore::ToUpperCaseInPlace(uptype);
 
   if (uptype=="P" || uptype=="P JONES") 
     return new PJones(msmc);
@@ -108,7 +108,7 @@ VisCal* createVisCal(const String& type, const Int& nAnt) {
 SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
 
   String uptype=type;
-  uptype.upcase();
+  casacore::ToUpperCaseInPlace(uptype);
 
   if      (uptype=="B" || uptype=="B JONES") 
     return new BJones(vs);
@@ -128,31 +128,31 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
   else if (uptype=="T" || uptype=="T JONES" || uptype=="T NOISE") 
     return new TJones(vs);
 
-  else if (uptype.before('+')=="DLIN" ||
-	   uptype.before('+')=="D" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DLIN" ||
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="D" || 
 	   uptype=="D JONES") 
     return new DlinJones(vs);
 
-  else if (uptype.before('+')=="DFLIN" || 
-	   uptype.before('+')=="DF" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFLIN" || 
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DF" || 
 	   uptype=="DF JONES") 
     return new DflinJones(vs);
 
-  else if (uptype.before('+')=="DLLS" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DLLS" || 
 	   uptype=="DLLS JONES")
     return new DllsJones(vs);
 
-  else if (uptype.before('+')=="DFLLS" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFLLS" || 
 	   uptype=="DFLLS JONES")
     return new DfllsJones(vs);
 
-  else if (uptype.before('+')=="DGEN" ||
-	   uptype.before('+')=="DGENERAL" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DGEN" ||
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DGENERAL" || 
 	   uptype=="DGEN JONES") 
     return new DJones(vs);
 
-  else if (uptype.before('+')=="DFGEN" || 
-	   uptype.before('+')=="DFGENERAL" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFGEN" || 
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFGENERAL" || 
 	   uptype=="DFGEN JONES") 
     return new DfJones(vs);
 
@@ -206,13 +206,13 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
   else if (uptype=="KMBD" || uptype=="KMBD JONES")
     return new KMBDJones(vs);
 
-  else if (uptype.contains("KANTPOS") || uptype.contains("KANTPOS JONES"))
+  else if ((uptype.find("KANTPOS") != std::string::npos) || (uptype.find("KANTPOS JONES") != std::string::npos))
     return new KAntPosJones(vs);
 
-  else if (uptype.contains("TSYS"))
+  else if (uptype.find("TSYS") != std::string::npos)
     return new StandardTsys(vs);
 
-  else if (uptype.contains("EVLASWP"))
+  else if (uptype.find("EVLASWP") != std::string::npos)
     return new EVLASwPow(vs);
 
   else if (uptype=="TFOPAC")  // Not yet solvable (even though an SVJ)
@@ -221,34 +221,34 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
   else if (uptype=="TOPAC")  // Not yet solvable (even though an SVJ)
     return new TOpac(vs);
 
-  else if (uptype.contains("GAINCURVE"))  // Not yet solvable (even though an SVJ)
+  else if (uptype.find("GAINCURVE") != std::string::npos)  // Not yet solvable (even though an SVJ)
     return new EGainCurve(vs);
   
-  else if (uptype.contains("POWERCURVE"))  // Not yet solvable (even though an SVJ)
+  else if (uptype.find("POWERCURVE") != std::string::npos)  // Not yet solvable (even though an SVJ)
     return new EPowerCurve(vs);
   
-  else if (uptype.contains("EVLAGAIN"))
+  else if (uptype.find("EVLAGAIN") != std::string::npos)
     throw(AipsError("Please regenerate EVLA Sw Pow table using gencal."));
 
-  else if (uptype.contains("TEC") || uptype.contains("F JONES") )  // Ionosphere
+  else if ((uptype.find("TEC") != std::string::npos) || (uptype.find("F JONES") != std::string::npos) )  // Ionosphere
     return new FJones(vs);
 
-  else if (uptype.contains("FRINGE"))   // Fringe-fitting
+  else if (uptype.find("FRINGE") != std::string::npos)   // Fringe-fitting
     return new FringeJones(vs);
 
-  else if (uptype.contains("ACCOR"))
+  else if (uptype.find("ACCOR") != std::string::npos)
     return new AccorJones(vs);
 
-  else if (uptype.contains("SDSKY_PS"))
+  else if (uptype.find("SDSKY_PS") != std::string::npos)
     return new SingleDishPositionSwitchCal(vs);
 
-  else if (uptype.contains("SDSKY_RASTER"))
+  else if (uptype.find("SDSKY_RASTER") != std::string::npos)
     return new SingleDishRasterCal(vs);
 
-  else if (uptype.contains("SDSKY_OTF"))
+  else if (uptype.find("SDSKY_OTF") != std::string::npos)
     return new SingleDishOtfCal(vs);
   
-  else if (uptype.contains("SDGAIN_OTFD"))
+  else if (uptype.find("SDGAIN_OTFD") != std::string::npos)
     return new SDDoubleCircleGainCal(vs);
 
   else {
@@ -260,7 +260,7 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
 // Create a specialized VisCal from msname, nAnt, nSpw
 SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnAnt, Int MSnSpw) {
   String uptype=type;
-  uptype.upcase();
+  casacore::ToUpperCaseInPlace(uptype);
 
   if      (uptype=="B" || uptype=="B JONES") 
     return new BJones(msname,MSnAnt,MSnSpw);
@@ -282,31 +282,31 @@ SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnA
   else if (uptype=="T" || uptype=="T JONES" || uptype=="T NOISE") 
     return new TJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.before('+')=="DLIN" ||
-	   uptype.before('+')=="D" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DLIN" ||
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="D" || 
 	   uptype=="D JONES") 
     return new DlinJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.before('+')=="DFLIN" || 
-	   uptype.before('+')=="DF" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFLIN" || 
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DF" || 
 	   uptype=="DF JONES") 
     return new DflinJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.before('+')=="DLLS" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DLLS" || 
 	   uptype=="DLLS JONES")
     return new DllsJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.before('+')=="DFLLS" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFLLS" || 
 	   uptype=="DFLLS JONES")
     return new DfllsJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.before('+')=="DGEN" ||
-	   uptype.before('+')=="DGENERAL" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DGEN" ||
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DGENERAL" || 
 	   uptype=="DGEN JONES") 
     return new DJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.before('+')=="DFGEN" || 
-	   uptype.before('+')=="DFGENERAL" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFGEN" || 
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFGENERAL" || 
 	   uptype=="DFGEN JONES") 
     return new DfJones(msname,MSnAnt,MSnSpw);
 
@@ -362,13 +362,13 @@ SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnA
   else if (uptype=="KMBD" || uptype=="KMBD JONES")
     return new KMBDJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.contains("KANTPOS") || uptype.contains("KANTPOS JONES"))
+  else if ((uptype.find("KANTPOS") != std::string::npos) || (uptype.find("KANTPOS JONES") != std::string::npos))
     return new KAntPosJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.contains("TSYS"))
+  else if (uptype.find("TSYS") != std::string::npos)
     return new StandardTsys(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.contains("EVLASWP"))
+  else if (uptype.find("EVLASWP") != std::string::npos)
     return new EVLASwPow(msname,MSnAnt,MSnSpw);
 
   else if (uptype=="TFOPAC")  // Not yet solvable (even though an SVJ)
@@ -377,33 +377,33 @@ SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnA
   else if (uptype=="TOPAC")  // Not yet solvable (even though an SVJ)
     return new TOpac(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.contains("GAINCURVE"))  // Not yet solvable (even though an SVJ)
+  else if (uptype.find("GAINCURVE") != std::string::npos)  // Not yet solvable (even though an SVJ)
     return new EGainCurve(msname,MSnAnt,MSnSpw);
   
-  else if (uptype.contains("POWERCURVE"))  // Not yet solvable (even though an SVJ)
+  else if (uptype.find("POWERCURVE") != std::string::npos)  // Not yet solvable (even though an SVJ)
     return new EPowerCurve(msname,MSnAnt,MSnSpw);
   
-  else if (uptype.contains("EVLAGAIN"))
+  else if (uptype.find("EVLAGAIN") != std::string::npos)
     throw(AipsError("Please regenerate EVLA Sw Pow table using gencal."));
 
-  else if (uptype.contains("TEC") || uptype.contains("F JONES") )  // Ionosphere
+  else if ((uptype.find("TEC") != std::string::npos) || (uptype.find("F JONES") != std::string::npos) )  // Ionosphere
     return new FJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.contains("FRINGE"))  // Fringe-fitting
+  else if (uptype.find("FRINGE") != std::string::npos)  // Fringe-fitting
     return new FringeJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.contains("ACCOR"))
+  else if (uptype.find("ACCOR") != std::string::npos)
     return new AccorJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.contains("SDSKY_PS"))
+  else if (uptype.find("SDSKY_PS") != std::string::npos)
     throw(AipsError(uptype+" not yet supported via SingleDishPositionSwitchCal(msname,MSnAnt,MSnSpw)"));
   //    return new SingleDishPositionSwitchCal(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.contains("SDSKY_RASTER"))
+  else if (uptype.find("SDSKY_RASTER") != std::string::npos)
     throw(AipsError(uptype+" not yet supported via SingleDishRasterCal(msname,MSnAnt,MSnSpw)"));
   //    return new SingleDishRasterCal(msname,MSnAnt,MSnSpw);
 
-  else if (uptype.contains("SDSKY_OTF"))
+  else if (uptype.find("SDSKY_OTF") != std::string::npos)
     throw(AipsError(uptype+" not yet supported via SingleDishOtfCal(msname,MSnAnt,MSnSpw)"));
   //    return new SingleDishOtfCal(msname,MSnAnt,MSnSpw);
   
@@ -416,7 +416,7 @@ SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnA
 // Create a specialized VisCal from MSMetaInfoForCal
 SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal& msmc) {
   String uptype=type;
-  uptype.upcase();
+  casacore::ToUpperCaseInPlace(uptype);
 
   if      (uptype=="B" || uptype=="B JONES") 
     return new BJones(msmc);
@@ -438,31 +438,31 @@ SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal&
   else if (uptype=="T" || uptype=="T JONES" || uptype=="T NOISE") 
     return new TJones(msmc);
 
-  else if (uptype.before('+')=="DLIN" ||
-	   uptype.before('+')=="D" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DLIN" ||
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="D" || 
 	   uptype=="D JONES") 
     return new DlinJones(msmc);
 
-  else if (uptype.before('+')=="DFLIN" || 
-	   uptype.before('+')=="DF" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFLIN" || 
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DF" || 
 	   uptype=="DF JONES") 
     return new DflinJones(msmc);
 
-  else if (uptype.before('+')=="DLLS" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DLLS" || 
 	   uptype=="DLLS JONES")
     return new DllsJones(msmc);
 
-  else if (uptype.before('+')=="DFLLS" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFLLS" || 
 	   uptype=="DFLLS JONES")
     return new DfllsJones(msmc);
 
-  else if (uptype.before('+')=="DGEN" ||
-	   uptype.before('+')=="DGENERAL" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DGEN" ||
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DGENERAL" || 
 	   uptype=="DGEN JONES") 
     return new DJones(msmc);
 
-  else if (uptype.before('+')=="DFGEN" || 
-	   uptype.before('+')=="DFGENERAL" || 
+  else if (std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFGEN" || 
+	   std::string(casacore::GetStringUpToExcluding(uptype, "+"))=="DFGENERAL" || 
 	   uptype=="DFGEN JONES") 
     return new DfJones(msmc);
 
@@ -529,13 +529,13 @@ SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal&
   else if (uptype=="KMBD" || uptype=="KMBD JONES")
     return new KMBDJones(msmc);
 
-  else if (uptype.contains("KANTPOS") || uptype.contains("KANTPOS JONES"))
+  else if ((uptype.find("KANTPOS") != std::string::npos) || (uptype.find("KANTPOS JONES") != std::string::npos))
     return new KAntPosJones(msmc);
 
-  else if (uptype.contains("TSYS"))
+  else if (uptype.find("TSYS") != std::string::npos)
     return new StandardTsys(msmc);
 
-  else if (uptype.contains("EVLASWP"))
+  else if (uptype.find("EVLASWP") != std::string::npos)
     return new EVLASwPow(msmc);
 
   else if (uptype=="TFOPAC")  // Not yet solvable (even though an SVJ)
@@ -544,35 +544,35 @@ SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal&
   else if (uptype=="TOPAC")  // Not yet solvable (even though an SVJ)
     return new TOpac(msmc);
 
-  else if (uptype.contains("GAINCURVE"))  // Not yet solvable (even though an SVJ)
+  else if (uptype.find("GAINCURVE") != std::string::npos)  // Not yet solvable (even though an SVJ)
     return new EGainCurve(msmc);
   
-  else if (uptype.contains("POWERCURVE"))  // Not yet solvable (even though an SVJ)
+  else if (uptype.find("POWERCURVE") != std::string::npos)  // Not yet solvable (even though an SVJ)
     return new EPowerCurve(msmc);
   
-  else if (uptype.contains("EVLAGAIN"))
+  else if (uptype.find("EVLAGAIN") != std::string::npos)
     throw(AipsError("Please regenerate EVLA Sw Pow table using gencal."));
 
-  else if (uptype.contains("TEC") || uptype.contains("F JONES") )  // Ionosphere
+  else if ((uptype.find("TEC") != std::string::npos) || (uptype.find("F JONES") != std::string::npos) )  // Ionosphere
     return new FJones(msmc);
 
-  else if (uptype.contains("FRINGE"))  // Fringe-fitting
+  else if (uptype.find("FRINGE") != std::string::npos)  // Fringe-fitting
     return new FringeJones(msmc);
 
-  else if (uptype.contains("ACCOR"))
+  else if (uptype.find("ACCOR") != std::string::npos)
     return new AccorJones(msmc);
 
-  else if (uptype.contains("SDSKY_PS"))
+  else if (uptype.find("SDSKY_PS") != std::string::npos)
     return new SingleDishPositionSwitchCal(msmc);
 
-  else if (uptype.contains("SDSKY_RASTER"))
+  else if (uptype.find("SDSKY_RASTER") != std::string::npos)
     return new SingleDishRasterCal(msmc);
 
-  else if (uptype.contains("SDSKY_OTF"))
+  else if (uptype.find("SDSKY_OTF") != std::string::npos)
     throw(AipsError(uptype+" not yet supported via SingleDishOtfCal(msmc)"));
   //return new SingleDishOtfCal(msmc);
   
-  else if (uptype.contains("SDGAIN_OTFD"))
+  else if (uptype.find("SDGAIN_OTFD") != std::string::npos)
     return new SDDoubleCircleGainCal(msmc);
   
   else {
@@ -621,9 +621,9 @@ Slice calParSliceByType(String caltype, String what, String pol)
 {
   // Upcase all inputs
   //  TBD: do this with local copies
-  caltype.upcase();
-  what.upcase();
-  pol.upcase();
+  casacore::ToUpperCaseInPlace(caltype);
+  casacore::ToUpperCaseInPlace(what);
+  casacore::ToUpperCaseInPlace(pol);
   Int s(0),n(0),i(1);
 
   if (caltype=="B TSYS") {
@@ -644,7 +644,7 @@ Slice calParSliceByType(String caltype, String what, String pol)
     else
       throw(AipsError("Unsupported value type: "+what));
   }
-  else if (caltype.contains("EVLASWP")) {
+  else if (caltype.find("EVLASWP") != std::string::npos) {
       // caltype = "G EVLASWPOW" so put before "G" !
     i=2;  // 2 pars-per-pol
     if ((what=="GAINAMP") || (what=="SWPOWER"))
@@ -667,7 +667,7 @@ Slice calParSliceByType(String caltype, String what, String pol)
     else
       throw(AipsError("Unsupported value type: "+what));
   } 
-  else if ((caltype[0]=='T') || (caltype[0]=='X' && !caltype.contains("MUELLER"))) {
+  else if ((caltype[0]=='T') || (caltype[0]=='X' && !(caltype.find("MUELLER") != std::string::npos))) {
     if (what=="AMP" ||
         what=="PHASE" ||
         what=="REAL" ||
@@ -708,7 +708,7 @@ Slice calParSliceByType(String caltype, String what, String pol)
     }
   }
   else if (caltype[0]=='F') {
-    if (caltype.contains("FRINGE")) {
+    if (caltype.find("FRINGE") != std::string::npos) {
       i = 4;
       if (what=="PHASE") {
         s = 0;
@@ -730,7 +730,7 @@ Slice calParSliceByType(String caltype, String what, String pol)
     else
       throw(AipsError("Unsupported value type: "+what));
   }
-  else if (caltype.contains("SDSKY") || caltype.contains("SDGAIN")) {
+  else if ((caltype.find("SDSKY") != std::string::npos) || (caltype.find("SDGAIN") != std::string::npos)) {
     if ((what=="AMP") || (what=="REAL")) {
       s=0;  // nominal start is first pol
       i=1;  // increment is nominally 1 (only good for 1-par-per-pol caltypes

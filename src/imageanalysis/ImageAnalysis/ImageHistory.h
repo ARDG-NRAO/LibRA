@@ -61,7 +61,7 @@ public:
     );
 
     void addHistory(
-        const casacore::String& origin, const std::vector<string>& history
+        const casacore::String& origin, const std::vector<std::string>& history
     );
 
     void addHistory(
@@ -76,7 +76,7 @@ public:
     void clear();
 
     std::vector<casacore::String> get(casacore::Bool list) const;
-    std::vector<string> getAsStdStrings(casacore::Bool list) const;
+    std::vector<std::string> getAsStdStrings(casacore::Bool list) const;
 
     // return a vector<String> containing a formatted application 
     // summary. Nothing is written to them image that is useful for
@@ -84,8 +84,8 @@ public:
     static std::vector<std::pair<casacore::String, casacore::String>> 
     getApplicationHistory(
         const casacore::LogOrigin& origin, const casacore::String& taskname,
-        const vector<casacore::String>& paramNames,
-        const vector<casac::variant>& paramValues,
+        const std::vector<casacore::String>& paramNames,
+        const std::vector<casac::variant>& paramValues,
         const casacore::String& imageName
     );
 

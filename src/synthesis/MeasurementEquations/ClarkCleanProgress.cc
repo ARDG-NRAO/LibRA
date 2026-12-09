@@ -156,9 +156,9 @@ Bool ClarkCleanProgress::info(const Bool lastcall,
 
   if (majorIteration) {
     os << "Max Resid = " << maxResid << " at "
-       <<  posMaxResid << endl;
+       <<  posMaxResid << std::endl;
     os << "Iteration " << iteration+1 << 
-      "   flux [Jy] = " << totalFlux << endl;
+      "   flux [Jy] = " << totalFlux << std::endl;
   }
 
   return true;
@@ -173,9 +173,9 @@ Bool ClarkCleanProgress::finalize()
   basicSetUp(true);      
   plotVectors();
 
-  os << "Max Resid = " << maxResiduals(currentIndex-1)<<  endl;
+  os << "Max Resid = " << maxResiduals(currentIndex-1)<<  std::endl;
   os << "Iteration " <<  iterationNumber(currentIndex-1) << 
-    "   flux [Jy] = " << totalFluxes(currentIndex-1) << endl;
+    "   flux [Jy] = " << totalFluxes(currentIndex-1) << std::endl;
 
   return true;
 };
@@ -225,11 +225,11 @@ void  ClarkCleanProgress::basicSetUp(Bool doPlot)
   itsPgplotter->iden();
   {
     itsPgplotter->sci(1);
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "MaxRes ";
     itsPgplotter->text(0.85*xMax,
                        (logMaxRes - 0.1*deltaY),
-                       oos);
+                       oos.str());
   }
   if (doPlot) {
     itsPgplotter->pt(iterationNumber, posResiduals, 2);
@@ -243,11 +243,11 @@ void  ClarkCleanProgress::basicSetUp(Bool doPlot)
   itsPgplotter->box("BCST", 0, 0, "BCNLST", 0, 0);
   itsPgplotter->lab(" ", "- Peak Resid (Jy)", " ");
   {
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "-MaxNegRes ";
     itsPgplotter->text(0.85*xMax,
                        (logMaxRes - 0.1*deltaY),
-                       oos);
+                       oos.str());
   }
   if (doPlot) {
     itsPgplotter->pt(iterationNumber, negResiduals, 2);

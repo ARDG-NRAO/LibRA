@@ -91,7 +91,7 @@ void ConvolutionTVI::initialize()
 	// Populate nchan input-output maps
 	Int spw;
 	uInt spw_idx = 0;
-	map<Int,vector<Int> >::iterator iter;
+	std::map<Int,std::vector<Int> >::iterator iter;
 	for(iter=spwInpChanIdxMap_p.begin();iter!=spwInpChanIdxMap_p.end();iter++)
 	{
 		spw = iter->first;

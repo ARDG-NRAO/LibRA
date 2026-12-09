@@ -33,7 +33,7 @@
 #include <msvis/MSVis/VisBuffer2.h>
 #include <synthesis/TransformMachines2/CFBuffer.h>
 #include <synthesis/TransformMachines2/PhaseGrad.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -55,46 +55,46 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     /* inline void setTelescopeType(const casacore::String& telescopeName){telescopeName_p = telescopeName;}; */
     int numPhaseGrads(const int& nG);
 
-    casacore::Matrix<casacore::Complex> setBLPhaseGrad(const casacore::CountedPtr<PointingOffsets>& pointingOffset_p,
-						       const casacore::CountedPtr<CFBuffer>& cfb,
+    casacore::Matrix<casacore::Complex> setBLPhaseGrad(const std::shared_ptr<PointingOffsets>& pointingOffset_p,
+						       const std::shared_ptr<CFBuffer>& cfb,
 						       const vi::VisBuffer2& vb,
 						       const int& row,
 						       const double& sigmaDev);
 
 
-    casacore::Matrix<vector<int> > findAntennaGroups(const vi::VisBuffer2& vb, 
-						     const casacore::CountedPtr<PointingOffsets>& pointingOffsets_p, 
+    casacore::Matrix<std::vector<int> > findAntennaGroups(const vi::VisBuffer2& vb, 
+						     const std::shared_ptr<PointingOffsets>& pointingOffsets_p, 
 						     const double& sigmaDev);
-    vector<vector<double> >pairSort(const vector<int>& antArray, const vector< vector<double> >& poArray);
+    std::vector<std::vector<double> >pairSort(const std::vector<int>& antArray, const std::vector< std::vector<double> >& poArray);
 
-    int returnIdx(const vector<int>& inpArray, const int& searchVal);
+    int returnIdx(const std::vector<int>& inpArray, const int& searchVal);
 
 
-     void cacheAntGroups(const casacore::Matrix<vector<int> > antennaGroups_p);
+     void cacheAntGroups(const casacore::Matrix<std::vector<int> > antennaGroups_p);
      void makeVBRow2BLGMap(const vi::VisBuffer2& vb);
-     vector<bool> getPOPG(){return blNeedsNewPOPG_p;};
-     vector<int> getVBRow2BLMap() {return vbRow2BLMap_p;}
+     std::vector<bool> getPOPG(){return blNeedsNewPOPG_p;};
+     std::vector<int> getVBRow2BLMap() {return vbRow2BLMap_p;}
      void setDoPointing(const bool& dop=false) {doPointing_p = dop;}
      void setCachedGroups(const bool& cachedGrps){cachedGroups_p = cachedGrps;};
      bool getCachedGroups(){return cachedGroups_p;};
-     pair<int,int> getAntGrpPairs(const int& row){return antPair_p[row];};
+     std::pair<int,int> getAntGrpPairs(const int& row){return antPair_p[row];};
      void  setCachedAntennaPO(const casacore::Vector<casacore::Vector<casacore::Double> > cachedPointingOffsets){cachedPointingOffsets_p.assign(cachedPointingOffsets);};
      casacore::Vector<casacore::Vector<casacore::Double> > getCachedAntennaPO(){return cachedAntPointingOffsets_p;};
 
-     casacore::Vector<casacore::Vector<double> > stl2DVecToCasa2DVec (const vector<vector<double> >& stlVec);
+     casacore::Vector<casacore::Vector<double> > stl2DVecToCasa2DVec (const std::vector<std::vector<double> >& stlVec);
   private:  
      
      int vbRows_p;
      bool doPointing_p, newPhaseGradComputed_p, cachedGroups_p;
-     casacore::Vector< casacore::CountedPtr<PhaseGrad> >vectorPhaseGradCalculator_p;
+     casacore::Vector< std::shared_ptr<PhaseGrad> >vectorPhaseGradCalculator_p;
      casacore::Int PO_DEBUG_P, totalGroups_p;
-     casacore::Matrix< vector<int> > antennaGroups_p, cachedAntennaGroups_p;
-     casacore::Matrix< vector < vector <double> > > antennaPO_p, cachedAntennaPO_p;
-     vector<bool> blNeedsNewPOPG_p;
-     vector<int> vbRow2BLMap_p;
+     casacore::Matrix< std::vector<int> > antennaGroups_p, cachedAntennaGroups_p;
+     casacore::Matrix< std::vector < std::vector <double> > > antennaPO_p, cachedAntennaPO_p;
+     std::vector<bool> blNeedsNewPOPG_p;
+     std::vector<int> vbRow2BLMap_p;
      casacore::Matrix<int> mapAntGrp_p, mapBLGroup_p, cachedmapBLGroup_p;
      casacore::Vector<casacore::Vector<casacore::Double> > cachedPointingOffsets_p, cachedAntPointingOffsets_p;
-     vector< pair <int, int> > antPair_p;
+     std::vector< std::pair <int, int> > antPair_p;
      int binsx_p, binsy_p;
      int deltaBinsX_p, deltaBinsY_p;
    };

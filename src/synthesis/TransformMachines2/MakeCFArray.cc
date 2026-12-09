@@ -165,7 +165,7 @@ namespace casa{
     MakeCFArray::makeRWDArray(const bool& wbAWP, const int& user_wprojplanes,
 			     const ImageInterface<Float>& skyImage,
 			     const Vector<int>& polMap,
-			     CountedPtr<casa::refim::CFStore2> cfs2_l,
+			     std::shared_ptr<casa::refim::CFStore2> cfs2_l,
 			     const int& vbSpw_l, const double& spwRefFreq,
 			     const int& nDataPol,
 			     Vector<Int>& wNdxList, Vector<Int>& spwNdxList)

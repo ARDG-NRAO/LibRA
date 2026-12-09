@@ -48,7 +48,7 @@
 
 // For debugging; remove/comment-out when working
 //#include "VLAT.h"
-//#define Log(level, ...) \
+//#define Log(level, ...)
 //    {if (VlaData::loggingInitialized_p && level <= VlaData::logLevel_p) \
 //         Logger::log (__VA_ARGS__);};
 
@@ -68,7 +68,7 @@ VisBuffer::VisBuffer()
 
     std::unique_ptr<casa::VisModelDataI> check(VisModelDataI::create());
     if (check)
-        visModelData_p = check.release();
+        visModelData_p.reset(check.release());
 }
 
 VisBuffer::VisBuffer(ROVisibilityIterator & iter)
@@ -82,7 +82,7 @@ VisBuffer::VisBuffer(ROVisibilityIterator & iter)
 
     std::unique_ptr<casa::VisModelDataI> check(VisModelDataI::create());
     if (check)
-        visModelData_p = check.release();
+        visModelData_p.reset(check.release());
 }
 
 VisBuffer::VisBuffer(const VisBuffer & vb)
@@ -105,7 +105,7 @@ VisBuffer & VisBuffer::operator=(const VisBuffer & other)
 VisBuffer &
 VisBuffer::assign(const VisBuffer & other, Bool copy)
 {
-    if (not other.visModelData_p.null()) visModelData_p = other.visModelData_p->clone();
+    if (other.visModelData_p) visModelData_p.reset(other.visModelData_p->clone());
 
     if (other.corrSorted_p) {
         throw(AipsError("Cannot assign a VisBuffer that has had correlations sorted!"));
@@ -587,11 +587,11 @@ void VisBuffer::freqAveCubes()
                     nfreq++;
 
                     if (row == -1)
-                        cout << "V: "
+                        std::cout << "V: "
                              << chn << " " << n << " "
                              << visCube()(0, chn, row) << " "
                              << newVisCube(0, 0, row) << " "
-                             << endl;
+                             << std::endl;
 
 
                 }
@@ -605,7 +605,7 @@ void VisBuffer::freqAveCubes()
                 nVC *= Complex(1.0f / n);
 
                 if (row == -1) {
-                    cout << "V:-----> " << n << " " << newVisCube(0, 0, row) << endl;
+                    std::cout << "V:-----> " << n << " " << newVisCube(0, 0, row) << std::endl;
                 }
 
 
@@ -631,11 +631,11 @@ void VisBuffer::freqAveCubes()
                         }
 
                         if (row == -1)
-                            cout << "M: "
+                            std::cout << "M: "
                                  << chn << " " << n << " "
                                  << modelVisCube()(0, chn, row) << " "
                                  << newModelVisCube(0, 0, row) << " "
-                                 << endl;
+                                 << std::endl;
 
                     }
                 }
@@ -648,7 +648,7 @@ void VisBuffer::freqAveCubes()
                     nMVC *= Complex(1.0f / n);
 
                     if (row == -1) {
-                        cout << "M:-----> " << n << " " << newModelVisCube(0, 0, row) << endl;
+                        std::cout << "M:-----> " << n << " " << newModelVisCube(0, 0, row) << std::endl;
                     }
                 }
             }
@@ -769,7 +769,7 @@ void VisBuffer::formStokesWeightandFlag()
 
     }
     default: {
-        cout << "Insufficient correlations to form Stokes" << endl;
+        std::cout << "Insufficient correlations to form Stokes" << std::endl;
         break;
     }
     }
@@ -826,7 +826,7 @@ void VisBuffer::formStokes(Cube<Complex>& vis)
         break;
     }
     default: {
-        cout << "Insufficient correlations to form Stokes" << endl;
+        std::cout << "Insufficient correlations to form Stokes" << std::endl;
         break;
     }
     }
@@ -891,7 +891,7 @@ void VisBuffer::formStokes(Cube<Float>& fcube)
         break;
     }
     default: {
-        cout << "Insufficient correlations to form Stokes" << endl;
+        std::cout << "Insufficient correlations to form Stokes" << std::endl;
         break;
     }
     }
@@ -1087,8 +1087,8 @@ void VisBuffer::chanAveFlagCube(Cube<Bool>& flagcube, Int nChanOut,
     // It's possible that data has already been averaged.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(AipsError("Can't average " + String(nChan0) + " channels to " +
-                    String(nChanOut) + " channels!"));
+    throw(AipsError("Can't average " + std::to_string(nChan0) + " channels to " +
+                    std::to_string(nChanOut) + " channels!"));
 
   Vector<Int>& chans(channel());
   if(nChan0 == nChanOut && chans.nelements() > 0 && chans[0] == 0)
@@ -1141,8 +1141,8 @@ void VisBuffer::chanAveFlagCategory(Array<Bool>& flagcat, const Int nChanOut)
     // It's possible that data has already been averaged.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(AipsError("Can't average " + String(nChan0) + " channels to " +
-                    String(nChanOut) + " channels!"));
+    throw(AipsError("Can't average " + std::to_string(nChan0) + " channels to " +
+                    std::to_string(nChanOut) + " channels!"));
 
   Vector<Int>& chans(channel());
   if(nChan0 == nChanOut && chans.nelements() > 0 && chans[0] == 0)
@@ -2476,7 +2476,7 @@ Cube<Complex>& VisBuffer::fillVisCube(VisibilityIterator::DataColumn whichOne)
 	  String modelkey; //=String("definedmodel_field_")+String::toString(fieldId());
 	  Int snum;
 	  Bool hasmodkey = False;
-	  if (not visModelData_p.null()) hasmodkey = visModelData_p->isModelDefinedI(fieldId(), visIter_p->ms(), modelkey, snum);
+	  if (visModelData_p) hasmodkey = visModelData_p->isModelDefinedI(fieldId(), visIter_p->ms(), modelkey, snum);
 	  if( hasmodkey || !(visIter_p->ms().tableDesc().isColumn("MODEL_DATA")))
 	  {
 	    
@@ -3083,7 +3083,7 @@ VbDirtyComponents::exceptThese (VisBufferComponents::EnumType component, ...)
 
     while (c != VisBufferComponents::Unknown){
 
-        ThrowIf (! all().contains (c), "Not a writable VB component: " + String::toString (c));
+        ThrowIf (! all().contains (c), "Not a writable VB component: " + casacore::ValueToString(c));
 
         dirtyComponents.set_p.erase (c);
         c = (VisBufferComponents::EnumType) va_arg (vaList, Int);
@@ -3157,7 +3157,7 @@ VbDirtyComponents::these (VisBufferComponents::EnumType component, ...)
 
     while (c != VisBufferComponents::Unknown){
 
-        ThrowIf (! all().contains (c), "Not a writable VB component: " + String::toString (c));
+        ThrowIf (! all().contains (c), "Not a writable VB component: " + casacore::ValueToString(c));
 
         dirtyComponents.set_p.insert (c);
         c = (VisBufferComponents::EnumType ) va_arg (vaList, Int);

@@ -98,7 +98,7 @@ void SDPosInterpolator::setup(const VisBuffer& vb, const String& pointingDirCol_
   const MSPointingColumns& act_mspc = vb.msColumns().pointing();
   auto check_col = [&](Bool isnull){
     if (isnull) {
-      cerr << "No " << pointingDirCol_p << " column in POINTING table" << endl;
+      std::cerr << "No " << pointingDirCol_p << " column in POINTING table" << std::endl;
     }
   };
   std::function<Vector<Double>(Int)> get_direction;
@@ -192,7 +192,7 @@ void SDPosInterpolator::setup(const vi::VisBuffer2& vb, const String& pointingDi
   const MSPointingColumns& act_mspc = vb.subtableColumns().pointing();
   auto check_col = [&](Bool isnull){
     if (isnull) {
-      cerr << "No " << pointingDirCol_p << " column in POINTING table" << endl;
+      std::cerr << "No " << pointingDirCol_p << " column in POINTING table" << std::endl;
     }
   };
   std::function<Vector<Double>(Int)> get_direction;

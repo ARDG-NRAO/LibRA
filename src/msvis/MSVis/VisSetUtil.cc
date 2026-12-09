@@ -254,11 +254,11 @@ void VisSetUtil::Sensitivity(ROVisIter &vi, Matrix<Double>& /*mssFreqSel*/,
 
 
     if(sumwt==0.0) {
-        os << "Cannot calculate sensitivity: sum of weights is zero" << endl
+        os << "Cannot calculate sensitivity: sum of weights is zero" << std::endl
                 << "Perhaps you need to weight the data" << LogIO::EXCEPTION;
     }
     if(sumInverseVariance==0.0) {
-        os << "Cannot calculate sensitivity: sum of inverse variances is zero" << endl
+        os << "Cannot calculate sensitivity: sum of inverse variances is zero" << std::endl
                 << "Perhaps you need to weight the data" << LogIO::EXCEPTION;
     }
 
@@ -475,7 +475,7 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, Bool addModel, Bool addCorr,
         String dataManGroup = cdesc.dataManagerGroup();
 
         IPosition dataTileShape;
-        Bool tiled = (dataManType.contains("Tiled"));
+        Bool tiled = (dataManType.find("Tiled") != std::string::npos);
         Bool simpleTiling = false;
 
         if (!tiled || !simpleTiling) {
@@ -669,7 +669,7 @@ void VisSetUtil::remScrCols(MeasurementSet& ms, Bool remModel, Bool remCorr) {
 
 void VisSetUtil::remOTFModel(MeasurementSet& ms) {
 
-    CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+    std::shared_ptr<VisModelDataI> visModelData(VisModelDataI::create());
     visModelData->clearModelI(ms);
 }
 
@@ -779,7 +779,7 @@ void VisSetUtil::initScrCols(VisibilityIterator& vi, Bool initModel, Bool initCo
     vi.originChunks();
     vi.setRowBlocking(0);
 
-    ostringstream os;
+    std::ostringstream os;
     os << "Initialized " << nRows << " rows.";
     message.message(os.str());
     logSink.post(message);

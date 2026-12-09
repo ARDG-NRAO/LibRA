@@ -59,15 +59,15 @@ casacore::Matrix<int> parseFrequencySelection(
 }
 
 
-void SubMS_func(const string& MSNBuf, const string& OutMSBuf,
-		const string& WhichColStr, const bool& deepCopy,
-		const string& fieldStr,const string& timeStr,
-		const string& spwStr, const string& baselineStr,
-		const string& scanStr, const string& arrayStr,
-		const string& uvdistStr,const string& taqlStr,
+void SubMS_func(const std::string& MSNBuf, const std::string& OutMSBuf,
+		const std::string& WhichColStr, const bool& deepCopy,
+		const std::string& fieldStr,const std::string& timeStr,
+		const std::string& spwStr, const std::string& baselineStr,
+		const std::string& scanStr, const std::string& arrayStr,
+		const std::string& uvdistStr,const std::string& taqlStr,
 		const float integ, const int chanStep,
-		const string& combineStr, const string& corrStr,
-		const string& intentStr, const string& obsStr)
+		const std::string& combineStr, const std::string& corrStr,
+		const std::string& intentStr, const std::string& obsStr)
 {
   if (chanStep < 1)
     throw AipsError("chanStep must be >= 1");

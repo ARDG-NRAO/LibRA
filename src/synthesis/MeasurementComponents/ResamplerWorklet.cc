@@ -54,7 +54,7 @@ namespace casa{
   }
   
   void ResamplerWorklet::initThread(Int& id, 
-				    CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+				    std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 				    VisibilityResamplerBase* resampler)
   {
     //      LogIO log_p(LogOrigin("ResamplerWorklet","initThread"));
@@ -83,7 +83,7 @@ namespace casa{
     mySumWt_p = sumwt;
   }
   void ResamplerWorklet::init(Int& id, 
-			      CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+			      std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 			      VisibilityResamplerBase* resampler, VBStore* vbs,
 			      Array<DComplex>* griddedData, Matrix<Double>* sumwt,
 			      Array<Complex>* skyFTGrid)
@@ -100,7 +100,7 @@ namespace casa{
       //      log_p << "Gridder worklet # " << id << " ready." << LogIO::POST;
     };
   void ResamplerWorklet::init(Int& id, 
-			      CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+			      std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 			      VisibilityResamplerBase* resampler, VBStore* vbs,
 			      Array<Complex>* griddedData, Matrix<Double>* sumwt,
 			      Array<Complex>* skyFTGrid)

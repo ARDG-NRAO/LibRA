@@ -396,12 +396,12 @@ private:
   casacore::Int focusChan_;
 
   // VisVector wrapper (per Spw)
-  casacore::PtrBlock<VisVector*> V_;
+  casacore::Block<VisVector*> V_;
 
   // Current parameters
-  casacore::PtrBlock<casacore::Cube<casacore::Complex>*>  currCPar_;   // [nSpw](nPar,nChanPar,nElm)
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>    currRPar_;   // [nSpw](nPar,nChanPar,nElm)
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>     currParOK_;  // [nSpw](nPar,nChanPar,nElm)
+  casacore::Block<casacore::Cube<casacore::Complex>*>  currCPar_;   // [nSpw](nPar,nChanPar,nElm)
+  casacore::Block<casacore::Cube<casacore::Float>*>    currRPar_;   // [nSpw](nPar,nChanPar,nElm)
+  casacore::Block<casacore::Cube<casacore::Bool>*>     currParOK_;  // [nSpw](nPar,nChanPar,nElm)
 
   // Paremeter validity
   casacore::Vector<casacore::Bool> PValid_;
@@ -410,7 +410,7 @@ private:
   casacore::Bool calWt_;
 
   // Weight scale factors
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*> currWtScale_;  // [nSpw](nPar,nChan,nElm)
+  casacore::Block<casacore::Cube<casacore::Float>*> currWtScale_;  // [nSpw](nPar,nChan,nElm)
 
   // Flag counting
   casacore::Int64 ndataIn_, nflagIn_, nflagOut_;
@@ -538,11 +538,11 @@ private:
   void deleteVisMueller();
 
   // Mueller algebra wrapper (per Spw)
-  casacore::PtrBlock<Mueller*> M_;                
+  casacore::Block<Mueller*> M_;                
 
   // Current Mueller matrix elements
-  casacore::PtrBlock<casacore::Cube<casacore::Complex>*> currMElem_;    // [nSpw]([1,2,4,16],nChanMat,nBln)
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>    currMElemOK_;  // [nSpw]([1,2,4,16],nChanMat,nBln)
+  casacore::Block<casacore::Cube<casacore::Complex>*> currMElem_;    // [nSpw]([1,2,4,16],nChanMat,nBln)
+  casacore::Block<casacore::Cube<casacore::Bool>*>    currMElemOK_;  // [nSpw]([1,2,4,16],nChanMat,nBln)
 
   // Mueller validity
   casacore::Vector<casacore::Bool> MValid_;
@@ -679,12 +679,12 @@ private:
   void deleteVisJones();
 
   // Jones algebra wrapper (per Spw)
-  casacore::PtrBlock<Jones*> J1_;
-  casacore::PtrBlock<Jones*> J2_;
+  casacore::Block<Jones*> J1_;
+  casacore::Block<Jones*> J2_;
 
   // Current Jones matrix-element arrays
-  casacore::PtrBlock<casacore::Cube<casacore::Complex>*> currJElem_;    // [nSpw](nJElem,nChanMat,nAnt)
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>    currJElemOK_;  // [nSpw](nJElem,nChanMat,nAnt)
+  casacore::Block<casacore::Cube<casacore::Complex>*> currJElem_;    // [nSpw](nJElem,nChanMat,nAnt)
+  casacore::Block<casacore::Cube<casacore::Bool>*>    currJElemOK_;  // [nSpw](nJElem,nChanMat,nAnt)
 
   // Jones validity, per spw
   casacore::Vector<casacore::Bool> JValid_;

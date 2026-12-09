@@ -149,15 +149,15 @@ Bool GaussianSpectralElement::toRecord(
 	return true;
 }
 
-ostream &operator<<(ostream &os, const GaussianSpectralElement &elem) {
-	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
+std::ostream &operator<<(std::ostream &os, const GaussianSpectralElement &elem) {
+	os << SpectralElement::fromType((elem.getType())) << " element: " << std::endl;
     os << "  Amplitude: " << elem.getAmpl() << ", " << elem.getAmplErr();
     if (elem.fixedAmpl()) os << " (fixed)";
-    os << endl << "  Center:    " << elem.getCenter() << ", " << elem.getCenterErr();
+    os << std::endl << "  Center:    " << elem.getCenter() << ", " << elem.getCenterErr();
     if (elem.fixedCenter()) os << " (fixed)";
-    os << endl << "  Sigma:     " << elem.getSigma() << ", " << elem.getSigmaErr();
+    os << std::endl << "  Sigma:     " << elem.getSigma() << ", " << elem.getSigmaErr();
     if (elem.fixedSigma()) os << " (fixed)";
-    os << endl;
+    os << std::endl;
     return os;
 }
 

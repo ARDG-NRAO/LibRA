@@ -145,7 +145,7 @@ vi::ViImplementation2 * LayeredVi2Factory::createVi () const
                                                  true); // writable!  (hardwired?)
   
   // TBD: consider if this is the layer where weight scaling should be applied?
-  viis[ilayer]->setWeightScaling(iterpar_p->getWeightScaling());
+  viis[ilayer]->setWeightScaling(std::shared_ptr<WeightScaling>(iterpar_p->getWeightScaling()));
 
   // If calibration requested
   if (doCal_p) {

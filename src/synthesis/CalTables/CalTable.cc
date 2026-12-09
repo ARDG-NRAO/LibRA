@@ -255,7 +255,7 @@ CalTable CalTable::select (const String& calSelect)
 //
   // Apply selection to the cal_main table directly
   Int len = calSelect.length();
-  Int nspace = calSelect.freq (' ');
+  Int nspace = std::count(calSelect.begin(), calSelect.end(), ' ');
   if (calSelect.empty() || nspace==len) {
     return *this;
   } else {
@@ -279,7 +279,7 @@ void CalTable::select2 (const String& calSelect)
 //
   // Apply selection to the cal_main table directly
   Int len = calSelect.length();
-  Int nspace = calSelect.freq (' ');
+  Int nspace = std::count(calSelect.begin(), calSelect.end(), ' ');
   if (!calSelect.empty() && nspace!=len) {
     String parseString = "select from $1 where " + calSelect;
     Table *selected = new Table(tableCommand (parseString, *itsMainTable).table());

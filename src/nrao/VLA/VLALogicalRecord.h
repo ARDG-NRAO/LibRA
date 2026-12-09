@@ -29,7 +29,7 @@
 #define NRAO_VLALOGICALRECORD_H
 
 #include <casacore/casa/Containers/Block.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/aips.h>
 #include <nrao/VLA/VLAADA.h>
 #include <nrao/VLA/VLAArchiveInput.h>
@@ -225,7 +225,7 @@ public:
 private: 
   //# A pointer to a class which can read VLA Archives from a variety of
   //# sources
-  casacore::CountedPtr<VLAArchiveInput> itsRecordPtr;
+  std::shared_ptr<VLAArchiveInput> itsRecordPtr;
 
   //# The class which can interpret the casacore::Record Control Area portion of the
   //# logical record.

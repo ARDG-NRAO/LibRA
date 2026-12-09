@@ -695,46 +695,46 @@ String TwoSidedShape::sizeToString(
 	uInt precision1 = precisionForValueErrorPairs(majVec, minVec);
 	uInt precision2 = precisionForValueErrorPairs(paVec, Vector<Double>(0));
 
-	ostringstream summary;
+	std::ostringstream summary;
 	summary << std::fixed << std::setprecision(precision1);
 	summary << "       --- major axis FWHM:     " << major.getValue();
 	if (includeUncertainties) {
 		if (majorErr.getValue() == 0) {
-			summary << " " << prefUnits << " (fixed)" << endl;
+			summary << " " << prefUnits << " (fixed)" << std::endl;
 		}
 		else {
 			summary << " +/- " << majorErr.getValue()
-				<< " " << prefUnits << endl;
+				<< " " << prefUnits << std::endl;
 		}
 	}
 	else {
-		summary << " " << prefUnits << endl;
+		summary << " " << prefUnits << std::endl;
 	}
 	summary << "       --- minor axis FWHM:     " << minor.getValue();
 	if (includeUncertainties) {
 		if (minorErr.getValue() == 0) {
-			summary << " " << prefUnits << " (fixed)" << endl;
+			summary << " " << prefUnits << " (fixed)" << std::endl;
 		}
 		else {
 			summary << " +/- " << minorErr.getValue()
-				<< " " << prefUnits << endl;
+				<< " " << prefUnits << std::endl;
 		}
 	}
 	else {
-		summary << " " << prefUnits << endl;
+		summary << " " << prefUnits << std::endl;
 	}
 	summary << std::setprecision(precision2);
 	summary << "       --- position angle: " << pa;
 	if (includeUncertainties) {
 		if (dpa == 0) {
-			summary << "deg (fixed)" << endl;
+			summary << "deg (fixed)" << std::endl;
 		}
 		else {
-			summary << " +/- " << dpa << " deg" << endl;
+			summary << " +/- " << dpa << " deg" << std::endl;
 		}
 	}
 	else {
-		summary << " deg" << endl;
+		summary << " deg" << std::endl;
 	}
 	return summary.str();
 }

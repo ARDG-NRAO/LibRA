@@ -99,7 +99,7 @@ int main(int argc, char **argv)
        //ft.fftShift(scr, Long(x), Long(y), true);
        ft.doFFT(scr, Long(x), Long(y), true);
 #ifdef _OPENMP
-       cerr << "FFTPack forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
+       std::cerr << "FFTPack forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << std::endl;
        arr0.putStorage(scr, del);
        arr0=Complex(x*y)*arr0;
        scr= arr0.getStorage(del);
@@ -108,7 +108,7 @@ int main(int argc, char **argv)
        
        ft.doFFT(scr, Long(x), Long(y), false);
 #ifdef _OPENMP
-       cerr << "FFTPack backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
+       std::cerr << "FFTPack backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << std::endl;
 #endif
        arr0.putStorage(scr, del);
      }
@@ -126,14 +126,14 @@ int main(int argc, char **argv)
        ftw.doFFT(scr, Long(x), Long(y), true);
 
 #ifdef _OPENMP
-       cerr << "FFTW forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
+       std::cerr << "FFTW forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << std::endl;
        wtime0=omp_get_wtime();
 #endif
 
        ftw.doFFT(scr, Long(x), Long(y), false);
 
 #ifdef _OPENMP
-       cerr << "FFTW backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
+       std::cerr << "FFTW backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << std::endl;
 #endif
 
 
@@ -158,7 +158,7 @@ int main(int argc, char **argv)
        ft.doFFT(scr, Long(x), Long(y), true);
 
 #ifdef _OPENMP
-       cerr << "FFTW 1-thread forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
+       std::cerr << "FFTW 1-thread forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << std::endl;
        omp_set_num_threads(numthreads);
        wtime0=omp_get_wtime();
 #endif
@@ -166,14 +166,14 @@ int main(int argc, char **argv)
        ft.doFFT(scr, Long(x), Long(y), false);
 
 #ifdef _OPENMP
-       cerr << "FFTW 1-thread backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
+       std::cerr << "FFTW 1-thread backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << std::endl;
        arr1.putStorage(scr, del);
 #endif
      }
      //Bool del;
      //Complex *scr0=arr0.getStorage(del);
      //Complex *scr1=arr1.getStorage(del);
-     cerr << std::setprecision(9) <<  "max bet FFTW/FFTPack " << max(arr0) << "   " << max(arr1) << endl;
+     std::cerr << std::setprecision(9) <<  "max bet FFTW/FFTPack " << max(arr0) << "   " << max(arr1) << std::endl;
    }
 #ifdef _OPENMP
   wtime0=omp_get_wtime();
@@ -185,7 +185,7 @@ int main(int argc, char **argv)
 #endif
    Bool del;
    Complex *scr= arr.getStorage(del);
-   cerr << "isRef " << isRef << " storage is copy " << del << endl;
+   std::cerr << "isRef " << isRef << " storage is copy " << del << std::endl;
    //FFT2D smp(true);
    ftw.c2cFFT(scr, Long(x), Long(y));
 #ifdef _OPENMP
@@ -196,7 +196,7 @@ int main(int argc, char **argv)
     Double totTimeFFT2D=0.0;
 #ifdef _OPENMP
       totTimeFFT2D= -wtime0  +  omp_get_wtime();
-    cerr << "getting array " << wtime1-wtime0 << " fft " << wtime2-wtime1 << " put " << omp_get_wtime()-wtime2 << endl;
+    std::cerr << "getting array " << wtime1-wtime0 << " fft " << wtime2-wtime1 << " put " << omp_get_wtime()-wtime2 << std::endl;
    wtime0=omp_get_wtime();
 #endif
    ftw.c2cFFT(scr, Long(x), Long(y), false);
@@ -206,7 +206,7 @@ int main(int argc, char **argv)
    PagedImage<Complex> im2(IPosition(4,x,y,1,1), cs, "gulu_out.image");
    im2.put(arr.reform(IPosition(4, x, y,1,1)));
 #ifdef _OPENMP
-   cerr << "putting array "   << omp_get_wtime()-wtime1 << " fft " << wtime1 -wtime0 << endl;
+   std::cerr << "putting array "   << omp_get_wtime()-wtime1 << " fft " << wtime1 -wtime0 << std::endl;
 #endif
    {
     
@@ -216,18 +216,18 @@ int main(int argc, char **argv)
      LatticeFFT::cfft2d(im3, true);
    }
 #ifdef _OPENMP 
-   cerr << "LatticeFFT::cfft2d " << omp_get_wtime()-wtime1 << " as compared to  disk array based FFT2D " << totTimeFFT2D <<  endl;
+   std::cerr << "LatticeFFT::cfft2d " << omp_get_wtime()-wtime1 << " as compared to  disk array based FFT2D " << totTimeFFT2D <<  std::endl;
 #endif
    Array<Complex> arr2;
    im.get(arr, true);
    im3.get(arr2, true);
-   cerr << "max diff lattFFT and FFT2D " << max(arr-arr2) << endl;
+   std::cerr << "max diff lattFFT and FFT2D " << max(arr-arr2) << std::endl;
    
 
   }catch( AipsError e ){
-    cout << "Exception ocurred." << endl;
-    cout << e.getMesg() << endl;
+    std::cout << "Exception ocurred." << std::endl;
+    std::cout << e.getMesg() << std::endl;
   }
-  cout << "OK"<< endl;
+  std::cout << "OK"<< std::endl;
   return 0;
 };

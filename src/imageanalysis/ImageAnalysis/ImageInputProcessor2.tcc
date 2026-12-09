@@ -75,7 +75,7 @@ template<class T> void ImageInputProcessor::_process(
     *_log << origin;
     if (requiredCoordinateTypes) {
     	for (
-    		vector<casacore::Coordinate::Type>::const_iterator iter = requiredCoordinateTypes->begin();
+    		std::vector<casacore::Coordinate::Type>::const_iterator iter = requiredCoordinateTypes->begin();
     		iter != requiredCoordinateTypes->end(); iter++
     	) {
     		ThrowIf(

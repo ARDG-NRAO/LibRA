@@ -51,8 +51,6 @@
 namespace casacore{
 
 template <class K, class V> class SimpleOrderedMap;
-template <class T> class PtrBlock;
-template <class T> class CountedPtr;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -228,8 +226,8 @@ public:
   // Copy convolution function etc to another FT machine
   // necessary if ft and ift are distinct but can share convfunctions
 
-  void setConvFunc(casacore::CountedPtr<WPConvFunc>& pbconvFunc);
-  casacore::CountedPtr<WPConvFunc>& getConvFunc();
+  void setConvFunc(std::shared_ptr<WPConvFunc>& pbconvFunc);
+  std::shared_ptr<WPConvFunc>& getConvFunc();
   virtual void setMiscInfo(const casacore::Int qualifier){(void)qualifier;};
   virtual void ComputeResiduals(VisBuffer& /*vb*/, casacore::Bool /*useCorrected*/) {};
 
@@ -281,11 +279,11 @@ protected:
   casacore::Bool isTiled;
 
   // casacore::Array lattice
-  casacore::CountedPtr<casacore::Lattice<casacore::Complex> > arrayLattice;
+  std::shared_ptr<casacore::Lattice<casacore::Complex> > arrayLattice;
 
   // Lattice. For non-tiled gridding, this will point to arrayLattice,
   //  whereas for tiled gridding, this points to the image
-  casacore::CountedPtr<casacore::Lattice<casacore::Complex> > lattice;
+  std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
 
   casacore::Float maxAbsData;
 
@@ -317,7 +315,7 @@ protected:
 
   casacore::String machineName_p;
 
-  casacore::CountedPtr<WPConvFunc> wpConvFunc_p;
+  std::shared_ptr<WPConvFunc> wpConvFunc_p;
   casacore::Double timemass_p, timegrid_p, timedegrid_p;
   casacore::Double minW_p, maxW_p, rmsW_p;
   casacore::Vector<casacore::Int> xsect_p, ysect_p, nxsect_p, nysect_p;

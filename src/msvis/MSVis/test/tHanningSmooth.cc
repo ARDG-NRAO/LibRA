@@ -113,8 +113,8 @@ int main(int argc, char **argv) {
     }
   }
   catch (const AipsError &x) {
-    cerr << "***Exception:" << endl;
-    cerr << x.getMesg() << endl;
+    std::cerr << "***Exception:" << std::endl;
+    std::cerr << x.getMesg() << std::endl;
     return 1;
   }
   

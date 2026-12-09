@@ -46,7 +46,7 @@
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Assert.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 #include <sstream>
 
@@ -182,7 +182,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
       psfmaxouter(model) = maxOuter(subPSF, ncent);  
       os << "Model " << model << ": max, min, maxOuter PSF = "
 	 << psfmax(model) << ", " << psfmin(model) << ", " <<
-	psfmaxouter(model) << endl;
+	psfmaxouter(model) << std::endl;
       if(abs(psfmin(model))>maxSidelobe) maxSidelobe=abs(psfmin(model));
       if(psfmaxouter(model) > maxSidelobe) maxSidelobe= psfmaxouter(model );
       //      os << "     : PSFPatch = " << psfpatch << LogIO::POST;
@@ -233,7 +233,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
   mergeOverlappingMasks();
   
 
-  PtrBlock<Matrix<Float> *>  lmaskCube(nmodels*nchan);
+  Block<Matrix<Float> *>  lmaskCube(nmodels*nchan);
 
   for (model=0;model<numberOfModels();model++) {
     
@@ -343,7 +343,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
     
 
     if(0) {
-      ostringstream name;
+      std::ostringstream name;
       name << "Residual" << cycle;
       PagedImage<Float> thisCycleImage(residual(0).shape(),
 				       residual(0).coordinates(),
@@ -357,7 +357,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
 	maxggS[model] = LEN.getFloat();
  
 	if(0) {
-	  ostringstream name;
+	  std::ostringstream name;
 	  name << "ggS";
 	  PagedImage<Float> thisImage(residual(0).shape(),
 				      residual(0).coordinates(),
@@ -371,7 +371,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
     }
 
     if(0) {
-      ostringstream name;
+      std::ostringstream name;
       name << "ggSxResidual" << cycle;
       PagedImage<Float> thisCycleImage(residual(0).shape(),
 				       residual(0).coordinates(),
@@ -394,7 +394,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
     os << LogIO::NORMAL1; // Loglevel INFO
     for (model=0;model<numberOfModels();model++) {
       os << "Model " << model << ": max, min (weighted) residuals (over all pixels) = "
-	 << resmax(model) << ", " << resmin(model) << endl;
+	 << resmax(model) << ", " << resmin(model) << std::endl;
     }
     os << LogIO::POST;
 
@@ -702,7 +702,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
       }
     }
     if(0) {
-      ostringstream name;
+      std::ostringstream name;
       name << "Delta" << cycle;
       PagedImage<Float> thisCycleDeltaImage(residual(1).shape(),
 					    residual(1).coordinates(),
@@ -740,7 +740,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
     os << LogIO::NORMAL; // Loglevel INFO
     for (model=0;model<numberOfModels();model++) {
       os << "Model " << model << ": max, min residuals = "
-	 << resmax(model) << ", " << resmin(model) << " clean flux " << LatticeExprNode(sum(image(model))).getFloat() << endl;
+	 << resmax(model) << ", " << resmin(model) << " clean flux " << LatticeExprNode(sum(image(model))).getFloat() << std::endl;
     }
   }
   else {

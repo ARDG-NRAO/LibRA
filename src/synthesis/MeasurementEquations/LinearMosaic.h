@@ -56,13 +56,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  //casacore::Coordinate System of output image along with the different pointing images and weight images
 	  // linmostype 1 or 2.. ie. mosaic in PB or PB^2
 	  LinearMosaic(const casacore::String outim, const casacore::String outwgt, const casacore::MDirection& imcen, const casacore::Int nx, const casacore::Int ny,
-			  	  casacore::Vector<casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > >& ims,
-			  	  casacore::Vector<casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > >& wgtims, const casacore::Int linmostype=2);
+			  	  casacore::Vector<std::shared_ptr<casacore::ImageInterface<casacore::Float> > >& ims,
+			  	  casacore::Vector<std::shared_ptr<casacore::ImageInterface<casacore::Float> > >& wgtims, const casacore::Int linmostype=2);
 	  casacore::Bool makeMosaic(casacore::ImageInterface<casacore::Float>& outim, casacore::ImageInterface<casacore::Float>& outwgt,
-			  casacore::Vector<casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > >& ims,
-			  casacore::Vector<casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > >& wgtims);
-	  casacore::Bool makeMosaic(casacore::Vector<casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > >& ims,
-		  	   casacore::Vector<casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > >& wgtims);
+			  casacore::Vector<std::shared_ptr<casacore::ImageInterface<casacore::Float> > >& ims,
+			  casacore::Vector<std::shared_ptr<casacore::ImageInterface<casacore::Float> > >& wgtims);
+	  casacore::Bool makeMosaic(casacore::Vector<std::shared_ptr<casacore::ImageInterface<casacore::Float> > >& ims,
+		  	   casacore::Vector<std::shared_ptr<casacore::ImageInterface<casacore::Float> > >& wgtims);
 
 	  // outim is weighted 0: flux correct, 1: flat noise, 2: noise optimal
 	  void setOutImages(casacore::ImageInterface<casacore::Float>& outim, casacore::ImageInterface<casacore::Float>& outwgt, const casacore::Int imageWeightType=1, const casacore::Int weightType=2);
@@ -75,7 +75,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  const casacore::ImageInterface<casacore::Float>& inWgt, casacore::Bool unWeightOutImage=true);
 	  void makeEmptyImage(const casacore::String imagename, const casacore::CoordinateSystem& cs, const casacore::MDirection& imcen, const casacore::Int nx, const casacore::Int ny, const casacore::Int npol, const casacore::Int nchan);
 	  void createOutImages(const casacore::CoordinateSystem& cs, const casacore::Int npol, const casacore::Int nchan );
-	  casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > outImage_p, outWgt_p;
+	  std::shared_ptr<casacore::ImageInterface<casacore::Float> > outImage_p, outWgt_p;
 	  casacore::String outImName_p, outWgtName_p;
 	  casacore::Int nx_p, ny_p;
 	  casacore::MDirection imcen_p;

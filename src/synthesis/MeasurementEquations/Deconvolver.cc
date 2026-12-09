@@ -175,7 +175,7 @@ Deconvolver &Deconvolver::operator=(const Deconvolver &other)
     if (convolver_p && this != &other) {
       *convolver_p = *(other.convolver_p);
     }
-    if ((!cleaner_p.null()) ) {
+    if ((!(cleaner_p == nullptr)) ) {
       *cleaner_p = *(other.cleaner_p);
     }
     if(naCleaner_p)
@@ -301,7 +301,7 @@ Bool Deconvolver::open(const String& dirty, const String& psf, Bool warn)
 	
 	os << "Making Image cleaner" << LogIO::POST;
 	//if (cleaner_p) delete cleaner_p;
-	cleaner_p= new ImageMSCleaner(*psf_p, *dirty_p);
+	cleaner_p.reset(new ImageMSCleaner(*psf_p, *dirty_p));
 	naCleaner_p=make_shared<ImageNACleaner>(*psf_p, *dirty_p);
 	if(nchan_p<=1){
 	  convolver_p = new LatticeConvolver<Float>(*psf_p);
@@ -327,7 +327,7 @@ Bool Deconvolver::open(const String& dirty, const String& psf, Bool warn)
 	  }
 	  
 	}
-	AlwaysAssert(!cleaner_p.null(), AipsError);
+	AlwaysAssert(!(cleaner_p == nullptr), AipsError);
 	
 	return true;
 
@@ -383,7 +383,7 @@ Bool Deconvolver::fitpsf(const String& psf, GaussianBeam& beam)
     
     os << "  Beam fit: " << beam_p.getMajor("arcsec") << " by "
        << beam_p.getMinor("arcsec") << " (arcsec) at pa "
-       << beam_p.getPA(Unit("deg")) << " (deg) " << endl;
+       << beam_p.getPA(Unit("deg")) << " (deg) " << std::endl;
     return true;
   } catch (AipsError &x) {
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
@@ -444,7 +444,7 @@ Bool Deconvolver::summary() const
        ims.list(los);
     }
     
-    los << endl << state() << LogIO::POST;
+    los << std::endl << state() << LogIO::POST;
     dirty_p->table().unlock();
 
     los << "Summary of PSF" << LogIO::POST;
@@ -462,7 +462,7 @@ Bool Deconvolver::summary() const
       los << "Scales not set" << LogIO::POST;
     }
 
-    los << endl << state() << LogIO::POST;
+    los << std::endl << state() << LogIO::POST;
     psf_p->table().unlock();
     return true;
   } catch (AipsError &x) {
@@ -478,25 +478,25 @@ Bool Deconvolver::summary() const
 
 String Deconvolver::state() const
 {
-  ostringstream os;
+  std::ostringstream os;
   
   try {
-    os << "General: " << endl;
+    os << "General: " << std::endl;
     if(dirty_p != 0){
-      os << "  Dirty image is " << dirty_p->table().tableName() << endl; 
+      os << "  Dirty image is " << dirty_p->table().tableName() << std::endl; 
       dirty_p->table().unlock();
     }
     if(psf_p !=0){
-      os << "  PSF         is " << psf_p->table().tableName() << endl;
+      os << "  PSF         is " << psf_p->table().tableName() << std::endl;
       psf_p->table().unlock();
     }
     if(beamValid_p) {
       os << "  Beam fit: " << beam_p.getMajor("arcsec") << " by "
 	 << beam_p.getMinor("arcsec") << " (arcsec) at pa "
-	 << beam_p.getPA(Unit("deg")) << " (deg) " << endl;
+	 << beam_p.getPA(Unit("deg")) << " (deg) " << std::endl;
     }
     else {
-      os << "  Beam fit is not valid" << endl;
+      os << "  Beam fit is not valid" << std::endl;
     }
     
   } catch (AipsError &x) {
@@ -507,7 +507,7 @@ String Deconvolver::state() const
     dirty_p->table().unlock();
     psf_p->table().unlock();
   } 
-  return String(os);
+  return os.str();
 }
 
 // Restore: at least one model must be supplied
@@ -923,23 +923,23 @@ Bool Deconvolver::clarkclean(const Int niter,
   ClarkCleanProgress *ccpp = 0;
 
   {
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	<<threshold;                              ;
-    os << String(oos) << LogIO::POST;
+    os << oos.str() << LogIO::POST;
   }
   {
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "nHhistBins = "
 	<<histBins << ", maxExtPsf = "<<maxExtPsf<<", psfPatchSize = "
 	<<psfPatchSize<<", maxNumPix = "<<maxNumPix;
-    os << String(oos) << LogIO::POST;
+    os << oos.str() << LogIO::POST;
   }
   {
-    ostringstream oos;
+    std::ostringstream oos;
     oos << "Speedup Factor = "<<speedUp<<", maxMajorCycles = "
 	<< maxNumMajorCycles<<", maxMinorIterations = "<<maxNumMinorIterations;
-    os << String(oos) << LogIO::POST;
+    os << oos.str() << LogIO::POST;
   }
   
   os << "Cleaning image using Clark Clean algorithm" << LogIO::POST;
@@ -1212,15 +1212,15 @@ Bool Deconvolver::clean(const String& algorithm, const Int niter,
     }
     
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	  <<threshold << ", Algorithm " << algorithm ;
-      os << String(oos) << LogIO::POST;
+      os << oos.str() << LogIO::POST;
     }
 
     PagedImage<Float> modelImage(imagename);
 
-    AlwaysAssert(!cleaner_p.null(), AipsError);
+    AlwaysAssert(!(cleaner_p == nullptr), AipsError);
     PagedImage<Float> *maskim = 0;
     // Deal with mask
     if (mask != "") {
@@ -1284,10 +1284,10 @@ Bool Deconvolver::naclean(const Int niter,
     }
     
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	  <<threshold ;
-      os << String(oos) << LogIO::POST;
+      os << oos.str() << LogIO::POST;
     }
 
     PagedImage<Float> modelImage(imagename);
@@ -1401,12 +1401,12 @@ Bool Deconvolver::mem(const String& entropy, const Int niter,
     //  }
 
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "MEM Niter = "<<niter<<", Sigma = "<<sigma << 
 	", TargetFlux = "  <<targetFlux << 
 	", ConstrainTargetFlux = "  <<constrainTargetFlux << 
 	", Entropy = " << entropy;
-      os << String(oos) << LogIO::POST;
+      os << oos.str() << LogIO::POST;
     }
 
     if(entropy=="entropy") {
@@ -1685,8 +1685,8 @@ Bool Deconvolver::makeprior(const String& prior, const String& templatename,
   
   try {
     if(templatename=="") {
-      os << LogIO::SEVERE << "Need a name for template image " << endl
-	 << "May I suggest you make a clean or mem image and " << endl
+      os << LogIO::SEVERE << "Need a name for template image " << std::endl
+	 << "May I suggest you make a clean or mem image and " << std::endl
 	 << "smooth it for the template?" << LogIO::POST;
       return false;
     }
@@ -1720,15 +1720,15 @@ Bool Deconvolver::makeprior(const String& prior, const String& templatename,
     }
 
     {
-      ostringstream oos;
-      oos << "Prior = "<<priorname<<", template = "<<templatename << endl;
+      std::ostringstream oos;
+      oos << "Prior = "<<priorname<<", template = "<<templatename << std::endl;
       oos <<"   Clip Below = "  << lowClipFrom.getValue("Jy") << 
-	", Replace with = "  << lowClipTo.getValue("Jy") << endl;
+	", Replace with = "  << lowClipTo.getValue("Jy") << std::endl;
       
       oos <<"   Clip Above = "  << highClipFrom.getValue("Jy") << 
-	", Replace with = "  << highClipTo.getValue("Jy") << endl; 
+	", Replace with = "  << highClipTo.getValue("Jy") << std::endl; 
       // oos <<"   blc = " << blc <<", trc = " << trc << endl;
-      os << String(oos) << LogIO::POST;
+      os << oos.str() << LogIO::POST;
     }
 
     priorImage.set(lowClipTo.getValue("Jy"));
@@ -1792,10 +1792,10 @@ Bool Deconvolver::clipimage(const String& clippedImageName, const String& inputI
       return false;
     }
     {
-      ostringstream oos;
-      oos << "Clipped Image = "<<clippedImageName2<<", Input Image = "<< inputImageName << endl;
+      std::ostringstream oos;
+      oos << "Clipped Image = "<<clippedImageName2<<", Input Image = "<< inputImageName << std::endl;
       oos << "Clip with Stokes I below = "  << threshold.getValue("Jy");
-      os << String(oos) << LogIO::POST;
+      os << oos.str() << LogIO::POST;
     }
 
     IPosition trc = inputImage.shape() - 1;
@@ -1849,11 +1849,11 @@ Bool Deconvolver::boxmask(const String& boxmask,
     PagedImage<Float> boxImage(boxname);
 
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "BoxMask = "<<boxname<<
 	", blc = " << blc(0) << " " << blc(1)<<
 	", trc = " << trc(0) << " " << trc(1);
-      os << String(oos) << LogIO::POST;
+      os << oos.str() << LogIO::POST;
     }
 
     boxImage.set(externalValue.getValue("Jy"));
@@ -1941,7 +1941,7 @@ Bool Deconvolver::setscales(const String& scaleMethod,
 {
   LogIO os(LogOrigin("Deconvolver", "setscales()", WHERE));
 
-  AlwaysAssert(!cleaner_p.null(), AipsError);
+  AlwaysAssert(!(cleaner_p == nullptr), AipsError);
 
   Vector<Double> cells = psf_p->coordinates().increment();
   os << "Cell size = " << abs(cells(0)/C::arcsec) << LogIO::POST;
@@ -2112,7 +2112,7 @@ Bool Deconvolver::detached() const
   if (dirty_p == 0) {
     LogIO os(LogOrigin("Deconvolver", "detached()", WHERE));
     os << LogIO::SEVERE << 
-      "Deconvolver is detached - cannot perform operation." << endl <<
+      "Deconvolver is detached - cannot perform operation." << std::endl <<
       "Call Deconvolver.open('dirtyname', 'psfname') to reattach." << LogIO::POST;
     return true;
   }
@@ -2310,10 +2310,10 @@ Bool Deconvolver::mtopen(const Int nTaylor,
   os << "Initializing MT-Clean with " << mt_nterms_p << " Taylor terms, " << userScaleSizes.nelements() << " scales and " << psfs.nelements() << " unique Hessian elements (psfs)" << LogIO::POST;
 
   // Open all the PSFs...
-  Block<CountedPtr<PagedImage<Float> > > mt_psfs(mt_npsftaylor);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_psfs(mt_npsftaylor);
 
   // Open the first PSF and extract shape info.
-  mt_psfs[0] = new PagedImage<Float>(psfs[0]);
+  mt_psfs[0].reset(new PagedImage<Float>(psfs[0]));
   AlwaysAssert(&*mt_psfs[0], AipsError);
   nx_p=mt_psfs[0]->shape()(0);
   ny_p=mt_psfs[0]->shape()(1);
@@ -2323,7 +2323,7 @@ Bool Deconvolver::mtopen(const Int nTaylor,
   // Open the other PSFs and verify shape consistency
   for(uInt i=1; i<mt_npsftaylor;i++)
     {
-      mt_psfs[i] = new PagedImage<Float>(psfs[i]);
+      mt_psfs[i].reset(new PagedImage<Float>(psfs[i]));
       AlwaysAssert(&*mt_psfs[i], AipsError);
       if( mt_psfs[i]->shape()(0) != nx_p || mt_psfs[i]->shape()(1) != ny_p )
 	{
@@ -2406,11 +2406,11 @@ Bool Deconvolver::mtclean(const Vector<String>& residuals,
     }
 
   // Send in the residuals and model images.
-  Block<CountedPtr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
-  Block<CountedPtr<PagedImage<Float> > > mt_models(mt_nterms_p);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_models(mt_nterms_p);
   for (Int i=0;i<mt_nterms_p;i++)
     {
-      mt_residuals[i] = new PagedImage<Float>(residuals[i]);
+      mt_residuals[i].reset(new PagedImage<Float>(residuals[i]));
       AlwaysAssert(&*mt_residuals[i], AipsError);
       if( mt_residuals[i]->shape()(0) != nx_p || mt_residuals[i]->shape()(1) != ny_p )
 	{
@@ -2419,7 +2419,7 @@ Bool Deconvolver::mtclean(const Vector<String>& residuals,
 	  return false;
 	}
 
-      mt_models[i] = new PagedImage<Float>(models[i]);
+      mt_models[i].reset(new PagedImage<Float>(models[i]));
       AlwaysAssert(&*mt_models[i], AipsError);
       if( mt_models[i]->shape()(0) != nx_p || mt_models[i]->shape()(1) != ny_p )
 	{
@@ -2486,10 +2486,10 @@ Bool Deconvolver::mtrestore(const Vector<String>& models,
   
   os << "Restoring Taylor-coefficient images" << LogIO::POST;
 
-  Block<CountedPtr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
   for (Int i=0;i<mt_nterms_p;i++)
     {
-      mt_residuals[i] = new PagedImage<Float>(residuals[i]);
+      mt_residuals[i].reset(new PagedImage<Float>(residuals[i]));
       AlwaysAssert(&*mt_residuals[i], AipsError);
       if( mt_residuals[i]->shape()(0) != nx_p || mt_residuals[i]->shape()(1) != ny_p )
 	{

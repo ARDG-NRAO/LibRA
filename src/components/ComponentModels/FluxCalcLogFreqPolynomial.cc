@@ -59,9 +59,9 @@ Bool FluxCalcLogFreqPolynomial::operator()(Flux<Double>& value,
        //cerr<<" range:"<<minfreq<<","<<maxfreq<<"  infreq="<<ghzinfreq<<endl;
         if (minfreq > ghzinfreq || maxfreq < ghzinfreq) {
           //cerr<<"Input "<<String::toString(mfreq)<<" is out of the valid frequency range of the flux model: "<<String::toString(validfrange_p)<<endl;
-          os<<LogIO::WARN<<"Input "<<String::toString(mfreq) 
+          os<<LogIO::WARN<<"Input "<<casacore::ValueToString(mfreq) 
                          <<" (Hz) is out of the valid frequency range of the flux model: "
-                         <<String::toString(validfrange_p)<<" (Hz)"<<LogIO::POST;
+                         <<casacore::ValueToString(validfrange_p)<<" (Hz)"<<LogIO::POST;
         }
     }
   }

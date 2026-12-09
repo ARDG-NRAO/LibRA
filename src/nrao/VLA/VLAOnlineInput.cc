@@ -41,7 +41,7 @@ String VLAOnlineInput::getTodaysFile(int relDay){
   int LeapSeconds = LEAP_SECONDS;
   time_t curTime, holdTime;          /* time vars */
   struct tm *tmTime;                 /* time structure */
-  ostringstream  aDate;
+  std::ostringstream  aDate;
   curTime = time(&holdTime) + LeapSeconds + relDay*86400;
   tmTime = gmtime(&curTime);
   oldDay = tmTime->tm_yday;

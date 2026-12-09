@@ -118,14 +118,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   /*
   // Allocate Memory and open images.
   void SIMapperCollection::addMapper( String mappertype,  
-				      CountedPtr<SIImageStore> imagestore,
-				      CountedPtr<FTMachine> ftmachine,
-				      CountedPtr<FTMachine> iftmachine)
+				      std::shared_ptr<SIImageStore> imagestore,
+				      std::shared_ptr<FTMachine> ftmachine,
+				      std::shared_ptr<FTMachine> iftmachine)
   {
 
     LogIO os( LogOrigin("SIMapperCollection","addMapper",WHERE) );
 
-    CountedPtr<SIMapper> localMapper=NULL;
+    std::shared_ptr<SIMapper> localMapper=NULL;
     Int nMappers = itsMappers.nelements();
     // Check 'mappertype' for valid types....
     if( mappertype == "default" )
@@ -154,7 +154,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////
-  void SIMapperCollection::addMapper( CountedPtr<SIMapper> map){
+  void SIMapperCollection::addMapper( std::shared_ptr<SIMapper> map){
     Int nMappers = itsMappers.nelements();
     itsMappers.resize(nMappers+1, true);
     itsMappers[nMappers]=map;
@@ -651,7 +651,7 @@ void SIMapperCollection::initializeGrid(vi::VisibilityIterator2& vi, Bool dopsf,
 
   ///////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////
-  CountedPtr<SIImageStore> SIMapperCollection::imageStore(Int id)
+  std::shared_ptr<SIImageStore> SIMapperCollection::imageStore(Int id)
   {
 	if(uInt(id) < itsMappers.nelements())
 	{
@@ -722,7 +722,7 @@ void SIMapperCollection::initializeGrid(vi::VisibilityIterator2& vi, Bool dopsf,
 	    
 	    try{
 
-	      if( action.matches("blank") )
+	      if( action == "blank" )
 		{
 
                   //cerr << "blank MODEL image shape " << modelimage.shape() << "  " << nextmodelimage.shape() << endl;

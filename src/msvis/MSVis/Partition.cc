@@ -164,7 +164,7 @@ Bool Partition::selectSpw(const String& spwstr)
 	// Partitioning by definition requires the output subtables to be the same as
 	// the subset ones, with the side-effect that channel selection is not
 	// allowed.  spw selection is OK, though, so frisk spwstr for colons.
-	if(spwstr.contains(":")){
+	if(spwstr.find(":") != std::string::npos){
 		os << LogIO::SEVERE
 				<< "Partitioning does not permit selecting by channel.  (Selecting by spw is OK)\n"
 				<< LogIO::POST;
@@ -378,7 +378,7 @@ Bool Partition::makePartition(String& msname, String& colname,
 			String dataManType = cdesc.dataManagerType();
 			String dataManGroup = cdesc.dataManagerGroup();
 
-			Bool tiled = (dataManType.contains("Tiled"));
+			Bool tiled = (dataManType.find("Tiled") != std::string::npos);
 
 			if (tiled) {
 				ROTiledStManAccessor tsm(mssel_p, dataManGroup);
@@ -896,7 +896,7 @@ void Partition::verifyColumns(const MeasurementSet&, // ms,
 	LogIO os(LogOrigin("Partition", "verifyColumns()"));
 	for(uInt i = 0; i < colNames.nelements(); ++i){
 		if(!ms_p.tableDesc().isColumn(MS::columnName(colNames[i]))){
-			ostringstream ostr;
+			std::ostringstream ostr;
 			ostr << "Desired column (" << MS::columnName(colNames[i])
 			<< ") not found in the input MS (" << ms_p.tableName() << ").";
 			throw(AipsError(ostr.str()));
@@ -1213,7 +1213,7 @@ Bool Partition::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
 
 #ifdef COPYTIMER	
 			Double t=timer.real();
-			cout << "Chunk: " << iChunk << " " << iChunklet
+			std::cout << "Chunk: " << iChunk << " " << iChunklet
 					<< " scn: " << viIn.scan(inscan)(0) << "/" << viOut.scan(outscan)(0)
 					<< "   "
 					<< " spw: " << viIn.spectralWindow() << "/"  << viOut.spectralWindow()
@@ -1221,7 +1221,7 @@ Bool Partition::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
 					<< data.nelements() << " cells = "
 					<< data.nelements()*8.e-6 << " MB in "
 					<< t << " sec, for " << data.nelements()*8.e-6/t << " MB/s"
-					<< endl;
+					<< std::endl;
 #endif
 
 		}
@@ -1281,9 +1281,9 @@ Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 	// Already separated by the chunking.
 	//const Bool watch_array(!combine_p.contains("arr")); // Pirate talk for "array".
 
-	const Bool watch_scan(!combine_p.contains("scan"));
-	const Bool watch_state(!combine_p.contains("state"));
-	const Bool watch_obs(!combine_p.contains("obs"));
+	const Bool watch_scan(!(combine_p.find("scan") != std::string::npos));
+	const Bool watch_state(!(combine_p.find("state") != std::string::npos));
+	const Bool watch_obs(!(combine_p.find("obs") != std::string::npos));
 	uInt n_cols_to_watch = 4;     // At least.
 
 	if(watch_scan)

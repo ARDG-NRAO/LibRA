@@ -186,9 +186,9 @@ VLAFiller::VLAFiller(MeasurementSet& output, VLALogicalRecord& input, Double fre
   itsZeroEpochWarned(false)
 {
   String antscheme=antnamescheme;
-  antscheme.downcase();
+  casacore::ToLowerCaseInPlace(antscheme);
   itsNewAntName=false;
-  if(antscheme.contains("new"))
+  if(antscheme.find("new") != std::string::npos)
     itsNewAntName=true;
   itsKeepAutoCorr=autocorr;
   checkStop = false;
@@ -359,11 +359,11 @@ void VLAFiller::fill(Int verbose){
     }
   } catch (AipsError &x) {
     itsLog << LogIO::SEVERE 
-	   << "An error occurred. The error message is:" << endl
-	   << "'" << x.getMesg() << "'" << endl
+	   << "An error occurred. The error message is:" << std::endl
+	   << "'" << x.getMesg() << "'" << std::endl
 	   << "Perhaps you ran out of disk space or "
-	   << "are using a flaky tape (drive)." << endl
-           << "Trying to write a valid measurement set with" << endl
+	   << "are using a flaky tape (drive)." << std::endl
+           << "Trying to write a valid measurement set with" << std::endl
            << "as much data as possible." << LogIO::POST;
     error = x;
   } catch (...){
@@ -394,7 +394,7 @@ void VLAFiller::fill(Int verbose){
     releaseDate += MVEpoch(Quantum<Double>(1.5, "a"));
     obsTimeRange(1).set(releaseDate);
     obsCols.releaseDateMeas().put(newRow, obsTimeRange(1));
-    ostringstream oos;
+    std::ostringstream oos;
 
     // Tidy up FIELD name duplicates
     fixFieldDuplicates(itsMS.field());
@@ -460,9 +460,9 @@ Bool VLAFiller::fillOne() {
     itsRevBeenWarned = true;
     itsLog << LogIO::WARN
  	   << "This function has not been tested on VLA archive data "
- 	   << "with revisions less " << endl
+ 	   << "with revisions less " << std::endl
  	   << "than 23 & the data in this record has a revision level of " 
- 	   << rca.revision() << endl
+ 	   << rca.revision() << std::endl
  	   << "It is very likely that the correlation data will be scaled "
  	   << "incorrectly"
  	   << LogIO::POST;
@@ -470,7 +470,7 @@ Bool VLAFiller::fillOne() {
   const uInt subArray = sda.subArray() - 1;
   { // Keep track of which projects have been copied.
     const String thisProject = sda.obsId();
-    if (!itsProject.contains(thisProject)) {
+    if (!(itsProject.find(thisProject) != std::string::npos)) {
       if (itsProject.length() != 0) itsProject += String(" ");
       itsProject += thisProject;
     }
@@ -738,7 +738,7 @@ Bool VLAFiller::fillOne() {
           if (!itsNoPolInfoWarned) {
               itsNoPolInfoWarned = true;
               itsLog << LogIO::SEVERE
-                     << "Unable to determine polarization information for some or all correlator modes." << endl
+                     << "Unable to determine polarization information for some or all correlator modes." << std::endl
                      << "That data can not be filled and the resulting visibility file may be empty."
                      << LogIO::POST;
           }
@@ -861,7 +861,7 @@ Bool VLAFiller::fillOne() {
                          << ((c+1 < CDAId[localSpId].nelements()) ? ", " : "]\n");
               }
               itsLog << "The previous CDA containing this spectral ID: " 
-                     << static_cast<Int>(CDAId[localSpId][nCDA-1]) << endl;
+                     << static_cast<Int>(CDAId[localSpId][nCDA-1]) << std::endl;
               itsLog << "The polarization map of this CDA: [" ;
               {
                   const uInt w = CDAId[localSpId][nCDA-1];
@@ -871,9 +871,9 @@ Bool VLAFiller::fillOne() {
                   }
               }
               itsLog << "The last element of the polarization map: " 
-                     << prevPolId.nelements()-1 << endl;
+                     << prevPolId.nelements()-1 << std::endl;
               itsLog << "The next polarization starts at index: " 
-                     <<  polIdx << endl;
+                     <<  polIdx << std::endl;
               itsLog << LogIO::POST << LogIO::NORMAL;
 #endif
           }
@@ -907,7 +907,7 @@ Bool VLAFiller::fillOne() {
                      << "The IF transfer switch for antenna " 
                      << itsRecord.ADA(a).antName(itsNewAntName)
                      << " is different from the setting for antenna " 
-                     << itsRecord.ADA(0).antName(itsNewAntName) << "." << endl
+                     << itsRecord.ADA(0).antName(itsNewAntName) << "." << std::endl
                      << "Correlations involving this antenna may have "
                      << "incorrect polarization labelling." 
                      << LogIO::POST;
@@ -1018,7 +1018,7 @@ Bool VLAFiller::fillOne() {
   itsLog << LogIO::DEBUGGING;
   itsLog << CDAId.nelements() << " spectral ID's in this record "
 	 << "(correlator mode '" << VLAEnum::name(sda. correlatorMode()) 
-	 << "')" << endl;
+	 << "')" << std::endl;
   for (uInt s = 0; s < CDAId.nelements(); s++) {
     itsLog << "  Id: " << itsSpId[CDAId[s][0]] << " is in CDA's [";
     for (uInt i = 0; i < CDAId[s].nelements(); i++) {
@@ -1923,18 +1923,18 @@ void VLAFiller::logChanges(IterationStatus& counts) {
 
 void VLAFiller::summarise() {
   itsLog << LogIO::NORMAL;
-  itsLog << "Finished filling the measurement set." << endl;
-  itsLog << "The measurement set contains " << nrow() << " rows." << endl;
+  itsLog << "Finished filling the measurement set." << std::endl;
+  itsLog << "The measurement set contains " << nrow() << " rows." << std::endl;
   itsLog << "The antenna sub-table contains " 
-      << antenna().nrow() << " entries" << endl;
+      << antenna().nrow() << " entries" << std::endl;
   itsLog << "The field sub-table contains " 
-      << field().nrow() << " entries" << endl;
+      << field().nrow() << " entries" << std::endl;
   itsLog << "The spectral window sub-table contains " 
-      << spectralWindow().nrow() << " entries" << endl;
+      << spectralWindow().nrow() << " entries" << std::endl;
   itsLog << "The polarization sub-table contains " 
-      << polarization().nrow() << " entries" << endl;
+      << polarization().nrow() << " entries" << std::endl;
   itsLog << "The pointing sub-table contains " 
-      << pointing().nrow() << " entries" << endl;
+      << pointing().nrow() << " entries" << std::endl;
   itsLog << LogIO::POST;
 }
 
@@ -2124,12 +2124,12 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
     if (qRefFreq.getValue() < 1) {
       qRefFreq.convert("MHz");
     }
-    ostringstream str;
+    std::ostringstream str;
     str << nChan
 	<< "*" << std::setprecision(3) << qChanWidth
 	<< " channels @ " << qRefFreq 
 	<< " (" << refFreq.getRefString() << ")";
-    spw.name().put(newRow, String(str));
+    spw.name().put(newRow, str.str());
   }
   if (sda.smoothed() || nChan == 1) {
     // the effective resolution is just the channel width
@@ -2158,7 +2158,7 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
     freqGroupId = max(spw.freqGroup().getColumn()) + 1;
   }
   spw.freqGroup().put(newRow, freqGroupId);
-  spw.freqGroupName().put(newRow, "Group " + String::toString(freqGroupId));
+  spw.freqGroupName().put(newRow, "Group " + std::to_string(freqGroupId));
   curMSRows = nrow();
   return newRow;
 
@@ -2420,16 +2420,16 @@ void VLAFiller::fixFieldDuplicates(MSField& msFld) {
     if (nMatch>1) {
       Int suffix(0);
       {
-	ostringstream newname;
+	std::ostringstream newname;
 	newname << thisname << "_" << suffix;
-	name(nameMatches(0))=String(newname);
+	name(nameMatches(0))=newname.str();
 	fldcol.name().put(nameMatches(0),name(nameMatches(0)));
       }
       for (Int imatch=1;imatch<nMatch;++imatch) {
 	suffix++;
-	ostringstream newname;
+	std::ostringstream newname;
 	newname << thisname << "_" << suffix;
-	name(nameMatches(imatch))=String(newname);
+	name(nameMatches(imatch))=newname.str();
 	fldcol.name().put(nameMatches(imatch),name(nameMatches(imatch)));
       }
     }

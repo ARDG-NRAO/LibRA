@@ -39,7 +39,7 @@
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/Vector.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/scimath/Mathematics/ConvolveGridder.h>
 #include <casacore/lattices/Lattices/LatticeCache.h>
 #include <casacore/lattices/Lattices/ArrayLattice.h>
@@ -228,10 +228,10 @@ public:
   // Copy convolution function etc to another FT machine
   // necessary if ft and ift are distinct but can share convfunctions
 
-  void setConvFunc(casacore::CountedPtr<SimplePBConvFunc>& pbconvFunc);
-  casacore::CountedPtr<SimplePBConvFunc>& getConvFunc();
+  void setConvFunc(std::shared_ptr<SimplePBConvFunc>& pbconvFunc);
+  std::shared_ptr<SimplePBConvFunc>& getConvFunc();
 
-  casacore::CountedPtr<casacore::TempImage<casacore::Float> >& getConvWeightImage();
+  std::shared_ptr<casacore::TempImage<casacore::Float> >& getConvWeightImage();
 
   //reset weight image
   virtual void reset();
@@ -239,7 +239,7 @@ public:
   virtual void ComputeResiduals(vi::VisBuffer2&/*vb*/, casacore::Bool /*useCorrected*/) {};
 
   //Sometimes weightimage is already calculated ...just use it
-  virtual void setWeightImage(casacore::CountedPtr<casacore::ImageInterface<casacore::Float> >& wgtimage);
+  virtual void setWeightImage(std::shared_ptr<casacore::ImageInterface<casacore::Float> >& wgtimage);
 protected:        
 
   casacore::Int nint(casacore::Double val) {return casacore::Int(floor(val+0.5));};
@@ -283,12 +283,12 @@ protected:
   casacore::Bool isTiled;
 
   // casacore::Array lattice
-  casacore::CountedPtr<casacore::Lattice<casacore::Complex> > arrayLattice;
+  std::shared_ptr<casacore::Lattice<casacore::Complex> > arrayLattice;
 
   // Lattice. For non-tiled gridding, this will point to arrayLattice,
   //  whereas for tiled gridding, this points to the image
-  casacore::CountedPtr<casacore::Lattice<casacore::Complex> > lattice;
-  casacore::CountedPtr<casacore::Lattice<casacore::Complex> > weightLattice;
+  std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
+  std::shared_ptr<casacore::Lattice<casacore::Complex> > weightLattice;
 
   casacore::Float maxAbsData;
 
@@ -340,9 +340,9 @@ protected:
 
   casacore::Bool getXYPos(const vi::VisBuffer2& vb, casacore::Int row);
 
-  casacore::CountedPtr<casacore::TempImage<casacore::Float> >skyCoverage_p;
+  std::shared_ptr<casacore::TempImage<casacore::Float> >skyCoverage_p;
   casacore::TempImage<casacore::Complex>* convWeightImage_p;
-  casacore::CountedPtr<SimplePBConvFunc> pbConvFunc_p;
+  std::shared_ptr<SimplePBConvFunc> pbConvFunc_p;
   
  //Later this 
   casacore::String machineName_p;

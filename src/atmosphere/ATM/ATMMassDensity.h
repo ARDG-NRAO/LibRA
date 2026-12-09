@@ -58,7 +58,7 @@ public:
   /** A full constructor: Mass Density value + unit.
    *  Valid units are kgm**-3 [kg m**-3, KGM**-3, KG M**-3], gcm**-3 [g cm**-3, GCM**-3, G CM**-3].
    *  If none of these implemented units is given, the SI value will be returned. */
-  MassDensity(double massdensity, const string &units);
+  MassDensity(double massdensity, const std::string &units);
   MassDensity(double massdensity, Units units);
 
   /** Destructor */
@@ -68,7 +68,7 @@ public:
   double get() const { return valueIS_; }
   /** Accessor to the massdensity value in specified units.
    *  Valid units are kgm**-3 [kg m**-3, KGM**-3, KG M**-3], gcm**-3 [g cm**-3, GCM**-3, G CM**-3]. */
-  double get(const string &units) const;
+  double get(const std::string &units) const;
   double get(const Units units) const;
 
   MassDensity& operator=(const MassDensity &rhs) { if(&rhs != this) valueIS_ = rhs.valueIS_; return *this; }

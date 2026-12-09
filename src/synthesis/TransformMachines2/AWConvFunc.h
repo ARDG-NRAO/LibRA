@@ -63,9 +63,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class AWConvFunc : public ConvolutionFunction
   {
   public:
-    AWConvFunc(const casacore::CountedPtr<ATerm> ATerm,
-	       const casacore::CountedPtr<PSTerm> psTerm,
-	       const casacore::CountedPtr<WTerm> wTerm,
+    AWConvFunc(const std::shared_ptr<ATerm> ATerm,
+	       const std::shared_ptr<PSTerm> psTerm,
+	       const std::shared_ptr<WTerm> wTerm,
 	       const casacore::Bool wbAWP=false,
 	       const casacore::Bool conjPB=casacore::True);
 
@@ -74,7 +74,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void makeConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 				  const VisBuffer2& vb,
 				  const casacore::Int wConvSize,
-				  const casacore::CountedPtr<PolOuterProduct>& pop,
+				  const std::shared_ptr<PolOuterProduct>& pop,
 				  const casacore::Float pa,
 				  const casacore::Float dpa,
 				  const casacore::Vector<casacore::Double>& uvScale, const casacore::Vector<casacore::Double>& uvOffset,
@@ -156,7 +156,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     static int getOversampling(PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm);
     int getOversampling(){return getOversampling(*psTerm_p, *wTerm_p, *aTerm_p);}
 
-    virtual casacore::CountedPtr<CFTerms> getTerm(const casacore::String& name)
+    virtual std::shared_ptr<CFTerms> getTerm(const casacore::String& name)
     {
       if (name=="ATerm") return aTerm_p;
       if (name=="WTerm") return wTerm_p;
@@ -172,9 +172,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 
-    casacore::CountedPtr<ATerm> aTerm_p;
-    casacore::CountedPtr<PSTerm> psTerm_p;
-    casacore::CountedPtr<WTerm> wTerm_p;
+    std::shared_ptr<ATerm> aTerm_p;
+    std::shared_ptr<PSTerm> psTerm_p;
+    std::shared_ptr<WTerm> wTerm_p;
 
   protected:
     void normalizeAvgPB(casacore::ImageInterface<casacore::Complex>& inImage,
@@ -186,7 +186,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Vector<casacore::Vector<casacore::Double> >pixFieldGrad_p;
     casacore::Double imRefFreq_p;
     casacore::Bool wbAWP_p, conjPB_p;
-    casacore::CountedPtr<CFBuffer> baseCFB_p;
+    std::shared_ptr<CFBuffer> baseCFB_p;
   };
   //
   //-------------------------------------------------------------------------------------------

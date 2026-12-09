@@ -25,7 +25,7 @@ using namespace casacore ;
 namespace casa {
 
 // constructors
-SideBandSeparatorBase::SideBandSeparatorBase(const vector<string>& inputname)
+SideBandSeparatorBase::SideBandSeparatorBase(const std::vector<std::string>& inputname)
 {
   init();
   setInput(inputname);
@@ -64,7 +64,7 @@ void SideBandSeparatorBase::initshift()
   imgShift_.resize(0);
 };
 
-void SideBandSeparatorBase::setInput(const vector<string>& inputname) {
+void SideBandSeparatorBase::setInput(const std::vector<std::string>& inputname) {
   inputNames_.resize(0);
   // check existence of images
   for (size_t i = 0 ; i < inputname.size(); ++i) {
@@ -80,12 +80,12 @@ void SideBandSeparatorBase::setInput(const vector<string>& inputname) {
 	  throw( AipsError("At least two valid input data are required for processing") );
 }
 
-void SideBandSeparatorBase::setShift(const vector<double> &shift, const bool signal)
+void SideBandSeparatorBase::setShift(const std::vector<double> &shift, const bool signal)
 {
   LogIO os(LogOrigin("SideBandSeparatorBase","setShift()", WHERE));
   if (shift.size() != 0 && shift.size() != inputNames_.size())
 	  throw( AipsError("The number of shift should match that of images") );
-  vector<double> *target = signal ? &sigShift_ : &imgShift_;
+  std::vector<double> *target = signal ? &sigShift_ : &imgShift_;
   target->resize(shift.size());
   for (unsigned int i = 0; i < shift.size(); i++)
 	  target->at(i) = - shift[i]; /// NOTE if spw shifts +3ch, need to shift back -3ch in operation.
@@ -138,7 +138,7 @@ size_t SideBandSeparatorBase::setupShift()
 }
 
 Vector<bool> SideBandSeparatorBase::collapseMask(const Matrix<bool> &flagMat,
-					 const vector<uInt> &inIdvec,
+					 const std::vector<uInt> &inIdvec,
 					 const bool signal)
 {
   LogIO os(LogOrigin("SideBandSeparatorBase","collapseFlag()", WHERE));
@@ -150,7 +150,7 @@ Vector<bool> SideBandSeparatorBase::collapseMask(const Matrix<bool> &flagMat,
     throw(AipsError("Internal error. The channel size of input matrix is not conformant."));
 
   const size_t nspec = inIdvec.size();
-  vector<double> *thisShift;
+  std::vector<double> *thisShift;
   if (signal == otherside_) {
     // (solve signal && solveother = T) OR (solve image && solveother = F)
     thisShift = &imgShift_;
@@ -183,7 +183,7 @@ Vector<bool> SideBandSeparatorBase::collapseMask(const Matrix<bool> &flagMat,
 
 
 Vector<float> SideBandSeparatorBase::solve(const Matrix<float> &specmat,
-				   const vector<uInt> &inIdvec,
+				   const std::vector<uInt> &inIdvec,
 				   const bool signal)
 {
   LogIO os(LogOrigin("SideBandSeparatorBase","solve()", WHERE));
@@ -199,7 +199,7 @@ Vector<float> SideBandSeparatorBase::solve(const Matrix<float> &specmat,
      << LogIO::POST;
 
   const size_t nspec = inIdvec.size();
-  vector<double> *thisShift, *otherShift;
+  std::vector<double> *thisShift, *otherShift;
   if (signal == otherside_) {
     // (solve signal && solveother = T) OR (solve image && solveother = F)
     thisShift = &imgShift_;
@@ -212,7 +212,7 @@ Vector<float> SideBandSeparatorBase::solve(const Matrix<float> &specmat,
     os << LogIO::DEBUG1 << "Signal sideband will be deconvolved." << LogIO::POST;
  }
 
-  vector<double> spshift(nspec);
+  std::vector<double> spshift(nspec);
   Matrix<float> shiftSpecmat(nchan_, nspec, 0.);
   double tempshift;
   Vector<float> shiftspvec;
@@ -226,7 +226,7 @@ Vector<float> SideBandSeparatorBase::solve(const Matrix<float> &specmat,
   }
 
   Matrix<float> convmat(nchan_, nspec*(nspec-1)/2, 0.);
-  vector<float> thisvec(nchan_, 0.);
+  std::vector<float> thisvec(nchan_, 0.);
 
   float minval, maxval;
   {//Debug
@@ -249,7 +249,7 @@ Vector<float> SideBandSeparatorBase::solve(const Matrix<float> &specmat,
   if (!otherside_) return Vector<float>(thisvec);
 
   // subtract from the other side band.
-  vector<float> othervec(nchan_, 0.);
+  std::vector<float> othervec(nchan_, 0.);
   subtractFromOther(shiftSpecmat, thisvec, spshift, othervec);
   return Vector<float>(othervec);
 };
@@ -347,7 +347,7 @@ void SideBandSeparatorBase::shiftFlag(const Vector<bool> &invec,
 
 
 void SideBandSeparatorBase::deconvolve(Matrix<float> &specmat,
-			       const vector<double> shiftvec,
+			       const std::vector<double> shiftvec,
 			       const double threshold,
 			       Matrix<float> &outmat)
 {
@@ -435,7 +435,7 @@ void SideBandSeparatorBase::deconvolve(Matrix<float> &specmat,
 
 
 void SideBandSeparatorBase::aggregateMat(const Matrix<float> &inmat,
-				 vector<float> &outvec)
+				 std::vector<float> &outvec)
 {
   LogIO os(LogOrigin("SideBandSeparatorBase","aggregateMat()", WHERE));
   if (inmat.nrow() != nchan_)
@@ -456,16 +456,16 @@ void SideBandSeparatorBase::aggregateMat(const Matrix<float> &inmat,
     }
   }
 
-  vector<float>::iterator iter;
+  std::vector<float>::iterator iter;
   for (iter = outvec.begin(); iter != outvec.end(); iter++){
     *iter *= scale;
   }
 };
 
 void SideBandSeparatorBase::subtractFromOther(const Matrix<float> &shiftmat,
-				      const vector<float> &invec,
-				      const vector<double> &shift,
-				      vector<float> &outvec)
+				      const std::vector<float> &invec,
+				      const std::vector<double> &shift,
+				      std::vector<float> &outvec)
 {
   LogIO os(LogOrigin("SideBandSeparatorBase","subtractFromOther()", WHERE));
   if (shiftmat.nrow() != nchan_)
@@ -540,7 +540,7 @@ bool SideBandSeparatorBase::interpolateMaskedChannels(Array<float> spectrum,
 	return true;
 }
 
-Bool SideBandSeparatorBase::checkFile(const string name, string type)
+Bool SideBandSeparatorBase::checkFile(const std::string name, std::string type)
 {
   File file(name);
   if (!file.exists()){
@@ -600,7 +600,7 @@ void SideBandSeparatorII::checkImage() {
   }
 }
 
-bool SideBandSeparatorII::getImageCoordinate(const string& imagename, CoordinateSystem &csys, IPosition &npix) {
+bool SideBandSeparatorII::getImageCoordinate(const std::string& imagename, CoordinateSystem &csys, IPosition &npix) {
 	  LogIO os(LogOrigin("SideBandSeparatorBase","setImage()", WHERE));
 	  auto ret = ImageFactory::fromFile(imagename);
       auto imageF = std::get<0>(ret);
@@ -608,7 +608,7 @@ bool SideBandSeparatorII::getImageCoordinate(const string& imagename, Coordinate
 		  os << "Found float image" << LogIO::POST;
 		  npix = imageF->shape();
 		  ImageMetaData<Float> immd(imageF);
-		  vector<Int> myAxes;
+		  std::vector<Int> myAxes;
 		  csys =  immd.coordsys(myAxes);
 		  return true;
 	  } else if (std::get<1>(ret)) { // complex image
@@ -626,7 +626,7 @@ bool SideBandSeparatorII::getImageCoordinate(const string& imagename, Coordinate
 	  }
 }
 
-bool SideBandSeparatorII::compareImageAxes(const string& imagename, const CoordinateSystem &refcsys, const IPosition &refnpix)
+bool SideBandSeparatorII::compareImageAxes(const std::string& imagename, const CoordinateSystem &refcsys, const IPosition &refnpix)
 {
 	CoordinateSystem csys;
 	IPosition npix;
@@ -661,14 +661,14 @@ void SideBandSeparatorII::setImageBandFrequency(const double refpix, const Quant
 			<< "GHz at channel " << refFreqPix_ << LogIO::POST;
 }
 
-void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
+void SideBandSeparatorII::separate(const std::string& outfile, const bool overwrite)
 {
   LogIO os(LogOrigin("SideBandSeparatorBase","separate()", WHERE));
   /*** Check outputs ***/
   if (outfile.size() == 0)
 	  throw( AipsError("Output file name is undefined."));
-  string const signame = outfile + ".signalband";
-  string const imgname = outfile + ".imageband";
+  std::string const signame = outfile + ".signalband";
+  std::string const imgname = outfile + ".imageband";
   if (checkFile(signame, "d") && !overwrite) {
 		  throw( AipsError("Image "+signame+" already exists.") );
   }
@@ -684,7 +684,7 @@ void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
 	    throw( AipsError("Internal error: nshift_ and image number differs.") );
 
   /*** Open input images (data model dependent) ***/
-  vector<SPIIF> images(nshift_);
+  std::vector<SPIIF> images(nshift_);
   for (size_t i = 0; i < nshift_; ++i) {
 	  auto ret = ImageFactory::fromFile(inputNames_[i]);
       auto imageF = std::get<0>(ret);
@@ -697,7 +697,7 @@ void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
   IPosition const npix = refImage->shape();
   uInt const ndim = npix.size();
   ImageMetaData<Float> const immd(refImage);
-  vector<Int> myAxes;
+  std::vector<Int> myAxes;
   CoordinateSystem const csys =  immd.coordsys(myAxes);
   if (!csys.hasSpectralAxis())
 	  throw( AipsError("Could not find spectral axis.") );
@@ -733,7 +733,7 @@ void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
   Matrix<bool> maskMat(nchan_, nshift_);
   Array<float> sigSpec(specVecShape), imgSpec(specVecShape);
   Array<bool> sigMask(specVecShape), imgMask(specVecShape);
-  vector<uInt> dataIdvec;
+  std::vector<uInt> dataIdvec;
 
   /*** Generate FFTServer ***/
   fftsf.resize(IPosition(1, nchan_), FFTEnums::REALTOCOMPLEX);
@@ -805,8 +805,8 @@ void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
 
 }
 
-bool SideBandSeparatorII::getSpectraToSolve(const vector<SPIIF> &images, const Slicer &slicer,
-		  Matrix<float>& specMat, Matrix<bool>& maskMat, vector<uInt>& imgIdvec){
+bool SideBandSeparatorII::getSpectraToSolve(const std::vector<SPIIF> &images, const Slicer &slicer,
+		  Matrix<float>& specMat, Matrix<bool>& maskMat, std::vector<uInt>& imgIdvec){
 	imgIdvec.resize(0);
 	specMat.resize(nchan_, nshift_);
 	maskMat.resize(nchan_, nshift_);

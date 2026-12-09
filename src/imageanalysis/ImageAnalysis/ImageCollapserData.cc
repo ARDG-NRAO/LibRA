@@ -54,7 +54,7 @@ std::shared_ptr<const std::map<uInt, String>> ImageCollapserData::minMatchMap() 
 		ref[(uInt)VARIANCE] = "v";
 		ref[(uInt)XMADM] = "x";
 		ref[(uInt)ZERO] = "z";
-		_minMatchMap.reset(new std:: map<uInt, String>(ref));
+		_minMatchMap.reset(new std::map<uInt, String>(ref));
 	}
 	return _minMatchMap;
 }
@@ -67,7 +67,7 @@ ImageCollapserData::AggregateType ImageCollapserData::aggregateType(
 		"Aggregate function name is not specified and it must be."
 	);
 	String agg = aggString;
-	agg.downcase();
+	casacore::ToLowerCaseInPlace(agg);
 	auto funcNamePtr = funcNameMap();
 	auto minMatch = minMatchMap();
 	for (const auto& p: *minMatch) {
@@ -75,8 +75,8 @@ ImageCollapserData::AggregateType ImageCollapserData::aggregateType(
 	    auto minMatch = p.second;
 	    auto funcName = (*funcNamePtr).at(key);
 	    if (
-	        agg.startsWith(minMatch)
-	        && funcName.startsWith(agg)
+	        agg.starts_with(minMatch)
+	        && funcName.starts_with(agg)
 	    ) {
 	        return (AggregateType)key;
 	    }

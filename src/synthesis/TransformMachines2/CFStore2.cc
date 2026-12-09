@@ -54,21 +54,21 @@ namespace casa{
   //
   //---------------------------------------------------------------
   //
-  void CFStore2::show(const char *Mesg, ostream& os, const Bool verbose)
+  void CFStore2::show(const char *Mesg, std::ostream& os, const Bool verbose)
   {
     if (!null())
       {
-	if (Mesg != NULL) os << Mesg << endl;
-	os << "Data Shape: " << storage_p.shape() << endl;
-	os << "Ant1: " << ant1_p << endl;
-	os << "Ant2: " << ant2_p << endl;
+	if (Mesg != NULL) os << Mesg << std::endl;
+	os << "Data Shape: " << storage_p.shape() << std::endl;
+	os << "Ant1: " << ant1_p << std::endl;
+	os << "Ant2: " << ant2_p << std::endl;
 	os << "PA: ";
 	for(auto x:pa_p) os << x.get("deg") << " ";
-	os << endl;
+	os << std::endl;
 
 	os << "Dirty: ";
 	for(auto x:storage_p) os << x->isDirty() << " ";
-	os << endl;
+	os << std::endl;
 	
 	if (verbose)
 	  for (int i=0; i<storage_p.shape()(0); i++)
@@ -105,9 +105,9 @@ namespace casa{
     ant2_p[antNdx] = ant2;
 
     Vector<Int> pos(2);pos(0)=paNdx;pos(1)=antNdx;
-    if (storage_p(pos(0),pos(1)).null())
+    if ((storage_p(pos(0),pos(1)) == nullptr))
       {
-      storage_p(pos(0),pos(1)) = new CFBuffer;
+      storage_p(pos(0),pos(1)).reset(new CFBuffer);
       storage_p(pos(0),pos(1))->setDir(cfCacheDir_p);
       }
     return pos;
@@ -126,7 +126,7 @@ namespace casa{
   //
   //---------------------------------------------------------------
   //
-  CountedPtr<CFBuffer>& CFStore2::getCFBuffer(const Quantity& pa, 
+  std::shared_ptr<CFBuffer>& CFStore2::getCFBuffer(const Quantity& pa, 
 					      const Quantity& paTol, 
 					      const Int& ant1, const Int& ant2)
   {
@@ -141,7 +141,7 @@ namespace casa{
   //---------------------------------------------------------------
   //
   // Get CFBuffer by direct indexing
-  CountedPtr<CFBuffer>& CFStore2::getCFBuffer(const Int& paNdx, const Int& antNdx)
+  std::shared_ptr<CFBuffer>& CFStore2::getCFBuffer(const Int& paNdx, const Int& antNdx)
   {
     return storage_p(paNdx, antNdx);
   }
@@ -176,7 +176,7 @@ namespace casa{
 	  << " for PA = " << pa.getValue("deg") << "deg "
 	  << " BaselineType(antType1, antType2) = (" << ant1 << "," << ant2 << ")" 
 	  << LogIO::POST;
-    ostringstream name;
+    std::ostringstream name;
     name << String(qualifier) << "CFS_" << paNdx << "_" << antNdx;
     storage_p(paNdx,antNdx)->makePersistent(dir, name.str().c_str(),useThreads);
   }
@@ -196,7 +196,7 @@ namespace casa{
       for (Int j=0;j<storage_p.shape()(1);j++)
 	{
 	  log_l << "Writing " << qualifier << " CFStore("<<i<<","<<j<<") of shape " << storage_p(i,j)->shape() << LogIO::POST;
-	  ostringstream name;
+	  std::ostringstream name;
 	  //name << dir << "/" << qualifier << "CFS_" << i << "_" << j;
 	  name << String(qualifier) << "CFS_" << i << "_" << j;
 	  // if (String(cfName) == "") formedName = name.str().c_str();

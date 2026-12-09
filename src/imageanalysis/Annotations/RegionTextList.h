@@ -137,7 +137,7 @@ public:
     std::ostream& print(std::ostream& os) const;
 
     // get the composite region.
-    casacore::CountedPtr<const casacore::WCRegion> getRegion() const;
+    std::shared_ptr<const casacore::WCRegion> getRegion() const;
 
     // get the composite region as a region record.
     casacore::Record regionAsRecord() const;

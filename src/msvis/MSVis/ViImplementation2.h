@@ -37,7 +37,7 @@
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <casacore/scimath/Mathematics/RigidVector.h>
 #include <casacore/tables/Tables/RowNumbers.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 #include <map>
 #include <vector>
@@ -429,9 +429,9 @@ public:
     virtual void sigmaSpectrum (casacore::Vector<casacore::Cube<casacore::Float>> & wtsp) const = 0;
 
 
-    virtual void setWeightScaling (casacore::CountedPtr<WeightScaling> weightscaling) = 0;
+    virtual void setWeightScaling (std::shared_ptr<WeightScaling> weightscaling) = 0;
     virtual casacore::Bool hasWeightScaling () const = 0;
-    virtual casacore::CountedPtr<WeightScaling> getWeightScaling () const = 0;
+    virtual std::shared_ptr<WeightScaling> getWeightScaling () const = 0;
 
     // Return the number of sub-intervals in the current chunk
 

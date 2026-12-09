@@ -56,8 +56,8 @@ ViImplementation2::azel0Calculate (Double time, MSDerivedValues & msd,
     azel0 = msd.azel ();
 
     if (aips_debug) {
-        cout << "At time: " << MVTime (mEpoch.getValue ()) <<
-             " AzEl = " << azel0.getAngle ("deg") << endl;
+        std::cout << "At time: " << MVTime (mEpoch.getValue ()) <<
+             " AzEl = " << azel0.getAngle ("deg") << std::endl;
     }
 }
 
@@ -85,8 +85,8 @@ ViImplementation2::azelCalculate (Double time, MSDerivedValues & msd, Vector<MDi
         if (aips_debug) {
 
             if (iant == 0){
-                cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
-                     " has AzEl = " << azel (iant).getAngle ("deg") << endl;
+                std::cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
+                     " has AzEl = " << azel (iant).getAngle ("deg") << std::endl;
             }
         }
     }
@@ -119,8 +119,8 @@ ViImplementation2::feed_paCalculate (Double time, MSDerivedValues & msd,
 
         if (aips_debug && iant == 0) {
 
-            cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
-                    " has PA = " << feedpa (iant) * 57.28 << endl;
+            std::cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
+                    " has PA = " << feedpa (iant) * 57.28 << std::endl;
         }
     }
 
@@ -169,8 +169,8 @@ ViImplementation2::parang0Calculate (Double time, MSDerivedValues & msd, const M
     Float parang0 = msd.parAngle ();
 
     if (aips_debug)
-        cout << "At time: " << MVTime (mEpoch.getValue ()) <<
-             " PA = " << parang0 * 57.28 << " deg" << endl;
+        std::cout << "At time: " << MVTime (mEpoch.getValue ()) <<
+             " PA = " << parang0 * 57.28 << " deg" << std::endl;
 
     return parang0;
 }
@@ -193,8 +193,8 @@ ViImplementation2::parangCalculate (Double time, MSDerivedValues & msd, int nAnt
         parang (iant) = msd.parAngle ();
 
         if (aips_debug && iant == 0) {
-            cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
-                 " has PA = " << parang (iant) * 57.28 << endl;
+            std::cout << "Antenna " << iant << " at time: " << MVTime (mEpoch.getValue ()) <<
+                 " has PA = " << parang (iant) * 57.28 << std::endl;
         }
     }
 

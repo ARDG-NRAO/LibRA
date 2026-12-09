@@ -100,32 +100,32 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       SoD=0;
       for(auto x:vd.m_visibilities) SoD+=sizeof(x);
       sizeofVisData_p += SoD;
-      log_l << "Size of visibilities: " << SoD << " bytes" << endl;
+      log_l << "Size of visibilities: " << SoD << " bytes" << std::endl;
 
       SoD=0;
       for(auto x:vd.m_weights) SoD += sizeof(x);
       sizeofVisData_p += SoD;
-      log_l << "Size of Weights: " << SoD << " bytes" << endl;
+      log_l << "Size of Weights: " << SoD << " bytes" << std::endl;
 
       SoD=0;
       for(auto x:vd.m_uvw) SoD += sizeof(x);
       sizeofVisData_p += SoD;
-      log_l << "Size of UVW: " << SoD << " bytes" << endl;
+      log_l << "Size of UVW: " << SoD << " bytes" << std::endl;
 
       SoD=0;
       for(auto x:vd.m_cf_phase_gradient) SoD += sizeof(x);
       sizeofVisData_p += SoD;
-      log_l << "Size of phase grad.: " << SoD << " bytes" << endl;
+      log_l << "Size of phase grad.: " << SoD << " bytes" << std::endl;
 
       SoD=0;
       for(auto x:vd.m_cf_index) SoD+=sizeof(x);
       sizeofVisData_p += SoD;
-      log_l << "Size of cf_index: " << SoD << " bytes" << endl;
+      log_l << "Size of cf_index: " << SoD << " bytes" << std::endl;
 	    
       sizeofVisData_p += sizeof(vd.m_frequency);
       sizeofVisData_p += sizeof(vd.m_phase);
-      log_l << "Size of freq: " << sizeof(vd.m_frequency) << " bytes" << endl;
-      log_l << "Size of m_phase: " << sizeof(vd.m_phase) << " bytes" << endl;
+      log_l << "Size of freq: " << sizeof(vd.m_frequency) << " bytes" << std::endl;
+      log_l << "Size of m_phase: " << sizeof(vd.m_phase) << " bytes" << std::endl;
       log_l << "Bytes per hpg::VisData: " << sizeofVisData_p << " bytes";
       log_l << LogIO::POST;
     };
@@ -273,7 +273,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData);
     //    casacore::Cube<casacore::Complex>& GridToData_p(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData); 
 
-    std::tuple<bool, CountedPtr<CFBuffer>>
+    std::tuple<bool, std::shared_ptr<CFBuffer>>
     initializeHPG(VBStore& vbs, const IPosition& gridShape);
 
     std::vector<std::complex<hpg::vis_fp_t>> vis;

@@ -144,7 +144,7 @@ protected:
   // have to call the initmaps of subftm
   virtual void initMaps(const VisBuffer& vb);
   //// New MTFT specific internal parameters and functions
-  casacore::CountedPtr<FTMachine> subftm_p; 
+  std::shared_ptr<FTMachine> subftm_p; 
   casacore::String  subFTMname_p;
   casacore::Int nterms_p;
   casacore::Int thisterm_p;

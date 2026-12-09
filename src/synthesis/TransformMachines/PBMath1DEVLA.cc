@@ -121,7 +121,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     if(printINFO)
         os << LogIO::NORMAL1 << "Using EVLA "+band+" band beam model of frequency  " << freqUsed << " MHz scaled to original frequency "<< origFreq*1e-6 << LogIO::POST;
-    pbMathPoly_p= new PBMath1DPoly(coeff, maxRad_p, Quantity(1.0, "GHz"), False,  squint_p, useSymmetric_p);
+    pbMathPoly_p.reset(new PBMath1DPoly(coeff, maxRad_p, Quantity(1.0, "GHz"), False,  squint_p, useSymmetric_p));
     (this->vp_p).resize();
     (this->vp_p)=pbMathPoly_p->vp_p;
     //cerr << "vp_p " << vp_p << endl;

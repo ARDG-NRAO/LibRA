@@ -171,7 +171,7 @@ template <class T> String ImageMetaData<T>::_getImType() const {
     return _imtype;
 }
 
-template <class T> vector<Quantity> ImageMetaData<T>::_getIncrements() const {
+template <class T> std::vector<Quantity> ImageMetaData<T>::_getIncrements() const {
     if (_increment.size() == 0) {
         Vector<Double> incs = _getCoords().increment();
         Vector<String> units = _getAxisUnits();

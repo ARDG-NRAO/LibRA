@@ -36,7 +36,7 @@
 #include <casacore/images/Images/ImageOpener.h>
 #include <casacore/images/Images/ImageSummary.h>
 #include <casacore/casa/Containers/Record.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/lattices/Lattices/PagedArray.h>
 #include <fstream>
 
@@ -52,11 +52,11 @@ void chip(std::vector<std::string>& imageNames,
 	  std::string& outputImage,
 	  const bool overWrite=false,
 	  const bool restOutputImage=true,
-	  const string& stats="none");
+	  const std::string& stats="none");
 }
 void UI(Bool restart, int argc, char **argv, bool interactive,
         std::vector<std::string>& imageName, std::string& outputImage,
-	bool& overWrite, bool& restOutputImage, string& stats);
+	bool& overWrite, bool& restOutputImage, std::string& stats);
 
 
 #endif

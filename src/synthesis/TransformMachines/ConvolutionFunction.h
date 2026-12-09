@@ -105,7 +105,7 @@ namespace casa{
     virtual void makeConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 				  const VisBuffer& vb,
 				  const casacore::Int wConvSize,
-				  const casacore::CountedPtr<PolOuterProduct>& pop,
+				  const std::shared_ptr<PolOuterProduct>& pop,
 				  const casacore::Float pa, 
 				  const casacore::Float dpa, 
 				  const casacore::Vector<casacore::Double>& uvScale, const casacore::Vector<casacore::Double>& uvOffset,
@@ -146,7 +146,7 @@ namespace casa{
     virtual casacore::Matrix<casacore::Int> makeBaselineList(const casacore::Vector<casacore::Int>& antList);
     virtual casacore::Int mapAntIDToAntType(const casacore::Int& /*ant*/) {return 0;};
     virtual void setMiscInfo(const casacore::RecordInterface& /*params*/) {};
-    virtual casacore::CountedPtr<CFTerms> getTerm(const casacore::String& /*name*/) {return NULL;}
+    virtual std::shared_ptr<CFTerms> getTerm(const casacore::String& /*name*/) {return NULL;}
   private:
     casacore::Int nDim;
   protected:

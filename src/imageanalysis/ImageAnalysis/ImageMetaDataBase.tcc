@@ -117,7 +117,7 @@ template <class T> Record ImageMetaDataBase<T>::_makeHeader() const {
     auto types = _getAxisNames();
     header.merge(_getStatistics());
     for (uInt i=0; i<cdelt.size(); ++i) {
-        auto iString = String::toString(i + 1);
+        auto iString = std::to_string(i + 1);
         auto delt = ImageMetaDataConstants::_CDELT + iString;
         header.define(delt, cdelt[i].getValue());
         auto unit = ImageMetaDataConstants::_CUNIT + iString;
@@ -154,13 +154,13 @@ template <class T> CoordinateSystem ImageMetaDataBase<T>::coordsys(
     for (const auto& axis: pixelAxes) {
         ThrowIf (
             axis < 0 || axis >= nPixelAxes,
-            "Specified zero-based pixel axis " + String::toString(axis)
+            "Specified zero-based pixel axis " + std::to_string(axis)
             + " is not a valid pixel axis"
         );
         cSys.findPixelAxis(coord, axisInCoord, uInt(axis));
         ThrowIf(
             coord < 0,
-            "Zero-based pixel axis " + String::toString(axis)
+            "Zero-based pixel axis " + std::to_string(axis)
             + " has been removed"
         );
         coordinates(coord)++;
@@ -186,7 +186,7 @@ template <class T> CoordinateSystem ImageMetaDataBase<T>::coordsys(
             ThrowIf(
                 worldAxis < 0,
                 "World axis corresponding to zero-based pixel axis "
-                + String::toString(axis) + " has been removed"
+                + std::to_string(axis) + " has been removed"
             );
             keepList(j++) = worldAxisMap(worldAxis);
         }
@@ -388,7 +388,7 @@ template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& 
             break;
         }
         default:
-            ostringstream os;
+            std::ostringstream os;
             os << info.type(info.fieldNumber(x));
             ThrowCc(
                 "Unhandled data type "
@@ -414,10 +414,10 @@ template <class T> uInt ImageMetaDataBase<T>::_getAxisNumber(
     const String& key
 ) const {
     uInt n = 0;
-    string sre = key.substr(0, 5) + "[0-9]+";
+    std::string sre = key.substr(0, 5) + "[0-9]+";
     Regex myre(Regex::makeCaseInsensitive(sre));
     if (key.find(myre) != String::npos) {
-        n = String::toInt(key.substr(5));
+        n = casacore::StringToInt(key.substr(5));
         uInt ndim = _ndim();
         ThrowIf(
             n == 0,
@@ -427,7 +427,7 @@ template <class T> uInt ImageMetaDataBase<T>::_getAxisNumber(
         );
         ThrowIf(
             n > ndim,
-            "This image only has " + String::toString(ndim)
+            "This image only has " + std::to_string(ndim)
             + " axes."
         );
     }
@@ -455,7 +455,7 @@ template <class T> void ImageMetaDataBase<T>::_fieldToLog(
     if (header.isDefined(field)) {
         DataType type = header.type(header.idToNumber(field));
         if (precision >= 0) {
-            _log.output() << setprecision(precision);
+            _log.output() << std::setprecision(precision);
         }
         switch (type) {
             case TpArrayDouble: {
@@ -536,7 +536,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     uInt i = 1;
     _log << LogIO::NORMAL << "axes --" << LogIO::POST;
     while (true) {
-        String iString = String::toString(i);
+        String iString = std::to_string(i);
         String key = ImageMetaDataConstants::_CTYPE + iString;
         if (! header.isDefined(key)) {
             break;
@@ -549,7 +549,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << ImageMetaDataConstants::_CRPIX << " --" << LogIO::POST;
     while (true) {
-        String iString = String::toString(i);
+        String iString = std::to_string(i);
         String key = ImageMetaDataConstants::_CRPIX + iString;
         if (! header.isDefined(key)) {
             break;
@@ -562,13 +562,13 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << ImageMetaDataConstants::_CRVAL << " --" << LogIO::POST;
     while (true) {
-        String iString = String::toString(i);
+        String iString = std::to_string(i);
         String key = ImageMetaDataConstants::_CRVAL + iString;
         if (! header.isDefined(key)) {
             break;
         }
         _log << "        -- " << key << ": ";
-        ostringstream x;
+        std::ostringstream x;
         Double val = header.asDouble(key);
         x << val;
         String unit = ImageMetaDataConstants::_CUNIT + iString;
@@ -600,7 +600,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << ImageMetaDataConstants::_CDELT << " --" << LogIO::POST;
     while (true) {
-        String iString = String::toString(i);
+        String iString = std::to_string(i);
         String key = ImageMetaDataConstants::_CDELT + iString;
         if (! header.isDefined(key)) {
             break;
@@ -612,7 +612,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
         if (header.isDefined(unit)) {
             myunit = header.asString(unit);
         }
-        ostringstream x;
+        std::ostringstream x;
         x << val << myunit;
         String valunit = x.str();
         if (header.isDefined(unit)) {
@@ -630,7 +630,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << "units --" << LogIO::POST;
     while (true) {
-        String iString = String::toString(i);
+        String iString = std::to_string(i);
         String key = ImageMetaDataConstants::_CUNIT + iString;
         if (! header.isDefined(key)) {
             break;
@@ -653,7 +653,7 @@ template <class T> String ImageMetaDataBase<T>::_doStandardFormat(
             valunit = MVAngle(Quantity(value, unit)).string(MVAngle::CLEAN, 9) + "deg.min.sec";
         }
         else if (unit == "Hz") {
-            ostringstream x;
+            std::ostringstream x;
             x << std::fixed << std::setprecision(1);
             x << value << "Hz";
             valunit = x.str();
@@ -707,13 +707,13 @@ template <class T> String ImageMetaDataBase<T>::_getProjection() const {
     if (proj.type() == Projection::SIN) {
         Vector<Double> pars =  proj.parameters();
         if (dc.isNCP()) {
-            ostringstream os;
+            std::ostringstream os;
             os << "SIN (" << pars << "): NCP";
             return os.str();
         }
         else if(pars.size() == 2 && (anyNE(pars, 0.0))) {
             // modified SIN
-            ostringstream os;
+            std::ostringstream os;
             os << "SIN (" << pars << ")";
             return os.str();
         }
@@ -756,7 +756,7 @@ template <class T> Vector<Int> ImageMetaDataBase<T>::directionShape() const {
 template <class T> Bool ImageMetaDataBase<T>::areChannelAndStokesValid(
     String& message, const uInt chan, const String& stokesString
 ) const {
-    ostringstream os;
+    std::ostringstream os;
     Bool areValid = true;
     if (! isChannelNumberValid(chan)) {
         os << "Zero-based channel number " << chan << " is too large. There are only "

@@ -108,8 +108,8 @@ public:
              double pressureStepFactor,
              const Length &topAtmProfile,
              unsigned int atmType,
-	     const vector<Length> &v_layerBoundaries,
-	     const vector<Temperature> &v_layerTemperature);
+	     const std::vector<Length> &v_layerBoundaries,
+	     const std::vector<Temperature> &v_layerTemperature);
 
 
 
@@ -148,24 +148,24 @@ public:
    vapor density in each layer in kg/m**3). QUESTION: SHOULD O3, CO, N2O, NO2, SO2 PROFILES BE FILLED UP
    INTERNALLY FROM A STANDARD ATMOSPHERE OR LEFT ITS ABUNDANCES EQUAL TO ZERO ? */
   AtmProfile(const Length &altitude,
-	     const vector<Length> &v_layerThickness,
-             const vector<Pressure> &v_layerPressure,
-             const vector<Temperature> &v_layerTemperature,
-             const vector<MassDensity> &v_layerWaterVapor);
-  AtmProfile(const vector<Length> &v_layerBoundaries,
-             const vector<Pressure> &v_layerPressure,
-             const vector<Temperature> &v_layerTemperature,
-             const vector<MassDensity> &v_layerWaterVapor);
+	     const std::vector<Length> &v_layerThickness,
+             const std::vector<Pressure> &v_layerPressure,
+             const std::vector<Temperature> &v_layerTemperature,
+             const std::vector<MassDensity> &v_layerWaterVapor);
+  AtmProfile(const std::vector<Length> &v_layerBoundaries,
+             const std::vector<Pressure> &v_layerPressure,
+             const std::vector<Temperature> &v_layerTemperature,
+             const std::vector<MassDensity> &v_layerWaterVapor);
 
   AtmProfile(const Length &altitude,
-	     const vector<Length> &v_layerThickness,
-             const vector<Pressure> &v_layerPressure,
-             const vector<Temperature> &v_layerTemperature,
-             const vector<NumberDensity> &v_layerWaterVapor);
-  AtmProfile(const vector<Length> &v_layerBoundaries,
-             const vector<Pressure> &v_layerPressure,
-             const vector<Temperature> &v_layerTemperature,
-             const vector<NumberDensity> &v_layerWaterVapor);
+	     const std::vector<Length> &v_layerThickness,
+             const std::vector<Pressure> &v_layerPressure,
+             const std::vector<Temperature> &v_layerTemperature,
+             const std::vector<NumberDensity> &v_layerWaterVapor);
+  AtmProfile(const std::vector<Length> &v_layerBoundaries,
+             const std::vector<Pressure> &v_layerPressure,
+             const std::vector<Temperature> &v_layerTemperature,
+             const std::vector<NumberDensity> &v_layerWaterVapor);
 
   /** The user provides his own atmospheric profile (in this case five vectors for layer thickness in m,
    average pressure in each layer in mb, average temperature in each layer in K, average water vapor
@@ -174,17 +174,17 @@ public:
    INTERNALLY FROM A STANDARD ATMOSPHERE OR LEFT ITS ABUNDANCES EQUAL TO ZERO ? */
 
   AtmProfile(const Length &altitude,
-	     const vector<Length> &v_layerThickness,
-             const vector<Pressure> &v_layerPressure,
-             const vector<Temperature> &v_layerTemperature,
-             const vector<MassDensity> &v_layerWaterVapor,
-             const vector<NumberDensity> &v_layerO3);
+	     const std::vector<Length> &v_layerThickness,
+             const std::vector<Pressure> &v_layerPressure,
+             const std::vector<Temperature> &v_layerTemperature,
+             const std::vector<MassDensity> &v_layerWaterVapor,
+             const std::vector<NumberDensity> &v_layerO3);
   AtmProfile(const Length &altitude,
-	     const vector<Length> &v_layerThickness,
-             const vector<Pressure> &v_layerPressure,
-             const vector<Temperature> &v_layerTemperature,
-             const vector<NumberDensity> &v_layerWaterVapor,
-             const vector<NumberDensity> &v_layerO3);
+	     const std::vector<Length> &v_layerThickness,
+             const std::vector<Pressure> &v_layerPressure,
+             const std::vector<Temperature> &v_layerTemperature,
+             const std::vector<NumberDensity> &v_layerWaterVapor,
+             const std::vector<NumberDensity> &v_layerO3);
 
   /** The user provides his own atmospheric profile (in this case seven vectors for layer thickness in m,
    average pressure in each layer in mb, average temperature in each layer in K, average water vapor
@@ -192,26 +192,26 @@ public:
    average CO number density in each layer in molecules/m**3, average N2O, NO2, SO2 number density in each
    layer in molecules/m**3) */
   AtmProfile(const Length &altitude,
-	     const vector<Length> &v_layerThickness,
-             const vector<Pressure> &v_layerPressure,
-             const vector<Temperature> &v_layerTemperature,
-             const vector<MassDensity> &v_layerWaterVapor,
-             const vector<NumberDensity> &v_layerO3,
-             const vector<NumberDensity> &v_layerCO,
-             const vector<NumberDensity> &v_layerN2O,
-             const vector<NumberDensity> &v_layerNO2,
-             const vector<NumberDensity> &v_layerSO2);
+	     const std::vector<Length> &v_layerThickness,
+             const std::vector<Pressure> &v_layerPressure,
+             const std::vector<Temperature> &v_layerTemperature,
+             const std::vector<MassDensity> &v_layerWaterVapor,
+             const std::vector<NumberDensity> &v_layerO3,
+             const std::vector<NumberDensity> &v_layerCO,
+             const std::vector<NumberDensity> &v_layerN2O,
+             const std::vector<NumberDensity> &v_layerNO2,
+             const std::vector<NumberDensity> &v_layerSO2);
 
   AtmProfile(const Length &altitude,
-	     const vector<Length> &v_layerThickness,
-             const vector<Pressure> &v_layerPressure,
-             const vector<Temperature> &v_layerTemperature,
-             const vector<NumberDensity> &v_layerWaterVapor,
-             const vector<NumberDensity> &v_layerO3,
-             const vector<NumberDensity> &v_layerCO,
-             const vector<NumberDensity> &v_layerN2O,
-             const vector<NumberDensity> &v_layerNO2,
-             const vector<NumberDensity> &v_layerSO2);
+	     const std::vector<Length> &v_layerThickness,
+             const std::vector<Pressure> &v_layerPressure,
+             const std::vector<Temperature> &v_layerTemperature,
+             const std::vector<NumberDensity> &v_layerWaterVapor,
+             const std::vector<NumberDensity> &v_layerO3,
+             const std::vector<NumberDensity> &v_layerCO,
+             const std::vector<NumberDensity> &v_layerN2O,
+             const std::vector<NumberDensity> &v_layerNO2,
+             const std::vector<NumberDensity> &v_layerSO2);
 
   AtmProfile(const AtmProfile &a); // copy constructor
 
@@ -240,10 +240,10 @@ public:
                                      const Length &wvScaleHeight);
 
   /** Accessor to the type of current atmosphere **/
-  string getAtmosphereType() const;
+  std::string getAtmosphereType() const;
 
   /** Accessor to the type of atmosphere specified by the number**/
-  static string getAtmosphereType(unsigned int typeAtm);
+  static std::string getAtmosphereType(unsigned int typeAtm);
 
   /** Accessor to the current Ground Temperature used in the object */
   Temperature getGroundTemperature() const { return groundTemperature_; }
@@ -299,7 +299,7 @@ public:
   unsigned int getNumLayer() const { return numLayer_; }
 
   /** Method to access the Temperature Profile  */
-  vector<Temperature> getTemperatureProfile() const;
+  std::vector<Temperature> getTemperatureProfile() const;
 
   /**
    * Method to access the average Temperature in layer i (thickness of layers in ThicknessProfile)
@@ -324,7 +324,7 @@ public:
 
   /** Method to retrieve the layer thickness from site altitude upwards.
    *  Use Altitude to + ThicknessProfile to know the vertical grid. */
-  vector<Length> getThicknessProfile() const;
+  std::vector<Length> getThicknessProfile() const;
 
   /**
    * Method to access the layer thickness of layer i
@@ -382,7 +382,7 @@ public:
   //void setLayerWaterVapor(const NumberDensity &layerWaterVapor, unsigned int i) { setLayerWaterVapor(i, layerWaterVapor); }
 
   /** Method to get the Pressure Profile */
-  vector<Pressure> getPressureProfile() const;
+  std::vector<Pressure> getPressureProfile() const;
 
   /** Method to access the average Pressure in layer i
    * @exception AtmException if the layer is not valid.
@@ -497,21 +497,21 @@ protected:
   unsigned int numLayer_; //!< Total number of layers in the output	atmospheric profiles
   double fractionLast_;  //!< Fraction of last layer needed for some calculations
   bool newBasicParam_;
-  vector<double> v_layerThickness_; //!< Thickness of layer (m)
-  vector<double> v_layerTemperature_; //!< Temp. of layers (K)
-  vector<double> v_layerTemperature0_; //!< Temp. at bottom of layers (K)
-  vector<double> v_layerTemperature1_; //!< Temp. at top of layer (K)
-  vector<double> v_layerWaterVapor_; //!< Average water vapor kg/m**3 in the layer
-  vector<double> v_layerWaterVapor0_; //!< Water vapor kg/m**3 at bottom of layer
-  vector<double> v_layerWaterVapor1_; //!< Water vapor kg/m**3 at top of layer
-  vector<double> v_layerPressure_; //!< Pressure of layers (mb)
-  vector<double> v_layerPressure0_; //!< Pressure at bottom of layers (mb)
-  vector<double> v_layerPressure1_; //!< Pressure at top of layers (mb)
-  vector<double> v_layerCO_; //!< CO in molecules per m**3
-  vector<double> v_layerO3_; //!< O3 in molecules per m**3
-  vector<double> v_layerN2O_; //!< N2O in molecules per m**3
-  vector<double> v_layerNO2_; //!< NO2 in molecules per m**3
-  vector<double> v_layerSO2_; //!< SO2 in molecules per m**3
+  std::vector<double> v_layerThickness_; //!< Thickness of layer (m)
+  std::vector<double> v_layerTemperature_; //!< Temp. of layers (K)
+  std::vector<double> v_layerTemperature0_; //!< Temp. at bottom of layers (K)
+  std::vector<double> v_layerTemperature1_; //!< Temp. at top of layer (K)
+  std::vector<double> v_layerWaterVapor_; //!< Average water vapor kg/m**3 in the layer
+  std::vector<double> v_layerWaterVapor0_; //!< Water vapor kg/m**3 at bottom of layer
+  std::vector<double> v_layerWaterVapor1_; //!< Water vapor kg/m**3 at top of layer
+  std::vector<double> v_layerPressure_; //!< Pressure of layers (mb)
+  std::vector<double> v_layerPressure0_; //!< Pressure at bottom of layers (mb)
+  std::vector<double> v_layerPressure1_; //!< Pressure at top of layers (mb)
+  std::vector<double> v_layerCO_; //!< CO in molecules per m**3
+  std::vector<double> v_layerO3_; //!< O3 in molecules per m**3
+  std::vector<double> v_layerN2O_; //!< N2O in molecules per m**3
+  std::vector<double> v_layerNO2_; //!< NO2 in molecules per m**3
+  std::vector<double> v_layerSO2_; //!< SO2 in molecules per m**3
   Length altitudeThreshold_;
   Pressure groundPressureThreshold_;
   Temperature groundTemperatureThreshold_;
@@ -550,7 +550,7 @@ protected:
 private:
   MassDensity rwat(const Temperature &t, const Humidity &rh, const Pressure &p) const;
   Humidity rwat_inv(const Temperature &tt, const MassDensity &dd, const Pressure &pp) const;
-  vector<NumberDensity> st76(const Length &ha, unsigned int tip) const;
+  std::vector<NumberDensity> st76(const Length &ha, unsigned int tip) const;
   double poli2(double ha,
                double x1,
                double x2,

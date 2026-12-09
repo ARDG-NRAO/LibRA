@@ -43,10 +43,10 @@
 using namespace casa;
 
 void printShape(const ComponentShape& theShape) {
-  cout << "This is a " << ComponentType::name(theShape.type())
-       << " shape " << endl 
+  std::cout << "This is a " << ComponentType::name(theShape.type())
+       << " shape " << std::endl 
        << "with a reference direction of "
-       << theShape.refDirection() << endl;
+       << theShape.refDirection() << std::endl;
 }
 
 int main() {
@@ -72,16 +72,16 @@ int main() {
     }
   }
   catch (AipsError x) {
-    cerr << x.getMesg() << endl;
-    cout << "FAIL" << endl;
+    std::cerr << x.getMesg() << std::endl;
+    std::cout << "FAIL" << std::endl;
     return 1;
   }
   catch (...) {
-    cerr << "Exception not derived from AipsError" << endl;
-    cout << "FAIL" << endl;
+    std::cerr << "Exception not derived from AipsError" << std::endl;
+    std::cout << "FAIL" << std::endl;
     return 2;
   }
-  cout << "OK" << endl;
+  std::cout << "OK" << std::endl;
   return 0;
 }
 // Local Variables: 

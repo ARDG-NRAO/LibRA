@@ -140,7 +140,7 @@ private:
 
     };
 
-    typedef vector<SpwIndex *> Index;
+    typedef std::vector<SpwIndex *> Index;
 
     SpwIndex * addSpwIndex (Int spw);
     Matrix<Int> * createMatrix ();
@@ -1592,7 +1592,7 @@ VbAvg::finalizeBaseline (MsRowAvg * msRowAvg)
 // Functor to divide variables of possibly different types.
 // This is unlike std::divides which requires equal types.
 template <typename L, typename R=L, typename RES=L>
-struct DividesNonZero : public std::binary_function<L,R,RES>
+struct DividesNonZero
 {
   RES operator() (const L& x, const R& y) const
   {
@@ -1879,7 +1879,7 @@ VbAvg::captureIterationInfo (VisBufferImpl2 * dstVb, const VisBuffer2 * srcVb,
                              srcVb->getCorrelationTypes (),
                              srcVb->getCorrelationTypesDefined(),
                              srcVb->getCorrelationTypesSelected(),
-                             CountedPtr <WeightScaling> ( ));
+                             std::shared_ptr <WeightScaling> ( ));
 
     // Request info from the VB which will cause it to be filled
     // into cache from the input VII at its current position.

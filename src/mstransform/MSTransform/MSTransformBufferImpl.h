@@ -278,7 +278,7 @@ private:
 
 	MSTransformManager *manager_p;
 	casacore::ArrayColumn<casacore::Double> spwFrequencies_p;
-	map<casacore::uInt,casacore::uInt> inputOutputSPWIndexMap_p;
+	std::map<casacore::uInt,casacore::uInt> inputOutputSPWIndexMap_p;
 	casacore::uInt rowIdOffset_p;
 
 	// OTF frequency transformation
@@ -326,7 +326,7 @@ private:
 	mutable casacore::Vector<casacore::MDirection> azel_p;
 	mutable casacore::Vector<casacore::Double> frequencies_p;
 	mutable casacore::Vector<casacore::Int> channelNumbers_p;
-	mutable map< casacore::Int,casacore::Vector<casacore::Int> > outputInputChannelMap_p;
+	mutable std::map< casacore::Int,casacore::Vector<casacore::Int> > outputInputChannelMap_p;
 	mutable casacore::Vector<casacore::rownr_t> rowIds_p;
 	mutable casacore::IPosition shape_p;
 	mutable casacore::uInt nRows_p;

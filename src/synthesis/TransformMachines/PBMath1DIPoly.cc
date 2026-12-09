@@ -157,7 +157,7 @@ PBMath1DIPoly::summary(Int nValues)
   } else {
     for (Int i=0; i<nfreq; i++) {
       os << " Even Powered Coefficients for "<<wFreqs_p(i)/1e9<<" GHz: "<<wbcoeff_p.column(i)
-         << endl;
+         << std::endl;
     }
     os << LogIO::POST;
   }

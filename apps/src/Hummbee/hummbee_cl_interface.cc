@@ -51,7 +51,7 @@
 
 //
 void UI(bool restart, int argc, char **argv, bool interactive, 
-	string& imageName, string& modelImageName,
+	std::string& imageName, std::string& modelImageName,
 	/*int& ImSize, int& nW,
 	float& cellSize, string& stokes, string& refFreqStr,
 	string& phaseCenter, string& weighting,
@@ -60,16 +60,16 @@ void UI(bool restart, int argc, char **argv, bool interactive,
 	string& fieldStr, string& spwStr,
 	Bool& conjBeams,
 	Float& pbLimit,*/
-  string& deconvolver,
-  vector<float>& scales,
+  std::string& deconvolver,
+  std::vector<float>& scales,
   float& largestscale, float& fusedthreshold,
   int& nterms,
   float& gain, float& threshold,
   float& nsigma,
   int& cycleniter, float& cyclefactor,
-  vector<string>& mask, string& specmode,
+  std::vector<std::string>& mask, std::string& specmode,
   bool& doPBCorr,
-  string& imagingMode
+  std::string& imagingMode
 // how about min/maxpsffraction, smallscalbias?
   )
 {
@@ -153,27 +153,27 @@ void UI(bool restart, int argc, char **argv, bool interactive,
      EndCL();
 
      // do some input parameter checking now.
-     string mesgs;
+     std::string mesgs;
 
      if (nsigma > 0)
      { 
-       ifstream pbfile;
-       pbfile.open(imageName + string(".pb"));
+       std::ifstream pbfile;
+       pbfile.open(imageName + std::string(".pb"));
 
        if (!pbfile)
        {     
          mesgs += "A .pb file is not found. Please provide a .pb file when setting nsigma greater than 0. \n";
-         cout << "Not found PB" << endl;
+         std::cout << "Not found PB" << std::endl;
        }
        else
-         cout << "found PB" << endl;
+         std::cout << "found PB" << std::endl;
      }
      if (mesgs != "")
        clThrowUp(mesgs,"###Fatal", CL_FATAL);
     }
   catch (clError& x)
     {
-      x << x << endl;
+      x << x << std::endl;
       if (x.Severity() == CL_FATAL) {throw;} // Re-throw instead of exit - allows proper exception handling
     }
 }
@@ -189,7 +189,7 @@ int main(int argc, char **argv)
     cfCache, fieldStr="", spwStr="*",
     imageName, modelImageName,phaseCenter, stokes="I",
     refFreqStr="3.0e9", weighting="natural";*/ 
-  string imageName, modelImageName, deconvolver="hogbom", specmode="mfs"; //, mask="";
+  std::string imageName, modelImageName, deconvolver="hogbom", specmode="mfs"; //, mask="";
 
  // float cellSize;//refFreq=3e09, freqBW=3e9;
   //float robust=0.0;
@@ -199,7 +199,7 @@ int main(int argc, char **argv)
 
   /*bool conjBeams= true;
   float pbLimit=1e-3;*/
-  vector<float> scales;
+  std::vector<float> scales;
   float largestscale = -1;
   float fusedthreshold = 0;
   int nterms=1;
@@ -208,10 +208,10 @@ int main(int argc, char **argv)
   float nsigma=0.0;
   int cycleniter=-1;
   float cyclefactor=1.0;
-  vector<string> mask; 
+  std::vector<std::string> mask; 
   bool interactive = true;
   bool doPBCorr = false;
-  string imagingMode="deconvolve";
+  std::string imagingMode="deconvolve";
 
 
   try
@@ -254,17 +254,17 @@ int main(int argc, char **argv)
   // Exit non-zero on failure.
   catch(clError& er)
     {
-      cerr << "###clError: " << er.what() << endl;
+      std::cerr << "###clError: " << er.what() << std::endl;
       return 1;
     }
   catch(AipsError& er)
     {
-      cerr << "###AipsError: " << er.what() << endl;
+      std::cerr << "###AipsError: " << er.what() << std::endl;
       return 1;
     }
   catch(std::exception& er)
     {
-      cerr << "###Error: " << er.what() << endl;
+      std::cerr << "###Error: " << er.what() << std::endl;
       return 1;
     }
 

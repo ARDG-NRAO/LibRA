@@ -84,7 +84,7 @@ namespace casa{
     {(void)vb;(void)skyCoord;return 0;};
     void makeConvFunction(const casacore::ImageInterface<std::complex<float> >&,
 			  const casa::VisBuffer&, casacore::Int,
-			  const casacore::CountedPtr<PolOuterProduct>& ,//pop,
+			  const std::shared_ptr<PolOuterProduct>& ,//pop,
 			  casacore::Float, casacore::Float,
 			  const casacore::Vector<casacore::Double>& /*uvScale*/, const casacore::Vector<casacore::Double>& /*uvOffset*/,
 			  const casacore::Matrix<casacore::Double>& /*freqSelection*/,

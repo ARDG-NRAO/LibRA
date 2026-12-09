@@ -136,7 +136,7 @@ public:
   FTMachine();
 
 
-  FTMachine(casacore::CountedPtr<CFCache>& cfcache,casacore::CountedPtr<ConvolutionFunction>& cfctor);
+  FTMachine(std::shared_ptr<CFCache>& cfcache,std::shared_ptr<ConvolutionFunction>& cfctor);
 
   FTMachine(const FTMachine& other);
 
@@ -154,15 +154,15 @@ public:
   virtual void initializeToVis(casacore::ImageInterface<casacore::Complex>& image, const VisBuffer& vb) = 0;
 
   // Vectorized InitializeToVis
-  virtual void initializeToVis(casacore::Block<casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
-			       casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & modelImageVec, 
-			       casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& weightImageVec, 
-			       casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& fluxScaleVec, 
+  virtual void initializeToVis(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
+			       casacore::Block<casacore::SubImage<casacore::Float> *> & modelImageVec, 
+			       casacore::Block<casacore::SubImage<casacore::Float> *>& weightImageVec, 
+			       casacore::Block<casacore::SubImage<casacore::Float> *>& fluxScaleVec, 
 			       casacore::Block<casacore::Matrix<casacore::Float> >& weightsVec,
 			       const VisBuffer& vb);
 
   virtual void initializeToVisNew(const VisBuffer& vb,
-					     casacore::CountedPtr<SIImageStore> imstore);
+					     std::shared_ptr<SIImageStore> imstore);
 
   //-------------------------------------------------------------------------------------
   // Finalize transform to Visibility plane
@@ -177,14 +177,14 @@ public:
 			       casacore::Matrix<casacore::Float>& weight, const VisBuffer& vb) = 0;
 
   // Vectorized InitializeToSky
-  virtual void initializeToSky(casacore::Block<casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
+  virtual void initializeToSky(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
 			       casacore::Block<casacore::Matrix<casacore::Float> >& weightsVec, 
 			       const VisBuffer& vb, 
 			       const casacore::Bool dopsf=false);
 
   virtual void initializeToSkyNew(const casacore::Bool dopsf, 
 				  const VisBuffer& vb, 
-				  casacore::CountedPtr<SIImageStore> imstore);
+				  std::shared_ptr<SIImageStore> imstore);
 
   //-------------------------------------------------------------------------------------
   // Finalize transform to Sky plane
@@ -193,16 +193,16 @@ public:
   virtual void finalizeToSky(casacore::ImageInterface<casacore::Complex>& iimage){(void)iimage;};
 
   // Vectorized finalizeToSky
-  virtual void finalizeToSky(casacore::Block<casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > > & compImageVec, 
-			     casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & resImageVec, 
-			     casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& weightImageVec, 
-			     casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& fluxScaleVec, 
+  virtual void finalizeToSky(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec, 
+			     casacore::Block<casacore::SubImage<casacore::Float> *> & resImageVec, 
+			     casacore::Block<casacore::SubImage<casacore::Float> *>& weightImageVec, 
+			     casacore::Block<casacore::SubImage<casacore::Float> *>& fluxScaleVec, 
 			     casacore::Bool dopsf, 
 			     casacore::Block<casacore::Matrix<casacore::Float> >& weightsVec, const VisBuffer& vb);
 
   virtual void finalizeToSkyNew(casacore::Bool dopsf, 
 					   const VisBuffer& vb,
-					   casacore::CountedPtr<SIImageStore> imstore  );
+					   std::shared_ptr<SIImageStore> imstore  );
 
   //-------------------------------------------------------------------------------------
 
@@ -248,14 +248,14 @@ public:
   // All FTMachines that fill weightimage, need to set this.
   // TODO : Make this pure virtual.
   virtual casacore::Bool useWeightImage(){return false;}; 
-  virtual casacore::Bool isSkyJonesSet(){return (sj_p.nelements()>0) && !(sj_p[0]).null()  ;}
+  virtual casacore::Bool isSkyJonesSet(){return (sj_p.nelements()>0) && !((sj_p[0]) == nullptr)  ;}
   virtual casacore::Bool isSkyJonesChanged(VisBuffer& vb, casacore::Int row){if(sj_p.nelements()>0){return sj_p[0]->changed(vb,row);} else {return false;} };
 
   // Set SkyJones if image domain corrections /applycation are needed
   // To reset the the FTMachine for stopping image based correction/applycation
   // set in a casacore::Vector of size 0.
   // The pointers have to be handled by the caller ..no delete happening here
-  virtual void setSkyJones(casacore::Vector<casacore::CountedPtr<SkyJones> >& sj);
+  virtual void setSkyJones(casacore::Vector<std::shared_ptr<SkyJones> >& sj);
   
   casacore::Bool changedSkyJonesLogic(const VisBuffer& vb, casacore::Bool& firstRow, casacore::Bool& internalRow);
 
@@ -267,7 +267,7 @@ public:
    // Get the final image
   virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true) = 0;
 
-  virtual const casacore::CountedPtr<ConvolutionFunction>& getAWConvFunc() {return convFuncCtor_p;};
+  virtual const std::shared_ptr<ConvolutionFunction>& getAWConvFunc() {return convFuncCtor_p;};
 
   virtual void findConvFunction(const casacore::ImageInterface<casacore::Complex>&,// image,
 				const VisBuffer& /*vb*/) {};
@@ -380,8 +380,8 @@ public:
   void setnumthreads(casacore::Int n);
   casacore::Int getnumthreads();
 
-  virtual void setCFCache(casacore::CountedPtr<CFCache>& cfc, const casacore::Bool resetCFC=true);
-  casacore::CountedPtr<CFCache> getCFCache() {return cfCache_p;};
+  virtual void setCFCache(std::shared_ptr<CFCache>& cfc, const casacore::Bool resetCFC=true);
+  std::shared_ptr<CFCache> getCFCache() {return cfCache_p;};
   casacore::String getCacheDir() { return cfCache_p->getCacheDir(); };
 
   virtual void setDryRun(casacore::Bool val) 
@@ -393,7 +393,7 @@ public:
   virtual casacore::Bool isUsingCFCache() 
   {
     // cerr << "@#%$@% = " << cfCache_p.nrefs() << endl;
-    return (cfCache_p.nrefs()!=0);
+    return (cfCache_p.use_count()!=0);
   }
   casacore::Bool isDryRun;
 
@@ -409,7 +409,7 @@ protected:
   casacore::ImageInterface<casacore::Complex>* image;
 
   casacore::UVWMachine* uvwMachine_p;
-  casacore::CountedPtr<casacore::UVWMachine> phaseShifter_p;
+  std::shared_ptr<casacore::UVWMachine> phaseShifter_p;
 
   casacore::MeasFrame mFrame_p;
 
@@ -514,12 +514,12 @@ protected:
   casacore::Vector<casacore::Int> cfStokes_p;
   casacore::Int polInUse_p;
 
-  casacore::CountedPtr<CFCache> cfCache_p;
+  std::shared_ptr<CFCache> cfCache_p;
   CFStore cfs_p, cfwts_p;
-  casacore::CountedPtr<CFStore2> cfs2_p, cfwts2_p;
+  std::shared_ptr<CFStore2> cfs2_p, cfwts2_p;
 
-  casacore::CountedPtr<ConvolutionFunction> convFuncCtor_p;
-  casacore::CountedPtr<PolOuterProduct> pop_p;
+  std::shared_ptr<ConvolutionFunction> convFuncCtor_p;
+  std::shared_ptr<PolOuterProduct> pop_p;
 
   casacore::Bool canComputeResiduals_p;
   casacore::Bool toVis_p;
@@ -533,9 +533,9 @@ protected:
 
   casacore::Float pbLimit_p;
   //  casacore::Vector<SkyJones *> sj_p;
-  casacore::Vector<casacore::CountedPtr<SkyJones> > sj_p;
+  casacore::Vector<std::shared_ptr<SkyJones> > sj_p;
   //A holder for the complex image if nobody else is keeping it
-  casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > cmplxImage_p;
+  std::shared_ptr<casacore::ImageInterface<casacore::Complex> > cmplxImage_p;
 
   FFT2D ft_p;
   casacore::Double phaseCenterTime_p;

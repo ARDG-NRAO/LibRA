@@ -33,9 +33,9 @@
 // application.  Can be replaced with whatever may be the appropriate,
 // or preferred way of getting these parameters.
 void UI(Bool restart, int argc, char **argv, bool interactive, 
-	string& msName, string& dataColumnName,
-	string& antStr,string& fieldStr,
-	string& spwStr, string& uvDistStr)
+	std::string& msName, std::string& dataColumnName,
+	std::string& antStr,std::string& fieldStr,
+	std::string& spwStr, std::string& uvDistStr)
 {
   clSetPrompt(interactive);
 
@@ -82,7 +82,7 @@ void UI(Bool restart, int argc, char **argv, bool interactive,
       // Re-implemetion of just this (not implemented yet) can be
       // used, e.g., to handle runtime errors in a distributed
       // execution.
-      err << err << endl;
+      err << err << std::endl;
       //clRetry();
       //RestartUI(REENTER);
       exit(1);
@@ -94,7 +94,7 @@ int main(int argc, char** argv)
   bool interactive=true, restartUI=false,
     restart=false;
 
-  string msName="", dataColumnName="data",antStr="", fieldStr="",
+  std::string msName="", dataColumnName="data",antStr="", fieldStr="",
     spwStr="*", uvDistStr="";
 
   UI(restart, argc, argv, interactive, 
@@ -144,7 +144,7 @@ int main(int argc, char** argv)
 
       this_duration = std::chrono::steady_clock::now() - db_start;
 
-      cerr << "Time for openDB() (sec): " << this_duration.count() << endl;
+      std::cerr << "Time for openDB() (sec): " << this_duration.count() << std::endl;
       //
       // Examples of getting meta-information of the selection.  The
       // msSelection object is a lightweight object that holds the
@@ -156,9 +156,9 @@ int main(int argc, char** argv)
       //
       auto spwid=db.msSelection.getSpwList().tovector();
       auto fieldid=db.msSelection.getFieldList().tovector();
-      cerr << "No. of rows selected: " << db.selectedMS.nrow() << endl;
-      if (spwid.size() > 0)  cerr << "Selected SPW: " << spwid << endl;
-      if (fieldid.size() > 0) cerr << "Selected FIELD IDs: " << fieldid << endl;
+      std::cerr << "No. of rows selected: " << db.selectedMS.nrow() << std::endl;
+      if (spwid.size() > 0)  std::cerr << "Selected SPW: " << spwid << std::endl;
+      if (fieldid.size() > 0) std::cerr << "Selected FIELD IDs: " << fieldid << std::endl;
 
       bool isRoot=true; // A left-over from days when code was being MPI'ed in place (crazy days!)
 
@@ -173,7 +173,7 @@ int main(int argc, char** argv)
       DataIterator di(isRoot,dataCol_l);
       this_duration = std::chrono::steady_clock::now() - di_start;
 
-      cerr << "Time for DataIterator() (sec): " << this_duration.count() << endl;
+      std::cerr << "Time for DataIterator() (sec): " << this_duration.count() << std::endl;
 
       // Trigger the data iterations...dv.vb_l has the data from each
       // iteration, which is passed to the dataConsumer().
@@ -185,10 +185,10 @@ int main(int argc, char** argv)
       runtime     += ret[2];
       dataIO_time += ret[3];
       nRows       += ret[4];
-      cerr << "Runtime: " << runtime << " Data I/O time: " << dataIO_time << " Data volume: " << vol << " No. of rows: " << nRows << endl;
+      std::cerr << "Runtime: " << runtime << " Data I/O time: " << dataIO_time << " Data volume: " << vol << " No. of rows: " << nRows << std::endl;
     }
   catch(AipsError& er)
     {
-      cerr << er.what() << endl;
+      std::cerr << er.what() << std::endl;
     }
 }

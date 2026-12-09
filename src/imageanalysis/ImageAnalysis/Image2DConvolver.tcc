@@ -97,7 +97,7 @@ std::vector<casacore::Quantity> Image2DConvolver<T>::_getConvolvingBeamForTarget
         }
     }
     catch (const casacore::AipsError& x) {
-        ostringstream os;
+        std::ostringstream os;
         os << "Unable to reach target resolution of " << targetBeam << " Input "
             << "image beam " << inputBeam << " is (nearly) identical to or "
             << "larger than the output beam size";
@@ -159,7 +159,7 @@ template <class T> SPIIT Image2DConvolver<T>::convolve() {
     ThrowIf(
         _axes(0) < 0 || _axes(0) >= nDim
         || _axes(1) < 0 || _axes(1) >= nDim,
-        "The pixel axes " + casacore::String::toString(_axes) + " are illegal"
+        "The pixel axes " + casacore::ValueToString(_axes) + " are illegal"
     );
     ThrowIf(
         nDim < 2, "The image axes must have at least 2 pixel axes"
@@ -213,12 +213,12 @@ template <class T> void Image2DConvolver<T>::_convolve(
         );
     }
     const auto& cSys = imageIn.coordinates();
-    if (_major.getUnit().startsWith("pix")) {
+    if (_major.getUnit().starts_with("pix")) {
         auto inc = cSys.increment()[_axes[0]];
         auto unit = cSys.worldAxisUnits()[_axes[0]];
         originalParms[0] = _major.getValue()*casacore::Quantity(abs(inc), unit);
     }
-    if (_minor.getUnit().startsWith("pix")) {
+    if (_minor.getUnit().starts_with("pix")) {
         auto inc = cSys.increment()[_axes[1]];
         auto unit = cSys.worldAxisUnits()[_axes[1]];
         originalParms[1] = _minor.getValue()*casacore::Quantity(abs(inc), unit);
@@ -237,8 +237,8 @@ template <class T> void Image2DConvolver<T>::_convolve(
     auto autoScale = _scale <= 0;
     if (autoScale) {
         auto bunitUp = brightnessUnit.getName();
-        bunitUp.upcase();
-        logFactors = bunitUp.contains("/BEAM");
+        casacore::ToUpperCaseInPlace(bunitUp);
+        logFactors = (bunitUp.find("/BEAM") != std::string::npos);
         if (logFactors) {
             pixelArea = cSys.directionCoordinate().getPixelArea().getValue(
                 "arcsec*arcsec"
@@ -274,7 +274,7 @@ template <class T> void Image2DConvolver<T>::_convolve(
 template <class T> void Image2DConvolver<T>::_logBeamInfo(
     const ImageInfo& imageInfo, const String& desc
 ) const {
-    ostringstream oss;
+    std::ostringstream oss;
     const auto& beamSet = imageInfo.getBeamSet();
     if (! imageInfo.hasBeam()) {
         oss << desc << " has no beam";
@@ -303,10 +303,10 @@ template <class T> void Image2DConvolver<T>::_log(
 }
 
 template <class T> void Image2DConvolver<T>::_doSingleBeam(
-    ImageInfo& iiOut, Double& kernelVolume, vector<Quantity>& kernelParms,
+    ImageInfo& iiOut, Double& kernelVolume, std::vector<Quantity>& kernelParms,
     Array<Double>& kernel, String& brightnessUnitOut, GaussianBeam& beamOut,
     SPIIT imageOut, const ImageInterface<T>& imageIn,
-    const vector<Quantity>& originalParms, VectorKernel::KernelTypes kernelType,
+    const std::vector<Quantity>& originalParms, VectorKernel::KernelTypes kernelType,
     Bool logFactors, Double factor1, Double pixelArea
 ) const {
     GaussianBeam inputBeam = imageIn.imageInfo().restoringBeam();
@@ -318,7 +318,7 @@ template <class T> void Image2DConvolver<T>::_doSingleBeam(
         );
         if (! _suppressWarnings) {
             *this->_getLog() << LogOrigin("Image2DConvolver<T>", __func__);
-            ostringstream oss;
+            std::ostringstream oss;
             oss << "Convolving image that has a beam of "
                 << inputBeam << " with a Gaussian of "
                 << GaussianBeam(kernelParmsV) << " to reach a target resolution of "
@@ -335,7 +335,7 @@ template <class T> void Image2DConvolver<T>::_doSingleBeam(
         kernelType, kernelParmsV, cSys, inputBeam,
         imageIn.units(), true
     );
-    ostringstream oss;
+    std::ostringstream oss;
     if (! _suppressWarnings) {
         oss << "Scaling pixel values by ";
     }
@@ -381,7 +381,7 @@ template <class T> void Image2DConvolver<T>::_doSingleBeam(
         if (holdsOneSkyAxis) {
             if (! _suppressWarnings) {
                 oss.str("");
-                oss << "Because you convolved just one of the sky axes" << endl;
+                oss << "Because you convolved just one of the sky axes" << std::endl;
                 oss << "The output image does not have a valid spatial restoring beam";
                 _log(oss.str(), LogIO::WARN);
             }
@@ -393,8 +393,8 @@ template <class T> void Image2DConvolver<T>::_doSingleBeam(
 template <class T> void Image2DConvolver<T>::_doMultipleBeams(
     ImageInfo& iiOut, Double& kernelVolume, SPIIT imageOut,
     String& brightnessUnitOut, GaussianBeam& beamOut, Double factor1,
-    const ImageInterface<T>& imageIn, const vector<Quantity>& originalParms,
-    vector<Quantity>& kernelParms, Array<Double>& kernel,
+    const ImageInterface<T>& imageIn, const std::vector<Quantity>& originalParms,
+    std::vector<Quantity>& kernelParms, Array<Double>& kernel,
     VectorKernel::KernelTypes kernelType, Bool logFactors, Double pixelArea
 ) const {
     ImageMetaData<T> md(imageOut);
@@ -651,14 +651,14 @@ template <class T> Double Image2DConvolver<T>::_dealWithRestoringBeam(
         casacore::Quantity y(inc[1], unit[1]);
         auto diag = sqrt(x*x + y*y);
         auto minAx = parameters[1];
-        if (minAx.getUnit().startsWith("pix")) {
+        if (minAx.getUnit().starts_with("pix")) {
             minAx.setValue(minAx.getValue()*x.getValue());
             minAx.setUnit(x.getUnit());
         }
         if (minAx < diag) {
             diag.convert(minAx.getFullUnit());
             if (! _suppressWarnings) {
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "Convolving kernel has minor axis " << minAx << " which "
                     << "is less than the pixel diagonal length of " << diag
                     << ". Thus, the kernel is poorly sampled, and so the "
@@ -674,7 +674,7 @@ template <class T> Double Image2DConvolver<T>::_dealWithRestoringBeam(
         ) {
             diag.convert(beamIn.getMinor().getFullUnit());
             if (! _suppressWarnings) {
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "Input beam has minor axis "
                     << beamIn.getMinor() << " which is less than the pixel "
                     << "diagonal length of " << diag << ". Thus, the beam is "
@@ -686,7 +686,7 @@ template <class T> Double Image2DConvolver<T>::_dealWithRestoringBeam(
         }
     }
     if (emitMessage && ! _suppressWarnings) {
-        ostringstream oss;
+        std::ostringstream oss;
         oss << "You are " << (hasSky ? "" : " not ") << "convolving the sky";
         _log(oss.str(), LogIO::NORMAL);
     }
@@ -696,7 +696,7 @@ template <class T> Double Image2DConvolver<T>::_dealWithRestoringBeam(
     Double scaleFactor = 1;
     brightnessUnitOut = brightnessUnitIn.getName();
     auto autoScale = _scale <= 0;
-    if (hasSky && bUnitIn.contains("/PIXEL")) {
+    if (hasSky && (bUnitIn.find("/PIXEL") != std::string::npos)) {
         // Easy case.  Peak of convolution kernel must be unity
         // and output units are Jy/beam.  All other cases require
         // numerical convolution of beams
@@ -812,7 +812,8 @@ template <class T> Double Image2DConvolver<T>::_dealWithRestoringBeam(
                 beamOut, pixelParameters, cSys, _axes, false
             );
             if (
-                ! brightnessUnitIn.getName().contains(
+                ! std::regex_search(
+                    brightnessUnitIn.getName(),
                     casacore::Regex(Regex::makeCaseInsensitive("beam"))
                 )
             ) {

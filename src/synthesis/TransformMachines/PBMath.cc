@@ -74,7 +74,7 @@ PBMath::PBMath()
 };
 
   PBMath::PBMath(const RecordInterface& rec){
-    pb_pointer_p=pbMathInterfaceFromRecord(rec);
+    pb_pointer_p.reset(pbMathInterfaceFromRecord(rec));
     
 
   }
@@ -322,8 +322,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, Quantity halfWidth,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::GAUSS) {
-    pb_pointer_p = new  PBMath1DGauss(halfWidth, maxRad, refFreq,
-				      isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p.reset(new  PBMath1DGauss(halfWidth, maxRad, refFreq,
+				      isThisVP, squint, useSymmetricBeam));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:1" << LogIO::EXCEPTION;
   }
@@ -335,19 +335,19 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Double>& avector,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::POLY) {
-    pb_pointer_p = new  PBMath1DPoly(avector, maxRad, refFreq,
-				     isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p.reset(new  PBMath1DPoly(avector, maxRad, refFreq,
+				     isThisVP, squint, useSymmetricBeam));
   } else if (theClass == PBMathInterface::IPOLY) {
-    pb_pointer_p = new  PBMath1DIPoly(avector, maxRad, refFreq,
-				     isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p.reset(new  PBMath1DIPoly(avector, maxRad, refFreq,
+				     isThisVP, squint, useSymmetricBeam));
   } else if (theClass == PBMathInterface::NUMERIC) {
     Vector<Float> aTempVector;
     aTempVector.resize(avector.nelements());
     for (uInt i = 0; i< avector.nelements(); i++) {
       aTempVector(i) = (Float)avector(i);
     }
-    pb_pointer_p = new  PBMath1DNumeric(aTempVector, maxRad, refFreq,
-				     isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p.reset(new  PBMath1DNumeric(aTempVector, maxRad, refFreq,
+				     isThisVP, squint, useSymmetricBeam));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:2" << LogIO::EXCEPTION;
   }
@@ -358,8 +358,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Float>& avector, 
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::NUMERIC) {
-    pb_pointer_p = new  PBMath1DNumeric(avector, maxRad, refFreq,
-				     isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p.reset(new  PBMath1DNumeric(avector, maxRad, refFreq,
+				     isThisVP, squint, useSymmetricBeam));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:2" << LogIO::EXCEPTION;
   }
@@ -370,7 +370,7 @@ PBMath::PBMath(PBMathInterface::PBClass theClass,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::IMAGE) {
-    pb_pointer_p = new  PBMath2DImage(reJones);
+    pb_pointer_p.reset(new  PBMath2DImage(reJones));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:2" << LogIO::EXCEPTION;
   }
@@ -382,7 +382,7 @@ PBMath::PBMath(PBMathInterface::PBClass theClass,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::IMAGE) {
-    pb_pointer_p = new  PBMath2DImage(reJones, imJones);
+    pb_pointer_p.reset(new  PBMath2DImage(reJones, imJones));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:2" << LogIO::EXCEPTION;
   }
@@ -397,8 +397,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Double>& coeff,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::COSPOLY) {
-    pb_pointer_p = new  PBMath1DCosPoly(coeff, scales, maxRad, refFreq,
-					isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p.reset(new  PBMath1DCosPoly(coeff, scales, maxRad, refFreq,
+					isThisVP, squint, useSymmetricBeam));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:3" << LogIO::EXCEPTION;
   }    
@@ -411,8 +411,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, Quantity dishDiam,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::AIRY) {
-  pb_pointer_p = new  PBMath1DAiry(dishDiam, blockDiam, maxRad, 
-				   refFreq, squint, useSymmetricBeam);
+  pb_pointer_p.reset(new  PBMath1DAiry(dishDiam, blockDiam, maxRad, 
+				   refFreq, squint, useSymmetricBeam));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:4" << LogIO::EXCEPTION;
   }
@@ -624,7 +624,7 @@ PBMath::apply(SkyComponent& in,
 
 Bool PBMath::ok() const
 {
-  if (pb_pointer_p.null()) {
+  if ((pb_pointer_p == nullptr)) {
     return false;
   } else {
     return pb_pointer_p->ok();
@@ -641,7 +641,7 @@ PBMath::whichCommonPBtoUse(String &telescope, Quantity &freq,
   // note:  these bands are fairly fast and loose,
   // and owe a lot to the fact that the band coverage is sparse!
   Double freqGHz = freq.getValue("GHz");
-  if (telescope(0,3)=="VLA") {
+  if (telescope.substr(0,3)=="VLA") {
     if (freqGHz > 35.0 && freqGHz < 55.0) {
       whichPB = PBMath::VLA_Q;
       band = "Q";
@@ -673,13 +673,13 @@ PBMath::whichCommonPBtoUse(String &telescope, Quantity &freq,
       whichPB = PBMath::VLA_NVSS;
       band = "UNKNOWN";
     }
-  } else if(telescope(0,4)=="EVLA") {
+  } else if(telescope.substr(0,4)=="EVLA") {
        whichPB = PBMath::EVLA;
        band = "UNKNOWN";
-  } else if(telescope(0,5)=="NGVLA") {
+  } else if(telescope.substr(0,5)=="NGVLA") {
     whichPB = PBMath::NGVLA;
     band = "UNKNOWN";
-  } else if (telescope(0,4)=="WSRT") {
+  } else if (telescope.substr(0,4)=="WSRT") {
     if (freqGHz > 3.0 && freqGHz < 6.0) {
       whichPB = PBMath::WSRT;
       band = "C";
@@ -696,7 +696,7 @@ PBMath::whichCommonPBtoUse(String &telescope, Quantity &freq,
       whichPB = PBMath::WSRT;
       band = "UNKNOWN";
     }
-  } else if (telescope(0,4)=="ATCA") {
+  } else if (telescope.substr(0,4)=="ATCA") {
     if (freqGHz >= 7.0 && freqGHz < 12.5) {
       whichPB = PBMath::ATCA_X;
       band = "X";
@@ -719,57 +719,57 @@ PBMath::whichCommonPBtoUse(String &telescope, Quantity &freq,
       whichPB = PBMath::ATCA_L1;
       band = "UNKNOWN";
     }
-    if (telescope(0,9)=="ATCA_C_RI") {
+    if (telescope.substr(0,9)=="ATCA_C_RI") {
       // Remy Indebetouw measured PB at 5.5GHz 2011/10/20
       whichPB = PBMath::ATCA_C_RI;
     }
     os << "Selecting primary beam for ATCA band: "+band<<LogIO::NORMAL;
-  } else if (telescope(0,8)=="HATCREEK") {
+  } else if (telescope.substr(0,8)=="HATCREEK") {
     whichPB = PBMath::HATCREEK;
     band = "UNKNOWN";
-  } else if (telescope(0,4)=="BIMA") {  // BIMA is a synonym for HATCREEK
+  } else if (telescope.substr(0,4)=="BIMA") {  // BIMA is a synonym for HATCREEK
     whichPB = PBMath::HATCREEK;
     band = "UNKNOWN";
-  } else if (telescope(0,3)=="GBT") {
+  } else if (telescope.substr(0,3)=="GBT") {
     whichPB = PBMath::GBT;
     band = "UNKNOWN";
-  } else if (telescope(0,4)=="GMRT") {
+  } else if (telescope.substr(0,4)=="GMRT") {
     whichPB = PBMath::GMRT;
     band = "UNKNOWN";
-  } else if (telescope(0,4)=="OVRO") {
+  } else if (telescope.substr(0,4)=="OVRO") {
     whichPB = PBMath::OVRO;
     band = "UNKNOWN";
-  } else if (telescope(0,7)=="NRAO12M") {
+  } else if (telescope.substr(0,7)=="NRAO12M") {
     whichPB = PBMath::NRAO12M;
     band = "UNKNOWN";
-  } else if (telescope(0,7)=="IRAMPDB" || (telescope.contains("IRAM") && telescope.contains("PDB"))) {
+  } else if (telescope.substr(0,7)=="IRAMPDB" || ((telescope.find("IRAM") != std::string::npos) && (telescope.find("PDB") != std::string::npos))) {
     whichPB = PBMath::IRAMPDB;
     band = "UNKNOWN";
-  } else if (telescope(0,7)=="IRAM30M") {
+  } else if (telescope.substr(0,7)=="IRAM30M") {
     whichPB = PBMath::IRAM30M;
     band = "UNKNOWN";
-  } else if (telescope(0,9)=="NRAO140FT") {
+  } else if (telescope.substr(0,9)=="NRAO140FT") {
     whichPB = PBMath::NRAO140FT;
     band = "UNKNOWN";
-  } else if (telescope(0,4)=="ALMA") {
+  } else if (telescope.substr(0,4)=="ALMA") {
     whichPB = PBMath::ALMA;
     band = "UNKNOWN";
-  } else if (telescope(0,6)=="ALMASD") {
+  } else if (telescope.substr(0,6)=="ALMASD") {
     whichPB = PBMath::ALMASD;
     band = "UNKNOWN";
-  } else if (telescope(0,3)=="ACA") {
+  } else if (telescope.substr(0,3)=="ACA") {
     whichPB = PBMath::ACA;
     band = "UNKNOWN";
-  } else if (telescope(0,3)=="SMA"){
+  } else if (telescope.substr(0,3)=="SMA"){
     whichPB = PBMath::SMA;
     band= "UNKNOWN";
-  } else if (telescope(0,3)=="ATA") {
+  } else if (telescope.substr(0,3)=="ATA") {
     whichPB = PBMath::ATA;
     band = "UNKNOWN"; 
-  } else if (telescope(0,3)=="ATF") {
+  } else if (telescope.substr(0,3)=="ATF") {
     whichPB = PBMath::ALMA;
     band = "UNKNOWN"; 
-  } else if (telescope(0,4)=="NONE") {
+  } else if (telescope.substr(0,4)=="NONE") {
     whichPB = PBMath::NONE;
     band = "UNKNOWN";
   } else {
@@ -1090,8 +1090,8 @@ void PBMath::initByDiameter(Double diameter, Bool /*useSymmetricBeam*/,
 
   if(diameter>0.){
     Double scalesize = 1.1998662 * 25.0/diameter;
-    pb_pointer_p = new PBMath1DNumeric(vlanum, Quantity(scalesize,"'"), 
-				       Quantity(43.0,"GHz"), false);
+    pb_pointer_p.reset(new PBMath1DNumeric(vlanum, Quantity(scalesize,"'"), 
+				       Quantity(43.0,"GHz"), false));
   }
   else if(diameter==0.){
     throw(AipsError("Attempt to initialize PBMath with zero dish diameter."));
@@ -1739,7 +1739,7 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
 {
 
 
-  pb_pointer_p = pbMathInterfaceForCommonPB(myPBType, useSymmetricBeam);
+  pb_pointer_p.reset(pbMathInterfaceForCommonPB(myPBType, useSymmetricBeam));
  // Remember, these are fit parameters for the PB, not the PB
   
 

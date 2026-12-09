@@ -48,10 +48,10 @@ using namespace casacore;
 namespace Acme
 {
 void acme(std::string& imageName, 
-	  const string& stats="checkamp");
+	  const std::string& stats="checkamp");
 }
 void UI(Bool restart, int argc, char **argv, bool interactive,
-        std::string& imageName, string& stats);
+        std::string& imageName, std::string& stats);
 
 
 #endif

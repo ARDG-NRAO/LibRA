@@ -69,8 +69,8 @@ public:
         Vector<String> antnames(27, "EVLA");
         Vector<String> padnames(27, "KotZot");
         for ( Int k=0; k <27; ++k ) {
-            antnames[k] =antnames[k]+ String::toString(k);
-            padnames[k]=padnames[k]+String::toString(k);
+            antnames[k] =antnames[k]+ std::to_string(k);
+            padnames[k]=padnames[k]+std::to_string(k);
         }
         MPosition obsPos;
         casacore::MeasTable::Observatory(obsPos, "EVLA");

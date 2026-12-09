@@ -58,7 +58,7 @@ namespace casa{
 
     if(!aR_p->isInit()){ // the shared antenna responses object was not yet initialised
 
-      cout << "Initialising antenna responses ..." << endl;
+      std::cout << "Initialising antenna responses ..." << std::endl;
 
       String antRespPath;
       if(!MeasTable::AntennaResponsesPath(antRespPath, "ALMA")) {
@@ -66,7 +66,7 @@ namespace casa{
 	logIO() << LogOrigin("ALMAAperture", "ctor")
 		<< LogIO::WARN
 		<< "We don't have any precalculated antenna responses for ALMA."
-		<< endl << "Will try to generate them using ray tracing instead."
+		<< std::endl << "Will try to generate them using ray tracing instead."
 		<< LogIO::POST;
 	haveCannedResponses_p = false;
       }
@@ -216,8 +216,8 @@ namespace casa{
       MDirection obsDir = vb.msColumns().field().phaseDirMeas(vb.fieldId()); 
 
       for(uInt i=0; i<nAntTypes; i++){
-	cout << "Looking for ant type \"" << antTypeStrFromType(aTypes(i)) << "\", freq " 
-	     << refFreq.get(Unit("Hz")).getValue() << " Hz" << endl;
+	std::cout << "Looking for ant type \"" << antTypeStrFromType(aTypes(i)) << "\", freq " 
+	     << refFreq.get(Unit("Hz")).getValue() << " Hz" << std::endl;
 	if(!aR_p->getImageName(respImageName(i),
 			       respImageChannel(i),
 			       respImageNomFreq(i),
@@ -232,7 +232,7 @@ namespace casa{
 			       "", // receiver type
 			       0 // beam number
 			       )){ // no matching response found
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "No matching antenna response found for frequency "
 	      << refFreq.get(Unit("Hz")).getValue() << " Hz, and antenna type "
 	      << antTypeStrFromType(aTypes(i));
@@ -248,27 +248,27 @@ namespace casa{
       }
       respImage_p.resize(nAntTypes);
       for(uInt i=0; i<nAntTypes; i++){
-	cout << "Loading " << respImageName(i) << endl;
+	std::cout << "Loading " << respImageName(i) << std::endl;
    	
 	try{
 	  respImage_p(i) = new PagedImage<Complex>(respImageName(i));
 	}
 	catch(std::exception &x){
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "Error reading antenna response image from path \""
 	      << respImageName(i) << "\": " << x.what();
 	  respImage_p.resize(i,true);
 	  throw(SynthesisError(oss.str()));
 	} 
       }
-      cout << "Loaded " << nAntTypes << " images." << endl;
+      std::cout << "Loaded " << nAntTypes << " images." << std::endl;
 
 
 
       // check if there are spectral and stokes axes in the output image
       Int pIndex = outImage.coordinates().findCoordinate(Coordinate::STOKES);
       if(pIndex==-1){
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "Error: input image does not contain the necessary polarisation axis.";
 	  throw(SynthesisError(oss.str()));
       }	
@@ -280,11 +280,11 @@ namespace casa{
       Vector<Int> rStokes = respImage_p(0)->coordinates().stokesCoordinate(rIndex).stokes();
       IPosition rShape = respImage_p(0)->shape();
       if( (nAntTypes>1) && rShape != respImage_p(1)->shape()){
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << "Error: response images for different antenna types (but otherwise identical parameters)"
-	    << endl << "need to have the same shape:"
-	    << "Resp. image 1 shape " << rShape << endl
-	    << "Resp. image 2 shape " << respImage_p(1)->shape() << endl;
+	    << std::endl << "need to have the same shape:"
+	    << "Resp. image 1 shape " << rShape << std::endl
+	    << "Resp. image 2 shape " << respImage_p(1)->shape() << std::endl;
 	throw(SynthesisError(oss.str()));
       }	
 	  
@@ -296,7 +296,7 @@ namespace casa{
       uInt nRPol = rStokes.nelements();
       if(!(nRPol==4 && 
 	   rStokes(0)==Stokes::XX && rStokes(1)==Stokes::XY && rStokes(2)==Stokes::YX && rStokes(3)==Stokes::YY)){
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "Error: Antenna response image from path \""
 	      << respImageName(0) 
 	      << "\" does not contain the necessary polarisation products or they are in the wrong order.\n"
@@ -335,7 +335,7 @@ namespace casa{
 	  ival = 3;
 	  break;
 	default:
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "Error processing input image: polarization not valid for ALMA: " 
 	      << Stokes::name(Stokes::type(inStokes(i)));
 	  throw(SynthesisError(oss.str()));
@@ -383,7 +383,7 @@ namespace casa{
 
 	// rotate the two factor arrays into the right PA
 	Double dAngleRad = getPA(vb);
-	cout << "PA = " << dAngleRad << " rad" << endl;
+	std::cout << "PA = " << dAngleRad << " rad" << std::endl;
 
 	Int fact1Index=-1, fact2Index=-1;
 	Double pA1, pA2;
@@ -495,7 +495,7 @@ namespace casa{
 				  incr0.getValue(Unit("rad")), incr1.getValue(Unit("rad")),
 				  xxform, refPV(0), refPV(1), 0., 90.);
 	if(!dCoordFinal.replaceCoordinate(newDC, dirCoordIndex)){
-	  ostringstream oss;
+	  std::ostringstream oss;
 	  oss << "Error: response image direction coordinate cannot be set to direction type J2000.";
 	  throw(SynthesisError(oss.str()));
 	}
@@ -512,7 +512,7 @@ namespace casa{
       }
       Double fScale = nomFreqHz/refFreqHz;
       Vector<Double> newIncr = dCoordFinalDir.increment();
-      cout << "Image increment before freq scaling " << newIncr << ", after scaling " << newIncr * fScale << endl;
+      std::cout << "Image increment before freq scaling " << newIncr << ", after scaling " << newIncr * fScale << std::endl;
       dCoordFinalDir.setIncrement(newIncr * fScale);
 
       // and set the reference Value of inImage to the world center of the outImage
@@ -526,7 +526,7 @@ namespace casa{
 	wCenterOut(1) = q1.getValue(uOut);
       }
 
-      cout << "Image pixel center " << pCenterOut << ", world center " << wCenterOut << " " << wAUI(0) << endl;
+      std::cout << "Image pixel center " << pCenterOut << ", world center " << wCenterOut << " " << wAUI(0) << std::endl;
       dCoordFinalDir.setReferenceValue(wCenterOut);
 
       dCoordFinal.replaceCoordinate(dCoordFinalDir, dirCoordIndex);
@@ -659,7 +659,7 @@ namespace casa{
       // distinguish different antenna types
       if(antTypeMap_p.nelements()!=(uInt)vb.numberAnt()){
 	antTypeMap_p.assign(antTypeMap(vb));
-	cout << "initialising antTypeMap to " << antTypeMap_p << endl;
+	std::cout << "initialising antTypeMap to " << antTypeMap_p << std::endl;
       }
 
       std::map<Int, Int > cFKeysEncountered;
@@ -686,7 +686,7 @@ namespace casa{
     Vector<ALMAAntennaType> map(vb.numberAnt(),ALMA_INVALID);
     for(uInt i=0; i<map.nelements(); i++){
       map(i) = antTypeFromName(vb.msColumns().antenna().name()(i));
-      cout << vb.msColumns().antenna().name()(i) << " " << map(i) << endl;
+      std::cout << vb.msColumns().antenna().name()(i) << " " << map(i) << std::endl;
       if(map(i)==ALMA_INVALID){
 	logIO() << LogOrigin("ALMAAperture", "antTypeMap")
 		<< LogIO::WARN 

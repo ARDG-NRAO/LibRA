@@ -95,7 +95,7 @@ uInt VLAADA::antId() const {
 
 String VLAADA::antName(Bool newStyle) const {
   DebugAssert(ok(), AipsError);
-  String antid=String::toString(antId());
+  String antid=std::to_string(antId());
   if(antId() < 10)
     antid=String("0")+antid;
   if(newStyle){

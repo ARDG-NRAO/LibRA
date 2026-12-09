@@ -153,7 +153,7 @@ template <class T> String ImageStatsBase<T>::_configureAlgorithm() {
     default:
         ThrowCc(
             "Logic Error: Unhandled statistics algorithm "
-            + String::toString(_algConf.algorithm)
+            + casacore::ValueToString(_algConf.algorithm)
         );
     }
     return myAlg;

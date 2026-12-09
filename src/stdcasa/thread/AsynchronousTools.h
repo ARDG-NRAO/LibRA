@@ -230,7 +230,7 @@ protected:
         LoggerThread ();
         ~LoggerThread ();
 
-        void log (const string & text);
+        void log (const std::string & text);
         void setLogFilename (const casacore::String & filename);
         void terminate ();
 
@@ -255,7 +255,7 @@ protected:
 
 private:
 
-    typedef map <pthread_t, casacore::String>  ThreadNames;
+    typedef std::map <pthread_t, casacore::String>  ThreadNames;
 
     LoggerThread * loggerThread_p;
     bool loggingStarted_p;

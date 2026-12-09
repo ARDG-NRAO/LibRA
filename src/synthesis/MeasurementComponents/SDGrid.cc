@@ -89,7 +89,7 @@ namespace casa {
 
 #if defined(SDGRID_PERFS)
 namespace sdgrid_perfs {
-ChronoStat::ChronoStat(const string & name)
+ChronoStat::ChronoStat(const std::string & name)
     : name_ {name},
       started_ {false},
       n_laps_ {0},
@@ -400,9 +400,9 @@ extern "C" {
 void SDGrid::dumpConvolutionFunction(const casacore::String &outfile,
         const casacore::Vector<casacore::Float> &f) const {
 
-    ofstream ofs(outfile.c_str());
+    std::ofstream ofs(outfile.c_str());
     for (size_t i = 0 ; i < f.nelements() ; i++) {
-        ofs << i << " " << f[i] << endl;
+        ofs << i << " " << f[i] << std::endl;
     }
     ofs.close();
 }
@@ -641,10 +641,10 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
 
     }
     if(!nullPointingTable && ((pointIndex<0)||(pointIndex>=Int(act_mspc.time().nrow())))) {
-      ostringstream o;
+      std::ostringstream o;
       o << "Failed to find pointing information for time " <<
 	MVTime(vb.time()(row)/86400.0);
-      logIO_p << String(o) << LogIO::EXCEPTION;
+      logIO_p << o.str() << LogIO::EXCEPTION;
     }
     MEpoch epoch(Quantity(vb.time()(row), "s"));
     if(!pointingToImage) {
@@ -1449,13 +1449,13 @@ void abortOnPolFrameChange(const StokesImageUtil::PolRep refPolRep, const String
         // Error message
         MVTime::Format fmt(MVTime::YMD | MVTime::USE_SPACE,10);
         constexpr auto nl = '\n';
-        stringstream msg;
+        std::stringstream msg;
         msg  << "Polarization Frame changed ! " << nl
-                << setw(9) << right << "from: " << setw(8) << left << StokesImageUtil::toString(refPolRep)
+                << std::setw(9) << right << "from: " << std::setw(8) << left << StokesImageUtil::toString(refPolRep)
                 << " in: " << refMsName << nl
-                << setw(9) << right << "to: "   << setw(8) << left << StokesImageUtil::toString(polRep)
+                << std::setw(9) << right << "to: "   << std::setw(8) << left << StokesImageUtil::toString(polRep)
                 << " at: " << MVTime::Format(fmt) << polFrameChangeTime
-                << " (" << fixed << setprecision(6) << polFrameChangeTime.second() << " s)"
+                << " (" << fixed << std::setprecision(6) << polFrameChangeTime.second() << " s)"
                 << " in: " << vb->msName();
 
         LogOrigin logOrigin("","abortOnPolFrameChange()");
@@ -1463,7 +1463,8 @@ void abortOnPolFrameChange(const StokesImageUtil::PolRep refPolRep, const String
         logger << msg.str() << LogIO::SEVERE << LogIO::POST;
 
         // Abort
-        logger.sourceLocation(WHERE);
+        const casacore::SourceLocation sourceLoc = WHERE;
+        logger.sourceLocation(&sourceLoc);
         logger << "Polarization Frame must not change" << LogIO::EXCEPTION;
     };
 }
@@ -1787,11 +1788,11 @@ Bool SDGrid::getXYPos(const VisBuffer& vb, Int row) {
         const auto foundValidPointing = (foundPointing and (static_cast<rownr_t>(pointingIndex) < nPointings));
 
         if (not foundValidPointing) {
-            ostringstream o;
+            std::ostringstream o;
             o << "Failed to find pointing information for time "
               << MVTime(rowTime/86400.0) << " : Omitting this point";
 
-            logIO_p << LogIO::DEBUGGING << String(o) << LogIO::POST;
+            logIO_p << LogIO::DEBUGGING << o.str() << LogIO::POST;
 
             return rowPixel.isValid;
          }
@@ -1981,17 +1982,17 @@ MDirection SDGrid::directionMeas(const MSPointingColumns& mspc, const Int& index
     if (!mspc.pointingOffsetMeasCol().isNull()) {
       return mspc.pointingOffsetMeas(index);
     }
-    cerr << "No PONTING_OFFSET column in POINTING table" << endl;
+    std::cerr << "No PONTING_OFFSET column in POINTING table" << std::endl;
   } else if (pointingDirCol_p == "SOURCE_OFFSET") {
     if (!mspc.sourceOffsetMeasCol().isNull()) {
       return mspc.sourceOffsetMeas(index);
     }
-    cerr << "No SOURCE_OFFSET column in POINTING table" << endl;
+    std::cerr << "No SOURCE_OFFSET column in POINTING table" << std::endl;
   } else if (pointingDirCol_p == "ENCODER") {
     if (!mspc.encoderMeas().isNull()) {
       return mspc.encoderMeas()(index);
     }
-    cerr << "No ENCODER column in POINTING table" << endl;
+    std::cerr << "No ENCODER column in POINTING table" << std::endl;
   }
 
   //default  return this
@@ -2060,21 +2061,21 @@ MDirection SDGrid::interpolateDirectionMeas(const MSPointingColumns& mspc,
       dir1 = mspc.pointingOffsetMeas(indx1).getAngle("rad").getValue();
       dir2 = mspc.pointingOffsetMeas(indx2).getAngle("rad").getValue();
     } else {
-      cerr << "No PONTING_OFFSET column in POINTING table" << endl;
+      std::cerr << "No PONTING_OFFSET column in POINTING table" << std::endl;
     }
   } else if (pointingDirCol_p == "SOURCE_OFFSET") {
     if (!mspc.sourceOffsetMeasCol().isNull()) {
       dir1 = mspc.sourceOffsetMeas(indx1).getAngle("rad").getValue();
       dir2 = mspc.sourceOffsetMeas(indx2).getAngle("rad").getValue();
     } else {
-      cerr << "No SOURCE_OFFSET column in POINTING table" << endl;
+      std::cerr << "No SOURCE_OFFSET column in POINTING table" << std::endl;
     }
   } else if (pointingDirCol_p == "ENCODER") {
     if (!mspc.encoderMeas().isNull()) {
       dir1 = mspc.encoderMeas()(indx1).getAngle("rad").getValue();
       dir2 = mspc.encoderMeas()(indx2).getAngle("rad").getValue();
     } else {
-      cerr << "No ENCODER column in POINTING table" << endl;
+      std::cerr << "No ENCODER column in POINTING table" << std::endl;
     }
   } else {
     dir1 = mspc.directionMeas(indx1).getAngle("rad").getValue();

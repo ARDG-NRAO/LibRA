@@ -63,8 +63,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	 }
 	LinearMosaic::LinearMosaic(const String outim, const String outwgt, const MDirection& imcen, const Int nx, const Int ny,
-				   Vector<CountedPtr<ImageInterface<Float> > >& ims,
-				   Vector<CountedPtr<ImageInterface<Float> > >& wgtims, const Int linmostype) : linmosType_p(linmostype){
+				   Vector<std::shared_ptr<ImageInterface<Float> > >& ims,
+				   Vector<std::shared_ptr<ImageInterface<Float> > >& wgtims, const Int linmostype) : linmosType_p(linmostype){
 		Int nchan=ims[0]->shape()[3];
 		Int npol=ims[0]->shape()[2];
 		for (uInt k=0; k< ims.nelements(); ++k){
@@ -86,8 +86,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		linmosType_p=linmostype;
 	}
 	Bool LinearMosaic::makeMosaic(ImageInterface<Float>& outim, ImageInterface<Float>& outwgt,
-				      Vector<CountedPtr<ImageInterface<Float> > >& ims,
-				      Vector<CountedPtr<ImageInterface<Float> > >& wgtims){
+				      Vector<std::shared_ptr<ImageInterface<Float> > >& ims,
+				      Vector<std::shared_ptr<ImageInterface<Float> > >& wgtims){
 
 		Bool retval=true;
 		if(ims.nelements() != wgtims.nelements())
@@ -99,13 +99,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	}
 	Bool LinearMosaic::makeMosaic(
-				  	  Vector<CountedPtr<ImageInterface<Float> > >& ims,
-				  	  Vector<CountedPtr<ImageInterface<Float> > >& wgtims){
+				  	  Vector<std::shared_ptr<ImageInterface<Float> > >& ims,
+				  	  Vector<std::shared_ptr<ImageInterface<Float> > >& wgtims){
 
 			Bool retval=true;
-			if(outImage_p.null() && outImName_p=="")
+			if((outImage_p == nullptr) && outImName_p=="")
 				ThrowCc("No output image or weight image defined");
-			if(outImage_p.null())
+			if((outImage_p == nullptr))
 				createOutImages(ims[0]->coordinates(), ims[0]->shape()[2], ims[0]->shape()[3] );
 			if(ims.nelements() != wgtims.nelements())
 				ThrowCc("Unequal number of images and weight images ");
@@ -118,14 +118,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		}
 	void LinearMosaic::setOutImages(ImageInterface<Float>& outim, ImageInterface<Float>& outwgt, const Int imageWeightType, const Int weightType){
-		outImage_p=CountedPtr<ImageInterface<Float> >(&outim, false);
-		outWgt_p = CountedPtr<ImageInterface<Float> >(&outwgt, false);
+		outImage_p=std::shared_ptr<ImageInterface<Float>>(&outim, [](ImageInterface<Float>*){});
+		outWgt_p = std::shared_ptr<ImageInterface<Float>>(&outwgt, [](ImageInterface<Float>*){});
 		imageWeightType_p=imageWeightType;
 		weightType_p=weightType;
 	}
 	void LinearMosaic::setOutImages(const String& outim, const String& outwgt, const Int imageWeightType, const Int weightType){
-			outImage_p=new PagedImage<Float>(outim);
-			outWgt_p = new PagedImage<Float>(outwgt);
+			outImage_p.reset(new PagedImage<Float>(outim));
+			outWgt_p.reset(new PagedImage<Float>(outwgt));
 			imageWeightType_p=imageWeightType;
 			weightType_p=weightType;
 	}
@@ -267,7 +267,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 	void LinearMosaic::saultWeightImage(const String& outimname, const Float& fracPeakWgt){
-		if(outImage_p.null())
+		if((outImage_p == nullptr))
 			ThrowCc("Mosaic image and weight must be set");
 		PagedImage<Float> outdiskim(outImage_p->shape(), outImage_p->coordinates(), outimname);
 		LatticeExprNode elmax = max( *outWgt_p );
@@ -306,8 +306,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	void LinearMosaic::createOutImages(const CoordinateSystem& cs, const Int npol, const Int nchan ){
 		makeEmptyImage(outImName_p, cs, imcen_p, nx_p, ny_p, npol, nchan );
 		makeEmptyImage(outWgtName_p, cs, imcen_p, nx_p, ny_p, npol, nchan );
-		outImage_p=new PagedImage<Float>(outImName_p);
-		outWgt_p= new PagedImage<Float>(outWgtName_p);
+		outImage_p.reset(new PagedImage<Float>(outImName_p));
+		outWgt_p.reset(new PagedImage<Float>(outWgtName_p));
 	}
 	void LinearMosaic::makeEmptyImage(const String imagename, const CoordinateSystem& cs, const MDirection& imcen, const Int nx, const Int ny,
 				const Int npol, const Int nchan){

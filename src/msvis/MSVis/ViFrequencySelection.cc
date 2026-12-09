@@ -4,6 +4,7 @@
 #include <casacore/ms/MSSel/MSSelection.h>
 
 #include <utility>
+#include <format>
 
 using namespace std;
 
@@ -43,7 +44,7 @@ FrequencySelection::frameName (Int referenceFrame)
     }
     else{
 
-        ThrowIf (true, String::format ("Unknown frame of reference: id=%d", referenceFrame));
+        ThrowIf (true, std::format("Unknown frame of reference: id={}", referenceFrame));
     }
 
     return result;
@@ -288,13 +289,13 @@ FrequencySelectionUsingChannels::size () const
 String
 FrequencySelectionUsingChannels::toString () const
 {
-    String s = String::format ("{frame='%s' {", frameName (getFrameOfReference()).c_str());
+    String s = std::format("{{frame='{}' {{", frameName (getFrameOfReference()).c_str());
 
     for (Elements::const_iterator e = elements_p.begin();
          e != elements_p.end();
          e ++){
 
-        s += String::format ("(spw=%d, 1st=%d, n=%d, inc=%d)",
+        s += std::format("(spw={}, 1st={}, n={}, inc={})",
                             e->spectralWindow_p,
                             e->firstChannel_p,
                             e->nChannels_p,
@@ -395,13 +396,13 @@ FrequencySelectionUsingFrame::Element::getSpectralWindow () const
 String
 FrequencySelectionUsingFrame::toString () const
 {
-    String s = String::format ("{frame='%s' {", frameName (getFrameOfReference()).c_str());
+    String s = std::format("{{frame='{}' {{", frameName (getFrameOfReference()).c_str());
 
     for (Elements::const_iterator e = elements_p.begin();
          e != elements_p.end();
          e ++){
 
-        s += String::format ("(spw=%d, 1st=%g, n=%g, inc=%g)",
+        s += std::format("(spw={}, 1st={:g}, n={:g}, inc={:g})",
                              e->spectralWindow_p,
                              e->beginFrequency_p,
                              e->endFrequency_p,
@@ -414,7 +415,7 @@ FrequencySelectionUsingFrame::toString () const
 }
  std::map<int, std::pair<int, int>  >  FrequencySelectionUsingFrame::getChannelRange (const casacore::MeasurementSet& ms) const {
 	 
-	 map<int, pair<int, int> > retval;
+	 std::map<int, std::pair<int, int> > retval;
 	 MFrequency::Types freqframe=MFrequency::castType(getFrameOfReference());
 	 Vector<Int> outspw;
 	 Vector<Int> outstart;
@@ -433,7 +434,7 @@ FrequencySelectionUsingFrame::toString () const
 		if(outstart > -1){
 			auto  old=retval.find(spw);
 			if(old != retval.end()){
-				pair<int, int> oldrange=old->second;
+				std::pair<int, int> oldrange=old->second;
 				if(oldrange.second >= outstart){
 						if(outnchan > (oldrange.second-outstart+1+oldrange.first))
 							oldrange.first=outnchan;
@@ -450,7 +451,7 @@ FrequencySelectionUsingFrame::toString () const
 			}
 			else{
 	 
-				retval[int(spw)]=make_pair(int(outnchan), int(outstart));
+				retval[int(spw)]=std::make_pair(int(outnchan), int(outstart));
 			}
 		}
 	 }
@@ -485,8 +486,8 @@ FrequencySelections::add (const FrequencySelection & selection)
 {
     if (! selections_p.empty()){
         ThrowIf (getFrameOfReference() != selection.getFrameOfReference(),
-                 String::format ("Frequency selection #%d has incompatible frame of reference %d:%s "
-                                "(!= %d:%s)",
+                 std::format("Frequency selection #{} has incompatible frame of reference {}:{} "
+                                "(!= {}:{})",
                                 selections_p.size() + 1,
                                 selection.getFrameOfReference(),
                                 FrequencySelection::frameName (selection.getFrameOfReference()).c_str(),
@@ -499,7 +500,7 @@ FrequencySelections::add (const FrequencySelection & selection)
     set<int> windows = selection.getSelectedWindows();
 
     for (set<int>::const_iterator w = windows.begin(); w != windows.end(); w++){
-        selectedWindows_p.insert (make_pair (msIndex, * w));
+        selectedWindows_p.insert (std::make_pair (msIndex, * w));
     }
 
 }
@@ -518,7 +519,7 @@ FrequencySelections::get (Int msIndex) const
     }
 
     ThrowIf (msIndex < 0 || msIndex >= (int) selections_p.size(),
-             String::format ("MS index, %d, out of bounds [0,%d]", msIndex, selections_p.size() - 1));
+             std::format("MS index, {}, out of bounds [0,{}]", msIndex, selections_p.size() - 1));
 
     return * selections_p [msIndex];
 }
@@ -551,7 +552,7 @@ FrequencySelections::isSpectralWindowSelected (Int msIndex, Int spectralWindowId
     }
 
     SelectedWindows::const_iterator swi =
-        selectedWindows_p.find (make_pair (msIndex, spectralWindowId));
+        selectedWindows_p.find (std::make_pair (msIndex, spectralWindowId));
 
     return swi != selectedWindows_p.end();
 }

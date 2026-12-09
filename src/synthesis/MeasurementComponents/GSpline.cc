@@ -108,7 +108,7 @@ GJonesSpline::GJonesSpline (VisSet& vs) :
 //    calBuffer_p       GJonesSplineMBuf*  Ptr to the applied cal. buffer
 //
 
-  if (prtlev()>2) cout << "GSpline::GSpline(vs)" << endl;
+  if (prtlev()>2) std::cout << "GSpline::GSpline(vs)" << std::endl;
 
   // Mark the Jones matrix as neither solved for nor applied,
   // pending initialization by setSolver() or setInterpolation()
@@ -141,7 +141,7 @@ GJonesSpline::GJonesSpline (const MSMetaInfoForCal& msmc) :
 //    calBuffer_p       GJonesSplineMBuf*  Ptr to the applied cal. buffer
 //
 
-  if (prtlev()>2) cout << "GSpline::GSpline(msmc)" << endl;
+  if (prtlev()>2) std::cout << "GSpline::GSpline(msmc)" << std::endl;
 
   // Mark the Jones matrix as neither solved for nor applied,
   // pending initialization by setSolver() or setInterpolation()
@@ -159,7 +159,7 @@ GJonesSpline::~GJonesSpline ()
 //    calBuffer_p       GJonesSplineMBuf*  Ptr to the applied cal. buffer
 //
 
-  if (prtlev()>2) cout << "GSpline::~GSpline(vs)" << endl;
+  if (prtlev()>2) std::cout << "GSpline::~GSpline(vs)" << std::endl;
 
   // Delete the calibration buffer
   if (calBuffer_p) delete(calBuffer_p);
@@ -175,7 +175,7 @@ void GJonesSpline::setSolve(const Record& solvepar)
 // Output to private data:
 //    splinetime_p      Double             Spline knot timescale
 
-  if (prtlev()>2) cout << "GSpline::setSolve()" << endl;
+  if (prtlev()>2) std::cout << "GSpline::setSolve()" << std::endl;
 
   // Call parent for generic pars
   SolvableVisCal::setSolve(solvepar);
@@ -198,8 +198,8 @@ void GJonesSpline::setSolve(const Record& solvepar)
 
   // Interpret mode for SPLINE case
   //  (apmode now set in SVC::setsolve)
-  solveAmp_p = (apmode().contains("A"));
-  solvePhase_p = (apmode().contains("P"));
+  solveAmp_p = (apmode().find("A") != std::string::npos);
+  solvePhase_p = (apmode().find("P") != std::string::npos);
 
   //  cout << "solveAmp_p = " << solveAmp_p << endl;
   //  cout << "solvePhase_p = " << solvePhase_p << endl;
@@ -226,7 +226,7 @@ void GJonesSpline::setApply(const Record& applypar)
 //    applyInterval_p   Double             Interpolation interval
 //
 
-  if (prtlev()>2) cout << "GSpline::setApply()" << endl;
+  if (prtlev()>2) std::cout << "GSpline::setApply()" << std::endl;
 
   // Extract the parameters
   if (applypar.isDefined("table"))
@@ -265,7 +265,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 //                                      else false
 //
 
-  if (prtlev()>2) cout << "GSpline::selfGatherAndSolve(vs,ve)" << endl;
+  if (prtlev()>2) std::cout << "GSpline::selfGatherAndSolve(vs,ve)" << std::endl;
 
 
   //  cout << "Entering GSpline::solve." << endl;
@@ -315,8 +315,8 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   // weights. 
   std::map<String,Int> timeValueMap;
   Vector<Double> timeValues;
-  PtrBlock<Matrix<Complex>* > visTimeSeries;
-  PtrBlock<Matrix<Double>* > weightTimeSeries;
+  Block<Matrix<Complex>* > visTimeSeries;
+  Block<Matrix<Double>* > weightTimeSeries;
   Int nTimeSeries = 0;
 
   // Initialize antenna indices
@@ -555,11 +555,11 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
   if (nTimes < (nKnots-4) ) {
     os << LogIO::SEVERE
-       << "Insufficient number of timestamps for cubic splines:" << endl 
+       << "Insufficient number of timestamps for cubic splines:" << std::endl 
        << "  Control points - nTimes > 0  (" << nKnots-4-nTimes << ")"
        << LogIO::POST;
     os << LogIO::SEVERE
-       << "Increase splinetime or reduce preavg (if possible), or " << endl
+       << "Increase splinetime or reduce preavg (if possible), or " << std::endl
        << "  solve for ordinary G instead."
        << LogIO::POST;
     return;
@@ -620,7 +620,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 	       rmsfit.getStorage(dum),
 	       polyCoeffAmp.xyPlane(ip).getStorage(dum));
     
-      ostringstream o;
+      std::ostringstream o;
       o << calTableName() << ".AMP.pol" << ip << ".log";
       String logfile=o.str();
       writeAsciiLog(logfile, polyCoeffAmp.xyPlane(ip), rmsfit, false);
@@ -731,7 +731,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
       //      cout << "Finished solve." << endl;
 
 
-      ostringstream o;
+      std::ostringstream o;
       o << calTableName() << ".PHASE.pol" << ip << ".log";
       String logfile=o.str();
       writeAsciiLog(logfile, polyCoeffPhase.xyPlane(ip), rmsfit, true);
@@ -807,7 +807,7 @@ void GJonesSpline::calcPar() {
 
 // Calculate new gain parameters (in this case, the G matrix elements)
 
-  if (prtlev()>6) cout << "      GSpline::calcPar()" << endl;
+  if (prtlev()>6) std::cout << "      GSpline::calcPar()" << std::endl;
 
   LogIO os (LogOrigin("GJonesSpline", "calcPar", WHERE));
 
@@ -850,7 +850,7 @@ void GJonesSpline::calcPar() {
       //      cout << "freqRatio = " << freqRatio << endl;
 
       // Compute amplitude polynomial
-      if (mode.contains("AMP") || mode.contains("A&P")) {
+      if ((mode.find("AMP") != std::string::npos) || (mode.find("A&P") != std::string::npos)) {
 	// Extract amplitude spline polynomial knots
 	IPosition ampKnotsPos = calBuffer_p->splineKnotsAmp().shape();
 	ampKnotsPos = 0;
@@ -888,7 +888,7 @@ void GJonesSpline::calcPar() {
       };
 
       // Compute phase polynomial
-      if (mode.contains("PHAS") || mode.contains("A&P")) {
+      if ((mode.find("PHAS") != std::string::npos) || (mode.find("A&P") != std::string::npos)) {
 
 	  // Extract phase spline polynomial knots
 	  IPosition phaseKnotsPos = calBuffer_p->splineKnotsPhase().shape();
@@ -1233,8 +1233,8 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
       }; // for k=0
       
       if(num_valid_points == 0){
-      	cout << "No valid point on baselines with antennas " 
-	     <<  ant1 << " & " << ant2 << endl;
+      	std::cout << "No valid point on baselines with antennas " 
+	     <<  ant1 << " & " << ant2 << std::endl;
 	return;  
       }
 
@@ -1302,16 +1302,16 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
       pg.swin(min_x,max_x,min_data,max_data);
       pg.box("BCNST",0.0,0,"BCNST",0.0,0);
 
-      ostringstream oos;
+      std::ostringstream oos;
       if(phasesoln){
 	oos << "G SPLINE phase for baseline " << ant1+1 << " & " << ant2+1 ;
 	pg.lab("Time in s", "Phase in deg", " ");
-	pg.mtxt("T",0.75,0.5,0.5,oos);
+	pg.mtxt("T",0.75,0.5,0.5,oos.str());
       }
       else{
 	oos << "G SPLINE amplitude for baseline " << ant1+1 << " & " << ant2+1 ;
 	pg.lab("Time in s", "Amplitude", " ");
-	pg.mtxt("T",0.75,0.5,0.5,oos);
+	pg.mtxt("T",0.75,0.5,0.5,oos.str());
       }
       pg.sch(0.75);
       pg.sci(2);
@@ -1375,8 +1375,8 @@ void GJonesSpline::fillRawPhaseBuff(){
   // Initialize stuff
   // SimpleOrderedMap<String,Int> timeValueMap(0);
   Vector<Double> timeValues;
-  PtrBlock<Vector<Complex>* > rawVisTimeSeries;
-  PtrBlock<Vector<Double>* > weightTimeSeries;
+  Block<Vector<Complex>* > rawVisTimeSeries;
+  Block<Vector<Double>* > weightTimeSeries;
   Int nTimeSeries = 0;
 
   // Initialize the baseline index
@@ -1509,29 +1509,29 @@ Double GJonesSpline::getRawPhase(Int ant1, Int ant2, Double time){
 void GJonesSpline::writeAsciiLog(const String& filename, const Matrix<Double>& coeff, const Vector<Double>& rmsFit, Bool phasesoln){
 
   Int numAnt=coeff.shape().asVector()(0);
-  const char* fil=filename.chars();
-  ofstream outLog(fil);
+  const char* fil=filename.c_str();
+  std::ofstream outLog(fil);
 
   if(phasesoln){
-    outLog << "*****PHASE summary********"<< endl;
+    outLog << "*****PHASE summary********"<< std::endl;
   }
   else{
-    outLog << "*****AMPLITUDE summary********"<< endl;
+    outLog << "*****AMPLITUDE summary********"<< std::endl;
   }
-    outLog << "Antenna based spline coefficients " << endl;
+    outLog << "Antenna based spline coefficients " << std::endl;
   for (Int k=0; k < numAnt; k++){
-    outLog << "  " << k+1 << "   " << coeff.row(k) << endl;
+    outLog << "  " << k+1 << "   " << coeff.row(k) << std::endl;
     
   }
 
 
-  outLog << " RMS Fit per baseline " << endl;
-  outLog << "Antenna1      Antenna2      rmsfit" << endl;
+  outLog << " RMS Fit per baseline " << std::endl;
+  outLog << "Antenna1      Antenna2      rmsfit" << std::endl;
   for (Int ant1=0; ant1 < numAnt; ++ant1){
     for (Int ant2=ant1+1; ant2 < numAnt; ++ant2){
       Int basnum=ant1*numAnt-ant1*(ant1+1)/2+ant2-1-ant1;
       outLog << "   " << ant1+1 << "           " << ant2+1 << "            " 
-	     << rmsFit[basnum] << endl;  
+	     << rmsFit[basnum] << std::endl;  
     }
   }
 }

@@ -293,14 +293,14 @@ void CalSolVi2Organizer::cleanUp() {
 
 void CalSolVi2Organizer::barf() {
   
-  cout << "data_        = " << data_ << endl;
-  cout << "cal_       = " << cal_ << endl;
-  cout << "chanave_   = " << chanave_ << endl;
-  cout << "timeave_   = " << timeave_ << endl;
-  cout << "factories_ = " << factories_ << endl;
+  std::cout << "data_        = " << data_ << std::endl;
+  std::cout << "cal_       = " << cal_ << std::endl;
+  std::cout << "chanave_   = " << chanave_ << std::endl;
+  std::cout << "timeave_   = " << timeave_ << std::endl;
+  std::cout << "factories_ = " << factories_ << std::endl;
 
   if (vi_)
-    cout << "VI Layers: " << vi_->ViiType() << endl;
+    std::cout << "VI Layers: " << vi_->ViiType() << std::endl;
 
 }
 
@@ -322,11 +322,11 @@ void CalSolVi2Organizer::deriveVI2Sort(Block<Int>& sortcols,
   Bool verbose(False);
   if (verbose) {
     //cout << "   interval()=" << interval() ;
-    cout << boolalpha << "; combobs =" << combobs;
-    cout << boolalpha << "; combscan=" << combscan;
-    cout << boolalpha << "; combfld =" << combfld ;
-    cout << boolalpha << "; combspw =" << combspw ;
-    cout << endl;
+    std::cout << boolalpha << "; combobs =" << combobs;
+    std::cout << boolalpha << "; combscan=" << combscan;
+    std::cout << boolalpha << "; combfld =" << combfld ;
+    std::cout << boolalpha << "; combspw =" << combspw ;
+    std::cout << std::endl;
   }
   
   Int nsortcol(4+(combscan?0:1)+(combobs?0:1) );  // include room for scan,obs

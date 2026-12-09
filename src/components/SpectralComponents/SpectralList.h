@@ -174,7 +174,7 @@ class SpectralList {
   // Max length allowed of list
   casacore::uInt nmax_p;
   // casacore::List of elements
-  casacore::PtrBlock<SpectralElement *> list_p;
+  casacore::Block<SpectralElement *> list_p;
 
   //# Member functions
   // Compare two elements

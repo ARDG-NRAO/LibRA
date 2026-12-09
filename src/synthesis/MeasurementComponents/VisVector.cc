@@ -119,20 +119,20 @@ VisVector::VisType visType(const Int& ncorr) {
   }
 }
 
-ostream& operator<<(ostream& os, const VisVector& vec) {
+std::ostream& operator<<(std::ostream& os, const VisVector& vec) {
 
   Complex *vi;
   vi=vec.v_;
-  cout << "[" << *vi;
+  std::cout << "[" << *vi;
   ++vi;
-  for (Int i=1;i<vec.vistype_;++i,++vi) cout << ", " << *vi;
+  for (Int i=1;i<vec.vistype_;++i,++vi) std::cout << ", " << *vi;
   if (vec.f0_) {
-    cout << " fl=";
+    std::cout << " fl=";
     Bool *fi;
     fi=vec.f_;
-    for (Int i=0;i<vec.vistype_;++i,++fi) cout << (*fi ? "T" : "F");
+    for (Int i=0;i<vec.vistype_;++i,++fi) std::cout << (*fi ? "T" : "F");
   }
-  cout << "]";
+  std::cout << "]";
   return os;
 }
 

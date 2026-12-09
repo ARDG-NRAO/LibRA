@@ -39,7 +39,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-ostream &operator<<(ostream &os, const SpectralElement &elem) {
+std::ostream &operator<<(std::ostream &os, const SpectralElement &elem) {
 	switch (elem.getType()) {
 	case SpectralElement::GAUSSIAN:
 		os << *dynamic_cast<const GaussianSpectralElement*>(&elem);

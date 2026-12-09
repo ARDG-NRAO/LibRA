@@ -105,7 +105,7 @@ public:
   VisEquation& operator=(const VisEquation& other);
 
   // Arrange for apply of a VisCal list (i.e., sort them into the correct order)
-  void setapply(casacore::PtrBlock<VisCal*>& vcin);
+  void setapply(casacore::Block<VisCal*>& vcin);
 
   // Arrange for solve of a single SolvableVisCal
   void setsolve(SolvableVisCal& svc);
@@ -198,7 +198,7 @@ protected:
   casacore::Bool ok();
 
   // Access to the PB of apply terms 
-  inline casacore::PtrBlock<VisCal*>& vc()  { return (*vcpb_); };
+  inline casacore::Block<VisCal*>& vc()  { return (*vcpb_); };
 
   // Access to SVC
   inline SolvableVisCal&    svc() { return *svc_; };
@@ -220,7 +220,7 @@ private:
 
   // A local copy of the list of VisCal (pointers) for applying
   //  (No ownership responsibilities)
-  casacore::PtrBlock<VisCal*>* vcpb_;
+  casacore::Block<VisCal*>* vcpb_;
 
   // Number of apply VisCals in vc_
   casacore::Int napp_;

@@ -750,7 +750,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 	     if (vb.subtableColumns().observation().nrow() > 0) {
 	       tel =vb.subtableColumns().observation().telescopeName()(msc.observationId()(0));
 	     }
-	     if (tel.length() == 0 || !tel.contains("VLA") ||
+	     if (tel.length() == 0 || !(tel.find("VLA") != std::string::npos) ||
 		 !MeasTable::Observatory(pos,tel)) {
 	       // unknown observatory, use first antenna
 	       Int ant1=vb.antenna1()(0);
@@ -963,7 +963,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 	   oldPCMSId_p=vb.msId();
 	   if(cachedPhaseCenter_p.shape()(0) < (oldPCMSId_p+1)){
 	     cachedPhaseCenter_p.resize(oldPCMSId_p+1, true);
-	     cachedPhaseCenter_p[oldPCMSId_p]=map<Double, MDirection>();
+	     cachedPhaseCenter_p[oldPCMSId_p]=std::map<Double, MDirection>();
 	   }
 	   if( cachedPhaseCenter_p[oldPCMSId_p].empty()){
 		   Vector<Double> tOrig;

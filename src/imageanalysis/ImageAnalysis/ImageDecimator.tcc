@@ -152,7 +152,7 @@ template<class T> SPIIT ImageDecimator<T>::decimate() const {
         }
     }
     if (! this->_getSuppressHistory()) {
-        ostringstream os;
+        std::ostringstream os;
         os << "Decimated axis " << _axis << " by keeping only every nth plane, "
             << "where n=" << _factor << ". ";
         if (_function == ImageDecimatorData::COPY) {

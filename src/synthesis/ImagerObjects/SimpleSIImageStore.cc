@@ -169,11 +169,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		
 	}
 	shared_ptr<SIImageStore> SimpleSIImageStore::getSubImageStore(const Int facet, const Int nfacets, const Int chan, const Int nchanchunks, const Int pol, const Int npolchunks){
-          vector<shared_ptr<ImageInterface<Float> > >myImages={itsModel, itsResidual, itsPsf, itsWeight, itsImage, itsMask, itsSumWt, itsGridWt, itsPB, itsImagePBcor, itsTempWorkIm};
+          std::vector<shared_ptr<ImageInterface<Float> > >myImages={itsModel, itsResidual, itsPsf, itsWeight, itsImage, itsMask, itsSumWt, itsGridWt, itsPB, itsImagePBcor, itsTempWorkIm};
 		if(itsSumWt){
 			setUseWeightImage(*itsSumWt, itsUseWeight);
 		}
-		vector<shared_ptr<ImageInterface<Float> >  > subimPtrs(myImages.size(), nullptr);
+		std::vector<shared_ptr<ImageInterface<Float> >  > subimPtrs(myImages.size(), nullptr);
 		for (auto it=myImages.begin(); it != myImages.end() ; ++it){
 			if((*it))
 				subimPtrs[it-myImages.begin()]=makeSubImage(facet, nfacets, chan, nchanchunks, pol, npolchunks, *(*it));

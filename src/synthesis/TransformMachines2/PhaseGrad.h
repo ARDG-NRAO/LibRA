@@ -66,13 +66,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			   const int& row);
     //    void getPhaseGrad(casacore::Matrix<casacore::Complex>& fullPhaseGrad) {fullPhaseGrad = antenna_phaseGrad_p + sky_phaseGrad_p;}
 
-    bool ComputeFieldPointingGrad(const casacore::CountedPtr<PointingOffsets>& pointingOffset,
-				  const casacore::CountedPtr<CFBuffer>& cfb,
+    bool ComputeFieldPointingGrad(const std::shared_ptr<PointingOffsets>& pointingOffset,
+				  const std::shared_ptr<CFBuffer>& cfb,
 				  const vi::VisBuffer2& vb);
-    bool ComputeFieldPointingGrad(const casacore::CountedPtr<PointingOffsets>& pointingOffset,
+    bool ComputeFieldPointingGrad(const std::shared_ptr<PointingOffsets>& pointingOffset,
 				  const vi::VisBuffer2& vb,
 				  const int& row,
-				  const pair<int,int> antGrp);
+				  const std::pair<int,int> antGrp);
     // bool ComputeFieldPointingGrad(const casacore::Vector<double>& pointingOffset,
     // 				  const casacore::Vector<int>&cfShape,
     // 				  const casacore::Vector<int>& convOrigin,

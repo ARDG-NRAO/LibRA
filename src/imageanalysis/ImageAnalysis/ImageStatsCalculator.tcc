@@ -242,7 +242,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     const CoordinateSystem& csys = tempIm->coordinates();
     auto worldAxes = csys.worldAxisNames();
     auto imShape = tempIm->shape();
-    vector<uInt> colwidth;
+    std::vector<uInt> colwidth;
     Int stokesCol = -1;
     Int freqCol = -1;
     Int raCol = -1;
@@ -309,17 +309,17 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     }
     Bool doVelocity = csys.hasSpectralAxis()
         && csys.spectralCoordinate().restFrequency() > 0;
-    ostringstream oss;
+    std::ostringstream oss;
     // CSSC wants "#" in log file but not in logger output, sigh
     for (auto ax : reportAxes) {
         if (ax == freqCol) {
             if (doVelocity) {
                 oss << "VELOCITY column unit = "
-                    << csys.spectralCoordinate().velocityUnit() << endl;
+                    << csys.spectralCoordinate().velocityUnit() << std::endl;
             }
             else {
                 oss << "FREQUENCY column unit = "
-                    << csys.spectralCoordinate().worldAxisUnits()[0] << endl;
+                    << csys.spectralCoordinate().worldAxisUnits()[0] << std::endl;
             }
             if (_verbose) {
                 *this->_getLog() << LogIO::NORMAL << oss.str() << LogIO::POST;
@@ -336,24 +336,24 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     if (_verbose) {
         oss.str("");
         if (! doBiweight) {
-            oss << "Sum column unit = " << bUnit << endl;
+            oss << "Sum column unit = " << bUnit << std::endl;
         }
-        oss << "Mean column unit = " << bUnit << endl;
-        oss << "Std_dev column unit = " << bUnit << endl;
-        oss << "Minimum column unit = " << bUnit << endl;
-        oss << "Maximum column unit = " << bUnit << endl;
+        oss << "Mean column unit = " << bUnit << std::endl;
+        oss << "Std_dev column unit = " << bUnit << std::endl;
+        oss << "Minimum column unit = " << bUnit << std::endl;
+        oss << "Maximum column unit = " << bUnit << std::endl;
         *this->_getLog() << LogIO::NORMAL << oss.str() << LogIO::POST;
         oss.str("");
     }
     if (this->_getLogFile()) {
         oss.str("");
         if (! doBiweight) {
-            oss << "#Sum column unit = " << bUnit << endl;
+            oss << "#Sum column unit = " << bUnit << std::endl;
         }
-        oss << "#Mean column unit = " << bUnit << endl;
-        oss << "#Std_dev column unit = " << bUnit << endl;
-        oss << "#Minimum column unit = " << bUnit << endl;
-        oss << "#Maximum column unit = " << bUnit << endl;
+        oss << "#Mean column unit = " << bUnit << std::endl;
+        oss << "#Std_dev column unit = " << bUnit << std::endl;
+        oss << "#Minimum column unit = " << bUnit << std::endl;
+        oss << "#Maximum column unit = " << bUnit << std::endl;
         this->_writeLogfile(oss.str(), false, false);
         oss.str("");
     }
@@ -367,7 +367,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
             gg = "VELOCITY";
         }
         colwidth.push_back(width);
-        oss << setw(width) << gg << "  "
+        oss << std::setw(width) << gg << "  "
             << gg << "(Plane)" << " ";
         width = gg.size() + 8;
         colwidth.push_back(width);
@@ -386,7 +386,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
         chauvIters = stats->getChauvenetNiter();
         oss << "  N Iter";
     }
-    oss << endl;
+    oss << std::endl;
     if (_verbose) {
         *this->_getLog() << LogIO::NORMAL << oss.str() << LogIO::POST;
     }
@@ -421,10 +421,10 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
             const SpectralCoordinate& spc = csys.spectralCoordinate();
             Vector<Double> vels;
             spc.pixelToVelocity(vels, indices);
-            vector<String> sv;
+            std::vector<String> sv;
             for (const auto& v : vels) {
-                ostringstream oss;
-                oss << setprecision(prec) << v;
+                std::ostringstream oss;
+                oss << std::setprecision(prec) << v;
                 sv.push_back(oss.str());
             }
             coords[i] = Vector<String>(sv);
@@ -459,10 +459,10 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
             continue;
         }
         for (uInt i=0; i<reportAxes.nelements(); ++i) {
-            oss << setw(colwidth[colNum]);
+            oss << std::setw(colwidth[colNum]);
             oss    << coords[i][position[reportAxes[i]]];
             ++colNum;
-            oss << " " << setw(colwidth[colNum])
+            oss << " " << std::setw(colwidth[colNum])
                 << (position[reportAxes[i]] + blc[reportAxes[i]]) << " ";
             ++colNum;
         }
@@ -478,12 +478,12 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
             << std::setw(width) << retval.asArrayDouble("min")(arrayIndex) << " "
             << std::setw(width) << retval.asArrayDouble("max")(arrayIndex);
         if (alg == StatisticsData::CHAUVENETCRITERION) {
-            ostringstream pos;
+            std::ostringstream pos;
             pos << position;
             oss << std::setw(6) << " " << chauvIters[pos.str()];
             ++count;
         }
-        oss << endl;
+        oss << std::endl;
         if (_verbose) {
             *this->_getLog() << LogIO::NORMAL << oss.str() << LogIO::POST;
         }
@@ -500,7 +500,7 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
 ) {
     LogOrigin myOrigin(_class, __func__);
     *this->_getLog() << myOrigin;
-    CountedPtr<ImageRegion> region, mask;
+    std::shared_ptr<ImageRegion> region, mask;
     String mtmp = this->_getMask();
     if (mtmp == "false" || mtmp == "[]") {
         mtmp = "";
@@ -725,7 +725,7 @@ template <class T> void ImageStatsCalculator<T>::_logStartup(
     }
     // Only write to the logger if the user wants it displayed.
     Vector<String> x(5);
-    ostringstream y;
+    std::ostringstream y;
     x[0] = "Regions --- ";
     y << "         -- bottom-left corner (pixel) [blc]:  " << blc;
     x[1] = y.str();

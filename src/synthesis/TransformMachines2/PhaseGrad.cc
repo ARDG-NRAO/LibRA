@@ -66,21 +66,21 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   // bool PhaseGrad::ComputeFieldPointingGrad(const Vector<double>& pointingOffset,
-  // 					   const CountedPtr<CFBuffer>& cfb,
+  // 					   const std::shared_ptr<CFBuffer>& cfb,
   // 					   const Vector<int>&cfShape,
   // 					   const Vector<int>& convOrigin,
   // 					   const double& /*cfRefFreq*/,
   // 					   const double& /*imRefFreq*/,
   // 					   const int& spwID, const int& fieldId)
-  // bool PhaseGrad::ComputeFieldPointingGrad(const CountedPtr<PointingOffsets>& pointingOffsets_p,
-  // 					   const CountedPtr<CFBuffer>& cfb,
+  // bool PhaseGrad::ComputeFieldPointingGrad(const std::shared_ptr<PointingOffsets>& pointingOffsets_p,
+  // 					   const std::shared_ptr<CFBuffer>& cfb,
   // 					   const VisBuffer2& vb,
   // 					   const int& row,
   // 					   const pair<int,int> antGrp)
-  bool PhaseGrad::ComputeFieldPointingGrad(const CountedPtr<PointingOffsets>& pointingOffsets_p,
+  bool PhaseGrad::ComputeFieldPointingGrad(const std::shared_ptr<PointingOffsets>& pointingOffsets_p,
 					   const VisBuffer2& vb,
 					   const int& row,
-					   const pair<int,int> antGrp)
+					   const std::pair<int,int> antGrp)
 
     {
       if (!needCFPhaseGrad_p)
@@ -145,7 +145,7 @@ namespace casa{
 	  
 	  field_phaseGrad_p.resize(nx,ny);
 	  // cached_FieldOffset_p[row] = pointingOffset[row];
-	  vector<double> ant1PO_l, ant2PO_l, blPO_l;
+	  std::vector<double> ant1PO_l, ant2PO_l, blPO_l;
 	  Vector<double> tmpblPO_l;
 	  ant1PO_l.resize(2,0);
 	  ant2PO_l.resize(2,0);
@@ -177,7 +177,7 @@ namespace casa{
 	    }
 
 	    {
-	      cerr << "Cached Field Offset is : " << cached_FieldOffset_p[row](0) << " " << cached_FieldOffset_p[row](1)<< " for row " << row << " field id " << vb.fieldId()(0) << " " << needCFPhaseGrad_p<< endl;
+	      std::cerr << "Cached Field Offset is : " << cached_FieldOffset_p[row](0) << " " << cached_FieldOffset_p[row](1)<< " for row " << row << " field id " << vb.fieldId()(0) << " " << needCFPhaseGrad_p<< std::endl;
 	      for(int ix=0;ix<nx;ix++)
 		{
 		  grad = (ix-convOrigin[0])*cached_FieldOffset_p[row](0);

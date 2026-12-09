@@ -35,7 +35,7 @@ using std::cerr;
 
 int main( int, char *[] ) {
     try {
-        vector<int> cur { VersionInfo::major( ),
+        std::vector<int> cur { VersionInfo::major( ),
                      VersionInfo::minor( ),
                      VersionInfo::patch( ),
                      VersionInfo::feature( ) };
@@ -45,41 +45,41 @@ int main( int, char *[] ) {
         AlwaysAssert(VersionInfo::compare(">=",cur), AipsError);
         AlwaysAssert(VersionInfo::compare("<",cur) == false, AipsError);
         AlwaysAssert(VersionInfo::compare(">",cur) == false, AipsError);
-        AlwaysAssert(VersionInfo::compare(">",vector<int>{ cur[0] }), AipsError);
+        AlwaysAssert(VersionInfo::compare(">",std::vector<int>{ cur[0] }), AipsError);
 
-        AlwaysAssert(VersionInfo::compare("<",vector<int>{ cur[0], cur[1], cur[2], cur[3]+1 }), AipsError);
-        AlwaysAssert(VersionInfo::compare("<",vector<int>{ cur[0], cur[1], cur[2]+1, cur[3] }), AipsError);
-        AlwaysAssert(VersionInfo::compare("<",vector<int>{ cur[0], cur[1]+1, cur[2], cur[3] }), AipsError);
-        AlwaysAssert(VersionInfo::compare("<",vector<int>{ cur[0]+1, cur[1], cur[2], cur[3] }), AipsError);
+        AlwaysAssert(VersionInfo::compare("<",std::vector<int>{ cur[0], cur[1], cur[2], cur[3]+1 }), AipsError);
+        AlwaysAssert(VersionInfo::compare("<",std::vector<int>{ cur[0], cur[1], cur[2]+1, cur[3] }), AipsError);
+        AlwaysAssert(VersionInfo::compare("<",std::vector<int>{ cur[0], cur[1]+1, cur[2], cur[3] }), AipsError);
+        AlwaysAssert(VersionInfo::compare("<",std::vector<int>{ cur[0]+1, cur[1], cur[2], cur[3] }), AipsError);
         
-        AlwaysAssert(VersionInfo::compare(">",vector<int>{ cur[0], cur[1], cur[2], cur[3]+1 }) == false, AipsError);
-        AlwaysAssert(VersionInfo::compare(">",vector<int>{ cur[0], cur[1], cur[2]+1, cur[3] }) == false, AipsError);
-        AlwaysAssert(VersionInfo::compare(">",vector<int>{ cur[0], cur[1]+1, cur[2], cur[3] }) == false, AipsError);
-        AlwaysAssert(VersionInfo::compare(">",vector<int>{ cur[0]+1, cur[1], cur[2], cur[3] }) == false, AipsError);
+        AlwaysAssert(VersionInfo::compare(">",std::vector<int>{ cur[0], cur[1], cur[2], cur[3]+1 }) == false, AipsError);
+        AlwaysAssert(VersionInfo::compare(">",std::vector<int>{ cur[0], cur[1], cur[2]+1, cur[3] }) == false, AipsError);
+        AlwaysAssert(VersionInfo::compare(">",std::vector<int>{ cur[0], cur[1]+1, cur[2], cur[3] }) == false, AipsError);
+        AlwaysAssert(VersionInfo::compare(">",std::vector<int>{ cur[0]+1, cur[1], cur[2], cur[3] }) == false, AipsError);
 
-        AlwaysAssert(VersionInfo::compare("<=",vector<int>{ cur[0], cur[1], cur[2], cur[3]+1 }), AipsError);
-        AlwaysAssert(VersionInfo::compare("<=",vector<int>{ cur[0], cur[1], cur[2]+1, cur[3] }), AipsError);
-        AlwaysAssert(VersionInfo::compare("<=",vector<int>{ cur[0], cur[1]+1, cur[2], cur[3] }), AipsError);
-        AlwaysAssert(VersionInfo::compare("<=",vector<int>{ cur[0]+1, cur[1], cur[2], cur[3] }), AipsError);
+        AlwaysAssert(VersionInfo::compare("<=",std::vector<int>{ cur[0], cur[1], cur[2], cur[3]+1 }), AipsError);
+        AlwaysAssert(VersionInfo::compare("<=",std::vector<int>{ cur[0], cur[1], cur[2]+1, cur[3] }), AipsError);
+        AlwaysAssert(VersionInfo::compare("<=",std::vector<int>{ cur[0], cur[1]+1, cur[2], cur[3] }), AipsError);
+        AlwaysAssert(VersionInfo::compare("<=",std::vector<int>{ cur[0]+1, cur[1], cur[2], cur[3] }), AipsError);
         
-        AlwaysAssert(VersionInfo::compare(">=",vector<int>{ cur[0], cur[1], cur[2], cur[3]+1 }) == false, AipsError);
-        AlwaysAssert(VersionInfo::compare(">=",vector<int>{ cur[0], cur[1], cur[2]+1, cur[3] }) == false, AipsError);
-        AlwaysAssert(VersionInfo::compare(">=",vector<int>{ cur[0], cur[1]+1, cur[2], cur[3] }) == false, AipsError);
-        AlwaysAssert(VersionInfo::compare(">=",vector<int>{ cur[0]+1, cur[1], cur[2], cur[3] }) == false, AipsError);
+        AlwaysAssert(VersionInfo::compare(">=",std::vector<int>{ cur[0], cur[1], cur[2], cur[3]+1 }) == false, AipsError);
+        AlwaysAssert(VersionInfo::compare(">=",std::vector<int>{ cur[0], cur[1], cur[2]+1, cur[3] }) == false, AipsError);
+        AlwaysAssert(VersionInfo::compare(">=",std::vector<int>{ cur[0], cur[1]+1, cur[2], cur[3] }) == false, AipsError);
+        AlwaysAssert(VersionInfo::compare(">=",std::vector<int>{ cur[0]+1, cur[1], cur[2], cur[3] }) == false, AipsError);
 
-        AlwaysAssert(VersionInfo::compare("!=",vector<int>{ cur[0], cur[1], cur[2], cur[3]+1 }), AipsError);
-        AlwaysAssert(VersionInfo::compare("!=",vector<int>{ cur[0], cur[1], cur[2]+1, cur[3] }), AipsError);
-        AlwaysAssert(VersionInfo::compare("!=",vector<int>{ cur[0], cur[1]+1, cur[2], cur[3] }), AipsError);
-        AlwaysAssert(VersionInfo::compare("!=",vector<int>{ cur[0]+1, cur[1], cur[2], cur[3] }), AipsError);
+        AlwaysAssert(VersionInfo::compare("!=",std::vector<int>{ cur[0], cur[1], cur[2], cur[3]+1 }), AipsError);
+        AlwaysAssert(VersionInfo::compare("!=",std::vector<int>{ cur[0], cur[1], cur[2]+1, cur[3] }), AipsError);
+        AlwaysAssert(VersionInfo::compare("!=",std::vector<int>{ cur[0], cur[1]+1, cur[2], cur[3] }), AipsError);
+        AlwaysAssert(VersionInfo::compare("!=",std::vector<int>{ cur[0]+1, cur[1], cur[2], cur[3] }), AipsError);
 
 
     } catch (const AipsError& x) {
-        cerr << "Exception caught: " << x.getMesg() << endl;
+        std::cerr << "Exception caught: " << x.getMesg() << std::endl;
         return 1;
     } catch (...) {
-        cerr << "Exception caught..." << endl;
+        std::cerr << "Exception caught..." << std::endl;
         return 1;
     }
-    cout << "ok" << endl;
+    std::cout << "ok" << std::endl;
     return 0;
 }

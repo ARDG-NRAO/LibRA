@@ -40,7 +40,7 @@ namespace casa{
       if (isNoOp()) return;
 
       Double actualPA = getPA(vb), currentCFPA = cfc.pa_p.getValue("rad");
-      cerr << "AzEL: ######### " << cfc.pa_p.getValue("deg") << " " << actualPA*R2D << " " << cfc.getStorage()->shape() << endl;
+      std::cerr << "AzEL: ######### " << cfc.pa_p.getValue("deg") << " " << actualPA*R2D << " " << cfc.getStorage()->shape() << std::endl;
       Double dPA = currentCFPA-actualPA;
       //Double dPA = cachedCFCPA_p-actualPA;
       if (fabs(dPA) > fabs(rotAngleIncr))

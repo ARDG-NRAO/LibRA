@@ -50,12 +50,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // <group>
     //
     AWProjectWBFT(casacore::Int nFacets, casacore::Long cachesize,
-		  casacore::CountedPtr<CFCache>& cfcache,
-		  casacore::CountedPtr<ConvolutionFunction>& cf,
-		  casacore::CountedPtr<VisibilityResamplerBase>& visResampler,
+		  std::shared_ptr<CFCache>& cfcache,
+		  std::shared_ptr<ConvolutionFunction>& cf,
+		  std::shared_ptr<VisibilityResamplerBase>& visResampler,
 		  casacore::Bool applyPointingOffset=true,
 		  /* casacore::Vector<casacore::Float> pointingOffsetSigDev={10,10}, */
-		  vector<float> pointingOffsetSigDev={10,10},
+		  std::vector<float> pointingOffsetSigDev={10,10},
 		  casacore::Bool doPBCorr=true,
 		  casacore::Int tilesize=16, 
 		  casacore::Float paSteps=5.0, 
@@ -172,7 +172,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    {qualifier_p = qualifier;taylorQualifier_p = "_MFS_"+casacore::String::toString(qualifier_p)+"_";};
 
     //  virtual void ComputeResiduals(VisBuffer2&vb, casacore::Bool useCorrected) {};
-    virtual void setCFCache(casacore::CountedPtr<CFCache>& cfc, const casacore::Bool resetCFC=true);
+    virtual void setCFCache(std::shared_ptr<CFCache>& cfc, const casacore::Bool resetCFC=true);
     void gridImgWeights(const VisBuffer2& vb);
     
 
@@ -199,7 +199,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::TempImage<casacore::Complex> griddedWeights;
     casacore::TempImage<casacore::DComplex> griddedWeights_D;
     CFStore rotatedCFWts_p;
-    casacore::CountedPtr<VisibilityResamplerBase> visResamplerWt_p;
+    std::shared_ptr<VisibilityResamplerBase> visResamplerWt_p;
     casacore::Bool oneTimeMessage_p;
   };
 } //# NAMESPACE CASA - END

@@ -129,7 +129,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
       if (vb.subtableColumns().observation().nrow() > 0) {
 	tel =vb.subtableColumns().observation().telescopeName()(mscol.observationId()(0));
       }
-      if (tel.length() == 0 || !tel.contains("VLA") ||
+      if (tel.length() == 0 || !(tel.find("VLA") != std::string::npos) ||
 	  !MeasTable::Observatory(pos,tel)) {
 	// unknown observatory, use first antenna
     	  Int ant1=vb.antenna1()(0);
@@ -176,7 +176,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
       //pointToPix_p.setModel(theDir);
 
     	String tel= csys_p.obsInfo().telescope();
-    	if(!tel.contains("VLA")) {
+    	if(!(tel.find("VLA") != std::string::npos)) {
     		//use first antenna as direction1_p is used to calculate pointing
     		// as only VLA uses observatory pos for calculations
     	    	  Int ant1=vb.antenna1()(0);
@@ -222,7 +222,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
    
   }
 
-  void SimplePBConvFunc::setWeightImage(CountedPtr<TempImage<Float> >& wgtimage){
+  void SimplePBConvFunc::setWeightImage(std::shared_ptr<TempImage<Float> >& wgtimage){
     convWeightImage_p=wgtimage;
     calcFluxScale_p=true;
 
@@ -242,7 +242,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
 
 
   Int SimplePBConvFunc::convIndex(const vi::VisBuffer2& vb, const uInt nchan){
-    String elkey=String::toString(vb.msId())+String("_")+String::toString(vb.spectralWindows()[0])+String("_")+String::toString(nchan);
+    String elkey=std::to_string(vb.msId())+String("_")+std::to_string(vb.spectralWindows()[0])+String("_")+std::to_string(nchan);
 	  if(vbConvIndex_p.count(elkey) > 0){
 		  return vbConvIndex_p[elkey];
 	  }
@@ -754,13 +754,13 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       convSizes_p.resize(actualConvIndex_p+1);
       //Only one beam for now...but later this should be able to
       // take all the beams for the different antennas.
-      convSupportBlock_p[actualConvIndex_p]=new Vector<Int>(1);
-      convSizes_p[actualConvIndex_p]=new Vector<Int> (1);
+      convSupportBlock_p[actualConvIndex_p].reset(new Vector<Int>(1));
+      convSizes_p[actualConvIndex_p].reset(new Vector<Int> (1));
       (*(convSupportBlock_p[actualConvIndex_p]))[0]=convSupport_p;
       convFunctions_p.resize(actualConvIndex_p+1);
       convWeights_p.resize(actualConvIndex_p+1);
-      convFunctions_p[actualConvIndex_p]= new Array<Complex>();
-      convWeights_p[actualConvIndex_p]= new Array<Complex>();
+      convFunctions_p[actualConvIndex_p].reset(new Array<Complex>());
+      convWeights_p[actualConvIndex_p].reset(new Array<Complex>());
       Int newConvSize=2*(convSupport_p+2)*convSampling;
       //NEED to chop this right ...and in the centre
       if(newConvSize >=tempConvSize)
@@ -1096,13 +1096,13 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       //cerr << "num of conv " << numConv << "  " << convFunctionMap_p.ndefined() << "  " <<convFunctions_p.nelements() << endl;
       std::map<String, Int>::iterator it=vbConvIndex_p.begin();
       for (Int k=0; k < numConv; ++k){
-	rec.define("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-	rec.define("convweights"+String::toString(k), *(convWeights_p[k]));
-	rec.define("convsizes"+String::toString(k), *(convSizes_p[k]));
-	rec.define("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
+	rec.define("convfunctions"+std::to_string(k), *(convFunctions_p[k]));
+	rec.define("convweights"+std::to_string(k), *(convWeights_p[k]));
+	rec.define("convsizes"+std::to_string(k), *(convSizes_p[k]));
+	rec.define("convsupportblock"+std::to_string(k), *(convSupportBlock_p[k]));
 	//cerr << "k " << k << " key " << convFunctionMap_p.getKey(k) << " val " << convFunctionMap_p.getVal(k) << endl;
-	rec.define(String("key")+String::toString(k), it->first);
-	rec.define(String("val")+String::toString(k), it->second);
+	rec.define(String("key")+std::to_string(k), it->first);
+	rec.define(String("val")+std::to_string(k), it->second);
 	it++;
       }
       rec.define("pbclass", Int(pbClass_p));
@@ -1135,18 +1135,18 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
        convFunctionMap_p.clear( );
        vbConvIndex_p.erase(vbConvIndex_p.begin(), vbConvIndex_p.end());
        for (Int k=0; k < numConv; ++k){
-	 convFunctions_p[k]=new Array<Complex>();
-	 convWeights_p[k]=new Array<Complex>();
-	 convSizes_p[k]=new Vector<Int>();
-	 convSupportBlock_p[k]=new Vector<Int>();
-	 rec.get("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-	 rec.get("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
-	 rec.get("convweights"+String::toString(k), *(convWeights_p[k]));
-	 rec.get("convsizes"+String::toString(k), *(convSizes_p[k]));
+	 convFunctions_p[k].reset(new Array<Complex>());
+	 convWeights_p[k].reset(new Array<Complex>());
+	 convSizes_p[k].reset(new Vector<Int>());
+	 convSupportBlock_p[k].reset(new Vector<Int>());
+	 rec.get("convfunctions"+std::to_string(k), *(convFunctions_p[k]));
+	 rec.get("convsupportblock"+std::to_string(k), *(convSupportBlock_p[k]));
+	 rec.get("convweights"+std::to_string(k), *(convWeights_p[k]));
+	 rec.get("convsizes"+std::to_string(k), *(convSizes_p[k]));
 	 String key;
 	 Int val;
-	 rec.get(String("key")+String::toString(k), key);
-	 rec.get(String("val")+String::toString(k), val);
+	 rec.get(String("key")+std::to_string(k), key);
+	 rec.get(String("val")+std::to_string(k), val);
 	 vbConvIndex_p[key]=val;
 	 ant1PointVal_p.clear();
 	 ant1PointingCache_p.resize();

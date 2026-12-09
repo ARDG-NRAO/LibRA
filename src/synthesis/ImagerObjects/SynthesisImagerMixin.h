@@ -232,7 +232,7 @@ SynthesisImagerMixin<T>::asQuantity(
 		break;
 	}
 	if (!(success && qh.isQuantity())) {
-		ostringstream oss;
+		std::ostringstream oss;
 		oss << "Error in converting quantity: " << err_str;
 		throw (casacore::AipsError(oss.str()));
 	}
@@ -247,7 +247,7 @@ SynthesisImagerMixin<T>::asQuantity(const casacore::String &field_name) {
 	casacore::String err_str;
 	casacore::Bool success = qh.fromString(err_str, field_name);
 	if (!(success && qh.isQuantity())) {
-		ostringstream oss;
+		std::ostringstream oss;
 		oss << "Error in converting quantity: " << err_str;
 		throw (casacore::AipsError(oss.str()));
 	}

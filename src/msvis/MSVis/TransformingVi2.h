@@ -587,9 +587,9 @@ public:
     virtual void writeModel(const casacore::RecordInterface& rec, casacore::Bool iscomponentlist=true,
                             casacore::Bool incremental=false) override;
 
-    virtual void setWeightScaling (casacore::CountedPtr <WeightScaling> weightscaling) override;
+    virtual void setWeightScaling (std::shared_ptr <WeightScaling> weightscaling) override;
     virtual casacore::Bool hasWeightScaling () const override;
-    virtual casacore::CountedPtr<WeightScaling> getWeightScaling () const override;
+    virtual std::shared_ptr<WeightScaling> getWeightScaling () const override;
 
     // Library of static transformations available for all TVIs
     static void calculateFlagRowFromFlagCube (const casacore::Cube<casacore::Bool> &flagCube, casacore::Vector<casacore::Bool> &flagRow);
@@ -663,7 +663,7 @@ protected:
                                const casacore::Vector<casacore::Int> & correlations,
                                const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsDefined,
                                const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsSelected,
-                               casacore::CountedPtr<WeightScaling> weightScaling);
+                               std::shared_ptr<WeightScaling> weightScaling);
 
     VisibilityIterator2 * getVi () const;
     ViImplementation2 * getVii () const;
@@ -678,7 +678,7 @@ protected:
 private:
 
     VisBuffer2 * vb_p; // [own]
-    casacore::CountedPtr<WeightScaling> weightScaling_p;
+    std::shared_ptr<WeightScaling> weightScaling_p;
 };
 
 } // end namespace vi

@@ -93,22 +93,22 @@ uInt PolynomialSpectralElement::getDegree() const {
 	return get().size() - 1;
 }
 
-ostream &operator<<(ostream &os, const PolynomialSpectralElement &elem) {
-	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
+std::ostream &operator<<(std::ostream &os, const PolynomialSpectralElement &elem) {
+	os << SpectralElement::fromType((elem.getType())) << " element: " << std::endl;
 	uInt degree = elem.getDegree();
-    os << "  Degree:    " << degree << endl;
+    os << "  Degree:    " << degree << std::endl;
     os << "  Function: c0 ";
-    ostringstream ss;
+    std::ostringstream ss;
     Vector<Double> c = elem.get();
-    ss << "c0: " << c[0] << endl;
+    ss << "c0: " << c[0] << std::endl;
     for (uInt i=1; i<=degree; i++) {
     	os << " + c" << i << "*x";
     	if (i > 1) {
     		os << "**" << i;
     	}
-    	ss << "c" << i << ": " << c[i] << endl;
+    	ss << "c" << i << ": " << c[i] << std::endl;
     }
-    os << endl;
+    os << std::endl;
     os << ss.str();
 
 

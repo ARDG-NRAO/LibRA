@@ -217,36 +217,36 @@ SimpleSimVi2Parameters::~SimpleSimVi2Parameters() {}
 
 void SimpleSimVi2Parameters::summary() const {
 
-  cout << endl << "***SimpleSimVi2Parameters Summary******************" << endl;
-  cout << boolalpha;
-  cout << "*  nField = " << nField_ << endl;
-  cout << "*  nScan  = " << nScan_ << endl;
-  cout << "*  nSpw   = " << nSpw_ << endl;
-  cout << "*  nAnt   = " << nAnt_ << endl;
-  cout << "*  nCorr  = " << nCorr_ << endl;
+  std::cout << std::endl << "***SimpleSimVi2Parameters Summary******************" << std::endl;
+  std::cout << boolalpha;
+  std::cout << "*  nField = " << nField_ << std::endl;
+  std::cout << "*  nScan  = " << nScan_ << std::endl;
+  std::cout << "*  nSpw   = " << nSpw_ << std::endl;
+  std::cout << "*  nAnt   = " << nAnt_ << std::endl;
+  std::cout << "*  nCorr  = " << nCorr_ << std::endl;
 
-  cout << "*  nTimePerField = " << nTimePerField_ << endl;
-  cout << "*  nChan         = " << nChan_ << endl;
+  std::cout << "*  nTimePerField = " << nTimePerField_ << std::endl;
+  std::cout << "*  nChan         = " << nChan_ << std::endl;
 
-  cout << "*  date0 = " << date0_ << endl;
-  cout << "*  dt    = " << dt_ << endl;
+  std::cout << "*  date0 = " << date0_ << std::endl;
+  std::cout << "*  dt    = " << dt_ << std::endl;
 
-  cout << "*  refFreq = " << refFreq_ << endl;
-  cout << "*  df      = " << df_ << endl;
+  std::cout << "*  refFreq = " << refFreq_ << std::endl;
+  std::cout << "*  df      = " << df_ << std::endl;
 
-  cout << "*  stokes = " << stokes_ << endl;
+  std::cout << "*  stokes = " << stokes_ << std::endl;
 
-  cout << "*  doNoise = " << doNoise_ << endl;
+  std::cout << "*  doNoise = " << doNoise_ << std::endl;
 
-  cout << "*  gain   = " << gain_ << endl;
-  cout << "*  tsys   = " << tsys_ << endl;
+  std::cout << "*  gain   = " << gain_ << std::endl;
+  std::cout << "*  tsys   = " << tsys_ << std::endl;
 
-  cout << "*  doNorm = " << doNorm_ << endl;
+  std::cout << "*  doNorm = " << doNorm_ << std::endl;
 
-  cout << "*  polBasis = " << polBasis_ << endl;
-  cout << "*  doAC     = " << doAC_ << endl;
-  cout << "*  c0       = " << c0_ << endl;
-  cout << "***************************************************" << endl << endl;
+  std::cout << "*  polBasis = " << polBasis_ << std::endl;
+  std::cout << "*  doAC     = " << doAC_ << std::endl;
+  std::cout << "*  c0       = " << c0_ << std::endl;
+  std::cout << "***************************************************" << std::endl << std::endl;
 }
 
   // Return frequencies for specified spw
@@ -782,7 +782,7 @@ void SimpleSimVi2::feed1 (Vector<Int> & fd1) const { fd1.resize(nRows()); fd1.se
 void SimpleSimVi2::feed2 (Vector<Int> & fd2) const { fd2.resize(nRows()); fd2.set(0); }
 void SimpleSimVi2::fieldIds (Vector<Int>& fieldids) const { fieldids.resize(nRows()); fieldids.set(thisField_); }
 void SimpleSimVi2::arrayIds (Vector<Int>& arrayids) const { arrayids.resize(nRows()); arrayids.set(0); }
-String SimpleSimVi2::fieldName () const {return "Field"+String(thisField_); }
+String SimpleSimVi2::fieldName () const {return "Field"+std::to_string(thisField_); }
 
 void SimpleSimVi2::flag (Cube<Bool> & flags) const {
   // unflagged
@@ -806,7 +806,7 @@ void SimpleSimVi2::observationId (Vector<Int> & obsids) const { obsids.resize(nR
 Int SimpleSimVi2::polarizationId () const { return 0; }
 void SimpleSimVi2::processorId (Vector<Int> & procids) const { procids.resize(nRows()); procids.set(0); }
 void SimpleSimVi2::scan (Vector<Int> & scans) const { scans.resize(nRows()); scans.set(thisScan_); }
-String SimpleSimVi2::sourceName () const { return "Source"+String(thisField_); }
+String SimpleSimVi2::sourceName () const { return "Source"+std::to_string(thisField_); }
 void SimpleSimVi2::stateId (Vector<Int> & stateids) const { stateids.resize(nRows()); stateids.set(0); }
 
   Int SimpleSimVi2::polFrame () const { return 0; } // SSVi2NotYetImplemented() }
@@ -1061,7 +1061,7 @@ const casacore::Vector<casacore::Float>& SimpleSimVi2::feed_pa (casacore::Double
   //   +=========================+
 
 
-CountedPtr<WeightScaling> SimpleSimVi2::getWeightScaling () const {
+std::shared_ptr<WeightScaling> SimpleSimVi2::getWeightScaling () const {
   return WeightScaling::generateUnityWeightScaling();
 }
 

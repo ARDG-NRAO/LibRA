@@ -263,7 +263,7 @@ private:
   casacore::uInt      ncorr_p;
   casacore::uInt      totnumchan_p;
 
-  casacore::PtrBlock<casacore::Vector<casacore::Bool> * > chanmask_p;
+  casacore::Block<casacore::Vector<casacore::Bool> * > chanmask_p;
 
   bool tvi_debug;
 };

@@ -318,17 +318,17 @@ ViReadImplAsync::dumpPrefetchColumns () const
             c != prefetchColumns_p.end();
             c ++){
 
-        cerr << PrefetchColumns::columnName (*c) << ", ";
+        std::cerr << PrefetchColumns::columnName (*c) << ", ";
         i ++;
         if (i == 10){
-            cerr << endl;
+            std::cerr << std::endl;
             i = 0;
         }
 
     }
 
     if (i != 0)
-        cerr << endl;
+        std::cerr << std::endl;
 
 }
 
@@ -790,7 +790,7 @@ ViWriteImplAsync::putModel(const RecordInterface& rec, Bool iscomponentlist, Boo
   Vector<Int> nchan = getReadImpl()->msChannels_p.width_p[msid];
   Vector<Int> incr = getReadImpl()->msChannels_p.inc_p[msid];
 
-  CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+  std::shared_ptr<VisModelDataI> visModelData(VisModelDataI::create());
 
   visModelData->putModelI (getReadImpl()->getMs (), rec, fields, spws, starts, nchan, incr,
                            iscomponentlist, incremental);

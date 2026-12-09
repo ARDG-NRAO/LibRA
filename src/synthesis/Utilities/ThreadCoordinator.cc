@@ -114,7 +114,7 @@ ThreadCoordinatorBase::waitForWork (const Thread * thisThread)
 
   {
       MutexLocker ml (* mutex_p);
-      ++ nThreadsAtBarrier_p;
+      nThreadsAtBarrier_p = nThreadsAtBarrier_p + 1;
       if (nThreadsAtBarrier_p == nThreads_p){
           workCompleted_p = true;
           nThreadsAtBarrier_p = 0;
@@ -139,7 +139,7 @@ ThreadCoordinatorBase::waitForWork (const Thread * thisThread)
     stateChanged_p->wait (uniqueLock);
   }
 
-  ++ nThreadsDispatched_p;
+  nThreadsDispatched_p = nThreadsDispatched_p + 1;
   if (nThreadsDispatched_p == nThreads_p){
       nThreadsDispatched_p = 0;
       workToBeDone_p = false;

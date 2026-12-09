@@ -221,18 +221,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	throw(SynthesisFTMachineError("CFCache::shape(): Incorrect whichCache spec"));
     }
 
-    inline casacore::CountedPtr<CFStore2> getCFS()
+    inline std::shared_ptr<CFStore2> getCFS()
     {
       if (memCache2_p.size()==0)
 	throw(SynthesisFTMachineError("CFCache::getCFS(): CFS not initialized (size()==0)"));
-      return casacore::CountedPtr<CFStore2>(&(memCache2_p)[0],false);
+      return std::shared_ptr<CFStore2>(&(memCache2_p)[0], [](CFStore2*){});
     }
 
-    inline casacore::CountedPtr<CFStore2> getWTCFS()
+    inline std::shared_ptr<CFStore2> getWTCFS()
     {
       if (memCacheWt2_p.size()==0)
 	throw(SynthesisFTMachineError("CFCache::getWTCFS(): WTCFS not initialized (size()==0)"));
-      return casacore::CountedPtr<CFStore2>(&(memCacheWt2_p)[0],false);
+      return std::shared_ptr<CFStore2>(&(memCacheWt2_p)[0], [](CFStore2*){});
     }
 
     //
@@ -330,8 +330,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void flush(casacore::ImageInterface<casacore::Float>& avgPB, casacore::String qualifier=casacore::String(""));
 	///cubeinfo tuple contains nchan and frequency of first channel
     casacore::Int loadAvgPB(casacore::ImageInterface<casacore::Float>& avgPB, casacore::String qualifier=casacore::String(""), std::tuple<int, double> cubeinfo=std::tuple<int,double>(1,-1.0));
-    casacore::Int loadAvgPB(casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > & avgPB, casacore::String qualifier=casacore::String(""), std::tuple<int, double> cubeinfo=std::tuple<int,double>(1,-1.0))
-    {if (avgPB.null()) avgPB = new casacore::TempImage<casacore::Float>(); return loadAvgPB(*avgPB,qualifier,cubeinfo);};
+    casacore::Int loadAvgPB(std::shared_ptr<casacore::ImageInterface<casacore::Float> > & avgPB, casacore::String qualifier=casacore::String(""), std::tuple<int, double> cubeinfo=std::tuple<int,double>(1,-1.0))
+    {if ((avgPB == nullptr)) avgPB.reset(new casacore::TempImage<casacore::Float>()); return loadAvgPB(*avgPB,qualifier,cubeinfo);};
 
     // loadAvgPB calls the method below if WtImgPrefix was set.
     casacore::Int loadWtImage(casacore::ImageInterface<casacore::Float>& avgPB, casacore::String qualifier, std::tuple<int, double> cubeinfo=std::tuple<int,double>(1,-1.0));

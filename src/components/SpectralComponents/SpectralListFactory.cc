@@ -44,30 +44,30 @@ SpectralList SpectralListFactory::create(
 	const variant& pcenterest, const variant& pfwhmest,
 	const variant& pfix, const variant& gmncomps,
 	const variant& gmampcon, const variant& gmcentercon,
-	const variant& gmfwhmcon, const vector<double>& gmampest,
-	const vector<double>& gmcenterest, const vector<double>& gmfwhmest,
+	const variant& gmfwhmcon, const std::vector<double>& gmampest,
+	const std::vector<double>& gmcenterest, const std::vector<double>& gmfwhmest,
 	const variant& gmfix, const variant& pfunc,
 	const variant& plpest, const variant& plpfix,
 	const variant& ltpest, const variant& ltpfix
 ) {
-	vector<double> myampest = toVectorDouble(pampest, "pampest");
-	vector<double> mycenterest = toVectorDouble(pcenterest, "pcenterest");
-	vector<double> myfwhmest = toVectorDouble(pfwhmest, "pfwhmest");
-	vector<string> myfix = toVectorString(pfix, "pfix");
-	vector<string> myfunc = toVectorString(pfunc, "pfunc");
-	vector<double> myplpest = toVectorDouble(plpest, "plpest");
-	vector<bool> myplpfix = toVectorBool(plpfix, "plpfix");
-	vector<double> myltpest = toVectorDouble(ltpest, "ltpest");
-	vector<bool> myltpfix = toVectorBool(ltpfix, "ltpfix");
+	std::vector<double> myampest = toVectorDouble(pampest, "pampest");
+	std::vector<double> mycenterest = toVectorDouble(pcenterest, "pcenterest");
+	std::vector<double> myfwhmest = toVectorDouble(pfwhmest, "pfwhmest");
+	std::vector<std::string> myfix = toVectorString(pfix, "pfix");
+	std::vector<std::string> myfunc = toVectorString(pfunc, "pfunc");
+	std::vector<double> myplpest = toVectorDouble(plpest, "plpest");
+	std::vector<bool> myplpfix = toVectorBool(plpfix, "plpfix");
+	std::vector<double> myltpest = toVectorDouble(ltpest, "ltpest");
+	std::vector<bool> myltpfix = toVectorBool(ltpfix, "ltpfix");
 
-	vector<int> mygmncomps = gmncomps.type() == variant::INT
+	std::vector<int> mygmncomps = gmncomps.type() == variant::INT
 		&& gmncomps.toInt() == 0
-		? vector<int>(0)
+		? std::vector<int>(0)
 		: toVectorInt(gmncomps, "gmncomps");
-	vector<double> mygmampcon = toVectorDouble(gmampcon, "gmampcon");
-	vector<double> mygmcentercon = toVectorDouble(gmcentercon, "gmcentercon");
-	vector<double> mygmfwhmcon = toVectorDouble(gmfwhmcon, "gmfwhmcon");
-	vector<string> mygmfix = toVectorString(gmfix, "gmfix");
+	std::vector<double> mygmampcon = toVectorDouble(gmampcon, "gmampcon");
+	std::vector<double> mygmcentercon = toVectorDouble(gmcentercon, "gmcentercon");
+	std::vector<double> mygmfwhmcon = toVectorDouble(gmfwhmcon, "gmfwhmcon");
+	std::vector<std::string> mygmfix = toVectorString(gmfix, "gmfix");
 	Bool makeSpectralList = (
 		mygmncomps.size() + myplpest.size() + myltpest.size() > 0
 		|| ! (
@@ -113,9 +113,9 @@ SpectralList SpectralListFactory::create(
 	}
 	for (uInt i=0; i<mynpcf; i++) {
 		String func(myfunc[i]);
-		func.upcase();
-		Bool doGauss = func.startsWith("G");
-		Bool doLorentz = func.startsWith("L");
+		casacore::ToUpperCaseInPlace(func);
+		Bool doGauss = func.starts_with("G");
+		Bool doLorentz = func.starts_with("L");
 		if (! doGauss && ! doLorentz) {
 			log << myfunc[i] << " does not minimally match 'gaussian' or 'lorentzian'"
 				<< LogIO::EXCEPTION;
@@ -160,13 +160,13 @@ SpectralList SpectralListFactory::create(
 void SpectralListFactory::_addGaussianMultiplets(
 	SpectralList& spectralList,
 	LogIO& log,
-	const vector<int>& mygmncomps,
-	vector<double>& mygmampcon,
-	vector<double>& mygmcentercon,
-	vector<double>& mygmfwhmcon,
-	const vector<double>& gmampest,
-	const vector<double>& gmcenterest, const vector<double>& gmfwhmest,
-	const vector<string>& mygmfix
+	const std::vector<int>& mygmncomps,
+	std::vector<double>& mygmampcon,
+	std::vector<double>& mygmcentercon,
+	std::vector<double>& mygmfwhmcon,
+	const std::vector<double>& gmampest,
+	const std::vector<double>& gmcenterest, const std::vector<double>& gmfwhmest,
+	const std::vector<std::string>& mygmfix
 ) {
 	uInt sum = 0;
 	for (uInt i=0; i<mygmncomps.size(); i++) {
@@ -194,7 +194,7 @@ void SpectralListFactory::_addGaussianMultiplets(
 	}
 	uInt nConstraints = sum - mygmncomps.size();
 	if (mygmampcon.size() == 0) {
-		mygmampcon = vector<double>(nConstraints, 0);
+		mygmampcon = std::vector<double>(nConstraints, 0);
 	}
 	else if (
 		mygmampcon.size() > 0
@@ -205,7 +205,7 @@ void SpectralListFactory::_addGaussianMultiplets(
 			<< LogIO::EXCEPTION;
 	}
 	if (mygmcentercon.size() == 0) {
-		mygmcentercon = vector<double>(nConstraints, 0);
+		mygmcentercon = std::vector<double>(nConstraints, 0);
 	}
 	else if (
 		mygmcentercon.size() > 0
@@ -216,7 +216,7 @@ void SpectralListFactory::_addGaussianMultiplets(
 			<< LogIO::EXCEPTION;
 	}
 	if (mygmfwhmcon.size() == 0) {
-		mygmfwhmcon = vector<double>(nConstraints, 0);
+		mygmfwhmcon = std::vector<double>(nConstraints, 0);
 	}
 	else if (
 		mygmfwhmcon.size() > 0
@@ -232,7 +232,7 @@ void SpectralListFactory::_addGaussianMultiplets(
 			log << "All elements of gmncomps must be positive"
 				<< LogIO::EXCEPTION;
 		}
-		vector<GaussianSpectralElement> g(mygmncomps[i]);
+		std::vector<GaussianSpectralElement> g(mygmncomps[i]);
 		Matrix<Double> constraints(mygmncomps[i] - 1, 3);
 		for (uInt j=0; j<(uInt)mygmncomps[i]; j++) {
 			g[j] = GaussianSpectralElement(
@@ -262,8 +262,8 @@ void SpectralListFactory::_addGaussianMultiplets(
 
 void SpectralListFactory::_addPowerLogPolynomial(
 	SpectralList& spectralList,
-	LogIO& log,	vector<double>& myplpest,
-	vector<bool>& myplpfix
+	LogIO& log,	std::vector<double>& myplpest,
+	std::vector<bool>& myplpfix
 ) {
 	uInt nest = myplpest.size();
 	if (nest < 2) {
@@ -272,7 +272,7 @@ void SpectralListFactory::_addPowerLogPolynomial(
 	}
 	uInt nfix = myplpfix.size();
 	if (nfix == 0) {
-		myplpfix = vector<bool>(nest, false);
+		myplpfix = std::vector<bool>(nest, false);
 	}
 	else if (nfix != myplpest.size()) {
 		log << "Number of elements in the power logarithmic polynomial fixed parameter list must "
@@ -288,8 +288,8 @@ void SpectralListFactory::_addPowerLogPolynomial(
 
 void SpectralListFactory::_addLogTransformedPolynomial(
 	SpectralList& spectralList,
-	vector<double>& myltpest,
-	vector<bool>& myltpfix
+	std::vector<double>& myltpest,
+	std::vector<bool>& myltpfix
 ) {
 	uInt nest = myltpest.size();
 	ThrowIf(
@@ -299,7 +299,7 @@ void SpectralListFactory::_addLogTransformedPolynomial(
 	);
 	uInt nfix = myltpfix.size();
 	if (nfix == 0) {
-		myltpfix = vector<bool>(nest, false);
+		myltpfix = std::vector<bool>(nest, false);
 	}
 	else {
 		ThrowIf(

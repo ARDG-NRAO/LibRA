@@ -51,7 +51,7 @@ casacore::ValueHolder      *toValueHolder(const casac::variant&);
 ::casac::variant *fromValueHolder(const casacore::ValueHolder &);
 bool             casaMDirection(const ::casac::variant& theVar,
 				            casacore::MDirection& theMeas);
-bool             ang_as_formatted_str(string& out, const casacore::Quantity& qang,
+bool             ang_as_formatted_str(std::string& out, const casacore::Quantity& qang,
                                       const std::string& format, const casacore::Int precision);
 bool             MDirection2str(const casacore::MDirection& in, std::string& out);
 bool             casaMFrequency(const ::casac::variant& theVar,
@@ -76,7 +76,7 @@ bool             casaMEpoch(const ::casac::variant& theVar,
 
 // Allow variant types STRING or STRINGVEC. BOOLVEC will return a 0 element vector.
  // all other types will cause an excpetion to be thrown.
- std::vector<string> toVectorString(const ::casac::variant& v, const casacore::String& varName);
+ std::vector<std::string> toVectorString(const ::casac::variant& v, const casacore::String& varName);
 
  // Allow variant types INT or INTVEC. An empty string or a BOOLVEC
  // will return a 0 element vector. Any other type will cause an exception to be thrown.
@@ -86,6 +86,6 @@ bool             casaMEpoch(const ::casac::variant& theVar,
  	 // will return a 0 element vector. Any other type will cause an exception to be thrown.
  std::vector<bool> toVectorBool(const ::casac::variant& v, const casacore::String& varName);
 
- 	 casacore::Vector<casacore::String> toCasaVectorString(const std::vector<string>& vs);
+ 	 casacore::Vector<casacore::String> toCasaVectorString(const std::vector<std::string>& vs);
 
 }

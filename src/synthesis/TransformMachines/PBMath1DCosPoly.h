@@ -121,7 +121,7 @@ public:
   PBMath1DCosPoly& operator=(const PBMath1DCosPoly& other);
 
   // Clone the object
-  //  casacore::CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   // destructor
   ~PBMath1DCosPoly();

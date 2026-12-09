@@ -43,7 +43,7 @@
 
 
 void UI(Bool restart, int argc, char **argv, bool interactive,
-	string& MSNBuf, string& OutBuf,
+	std::string& MSNBuf, std::string& OutBuf,
 	bool& verbose)
 {
   clSetPrompt(interactive);
@@ -67,7 +67,7 @@ void UI(Bool restart, int argc, char **argv, bool interactive,
       EndCL();
 
       // do some input parameter checking now.
-      string mesgs;
+      std::string mesgs;
 
       if (MSNBuf=="")
        mesgs += "Input table name needs to be set.\n";
@@ -77,7 +77,7 @@ void UI(Bool restart, int argc, char **argv, bool interactive,
     }
     catch (clError& x)
     {
-      x << x << endl;
+      x << x << std::endl;
       if (x.Severity() == CL_FATAL) {throw;} // Re-throw instead of exit - allows proper exception handling
     }
   
@@ -91,7 +91,7 @@ int main(int argc, char **argv)
   //
   //---------------------------------------------------
   //
-  string MSNBuf,OutBuf;
+  std::string MSNBuf,OutBuf;
   Bool verbose=0, restartUI=False;;
 
  RENTER:// UI re-entry point.
@@ -108,7 +108,7 @@ int main(int argc, char **argv)
     }
   catch (clError& x)
     {
-      x << x.what() << endl;
+      x << x.what() << std::endl;
       restartUI=True;
     }
   //
@@ -119,7 +119,7 @@ int main(int argc, char **argv)
   //
   catch (AipsError& x)
     {
-      cerr << "###AipsError: " << x.getMesg() << endl;
+      std::cerr << "###AipsError: " << x.getMesg() << std::endl;
       restartUI=True;
       //      exit(0);
     }

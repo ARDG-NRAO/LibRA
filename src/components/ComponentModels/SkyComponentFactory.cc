@@ -65,7 +65,7 @@ SkyComponent SkyComponentFactory::encodeSkyComponent(
         pars(5) = pa.radian();
     }
     GaussianBeam cbeam = beam;
-    if (brightnessUnit.getName().contains("beam") &&  beam.isNull()) {
+    if ((brightnessUnit.getName().find("beam") != std::string::npos) &&  beam.isNull()) {
     	cbeam = ImageUtilities::makeFakeBeam(logIO, cSys);
     }
 
@@ -505,7 +505,7 @@ Double SkyComponentFactory::_worldWidthToPixel (
 	// Check units are ok
 
 	if (!length.check(unit.getValue())) {
-		ostringstream oss;
+		std::ostringstream oss;
 		oss << "The units of the world length (" << length.getFullUnit().getName()
         	<< ") are not consistent with those of Coordinate System ("
         	<< unit.getName() << ")";

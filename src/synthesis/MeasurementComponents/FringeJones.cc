@@ -119,8 +119,8 @@ SDBListGridManager::SDBListGridManager(SDBList& sdbs_) :
             Float df0 = fs(1) - fs(0);
             dfn = (fs(nchan-1) - fs(0))/(nchan-1);
             if (DEVDEBUG) {
-                cerr << "Spectral window " << spw << " has " << nchan << " channels" << endl;
-                cerr << "df0 "<< df0 << "; " << "dfn " << dfn << endl;
+                std::cerr << "Spectral window " << spw << " has " << nchan << " channels" << std::endl;
+                std::cerr << "df0 "<< df0 << "; " << "dfn " << dfn << std::endl;
             }
         } else {
             continue;
@@ -149,13 +149,13 @@ SDBListGridManager::SDBListGridManager(SDBList& sdbs_) :
     totalChans = round((fmax - fmin)/dfn + 1);
     df = (fmax - fmin)/(totalChans-1);
     if (DEVDEBUG) {
-        cerr << "Global fmin " << fmin << " global max " << fmax << endl;
-        cerr << "nt " << nt << " dt " << dt << endl;
-        cerr << "tmin " << tmin << " tmax " << tmax << endl;
-        cerr << "Global dt " << tmax - tmin << endl;
-        cerr << "Global df " << df << endl;
-        cerr << "I guess we'll need " << totalChans << " freq points in total." << endl;
-        cerr << "Compared to " << totalChans0 << " with simple-minded concatenation." << endl;
+        std::cerr << "Global fmin " << fmin << " global max " << fmax << std::endl;
+        std::cerr << "nt " << nt << " dt " << dt << std::endl;
+        std::cerr << "tmin " << tmin << " tmax " << tmax << std::endl;
+        std::cerr << "Global dt " << tmax - tmin << std::endl;
+        std::cerr << "Global df " << df << std::endl;
+        std::cerr << "I guess we'll need " << totalChans << " freq points in total." << std::endl;
+        std::cerr << "Compared to " << totalChans0 << " with simple-minded concatenation." << std::endl;
     }
 }
 
@@ -164,7 +164,7 @@ SDBListGridManager::SDBListGridManager(SDBList& sdbs_) :
 // latent.
 void
 SDBListGridManager::checkAllGridpoints() {
-    map<Int, Vector<Double> const *>::iterator it;
+    std::map<Int, Vector<Double> const *>::iterator it;
     for (it = spwIdToFreqMap.begin(); it != spwIdToFreqMap.end(); it++) {
         Int spwid = it->first;
         Vector<Double> const* fs = it->second;
@@ -173,11 +173,11 @@ SDBListGridManager::checkAllGridpoints() {
         for (Int i=0; i!=length; i++) {
             Double f = (*fs)(i);
             Int j = bigFreqGridIndex(f);
-            cerr << "spwid, i = (" << spwid << ", " << i << ") => " << j << " (" << f << ")" << endl;
+            std::cerr << "spwid, i = (" << spwid << ", " << i << ") => " << j << " (" << f << ")" << std::endl;
         }
     }
-    cerr << "[1] spwins.size() " << nSPW() << endl;
-    cerr << "[2] spwins.size() " << spwins.size() << endl;
+    std::cerr << "[1] spwins.size() " << nSPW() << std::endl;
+    std::cerr << "[2] spwins.size() " << spwins.size() << std::endl;
 }
 
 Int
@@ -255,7 +255,7 @@ DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, Double reffreq, Array<Doub
     sumww_ = 0.0;
     
     if (DEVDEBUG) {
-        cerr << "Filling FFT grid with " << sdbs.nSDB() << " data buffers." << endl;
+        std::cerr << "Filling FFT grid with " << sdbs.nSDB() << " data buffers." << std::endl;
     }
 
     // Don't try to check there are multiple times here; let DelayRateFFT check that.
@@ -312,13 +312,13 @@ DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, Double reffreq, Array<Doub
                              IPosition(3, corrStep,        1, 1), Slicer::endIsLength);
             nr++;
             if (DEVDEBUG && 0) {
-                cerr << "nr " << nr
-                     << " irow " << endl
-                     << "Vpad shape " << Vpad_.shape() << endl
-                     << "v shape " << v.shape() << endl
-                     << "sl2 " << sl2 << endl
-                     << "sl1 " << sl1 << endl
-                     << "flagSlice " << flagSlice << endl;
+                std::cerr << "nr " << nr
+                     << " irow " << std::endl
+                     << "Vpad shape " << Vpad_.shape() << std::endl
+                     << "v shape " << v.shape() << std::endl
+                     << "sl2 " << sl2 << std::endl
+                     << "sl1 " << sl1 << std::endl
+                     << "flagSlice " << flagSlice << std::endl;
             }
             Array<Complex> rhs = v(sl2).nonDegenerate(1);
             Array<Float> weights = w(sl2).nonDegenerate(1);
@@ -340,12 +340,12 @@ DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, Double reffreq, Array<Doub
                         if (!flagged(pchan)) {
                             Float wv = weights(pchan);
                             if (wv < 0) {
-                                cerr << "spwchans " << spwchans << endl;
-                                cerr << "Negative weight << (" << wv << ") on row "
+                                std::cerr << "spwchans " << spwchans << std::endl;
+                                std::cerr << "Negative weight << (" << wv << ") on row "
                                      << irow << " baseline (" << a1 << ", " << a2 << ") "
-                                     << " channel " << ichan << endl;
-                                cerr << "pchan " << pchan << endl;
-                                cerr << "Weights " << weights << endl;
+                                     << " channel " << ichan << std::endl;
+                                std::cerr << "pchan " << pchan << std::endl;
+                                std::cerr << "Weights " << weights << std::endl;
                             }
                             xcount_(p)++;
                             sumw_(p) += wv;
@@ -360,22 +360,22 @@ DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, Double reffreq, Array<Doub
                 }
             }                
             if (DEVDEBUG && 0) {
-                cerr << "flagged " << flagged << endl;
-                cerr << "flagSlice " << flagSlice << endl
-                     << "fl.shape() " << fl.shape() << endl
-                     << "Vpad_.shape() " << Vpad_.shape() << endl
-                     << "flagged.shape() " << flagged.shape() << endl
-                     << "sl1 " << sl1 << endl;
+                std::cerr << "flagged " << flagged << std::endl;
+                std::cerr << "flagSlice " << flagSlice << std::endl
+                     << "fl.shape() " << fl.shape() << std::endl
+                     << "Vpad_.shape() " << Vpad_.shape() << std::endl
+                     << "flagged.shape() " << flagged.shape() << std::endl
+                     << "sl1 " << sl1 << std::endl;
             }
         }
     }
     if (DEVDEBUG) {
-        cerr << "In DelayRateFFT::DelayRateFFT " << endl;
+        std::cerr << "In DelayRateFFT::DelayRateFFT " << std::endl;
         printActive();
-        cerr << "sumw_ " << sumw_ << endl;
-        cerr << "Constructed a DelayRateFFT object." << endl;
-        cerr << "totalRows " << totalRows << endl;
-        cerr << "goodRows " << goodRows << endl;
+        std::cerr << "sumw_ " << sumw_ << std::endl;
+        std::cerr << "Constructed a DelayRateFFT object." << std::endl;
+        std::cerr << "totalRows " << totalRows << std::endl;
+        std::cerr << "goodRows " << goodRows << std::endl;
     }
     
 }
@@ -437,13 +437,13 @@ DelayRateFFT::rate() const {
 void
 DelayRateFFT::printActive() {
     for (Int icorr=0; icorr != nCorr_; icorr++) {
-        cerr << "Antennas found for correlation " << icorr << ": ";
+        std::cerr << "Antennas found for correlation " << icorr << ": ";
         for (std::set<Int>::iterator it = activeAntennas_[icorr].begin(); it != activeAntennas_[icorr].end(); it++) {
-            cerr << *it << ", ";
+            std::cerr << *it << ", ";
         }
-        cerr << endl;
+        std::cerr << std::endl;
     }
-    cerr << endl;
+    std::cerr << std::endl;
 }    
 
 void
@@ -455,12 +455,12 @@ DelayRateFFT::FFT() {
     // Also copied from DelayFFT in KJones.
     // we make a copy to FFT in place.
     if (DEVDEBUG) {
-        cerr << "Vpad_.shape() " << Vpad_.shape() << endl;
+        std::cerr << "Vpad_.shape() " << Vpad_.shape() << std::endl;
     }
     ArrayLattice<Complex> c(Vpad_);
     LatticeFFT::cfft0(c, ax, true);
     if (DEVDEBUG) {
-        cerr << "FFT transformed" << endl;
+        std::cerr << "FFT transformed" << std::endl;
     }
 }
 
@@ -483,9 +483,9 @@ DelayRateFFT::searchPeak() {
     flag_.resize(3*nCorr_, nElem_);
     flag_.set(true);  // all flagged initially
     if (DEVDEBUG) {
-        cerr << "nt_ " << nt_ << " nPadChan_ " << nPadChan_ << endl;
-        cerr << "Vpad_.shape() " << Vpad_.shape() << endl;
-        cerr << "delayWindow_ " << delayWindow_ << endl;
+        std::cerr << "nt_ " << nt_ << " nPadChan_ " << nPadChan_ << std::endl;
+        std::cerr << "Vpad_.shape() " << Vpad_.shape() << std::endl;
+        std::cerr << "delayWindow_ " << delayWindow_ << std::endl;
 
     }
     
@@ -534,12 +534,12 @@ DelayRateFFT::searchPeak() {
             Int j1 = width*r1;
             if (j1==j0) j1++;
             if (DEVDEBUG) {
-                cerr << "Checking the windows for delay and rate search." << endl;
-                cerr << "bw " << bw << endl;
-                cerr << "d0 " << d0 << " d1 " << d1 << endl;
-                cerr << "i0 " << i0 << " i1 " << i1 << endl; 
-                cerr << "r0 " << r0 << " r1 " << r1 << endl;
-                cerr << "j0 " << j0 << " j1 " << j1 << endl; 
+                std::cerr << "Checking the windows for delay and rate search." << std::endl;
+                std::cerr << "bw " << bw << std::endl;
+                std::cerr << "d0 " << d0 << " d1 " << d1 << std::endl;
+                std::cerr << "i0 " << i0 << " i1 " << i1 << std::endl; 
+                std::cerr << "r0 " << r0 << " r1 " << r1 << std::endl;
+                std::cerr << "j0 " << j0 << " j1 " << j1 << std::endl; 
             }
             Matrix<Float> amp(amplitude(aS));
             Int ipkch(0);
@@ -567,11 +567,11 @@ DelayRateFFT::searchPeak() {
             Float alo_t = amp(ipkt > 0 ? ipkt-1 : nPadT_ -1,     ipkch);
             Float ahi_t = amp(ipkt < (nPadT_ -1) ? ipkt+1 : 0,   ipkch);
             if (DEVDEBUG) {
-                cerr << "For element " << ielem << endl;
-                cerr << "In channel dimension ipkch " << ipkch << " alo " << alo_ch
-                     << " amax " << amax << " ahi " << ahi_ch << endl;
-                cerr << "In time dimension ipkt " << ipkt << " alo " << alo_t
-                     << " amax " << amax << " ahi " << ahi_t << endl;
+                std::cerr << "For element " << ielem << std::endl;
+                std::cerr << "In channel dimension ipkch " << ipkch << " alo " << alo_ch
+                     << " amax " << amax << " ahi " << ahi_ch << std::endl;
+                std::cerr << "In time dimension ipkt " << ipkt << " alo " << alo_t
+                     << " amax " << amax << " ahi " << ahi_t << std::endl;
             }
             std::pair<Bool, Float> maybeFpkt = xinterp(alo_t, amax, ahi_t);
 
@@ -591,22 +591,22 @@ DelayRateFFT::searchPeak() {
 
                 param_(icorr*3 + 2, ielem) = Float(sgn*rate1); 
                 if (DEVDEBUG) {
-                    cerr << "maybeFpkch.second=" << maybeFpkch.second
+                    std::cerr << "maybeFpkch.second=" << maybeFpkch.second
                          << ", df_= " << df_ 
-                         << " fpkch=" << (ipkch + maybeFpkch.second) << endl;
-                    cerr << " maybeFpkt.second=" << maybeFpkt.second
+                         << " fpkch=" << (ipkch + maybeFpkch.second) << std::endl;
+                    std::cerr << " maybeFpkt.second=" << maybeFpkt.second
                          << " rate0=" << rate
                          << " 1e9 * f0_=" << 1e9 * f0_ 
                          << ", dt_=" << dt_
-                         << " fpkt=" << (ipkt + maybeFpkt.second) << endl;
+                         << " fpkt=" << (ipkt + maybeFpkt.second) << std::endl;
                         
                 }
                 if (DEVDEBUG) {
-                    cerr << "Found peak for element " << ielem << " correlation " << icorr
+                    std::cerr << "Found peak for element " << ielem << " correlation " << icorr
                          << " ipkt=" << ipkt << "/" << nPadT_ << ", ipkch=" << ipkch << "/" << nPadChan_
                          << " peak=" << amax 
                          << "; delay " << delay << ", rate " << rate
-                         << ", phase " << arg(c) << " sign= " << sgn << endl;
+                         << ", phase " << arg(c) << " sign= " << sgn << std::endl;
                 }
                 // Set 3 flags.
                 flag_(icorr*3 + 0, ielem)=false; 
@@ -615,7 +615,7 @@ DelayRateFFT::searchPeak() {
             }
             else {
                 if (DEVDEBUG) {
-                    cerr << "No peak in 2D FFT for element " << ielem << " correlation " << icorr << endl;
+                    std::cerr << "No peak in 2D FFT for element " << ielem << " correlation " << icorr << std::endl;
                 }
             }
         }
@@ -656,16 +656,16 @@ DelayRateFFT::snr(Int icorr, Int ielem, Float delay, Float rate) {
     if (fabs(sumw_(p))<FLT_EPSILON) {
         cwt = 0;
         if (DEVDEBUG) {
-            cerr << "Correlation " << icorr << " antenna " << ielem << ": sum of weights is zero." << endl;
+            std::cerr << "Correlation " << icorr << " antenna " << ielem << ": sum of weights is zero." << std::endl;
         }
     } else {
         Float x = M_PI/2*peak/sumw_(p);
         // The magic numbers in the following formula are from AIPS FRING
         cwt = (pow(tan(x), 1.163) * sqrt(sumw_(p)/sqrt(sumww_(p)/xcount_(p))));
         if (DEVDEBUG) {
-            cerr << "Correlation " << icorr << " antenna " << ielem << " ipos " << ipos
+            std::cerr << "Correlation " << icorr << " antenna " << ielem << " ipos " << ipos
                  << " peak=" << peak << "; xang=" << x << "; xcount=" << xcount_(p) << "; sumw=" << sumw_(p) << "; sumww=" << sumww_(p)
-                 << " snr " << cwt << endl;
+                 << " snr " << cwt << std::endl;
         }
     }
     return cwt;
@@ -843,12 +843,12 @@ public:
 
 void
 print_baselines(std::set<std::pair< Int, Int > > baselines) {
-    cerr << "Baselines encountered ";
+    std::cerr << "Baselines encountered ";
     std::set<std::pair< Int, Int > >::iterator it;
     for (it=baselines.begin(); it != baselines.end(); ++it) {
-        cerr << "(" << it->first << ", " << it->second << ") ";
+        std::cerr << "(" << it->first << ", " << it->second << ") ";
     }
-    cerr << endl;
+    std::cerr << std::endl;
 }
 
 
@@ -1199,12 +1199,12 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
     }
     if (DEVDEBUG && 0) {
         print_baselines(baselines);
-        cerr << "count " << count << endl;
-        cerr << "v = ";
+        std::cerr << "count " << count << std::endl;
+        std::cerr << "v = ";
         for (size_t i=0; i!=v->size; i++) {
-            cerr << gsl_vector_get(v, i) << " ";
+            std::cerr << gsl_vector_get(v, i) << " ";
         }
-        cerr << endl;
+        std::cerr << std::endl;
         // if (JTJ) {
         //     cerr <<"JTJ " << std::scientific << endl;
         //     for (size_t i=0; i!=JTJ->size1; i++) {
@@ -1398,17 +1398,17 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
     xi_squared = max(xi_squared, 1e-25);
 
     if (DEVDEBUG && 0) {
-        cerr << "The matrix is" << endl;
-        cerr << setprecision(3) << scientific;
+        std::cerr << "The matrix is" << std::endl;
+        std::cerr << std::setprecision(3) << scientific;
         for (size_t i = 0; i != hess->size1; i++) {
             for (size_t j = 0; j < hess->size2; j++) {
-                cerr << gsl_matrix_get(hess,i,j) << " ";
+                std::cerr << gsl_matrix_get(hess,i,j) << " ";
             }
-            cerr << endl;
+            std::cerr << std::endl;
         }
-        cerr << endl;
+        std::cerr << std::endl;
         // str.unsetf(cerr:floatfield);
-        cerr << std::defaultfloat;
+        std::cerr << std::defaultfloat;
     }
     //
     size_t hsize = hess->size1;
@@ -1472,25 +1472,25 @@ findRefAntWithData(SDBList& sdbs, Vector<Int>& refAntList, Int prtlev) {
         }
     }
     if (prtlev > 2) {
-        cout << "[FringeJones.cc::findRefAntWithData] refantlist " << refAntList << endl;
-        cout << "[FringeJones.cc::findRefAntWithData] activeAntennas: ";
+        std::cout << "[FringeJones.cc::findRefAntWithData] refantlist " << refAntList << std::endl;
+        std::cout << "[FringeJones.cc::findRefAntWithData] activeAntennas: ";
         std::copy(
             activeAntennas.begin(),
             activeAntennas.end(),
             std::ostream_iterator<Int>(std::cout, " ")
             );
-        cout << endl;
+        std::cout << std::endl;
     }
     Int refAnt = -1;
     for (Vector<Int>::ConstIteratorSTL a = refAntList.begin(); a != refAntList.end(); a++) {
         if (activeAntennas.find(*a) != activeAntennas.end()) {
             if (prtlev > 2)
-                cout << "[FringeJones.cc::findRefAntWithData] We are choosing refant " << *a << endl;
+                std::cout << "[FringeJones.cc::findRefAntWithData] We are choosing refant " << *a << std::endl;
             refAnt = *a;
             break;
         } else {
             if (prtlev > 2)
-                cout << "[FringeJones.cc::findRefAntWithData] No data for refant " << *a << endl;
+                std::cout << "[FringeJones.cc::findRefAntWithData] No data for refant " << *a << std::endl;
         }
     }
     return refAnt;
@@ -1534,10 +1534,10 @@ print_gsl_vector(gsl_vector *v)
 {
     const size_t n = v->size;
     for (size_t i=0; i!=n; i++) {
-        cerr << gsl_vector_get(v, i) << " ";
-        if (i>0 && (i % 4)==3) cerr << endl;
+        std::cerr << gsl_vector_get(v, i) << " ";
+        if (i>0 && (i % 4)==3) std::cerr << std::endl;
     }
-    cerr << endl;
+    std::cerr << std::endl;
 }
 
 void
@@ -1553,7 +1553,7 @@ print_max_gsl3(gsl_vector *v)
         if (fabs(gsl_vector_get(v, 3*i+1)) > fabs(del_max)) del_max = gsl_vector_get(v, 3*i+1);
         if (fabs(gsl_vector_get(v, 3*i+2)) > fabs(rat_max)) rat_max = gsl_vector_get(v, 3*i+2);
     }
-    cerr << "phi_max " << phi_max << " del_max " << del_max << " rat_max " << rat_max << endl;
+    std::cerr << "phi_max " << phi_max << " del_max " << del_max << " rat_max " << rat_max << std::endl;
 }
 
 
@@ -1619,11 +1619,11 @@ least_squares_inner_driver (const size_t maxiter,
       Double fnorm = gsl_blas_dnrm2(w->f);      
       s = 0.5 * fnorm * fnorm;
       if (DEVDEBUG) {
-          cerr << "Iter: " << iter << " ";
-          cerr << "Parameters: " << endl;
+          std::cerr << "Iter: " << iter << " ";
+          std::cerr << "Parameters: " << std::endl;
           print_gsl_vector(w->x);
           print_max_gsl3(w->dx);
-          cerr << "1 - s/last_s=" << 1 - s/last_s << endl;
+          std::cerr << "1 - s/last_s=" << 1 - s/last_s << std::endl;
       }
       ++iter;
       if ((1 - s/last_s < 5e-6) && (iter > 1)) converged = true;
@@ -1675,9 +1675,9 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
         size_t n = 2 * bundle.get_actual_num_data_points();
 
         if (DEVDEBUG) {
-            cerr << "bundle.nParameters() " << bundle.nParameters()
-                 << " bundle.get_num_antennas() " <<bundle.get_num_antennas() << endl;
-            cerr << "p " << p << " n " << n << endl;
+            std::cerr << "bundle.nParameters() " << bundle.nParameters()
+                 << " bundle.get_num_antennas() " <<bundle.get_num_antennas() << std::endl;
+            std::cerr << "p " << p << " n " << n << std::endl;
         }
         // Parameters for the least-squares solver.
         // param_tol sets roughly the number of decimal places accuracy you want in the answer;
@@ -1778,7 +1778,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
                             << ": Angle " << casa_param(4*icor + 0, iant)
                             << " delay " << casa_param(4*icor + 1, iant) << " ns "
                             << " rate " << casa_param(4*icor + 2, iant) << "."
-                            << endl;
+                            << std::endl;
                     logSink << "New values for ant " << iant << " correlation " << icor << ":";
                     if ((i=bundle.get_param_corr_param_index(iant, 0))>=0) {
                         logSink << " Angle " << gsl_vector_get(res, i);
@@ -1809,7 +1809,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
                     }
                 }
             } else { // gsl solver failed; flag data
-                logSink << "Least-squares solver failed to converge; flagging" << endl;
+                logSink << "Least-squares solver failed to converge; flagging" << std::endl;
                 for (size_t di=0; di<4; di++) {
                     casa_flags(4*icor + di, iant) = false;
                 }
@@ -1825,14 +1825,14 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
             // << "final step taken = " << diffsize 
 
         if (DEVDEBUG) {
-            cerr << "casa_param " << casa_param << endl;
+            std::cerr << "casa_param " << casa_param << std::endl;
 
             switch (info) {
             case 1:
-                logSink << "Small step size." << endl;
+                logSink << "Small step size." << std::endl;
                 break;
             case 2:
-                logSink << "Flatness." << endl;
+                logSink << "Flatness." << std::endl;
             }
             logSink << LogIO::POST;
         }
@@ -1866,7 +1866,7 @@ Bool CTRateAwareTimeInterp1::interpolate(Double newtime) {
   if (CTTimeInterp1::interpolate(newtime)) {
     // Only if generic yields new calibration
     // NB: lastWasExact_=exact in generic
-    applyPhaseRate(timeType().contains("nearest") || lastWasExact_);
+    applyPhaseRate((timeType().find("nearest") != std::string::npos) || lastWasExact_);
     return true;
   }
   else
@@ -1939,7 +1939,7 @@ FringeJones::FringeJones(VisSet& vs) :
     VisMueller(vs),         // virtual base
     GJones(vs)       // immediate parent
 {
-    if (prtlev()>2) cout << "FringeJones::FringeJones(vs)" << endl;
+    if (prtlev()>2) std::cout << "FringeJones::FringeJones(vs)" << std::endl;
 }
 
 FringeJones::FringeJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -1947,7 +1947,7 @@ FringeJones::FringeJones(String msname,Int MSnAnt,Int MSnSpw) :
     VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
     GJones(msname,MSnAnt,MSnSpw)    // immediate parent
 {
-    if (prtlev()>2) cout << "FringeJones::FringeJones(msname,MSnAnt,MSnSpw)" << endl;
+    if (prtlev()>2) std::cout << "FringeJones::FringeJones(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 FringeJones::FringeJones(const MSMetaInfoForCal& msmc) :
@@ -1955,7 +1955,7 @@ FringeJones::FringeJones(const MSMetaInfoForCal& msmc) :
     VisMueller(msmc),         // virtual base
     GJones(msmc)    // immediate parent
 {
-    if (prtlev()>2) cout << "FringeJones::FringeJones(msmc)" << endl;
+    if (prtlev()>2) std::cout << "FringeJones::FringeJones(msmc)" << std::endl;
 }
 
 FringeJones::FringeJones(Int nAnt) :
@@ -1963,11 +1963,11 @@ FringeJones::FringeJones(Int nAnt) :
     VisMueller(nAnt),
     GJones(nAnt)
 {
-    if (prtlev()>2) cout << "FringeJones::FringeJones(nAnt)" << endl;
+    if (prtlev()>2) std::cout << "FringeJones::FringeJones(nAnt)" << std::endl;
 }
 
 FringeJones::~FringeJones() {
-    if (prtlev()>2) cout << "FringeJones::~FringeJones()" << endl;
+    if (prtlev()>2) std::cout << "FringeJones::~FringeJones()" << std::endl;
 }
 
 void FringeJones::setApply(const Record& apply) {
@@ -2104,10 +2104,10 @@ void FringeJones::setSolve(const Record& solve) {
     // known value here so that it can be checked in debugging code.
     refant() = -1;
     if (prtlev() > 2) {
-        cout << "Before GJones::setSolve" << endl
-             << "FringeJones::setSolve()" <<endl
-             << "FringeJones::refant() = "<< refant() <<endl
-             << "FringeJones::refantlist() = "<< refantlist() <<endl;
+        std::cout << "Before GJones::setSolve" << std::endl
+             << "FringeJones::setSolve()" <<std::endl
+             << "FringeJones::refant() = "<< refant() <<std::endl
+             << "FringeJones::refantlist() = "<< refantlist() <<std::endl;
     }
     if (solve.isDefined("zerorates")) {
         zeroRates() = solve.asBool("zerorates");
@@ -2119,12 +2119,12 @@ void FringeJones::setSolve(const Record& solve) {
         Array<Double> dw = solve.asArrayDouble("delaywindow");
         delayWindow() = dw;
     } else {
-        cerr << "No delay window!" << endl;
+        std::cerr << "No delay window!" << std::endl;
     }
     if (solve.isDefined("ratewindow")) {
         rateWindow() = solve.asArrayDouble("ratewindow");
     } else {
-        cerr << "No rate window!" << endl;
+        std::cerr << "No rate window!" << std::endl;
     }
     if (solve.isDefined("niter")) {
         maxits() = solve.asInt("niter");
@@ -2144,7 +2144,7 @@ void FringeJones::specify(const Record& specify) {
 
 void FringeJones::calcAllJones() {
 
-  if (prtlev()>6) cout << "       FringeJones::calcAllJones()" << endl;
+  if (prtlev()>6) std::cout << "       FringeJones::calcAllJones()" << std::endl;
 
   // Should handle OK flags in this method, and only
   //  do Jones calc if OK
@@ -2184,8 +2184,8 @@ void FringeJones::calcAllJones() {
 	    (currTime() - refTime());
           Float dph_d = onePar(ipar+3) * k_disp;
           if (DEVDEBUG && 0) {
-              cerr << "fmin " << fmin << " fmax " << fmax << " k_disp " << k_disp
-                   << " param " << onePar(ipar+3) << " dph_d " << dph_d << endl;
+              std::cerr << "fmin " << fmin << " fmax " << fmax << " k_disp " << k_disp
+                   << " param " << onePar(ipar+3) << " dph_d " << dph_d << std::endl;
           }
           phase+=dph_d;
 	  oneJones(ipar/4)=Complex(cos(phase),sin(phase));
@@ -2258,8 +2258,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     //Double ref_freq = myRefFreqs(currSpw());
     //Double ref_freq = sdbs.freqs()(0);
     if (DEVDEBUG) {
-        cerr << "Solving for fringes for spw=" << currSpw() << endl
-             << "Valid spws are " << freqMetaData_.validSpws() << endl;
+        std::cerr << "Solving for fringes for spw=" << currSpw() << std::endl
+             << "Valid spws are " << freqMetaData_.validSpws() << std::endl;
     }
     Int spw = currSpw();
     Double reffreq = freqMetaData_.freq(spw)(0); 
@@ -2283,7 +2283,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     aggregateTimeCentroid(sdbs, refant(), aggregateTime);
 
     if (DEVDEBUG) {
-        std::cerr << "Weighted time centroids" << endl; 
+        std::cerr << "Weighted time centroids" << std::endl; 
         for (auto it=aggregateTime.begin(); it!=aggregateTime.end(); ++it)
             std::cerr << it->first << " => " << it->second - t0 << std::endl;
     }
@@ -2301,8 +2301,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     Int ncol = drf.param().ncolumn();
     Int nrow = drf.param().nrow();
     if (DEVDEBUG) {
-        std::cerr << "nrow " << nrow << ", ncol " << ncol << endl; 
-        std::cerr << "drf.flag() " << drf.flag() << endl; 
+        std::cerr << "nrow " << nrow << ", ncol " << ncol << std::endl; 
+        std::cerr << "drf.flag() " << drf.flag() << std::endl; 
     }
 
     for (Int i=0; i!=ncol; i++) { // i==iant
@@ -2367,11 +2367,11 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     }
 
     if (DEVDEBUG) {
-        cerr << "Ref time " << MVTime(refTime()/C::day).string(MVTime::YMD,7) << endl;
-        cerr << "df0 " << df0 << " dt0 " << dt0 << " reffreq*dt0 " << reffreq*dt0 << endl;
-        cerr << "reffreq " << reffreq << endl;
-        cerr << "df0 " << df0 << " dt0 " << dt0 << " reffreq*dt0 " << reffreq*dt0 << endl;
-        cerr << "sRP " << sRP << endl; 
+        std::cerr << "Ref time " << MVTime(refTime()/C::day).string(MVTime::YMD,7) << std::endl;
+        std::cerr << "df0 " << df0 << " dt0 " << dt0 << " reffreq*dt0 " << reffreq*dt0 << std::endl;
+        std::cerr << "reffreq " << reffreq << std::endl;
+        std::cerr << "df0 " << df0 << " dt0 " << dt0 << " reffreq*dt0 " << reffreq*dt0 << std::endl;
+        std::cerr << "sRP " << sRP << std::endl; 
     }
 
     for (Int iant=0; iant != nAnt(); iant++) {
@@ -2395,10 +2395,10 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                 dt = refTime() - t0;
             }
             if (DEVDEBUG) {
-                cerr << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << endl
-                     << "k_disp " << k_disp << endl
+                std::cerr << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << std::endl
+                     << "k_disp " << k_disp << std::endl
                      << "reffreq "<< reffreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
-                     << " and time (" << 360*delta2 << ") degrees." << endl;
+                     << " and time (" << 360*delta2 << ") degrees." << std::endl;
             }
             sRP(4*icor + 0, iant) += delta3;
          }
@@ -2415,7 +2415,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         }
     }
     if (DEVDEBUG) {
-        std::cerr << "sPok " << sPok << endl;
+        std::cerr << "sPok " << sPok << std::endl;
     }
 }
 
@@ -2736,10 +2736,10 @@ void FringeJones::applyRefAnt() {
 
   if (usedaltrefant)
     logSink() << LogIO::NORMAL
-	      << " NB: An alternate refant was used at least once to maintain" << endl
-	      << "  phase continuity where the user's preferred refant drops out." << endl
-	      << "  Alternate refants are held constant in phase (_not_ zeroed)" << endl
-	      << "  during these periods, and the preferred refant may return at" << endl
+	      << " NB: An alternate refant was used at least once to maintain" << std::endl
+	      << "  phase continuity where the user's preferred refant drops out." << std::endl
+	      << "  Alternate refants are held constant in phase (_not_ zeroed)" << std::endl
+	      << "  during these periods, and the preferred refant may return at" << std::endl
 	      << "  a non-zero phase.  This is generally harmless."
 	      << LogIO::POST;
 

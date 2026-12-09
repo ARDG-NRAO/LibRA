@@ -52,7 +52,7 @@ void WriteMSAlgorithm::put(){
   }
   //applicator.put(status+10);
   status=10012;
-  cerr << "in writems put " << status << endl;
+  std::cerr << "in writems put " << status << std::endl;
   applicator.put(status);
 
 };
@@ -67,13 +67,13 @@ void WriteMSAlgorithm::task(){
 status = 0; 
 Time starttime;
 
-cout <<" In task() " << endl;  
+std::cout <<" In task() " << std::endl;  
 
 try{
   //open whole ms
     MeasurementSet ms(msName, TableLock(TableLock::UserNoReadLocking), Table::Update);
     ///select on rowids
-    cerr << "rowids " << rowids << endl;
+    std::cerr << "rowids " << rowids << std::endl;
     MeasurementSet mssel=ms(RowNumbers(rowids));
     mssel.lock();
     vi::VisibilityIterator2 vi2(mssel, vi::SortColumns(), true);
@@ -101,10 +101,10 @@ try{
 
 
 }catch (AipsError &x) {
-    cout <<  "Exceptionally yours: " << x.getMesg() << endl;
+    std::cout <<  "Exceptionally yours: " << x.getMesg() << std::endl;
  } 
 
-cout << "seconds elapsed since start: " << starttime.age () << endl;
+std::cout << "seconds elapsed since start: " << starttime.age () << std::endl;
 };
 
 

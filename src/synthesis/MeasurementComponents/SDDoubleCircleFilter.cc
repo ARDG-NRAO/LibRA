@@ -58,7 +58,7 @@ inline bool isEphemeris(String const &name) {
   auto *types = MDirection::allMyTypes(nall, nextra, typ);
   auto start_extra = nall - nextra;
   auto capital_name = name;
-  capital_name.upcase();
+  casacore::ToUpperCaseInPlace(capital_name);
 
   for (auto i = start_extra; i < nall; ++i) {
     if (capital_name == types[i]) {

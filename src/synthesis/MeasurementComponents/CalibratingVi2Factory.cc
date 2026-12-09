@@ -165,7 +165,7 @@ vi::ViImplementation2 * CalibratingVi2Factory::createVi (vi::ViImplementation2 *
   // Create output VisibilityIterator
   //   (Get base MS name cleverly, because ms_p might be a reference table)
   String msantname=ms_p->antenna().tableName();
-  String msname=msantname.before("/ANTENNA");
+  String msname=std::string(casacore::GetStringUpToExcluding(msantname, "/ANTENNA"));
   CalibratingVi2 *calVI = new CalibratingVi2(vii2,calpar_p,msname);
   
   return calVI;

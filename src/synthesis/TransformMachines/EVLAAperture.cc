@@ -70,7 +70,7 @@ namespace casa{
     LogIO log_l(LogOrigin("EVLAAperture", "getVLABandID[R&D]"));
 
     Double refFreq = skyCoord.spectralCoordinate(skyCoord.findCoordinate(Coordinate::SPECTRAL)).referenceValue()(0);
-    cerr << "getVLABand (Global VB Ref. min, CF Ref.): " << vbRefFreq << " , " << refFreq << endl;
+    std::cerr << "getVLABand (Global VB Ref. min, CF Ref.): " << vbRefFreq << " , " << refFreq << std::endl;
     if (telescopeName=="VLA")
       {
 	if      ((refFreq >=1.34E9) && (refFreq <=1.73E9)) return BeamCalc_VLA_L;
@@ -93,7 +93,7 @@ namespace casa{
 	  else if ((refFreq >=26.5E9) && (refFreq <=40.8E9))  return BeamCalc_EVLA_A;
 	  else if ((refFreq >=40.0E9) && (refFreq <=50.0E9))  return BeamCalc_EVLA_Q;
 	}
-    ostringstream mesg;
+    std::ostringstream mesg;
     log_l << telescopeName << "/" << refFreq << "(Hz) combination not recognized." << LogIO::EXCEPTION;
     return -1;
   }

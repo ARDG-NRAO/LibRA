@@ -35,7 +35,7 @@
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/casa/Quanta/Unit.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 namespace casa {
@@ -61,7 +61,7 @@ class SingleDishBeamUtil
   // Longitude is reorganized to in -pi~+pi range, if map area corsses 2pi. 
   casacore::Bool getMapPointings(
 		       casacore::Matrix<casacore::Double> &pointingList);
-  casacore::CountedPtr<casacore::MeasurementSet> ms_;
+  std::shared_ptr<casacore::MeasurementSet> ms_;
   const casacore::String referenceFrame_;
   const casacore::String movingSource_;
   const casacore::String pointingColumn_;

@@ -34,7 +34,7 @@ namespace test{
 
 TEST(ChipTest, AppLevelPSF) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -50,10 +50,10 @@ TEST(ChipTest, AppLevelPSF) {
   std::filesystem::current_path(testDir);
   
   std::vector<std::string> imageName={"refim_point_wterm_vlad.n1.psf","refim_point_wterm_vlad.n2.psf"};
-  string outputimage="refim_point_wterm_vlad.psf";
+  std::string outputimage="refim_point_wterm_vlad.psf";
   bool overwrite=false;
   bool resetoutput=false;
-  string stats="none";
+  std::string stats="none";
 
   chip(imageName, outputimage, overwrite, resetoutput, stats);
 
@@ -87,7 +87,7 @@ TEST(ChipTest, UIFactory) {
   char* argv[] = {arg0, arg1, arg2, arg3};
 
   std::vector<std::string> imageName={"notEmpty"};
-  string outputImage="notEmpty", stats="none";
+  std::string outputImage="notEmpty", stats="none";
   bool overWrite=false, resetOutputImage=false;
   bool restartUI=false, interactive=false;
 

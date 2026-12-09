@@ -10,7 +10,7 @@ PixelValueManipulatorData::SpectralType PixelValueManipulatorData::spectralType(
 ) {
 
 	String spec = specString;
-	spec.downcase();
+	casacore::ToLowerCaseInPlace(spec);
 	static const String def = "default";
 	static const String optical = "optical velocity";
 	static const String radio = "radio velocity";
@@ -22,22 +22,22 @@ PixelValueManipulatorData::SpectralType PixelValueManipulatorData::spectralType(
 		spec == "r",
 		"Ambiguous, could be either radio or relativistic"
 	);
-	if (spec.empty() || def.startsWith(spec)) {
+	if (spec.empty() || def.starts_with(spec)) {
 		return DEFAULT;
 	}
-	else if (optical.startsWith(spec)) {
+	else if (optical.starts_with(spec)) {
 		return OPTICAL_VELOCITY;
 	}
-	else if (radio.startsWith(spec)) {
+	else if (radio.starts_with(spec)) {
 		return RADIO_VELOCITY;
 	}
-	else if (rel.startsWith(spec) || beta.startsWith(spec)) {
+	else if (rel.starts_with(spec) || beta.starts_with(spec)) {
 		return RELATIVISTIC;
 	}
-	else if (wave.startsWith(spec)) {
+	else if (wave.starts_with(spec)) {
 		return WAVELENGTH;
 	}
-	else if (air.startsWith(spec)) {
+	else if (air.starts_with(spec)) {
 		return AIR_WAVELENGTH;
 	}
 	else {

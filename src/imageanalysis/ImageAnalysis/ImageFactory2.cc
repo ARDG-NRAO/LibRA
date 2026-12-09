@@ -68,7 +68,7 @@ std::shared_ptr<ComponentListImage> ImageFactory::createComponentListImage(
         ? new ComponentListImage(mycl, mycsys, IPosition(shape), cache)
         : new ComponentListImage(mycl, mycsys, IPosition(shape), outfile, cache)
     );
-    ostringstream os;
+    std::ostringstream os;
     os << "Created ComponentListImage " << outfile
        << " of shape " << shape << ".";
     ImageHistory<Float> hist(image);
@@ -85,7 +85,7 @@ SPIIF ImageFactory::floatImageFromShape(
 		const String& outfile, const Vector<Int>& shape,
 		const Record& csys, Bool linear,
 		Bool overwrite, Bool verbose,
-		const vector<std::pair<LogOrigin, String> > *const &msgs
+		const std::vector<std::pair<LogOrigin, String> > *const &msgs
 ) {
 	return fromShape<Float>(
 			outfile, shape, csys, linear,
@@ -97,7 +97,7 @@ SPIIC ImageFactory::complexImageFromShape(
 		const String& outfile, const Vector<Int>& shape,
 		const Record& csys, Bool linear,
 		Bool overwrite, Bool verbose,
-		const vector<std::pair<LogOrigin, String> > *const &msgs
+		const std::vector<std::pair<LogOrigin, String> > *const &msgs
 ) {
 	return fromShape<Complex>(
 			outfile, shape, csys, linear,
@@ -217,11 +217,11 @@ ITUPLE ImageFactory::fromImage(
     return ret;
 }
 
-pair<SPIIF, SPIIC> ImageFactory::fromRecord(
+std::pair<SPIIF, SPIIC> ImageFactory::fromRecord(
     const RecordInterface& rec, const String& name
 ) {
     auto mytype = rec.type(rec.fieldNumber("imagearray"));
-    pair<SPIIF, SPIIC> imagePair;
+    std::pair<SPIIF, SPIIC> imagePair;
     if (isReal(mytype)) {
         imagePair.first = _fromRecord<Float>(rec, name);
     }
@@ -291,7 +291,7 @@ ITUPLE ImageFactory::fromFile(const String& infile, Bool cache) {
     auto imageF = std::get<0>(imagePtrs);
     if (
         imageF
-        && imageF->imageType().contains(ComponentListImage::IMAGE_TYPE)
+        && (imageF->imageType().find(ComponentListImage::IMAGE_TYPE) != std::string::npos)
     ) {
         std::dynamic_pointer_cast<ComponentListImage>(imageF)->setCache(cache);
     }
@@ -360,7 +360,7 @@ ITUPLE ImageFactory::_fromLatticeBase(
         std::get<3>(ret) = dc;
     }
     else {
-        ostringstream os;
+        std::ostringstream os;
         os << dataType;
         throw AipsError("unsupported image data type " + os.str());
     }
@@ -552,10 +552,10 @@ SPIIF ImageFactory::testImage(
 ) {
     // setup image name relative to the data root...
     String testname;
-    if (imagetype.contains("cube")) {
+    if (imagetype.find("cube") != std::string::npos) {
         testname = "demo/Images/test_imageFloat.fits";
     }
-    else if (imagetype.contains("2d")) {
+    else if (imagetype.find("2d") != std::string::npos) {
         testname = "demo/Images/imagetestimage.fits";
     }
     else {
@@ -602,7 +602,7 @@ String ImageFactory::_imageCreationMessage(
     DataType dataType
 ) {
     auto blank = outfile.empty();
-    ostringstream os;
+    std::ostringstream os;
     os << "Created "
         << (blank ? "Temp" : "Paged") << " image "
         << (blank ? "" : "'" + outfile + "'")

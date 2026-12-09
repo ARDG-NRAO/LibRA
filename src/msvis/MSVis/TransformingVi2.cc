@@ -129,7 +129,7 @@ TransformingVi2::configureNewSubchunk (Int msId, const String & msName, Bool isN
                                        const Vector<Int> & correlations,
                                        const Vector<Stokes::StokesTypes> & correlationsDefined,
                                        const Vector<Stokes::StokesTypes> & correlationsSelected,
-                                       CountedPtr<WeightScaling> weightScaling)
+                                       std::shared_ptr<WeightScaling> weightScaling)
 {
     getVisBuffer()->configureNewSubchunk (msId, // always the first MS
                                           msName,
@@ -926,7 +926,7 @@ TransformingVi2::writeSigmaSpectrum (const Cube<Float> & /*wtsp*/)
 }
 
 void
-TransformingVi2::setWeightScaling (CountedPtr <WeightScaling> weightScaling)
+TransformingVi2::setWeightScaling (std::shared_ptr <WeightScaling> weightScaling)
 {
     getVii()->setWeightScaling(weightScaling);
 }
@@ -937,7 +937,7 @@ TransformingVi2::hasWeightScaling () const
     return getVii()->hasWeightScaling();
 }
 
-CountedPtr<WeightScaling>
+std::shared_ptr<WeightScaling>
 TransformingVi2::getWeightScaling () const
 {
     return getVii()->getWeightScaling();

@@ -187,7 +187,7 @@ inline void locatePeakPSFMatrix(Matrix<float>& lpsf, int& xpos, int& ypos, float
 }
 
 
-inline bool FitGaussianPSFMatrix(Matrix<float>& psf, vector<double>& deltas_v, vector<float>& beam, float psfcutoff=0.35) 
+inline bool FitGaussianPSFMatrix(Matrix<float>& psf, std::vector<double>& deltas_v, std::vector<float>& beam, float psfcutoff=0.35) 
 {  
   LogIO os(LogOrigin("libracore", "FitGaussianPSFMatrix()",WHERE));
   os << LogIO::DEBUG1 << "Psfcutoff is  " << psfcutoff << LogIO::POST;

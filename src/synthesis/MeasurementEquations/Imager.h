@@ -668,8 +668,8 @@ class Imager
 
 protected:
 
-  casacore::CountedPtr<casacore::MeasurementSet> ms_p;
-  casacore::CountedPtr<casacore::MSHistoryHandler> hist_p;
+  std::shared_ptr<casacore::MeasurementSet> ms_p;
+  std::shared_ptr<casacore::MSHistoryHandler> hist_p;
   casacore::Table antab_p;
   casacore::Table datadesctab_p;
   casacore::Table feedtab_p;
@@ -696,7 +696,7 @@ protected:
 
 
   casacore::String msname_p;
-  casacore::CountedPtr<casacore::MeasurementSet> mssel_p;
+  std::shared_ptr<casacore::MeasurementSet> mssel_p;
   VisSet *vs_p;
   ROVisibilityIterator* rvi_p;
   VisibilityIterator* wvi_p;
@@ -856,7 +856,7 @@ protected:
                       const casacore::Vector<casacore::Int>& selToRawSpwIds, const casacore::Bool chanDep);
   // Returns whether it might have made any visibilities.
   casacore::Bool sjy_make_visibilities(casacore::TempImage<casacore::Float> *tmodimage, casacore::LogIO& os,
-  //casacore::Bool sjy_make_visibilities(casacore::Block<casacore::CountedPtr<casacore::TempImage<casacore::Float> > >& tmodimages, casacore::LogIO& os,
+  //casacore::Bool sjy_make_visibilities(casacore::Block<std::shared_ptr<casacore::TempImage<casacore::Float> > >& tmodimages, casacore::LogIO& os,
                              //const casacore::Int rawspwid, const casacore::Int fldid,
   // for new one                           
   //                           const casacore::Vector<casacore::Int>& rawspwids, const casacore::Int fldid,
@@ -1005,10 +1005,10 @@ protected:
   casacore::Int nmodels_p;
   // Everything here must be a real class since we make, handle and
   // destroy these.
-  casacore::Block<casacore::CountedPtr<casacore::PagedImage<casacore::Float> > > images_p;
-  casacore::Block<casacore::CountedPtr<casacore::PagedImage<casacore::Float> > > masks_p;
-  casacore::Block<casacore::CountedPtr<casacore::PagedImage<casacore::Float> > > fluxMasks_p;
-  casacore::Block<casacore::CountedPtr<casacore::PagedImage<casacore::Float> > > residuals_p;
+  casacore::Block<std::shared_ptr<casacore::PagedImage<casacore::Float> > > images_p;
+  casacore::Block<std::shared_ptr<casacore::PagedImage<casacore::Float> > > masks_p;
+  casacore::Block<std::shared_ptr<casacore::PagedImage<casacore::Float> > > fluxMasks_p;
+  casacore::Block<std::shared_ptr<casacore::PagedImage<casacore::Float> > > residuals_p;
   
   // Freq frame is good and valid conversions can be done (or not)
   casacore::Bool freqFrameValid_p;

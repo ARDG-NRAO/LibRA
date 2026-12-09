@@ -50,7 +50,7 @@
  */
 
 /**
- * @fn CountedPtr<refim::VisibilityResamplerBase> createAWPFTMachine(const String ftmName, const String modelImageName, CountedPtr<refim::FTMachine>& theFT, const CountedPtr<refim::CFCache>, String& telescopeName, MPosition& observatoryLocation, const String cfCache= "testCF.cf", const Bool wbAWP= true, const Int wprojPlane=1, const Bool useDoublePrec=true, const Bool aTermOn= true, const Bool psTermOn= false, const Bool mTermOn= false, const Bool doPointing= true, const Bool doPBCorr= true, const Bool conjBeams= true, Float pbLimit_l=1e-3, vector<float> posigdev = {300.0,300.0}, const String imageNamePrefix=String(""), const String imagingMode="residual", const Float computePAStep=360.0, const Float rotatePAStep=360.0, const Int cache=1000000000, const Int tile=16)
+ * @fn std::shared_ptr<refim::VisibilityResamplerBase> createAWPFTMachine(const String ftmName, const String modelImageName, std::shared_ptr<refim::FTMachine>& theFT, const std::shared_ptr<refim::CFCache>, String& telescopeName, MPosition& observatoryLocation, const String cfCache= "testCF.cf", const Bool wbAWP= true, const Int wprojPlane=1, const Bool useDoublePrec=true, const Bool aTermOn= true, const Bool psTermOn= false, const Bool mTermOn= false, const Bool doPointing= true, const Bool doPBCorr= true, const Bool conjBeams= true, Float pbLimit_l=1e-3, vector<float> posigdev = {300.0,300.0}, const String imageNamePrefix=String(""), const String imagingMode="residual", const Float computePAStep=360.0, const Float rotatePAStep=360.0, const Int cache=1000000000, const Int tile=16)
  * @brief Creates an AWP FT Machine.
  * @param ftmName The name of the FT machine.
  * @param modelImageName The name of the model image.
@@ -77,11 +77,11 @@
  * @param tile The tile size.
  * @return A pointer to the visibility resampler base.
  */
-inline CountedPtr<refim::VisibilityResamplerBase>
+inline std::shared_ptr<refim::VisibilityResamplerBase>
 createAWPFTMachine(const String ftmName,
 		   const String modelImageName,
-		   CountedPtr<refim::FTMachine>& theFT,
-		   CountedPtr<refim::CFCache>& cfCacheObj,
+		   std::shared_ptr<refim::FTMachine>& theFT,
+		   std::shared_ptr<refim::CFCache>& cfCacheObj,
 		   const String& telescopeName,
 		   MPosition& observatoryLocation,
 		   const Bool wbAWP= true,
@@ -97,7 +97,7 @@ createAWPFTMachine(const String ftmName,
 		   const Bool doPBCorr= true,
 		   const Bool conjBeams= true,
 		   Float pbLimit_l=1e-3,
-		   vector<float> posigdev = {300.0,300.0},
+		   std::vector<float> posigdev = {300.0,300.0},
 		   const String imageNamePrefix=String(""),
 		   const String imagingMode="residual",
 		   const Float computePAStep=360.0,
@@ -120,36 +120,36 @@ createAWPFTMachine(const String ftmName,
 
   // MSObservationColumns msoc(mss4vi_p[0].observation());
   // String telescopeName=msoc.telescopeName()(0);
-  CountedPtr<refim::ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName,
+  std::shared_ptr<refim::ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName,
 										aTermOn,
 										psTermOn, true, mTermOn, wbAWP,
 										false);
   //
   // Construct the appropriate re-sampler.
   //
-  CountedPtr<refim::VisibilityResamplerBase> visResampler;
+  std::shared_ptr<refim::VisibilityResamplerBase> visResampler;
   int vbBucketSize = refim::SynthesisUtils::getenv("VBBUCKETSIZE",20000);
-  if (ftmName == "awphpg") visResampler = new refim::AWVisResamplerHPG(false,vbBucketSize);
-  else visResampler = new refim::AWVisResampler();
+  if (ftmName == "awphpg") visResampler.reset(new refim::AWVisResamplerHPG(false,vbBucketSize));
+  else visResampler.reset(new refim::AWVisResampler());
   visResampler->setModelImage(modelImageName);
   //
   // Finally construct the FTMachine with the CFCache, ConvFunc and
   // Re-sampler objects.
   //
   if (ftmName == "awphpg")
-    theFT = new refim::AWProjectWBFTHPG(wprojPlane, cache/2,
+    theFT.reset(new refim::AWProjectWBFTHPG(wprojPlane, cache/2,
 					cfCacheObj, awConvFunc,
 					visResampler,
 					/*true */doPointing, posigdev, doPBCorr,
 					tile, computePAStep, pbLimit_l, true,conjBeams,
-					useDoublePrec);
+					useDoublePrec));
   else
-    theFT = new refim::AWProjectWBFT(wprojPlane, cache/2,
+    theFT.reset(new refim::AWProjectWBFT(wprojPlane, cache/2,
 				     cfCacheObj, awConvFunc,
 				     visResampler,
 				     /*true */doPointing, posigdev, doPBCorr,
 				     tile, computePAStep, pbLimit_l, true,conjBeams,
-				     useDoublePrec);
+				     useDoublePrec));
 
   if (imagingMode=="weight")    {theFT->setFTMType(casa::refim::FTMachine::WEIGHT);}
   else if (imagingMode=="psf")  {theFT->setFTMType(casa::refim::FTMachine::PSF);}
@@ -205,7 +205,7 @@ inline bool mdFromString(casacore::MDirection &theDir, const casacore::String &i
 	 }
        catch (AipsError& e)
 	 {
-	   cerr << e.what() << endl;
+	   std::cerr << e.what() << std::endl;
 	   if (ntrials > 1) throw(e);
 	   // Assume that the string is in the EPOCH RA DEC format
 	   // (and therefore failed).  So try RA DEC EPOCH format.
@@ -213,11 +213,11 @@ inline bool mdFromString(casacore::MDirection &theDir, const casacore::String &i
 	   tmpA=tmpB;
 	   tmpB=tmpC;
 	   tmpC=tt;
-	   cerr << "###Informational: Re-trying phasecenter specification as " << tmpA << " " << tmpB << " " << tmpC << "...";
+	   std::cerr << "###Informational: Re-trying phasecenter specification as " << tmpA << " " << tmpB << " " << tmpC << "...";
 	   ntrials++;
 	 }
      }
-   if (ntrials > 0) {rstat ? cerr << "success!" << endl : cerr << "failed." << endl;}
+   if (ntrials > 0) {rstat ? std::cerr << "success!" << std::endl : std::cerr << "failed." << std::endl;}
 
    return rstat;
 }
@@ -321,7 +321,7 @@ inline TempImage<Complex> makeEmptySkyImage(VisibilityIterator2& vi2,
 	}
       catch (AipsError& e)
 	{
-	  string msg("reffreq setting: "); msg+=e.what();
+	  std::string msg("reffreq setting: "); msg+=e.what();
 	  throw(AipsError(msg));
 	}
     }

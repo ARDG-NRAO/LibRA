@@ -118,7 +118,7 @@ public:
   PBMath1DPoly& operator=(const PBMath1DPoly& other);
 
   // Clone the object
-  //  casacore::CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   // Destructor
   virtual ~PBMath1DPoly();  

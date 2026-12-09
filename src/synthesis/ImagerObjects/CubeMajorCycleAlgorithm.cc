@@ -70,7 +70,7 @@ void CubeMajorCycleAlgorithm::get() {
 	dataSel_p.resize(vecSelParsRec.nfields());
 	/// Fill the private variables
 	for (Int k=0; k < Int(dataSel_p.nelements()); ++k){
-		(dataSel_p[k]).fromRecord(vecSelParsRec.asRecord(String::toString(k)));
+		(dataSel_p[k]).fromRecord(vecSelParsRec.asRecord(std::to_string(k)));
 		//cerr << k << "datasel " << vecSelParsRec.asRecord(String::toString(k)) << endl;
 	}
 	//imsel and gridsel should be the same numbers (number of image fields)
@@ -90,7 +90,7 @@ void CubeMajorCycleAlgorithm::get() {
 	//MPI_Comm_rank(MPI_COMM_WORLD, &CPUID);
 	//////////////////
 	for (uInt k=0; k < imSel_p.nelements(); ++k){
-		Record imSelRec=vecImParsRec.asRecord(String::toString(k));
+		Record imSelRec=vecImParsRec.asRecord(std::to_string(k));
 		//cerr << k << " imsel " << imSelRec << endl;
 		if(imSelRec.isDefined("polrep"))
 			imSelRec.get("polrep", polRep_p[k]);
@@ -105,7 +105,7 @@ void CubeMajorCycleAlgorithm::get() {
 		//have to do that as fromRecord check does not like to have both model and startmodel on disk !
 		imSelRec.define("startmodel", Vector<String>(0));
 		(imSel_p[k]).fromRecord(imSelRec);
-		Record recGridSel=vecGridParsRec.asRecord(String::toString(k));
+		Record recGridSel=vecGridParsRec.asRecord(std::to_string(k));
 		(gridSel_p[k]).fromRecord(recGridSel);
 		if(!recGridSel.isDefined("ftmachine")){
 			ftmRec_p.resize();
@@ -147,8 +147,8 @@ void CubeMajorCycleAlgorithm::task(){
           
           //imgr.defineImage(imSel_p,gridSel_p);
           // need to find how many subfields/outliers have been set
-          //CountedPtr<SIImageStore> imstor =imgr.imageStore(0);
-          //CountedPtr<ImageInterface<Float> > resid=imstor->residual();
+          //std::shared_ptr<SIImageStore> imstor =imgr.imageStore(0);
+          //std::shared_ptr<ImageInterface<Float> > resid=imstor->residual();
           //Int nchan = resid->shape()(3);
           //std::shared_ptr<SIImageStore> subImStor=imstor->getSubImageStore(0, 1, chanId_p, nchan, 0,1);
           
@@ -163,7 +163,7 @@ void CubeMajorCycleAlgorithm::task(){
           //cerr <<"***Time for select data " << tim.real() << endl;
           //tim.mark();
           subImgr.setMovingSource(movingSource_p);
-          Vector<CountedPtr<SIImageStore> > subImStor(imSel_p.nelements());
+          Vector<std::shared_ptr<SIImageStore> > subImStor(imSel_p.nelements());
           //copy as shared_ptr as we mix the usage of countedptr and sharedptr
           Vector<std::shared_ptr<SIImageStore> > subImStorShared(imSel_p.nelements());
           Vector<SIImageStore *> p(imSel_p.nelements());
@@ -172,7 +172,7 @@ void CubeMajorCycleAlgorithm::task(){
           if(chanRange_p[0]==0){
             for (uInt k=0; k < imSel_p.nelements(); ++k){
               subImStorShared[k]=subImageStore(k);
-              subImStor[k]=CountedPtr<SIImageStore>(subImStorShared[k]);
+              subImStor[k]=std::shared_ptr<SIImageStore>(subImStorShared[k]);
 	     
               if(ftmRec_p.nelements()>0){
                 subImgr.defineImage(subImStor[k], ftmRec_p[k], iftmRec_p[k]);	
@@ -183,7 +183,7 @@ void CubeMajorCycleAlgorithm::task(){
           }else{
             subImStor.resize(1);
             subImStorShared[0]=subImageStore(0);
-            subImStor[0]=CountedPtr<SIImageStore>(subImStorShared[0]);
+            subImStor[0]=std::shared_ptr<SIImageStore>(subImStorShared[0]);
 
             if(ftmRec_p.nelements()>0){
               subImgr.defineImage(subImStor[0], ftmRec_p[0], iftmRec_p[0]);
@@ -341,7 +341,7 @@ void CubeMajorCycleAlgorithm::task(){
 
            LogIO os( LogOrigin("SynthesisImagerVi2","CubeMajorCycle",WHERE) );
            os << LogIO::WARN << "Exception for chan range "  << chanRange_p  << " ---   "<< x.getMesg()   << LogIO::POST;
-          cerr << "##################################\n#############################\nException: " << x.getMesg() << endl;
+          std::cerr << "##################################\n#############################\nException: " << x.getMesg() << std::endl;
 
           status_p=false;
         }
@@ -350,7 +350,7 @@ void CubeMajorCycleAlgorithm::task(){
           returnRec_p=Record();
         }
         catch(...){
-          cerr << "###################################\n#######################3##\nUnknown exception "  << endl;
+          std::cerr << "###################################\n#######################3##\nUnknown exception "  << std::endl;
 	  std::exception_ptr eptr=std::current_exception();
 	  try{
 	    if(eptr)
@@ -534,13 +534,13 @@ String&	CubeMajorCycleAlgorithm::name(){
   
   std::shared_ptr<SIImageStore> CubeMajorCycleAlgorithm::multiTermImageStore(const Int imId){
 	uInt nterms=0;
-	String sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+String::toString(nterms);
+	String sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+std::to_string(nterms);
 	while (Table::isReadable(sumwgtname)){
 		++nterms;
-		sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+String::toString(nterms);
+		sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+std::to_string(nterms);
 	}
 	if(nterms==0){
-		throw(AipsError("outlier "+String::toString(imId)+" field weight image is not defined"));
+		throw(AipsError("outlier "+std::to_string(imId)+" field weight image is not defined"));
 	}
 	nterms=(nterms+1)/2;
         nterms_p[imId]=nterms;
@@ -603,12 +603,12 @@ void CubeMajorCycleAlgorithm::reset(){
 	
   void CubeMajorCycleAlgorithm::getSubImage(std::shared_ptr<ImageInterface<Float> >& subimptr, const Int chanBeg, const Int chanEnd, const String imagename, const Bool copy){
     LogIO os( LogOrigin("CubeMajorCycle","getSubImage",WHERE) );
-    CountedPtr<PagedImage<Float> > im=nullptr;
+    std::shared_ptr<PagedImage<Float> > im=nullptr;
     {///work around
       uInt exceptCounter=0;
       while(true){
 	try{
-	  im = new PagedImage<Float> (imagename, TableLock::UserLocking);
+	  im.reset(new PagedImage<Float> (imagename, TableLock::UserLocking));
 	  //PagedImage<Float> im(imagename, TableLock::AutoNoReadLocking);
           im->lock(FileLocker::Read, 1000);
           SubImage<Float> *tmpptr=nullptr;
@@ -625,7 +625,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	catch(AipsError &x){
           im=nullptr;
 	  String mes=x.getMesg();
-	  if(mes.contains("FilebufIO::readBlock") ){
+	  if(mes.find("FilebufIO::readBlock") != std::string::npos ){
 	    std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	    os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
 	  }
@@ -646,12 +646,12 @@ void CubeMajorCycleAlgorithm::reset(){
 
   void CubeMajorCycleAlgorithm::writeBackToFullImage(const String imagename, const Int chanBeg, const Int chanEnd, std::shared_ptr<ImageInterface<Float> > subimptr){
     LogIO os( LogOrigin("CubeMajorCycle","writebacktofullimage",WHERE) );
-    CountedPtr<PagedImage<Float> > im=nullptr;
+    std::shared_ptr<PagedImage<Float> > im=nullptr;
     {///work around
       uInt exceptCounter=0;
       while(true){
 	try{
-	  im=new PagedImage<Float> (imagename, TableLock::UserLocking);
+	  im.reset(new PagedImage<Float> (imagename, TableLock::UserLocking));
 	  
           
           //PagedImage<Float> im(imagename, TableLock::AutoLocking);
@@ -670,7 +670,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	catch(AipsError &x){
           
 	  String mes=x.getMesg();
-	  if(mes.contains("FilebufIO::readBlock") ){
+	  if(mes.find("FilebufIO::readBlock") != std::string::npos ){
 	    std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	    os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
 	  }

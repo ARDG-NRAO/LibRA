@@ -160,7 +160,7 @@ void GslMultifitLinearBase::setModel(GslLinearModelBase<Double> &model)
 void GslMultifitLinearBase::resetNComponents(size_t ncomponents)
 {
     ThrowIf (ncomponents > max_ncomponents_p,
-             "Maximum number of components is " + String::toString(max_ncomponents_p));
+             "Maximum number of components is " + std::to_string(max_ncomponents_p));
 
 	ncomponents_p = ncomponents;
 	GslMatrixWrap(model_p->getModelMatrix(),gsl_model_p,ncomponents_p);
@@ -248,7 +248,7 @@ double GslMultifitLinearBase::calcFitCoeffCore(Vector<Double> data, gsl_vector* 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-std::pair<vector<Complex>, Complex>
+std::pair<std::vector<Complex>, Complex>
 GslMultifitLinearBase::calcFitCoeff(Vector<Complex> &data)
 {
 	// Set data
@@ -259,14 +259,14 @@ GslMultifitLinearBase::calcFitCoeff(Vector<Complex> &data)
 	const auto chisqImag = calcFitCoeffCore(data_p.column(1), gsl_coeff_imag_p);
 
 	// Get imag coefficients
-	vector<Complex> fitCoeff(ncomponents_p);
+	std::vector<Complex> fitCoeff(ncomponents_p);
 	for (size_t coeff_idx=0;coeff_idx<ncomponents_p;coeff_idx++)
 	{
 		fitCoeff[coeff_idx] = Complex(	gsl_vector_get(gsl_coeff_real_p,coeff_idx),
 										gsl_vector_get(gsl_coeff_imag_p,coeff_idx));
 	}
 
-	return make_pair(fitCoeff, Complex(chisqReal, chisqImag));
+	return std::make_pair(fitCoeff, Complex(chisqReal, chisqImag));
 }
 
 // -----------------------------------------------------------------------

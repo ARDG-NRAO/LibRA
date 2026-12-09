@@ -88,7 +88,7 @@ PagedImage<Complex> makeEmptySkyImage4CF(VisibilityIterator2& vi2,
 /// @param stokes is the Stokes parameter.
 /// @param mType is the Muller parameter.
 /// @return 
-// CountedPtr<refim::PolOuterProduct> setPOP(vi::VisBuffer2 &vb2,
+// std::shared_ptr<refim::PolOuterProduct> setPOP(vi::VisBuffer2 &vb2,
 // 					  Vector<casacore::Stokes::StokesTypes> visPolMap,
 // 					  Vector<int> polMap,
 // 					  std::string &stokes, std::string &mType);
@@ -125,18 +125,18 @@ std::vector<std::string> fileList(const std::string& cfCacheName,
 /// @param cfList is the list of CFs.
 /// @param mode is the mode which can be either dryrun or fillcf.
 void Coyote(//bool &restartUI, int &argc, char **argv,
-	    string &MSNBuf, 
-	    string &telescopeName,
+	    std::string &MSNBuf, 
+	    std::string &telescopeName,
 	    int &NX, float &cellSize,
-	    string &stokes, string &refFreqStr, int &nW,
-	    string &cfCacheName,
-	    bool &WBAwp, bool& aTerm, bool &psTerm, string &mType,
+	    std::string &stokes, std::string &refFreqStr, int &nW,
+	    std::string &cfCacheName,
+	    bool &WBAwp, bool& aTerm, bool &psTerm, std::string &mType,
 	    float& pa, float& dpa,
-	    string &fieldStr, string &spwStr, string &phaseCenter,
+	    std::string &fieldStr, std::string &spwStr, std::string &phaseCenter,
 	    bool &conjBeams,  
 	    int &cfBufferSize, int &cfOversampling,
 	    std::vector<std::string>& cfList,
-	    string& mode);
+	    std::string& mode);
 
 // UI Funtions 
  
@@ -171,20 +171,20 @@ void Coyote(//bool &restartUI, int &argc, char **argv,
  * @param mode The mode of operation.
  */
 void UI(bool restart, int argc, char **argv, bool interactive, 
-	string& MSNBuf,
+	std::string& MSNBuf,
         //string& imageName,
-        string& telescopeName, int& ImSize,
-        float& cellSize, string& stokes, string& refFreqStr,
-        int& nW, string& CFCache, 
-        bool& WBAwp, bool& aTerm, bool& psTerm, string& mType,
+        std::string& telescopeName, int& ImSize,
+        float& cellSize, std::string& stokes, std::string& refFreqStr,
+        int& nW, std::string& CFCache, 
+        bool& WBAwp, bool& aTerm, bool& psTerm, std::string& mType,
 	float& pa, float& dpa,
-        string& fieldStr, string& spwStr, string& phaseCenter,
+        std::string& fieldStr, std::string& spwStr, std::string& phaseCenter,
         bool& conjBeams,
         int& cfBufferSize,
         int& cfOversampling,
         std::vector<std::string>& cfList,
         //      std::vector<std::string>& wtCFList,
-	string& mode);
+	std::string& mode);
 
 
 #endif

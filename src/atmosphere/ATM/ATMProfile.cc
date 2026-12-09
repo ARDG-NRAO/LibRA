@@ -92,8 +92,8 @@ AtmProfile::AtmProfile(const Length &altitude,
                        double pressureStepFactor,
                        const Length &topAtmProfile,
                        unsigned int atmType,
-		       const vector<Length> &v_layerBoundaries,
-		       const vector<Temperature> &v_layerTemperature):
+		       const std::vector<Length> &v_layerBoundaries,
+		       const std::vector<Temperature> &v_layerTemperature):
       typeAtm_(atmType), groundTemperature_(groundTemperature),
       tropoLapseRate_(tropoLapseRate), groundPressure_(groundPressure),
       relativeHumidity_(relativeHumidity), wvScaleHeight_(wvScaleHeight),
@@ -155,10 +155,10 @@ AtmProfile::AtmProfile(const Length &altitude,
 }
 
 AtmProfile::AtmProfile(const Length &altitude,
-		       const vector<Length> &v_layerThickness,
-                       const vector<Pressure> &v_layerPressure,
-                       const vector<Temperature> &v_layerTemperature,
-                       const vector<MassDensity> &v_layerWaterVapor)
+		       const std::vector<Length> &v_layerThickness,
+                       const std::vector<Pressure> &v_layerPressure,
+                       const std::vector<Temperature> &v_layerTemperature,
+                       const std::vector<MassDensity> &v_layerWaterVapor)
 {
   newBasicParam_ = true;
   unsigned int nL1 = v_layerThickness.size();
@@ -191,10 +191,10 @@ AtmProfile::AtmProfile(const Length &altitude,
   initBasicAtmosphericParameterThresholds();
 }
 
-AtmProfile::AtmProfile(const vector<Length> &v_layerBoundaries,
-                       const vector<Pressure> &v_layerPressure,
-                       const vector<Temperature> &v_layerTemperature,
-                       const vector<MassDensity> &v_layerWaterVapor)
+AtmProfile::AtmProfile(const std::vector<Length> &v_layerBoundaries,
+                       const std::vector<Pressure> &v_layerPressure,
+                       const std::vector<Temperature> &v_layerTemperature,
+                       const std::vector<MassDensity> &v_layerWaterVapor)
 {
   newBasicParam_ = true;
   unsigned int nL1 = v_layerBoundaries.size();
@@ -229,10 +229,10 @@ AtmProfile::AtmProfile(const vector<Length> &v_layerBoundaries,
 }
 
 AtmProfile::AtmProfile(const Length &altitude,
-		       const vector<Length> &v_layerThickness,
-                       const vector<Pressure> &v_layerPressure,
-                       const vector<Temperature> &v_layerTemperature,
-                       const vector<NumberDensity> &v_layerWaterVapor)
+		       const std::vector<Length> &v_layerThickness,
+                       const std::vector<Pressure> &v_layerPressure,
+                       const std::vector<Temperature> &v_layerTemperature,
+                       const std::vector<NumberDensity> &v_layerWaterVapor)
 {
   newBasicParam_ = true;
   unsigned int nL1 = v_layerThickness.size();
@@ -268,10 +268,10 @@ AtmProfile::AtmProfile(const Length &altitude,
   initBasicAtmosphericParameterThresholds();
 }
 
-AtmProfile::AtmProfile(const vector<Length> &v_layerBoundaries,
-                       const vector<Pressure> &v_layerPressure,
-                       const vector<Temperature> &v_layerTemperature,
-                       const vector<NumberDensity> &v_layerWaterVapor)
+AtmProfile::AtmProfile(const std::vector<Length> &v_layerBoundaries,
+                       const std::vector<Pressure> &v_layerPressure,
+                       const std::vector<Temperature> &v_layerTemperature,
+                       const std::vector<NumberDensity> &v_layerWaterVapor)
 {
   newBasicParam_ = true;
   unsigned int nL1 = v_layerBoundaries.size();
@@ -309,11 +309,11 @@ AtmProfile::AtmProfile(const vector<Length> &v_layerBoundaries,
 }
 
 AtmProfile::AtmProfile(const Length &altitude,
-		       const vector<Length> &v_layerThickness,
-                       const vector<Pressure> &v_layerPressure,
-                       const vector<Temperature> &v_layerTemperature,
-                       const vector<MassDensity> &v_layerWaterVapor,
-                       const vector<NumberDensity> &v_layerO3)
+		       const std::vector<Length> &v_layerThickness,
+                       const std::vector<Pressure> &v_layerPressure,
+                       const std::vector<Temperature> &v_layerTemperature,
+                       const std::vector<MassDensity> &v_layerWaterVapor,
+                       const std::vector<NumberDensity> &v_layerO3)
 {
   newBasicParam_ = true;
   unsigned int nL1 = v_layerThickness.size();
@@ -348,11 +348,11 @@ AtmProfile::AtmProfile(const Length &altitude,
 }
 
 AtmProfile::AtmProfile(const Length &altitude,
-		       const vector<Length> &v_layerThickness,
-                       const vector<Pressure> &v_layerPressure,
-                       const vector<Temperature> &v_layerTemperature,
-                       const vector<NumberDensity> &v_layerWaterVapor,
-                       const vector<NumberDensity> &v_layerO3)
+		       const std::vector<Length> &v_layerThickness,
+                       const std::vector<Pressure> &v_layerPressure,
+                       const std::vector<Temperature> &v_layerTemperature,
+                       const std::vector<NumberDensity> &v_layerWaterVapor,
+                       const std::vector<NumberDensity> &v_layerO3)
 {
   newBasicParam_ = true;
   unsigned int nL1 = v_layerThickness.size();
@@ -390,15 +390,15 @@ AtmProfile::AtmProfile(const Length &altitude,
 }
 
 AtmProfile::AtmProfile(const Length &altitude,
-		       const vector<Length> &v_layerThickness,
-                       const vector<Pressure> &v_layerPressure,
-                       const vector<Temperature> &v_layerTemperature,
-                       const vector<MassDensity> &v_layerWaterVapor,
-                       const vector<NumberDensity> &v_layerO3,
-                       const vector<NumberDensity> &v_layerCO,
-                       const vector<NumberDensity> &v_layerN2O,
-                       const vector<NumberDensity> &v_layerNO2,
-                       const vector<NumberDensity> &v_layerSO2)
+		       const std::vector<Length> &v_layerThickness,
+                       const std::vector<Pressure> &v_layerPressure,
+                       const std::vector<Temperature> &v_layerTemperature,
+                       const std::vector<MassDensity> &v_layerWaterVapor,
+                       const std::vector<NumberDensity> &v_layerO3,
+                       const std::vector<NumberDensity> &v_layerCO,
+                       const std::vector<NumberDensity> &v_layerN2O,
+                       const std::vector<NumberDensity> &v_layerNO2,
+                       const std::vector<NumberDensity> &v_layerSO2)
 {
   newBasicParam_ = true;
   unsigned int nL1 = v_layerThickness.size();
@@ -438,15 +438,15 @@ AtmProfile::AtmProfile(const Length &altitude,
 }
 
 AtmProfile::AtmProfile(const Length &altitude,
-		       const vector<Length> &v_layerThickness,
-                       const vector<Pressure> &v_layerPressure,
-                       const vector<Temperature> &v_layerTemperature,
-                       const vector<NumberDensity> &v_layerWaterVapor,
-                       const vector<NumberDensity> &v_layerO3,
-                       const vector<NumberDensity> &v_layerCO,
-                       const vector<NumberDensity> &v_layerN2O,
-                       const vector<NumberDensity> &v_layerNO2,
-                       const vector<NumberDensity> &v_layerSO2)
+		       const std::vector<Length> &v_layerThickness,
+                       const std::vector<Pressure> &v_layerPressure,
+                       const std::vector<Temperature> &v_layerTemperature,
+                       const std::vector<NumberDensity> &v_layerWaterVapor,
+                       const std::vector<NumberDensity> &v_layerO3,
+                       const std::vector<NumberDensity> &v_layerCO,
+                       const std::vector<NumberDensity> &v_layerN2O,
+                       const std::vector<NumberDensity> &v_layerNO2,
+                       const std::vector<NumberDensity> &v_layerSO2)
 {
   newBasicParam_ = true;
   unsigned int nL1 = v_layerThickness.size();
@@ -651,15 +651,15 @@ bool AtmProfile::setBasicAtmosphericParameters(const Length &altitude,
                           wvScaleHeight);
 }
 
-string AtmProfile::getAtmosphereType() const
+std::string AtmProfile::getAtmosphereType() const
 {
   return getAtmosphereType(typeAtm_);
 }
 
-string AtmProfile::getAtmosphereType(unsigned int typeAtm)
+std::string AtmProfile::getAtmosphereType(unsigned int typeAtm)
 {
-    string type;
-    string typeNames[] = { "TROPICAL", "MIDLATSUMMER", "MIDLATWINTER",
+    std::string type;
+    std::string typeNames[] = { "TROPICAL", "MIDLATSUMMER", "MIDLATWINTER",
                            "SUBARTSUMMER", "SUBARTWINTER","US_ST76"};
 
     if(typeAtm < typeATM_end) {
@@ -670,9 +670,9 @@ string AtmProfile::getAtmosphereType(unsigned int typeAtm)
     return type;
 }
 
-vector<Temperature> AtmProfile::getTemperatureProfile() const
+std::vector<Temperature> AtmProfile::getTemperatureProfile() const
 {
-  vector<Temperature> t;
+  std::vector<Temperature> t;
   t.reserve(v_layerTemperature_.size());
   for(unsigned int i = 0; i < v_layerTemperature_.size(); i++) {
     Temperature tt(v_layerTemperature_[i], Temperature::UnitKelvin);
@@ -880,9 +880,9 @@ void AtmProfile::setLayerTemperature(unsigned int i, const Temperature &layerTem
   }
 }
 
-vector<Length> AtmProfile::getThicknessProfile() const
+std::vector<Length> AtmProfile::getThicknessProfile() const
 {
-  vector<Length> l;
+  std::vector<Length> l;
   l.reserve(v_layerThickness_.size());
   for(unsigned int i = 0; i < v_layerThickness_.size(); i++) {
     Length ll(v_layerThickness_[i], Length::UnitMeter);
@@ -1057,9 +1057,9 @@ void AtmProfile::setLayerWaterVaporNumberDensity(unsigned int i, const NumberDen
   }
 }
 
-vector<Pressure> AtmProfile::getPressureProfile() const
+std::vector<Pressure> AtmProfile::getPressureProfile() const
 {
-  vector<Pressure> p;
+  std::vector<Pressure> p;
   p.reserve(v_layerPressure_.size());
   for(unsigned int i = 0; i < v_layerPressure_.size(); i++) {
     Pressure pp(v_layerPressure_[i], Pressure::UnitMilliBar);
@@ -1153,11 +1153,11 @@ Humidity AtmProfile::rwat_inv(const Temperature &tt, const MassDensity &dd, cons
   return Humidity(rinv, Percent::UnitPercent);
 }
 
-vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
+std::vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
 {
   unsigned int i1, i2, i3, i_layer;
   double x1, x2, x3, d;
-  vector<NumberDensity> minorden;
+  std::vector<NumberDensity> minorden;
   NumberDensity o3den, n2oden, coden, no2den, so2den;
   static const double avogad = 6.022045E+23;
   static const double airmwt = 28.964;
@@ -1608,38 +1608,38 @@ unsigned int AtmProfile::mkAtmProfile()
 
   //int    nmaxLayers=40;  // FV peut etre devrions nos avoir un garde-fou au cas ou le nb de couches serait stupidement trop grand
 
-  vector<double> v_layerPressure;
-  vector<double> v_layerPressure0;
-  vector<double> v_layerPressure1;
-  vector<double> v_layerTemperature;
-  vector<double> v_layerTemperature0;
-  vector<double> v_layerTemperature1;
-  vector<double> v_layerThickness;
-  vector<double> v_layerWaterVapor;
-  vector<double> v_layerWaterVapor0;
-  vector<double> v_layerWaterVapor1;
-  vector<double> v_layerO3;
-  vector<double> v_layerCO;
-  vector<double> v_layerN2O;
-  vector<double> v_layerNO2;
-  vector<double> v_layerSO2;
+  std::vector<double> v_layerPressure;
+  std::vector<double> v_layerPressure0;
+  std::vector<double> v_layerPressure1;
+  std::vector<double> v_layerTemperature;
+  std::vector<double> v_layerTemperature0;
+  std::vector<double> v_layerTemperature1;
+  std::vector<double> v_layerThickness;
+  std::vector<double> v_layerWaterVapor;
+  std::vector<double> v_layerWaterVapor0;
+  std::vector<double> v_layerWaterVapor1;
+  std::vector<double> v_layerO3;
+  std::vector<double> v_layerCO;
+  std::vector<double> v_layerN2O;
+  std::vector<double> v_layerNO2;
+  std::vector<double> v_layerSO2;
 
-  vector<double> v_layerO3_aux;
-  vector<double> v_layerCO_aux;
-  vector<double> v_layerN2O_aux;
-  vector<double> v_layerNO2_aux;
-  vector<double> v_layerSO2_aux;
-  vector<double> v_layerPressure_aux;
-  vector<double> v_layerPressure0_aux;
-  vector<double> v_layerPressure1_aux;
-  vector<double> v_layerTemperature_aux;
-  vector<double> v_layerTemperature0_aux;
-  vector<double> v_layerTemperature1_aux;
-  vector<double> v_layerThickness_aux;
-  vector<double> v_layerWaterVapor_aux;
-  vector<double> v_layerWaterVapor0_aux;
-  vector<double> v_layerWaterVapor1_aux;
-  vector<NumberDensity> minorden;
+  std::vector<double> v_layerO3_aux;
+  std::vector<double> v_layerCO_aux;
+  std::vector<double> v_layerN2O_aux;
+  std::vector<double> v_layerNO2_aux;
+  std::vector<double> v_layerSO2_aux;
+  std::vector<double> v_layerPressure_aux;
+  std::vector<double> v_layerPressure0_aux;
+  std::vector<double> v_layerPressure1_aux;
+  std::vector<double> v_layerTemperature_aux;
+  std::vector<double> v_layerTemperature0_aux;
+  std::vector<double> v_layerTemperature1_aux;
+  std::vector<double> v_layerThickness_aux;
+  std::vector<double> v_layerWaterVapor_aux;
+  std::vector<double> v_layerWaterVapor0_aux;
+  std::vector<double> v_layerWaterVapor1_aux;
+  std::vector<NumberDensity> minorden;
 
   v_layerPressure.push_back(P_ground);
   v_layerThickness.push_back(alti * 1000);

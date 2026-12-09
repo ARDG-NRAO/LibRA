@@ -36,11 +36,11 @@ using namespace casacore;
 namespace casa{
   using namespace refim;
   
-  CountedPtr<CFCell> CFCell::clone()
+  std::shared_ptr<CFCell> CFCell::clone()
   {
-    CountedPtr<CFCell> clone=new CFCell();
+    std::shared_ptr<CFCell> clone(new CFCell());
     clone->setParams(*this);
-    clone->storage_p = new Array<TT>(*storage_p);
+    clone->storage_p.reset(new Array<TT>(*storage_p));
     return clone;
   }
 
@@ -67,26 +67,26 @@ namespace casa{
     conjBeams_p = other.conjBeams_p;
   }
 
-  void CFCell::show(const char *Mesg,ostream &os)
+  void CFCell::show(const char *Mesg,std::ostream &os)
   {
     LogIO log_l(LogOrigin("CFCell","show[R&D]"));
     if (Mesg) os << Mesg;
-    os << "File name: " << fileName_p << endl
-       << "Sampling: "           << sampling_p  << endl
-       << "xSupport, ySupport: " << xSupport_p  << " " << ySupport_p << endl
-       << "wValues: "            << wValue_p    << endl
-       << "wIncr: "              << wIncr_p    << endl
-       << "FreqValues: "         << freqValue_p << endl
-       << "ConjFreq: "           << conjFreq_p  << endl
-       << "ConjPoln: "           << conjPoln_p  << endl
-       << "MuellerElements: "    << muellerElement_p << endl
-       << "Data shape: "         << storage_p->shape() << " " << shape_p << endl
-       << "Parallactic Angle(d): "  << pa_p.getValue("deg") << endl
-       << "psTermOn: "           << psTermOn_p << endl
-       << "wTermOn: "            << wTermOn_p << endl
-       << "aTermOn: "            << aTermOn_p << endl
-       << "conjBeams: "          << conjBeams_p << endl
-       << endl;
+    os << "File name: " << fileName_p << std::endl
+       << "Sampling: "           << sampling_p  << std::endl
+       << "xSupport, ySupport: " << xSupport_p  << " " << ySupport_p << std::endl
+       << "wValues: "            << wValue_p    << std::endl
+       << "wIncr: "              << wIncr_p    << std::endl
+       << "FreqValues: "         << freqValue_p << std::endl
+       << "ConjFreq: "           << conjFreq_p  << std::endl
+       << "ConjPoln: "           << conjPoln_p  << std::endl
+       << "MuellerElements: "    << muellerElement_p << std::endl
+       << "Data shape: "         << storage_p->shape() << " " << shape_p << std::endl
+       << "Parallactic Angle(d): "  << pa_p.getValue("deg") << std::endl
+       << "psTermOn: "           << psTermOn_p << std::endl
+       << "wTermOn: "            << wTermOn_p << std::endl
+       << "aTermOn: "            << aTermOn_p << std::endl
+       << "conjBeams: "          << conjBeams_p << std::endl
+       << std::endl;
     // IPosition dummy;
     // Vector<String> csList;
     // os << "CoordSys: ";

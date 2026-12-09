@@ -103,7 +103,7 @@ void REFHogbomCleanImageSkyModelstopnow (Int *yes) {
 void REFHogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* px, Int* py,
 				    Float* fMaxVal) {
   LogIO os(LogOrigin("REFHogbomCleanImageSkyModel","solve"));
-   ostringstream o; 
+   std::ostringstream o; 
 //  LogSink logSink(LogMessage::NORMAL2);
   
   if(*npol<0) {

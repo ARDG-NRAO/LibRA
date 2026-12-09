@@ -9,6 +9,7 @@
 
 #include <ostream>
 #include <utility>
+#include <format>
 
 using namespace casacore;
 using namespace casa::async;
@@ -46,7 +47,7 @@ AsynchronousInterface::~AsynchronousInterface ()
 void
 AsynchronousInterface::addModifier (RoviaModifier * modifier)
 {
-    Log (1, "AsynchronousInterface::addModifier: {%s}\n", string(*modifier).c_str());
+    Log (1, "AsynchronousInterface::addModifier: {%s}\n", std::string(*modifier).c_str());
 
     LockGuard lg (mutex_p);
 
@@ -341,7 +342,7 @@ RoviaModifiers::apply (ROVisibilityIterator * rovi)
     // Free the objects owned by the vector
 
     for (Data::iterator i = data_p.begin(); i != data_p.end(); i++){
-        Log (1, "Applying vi modifier: %s\n", string(** i).c_str());
+        Log (1, "Applying vi modifier: %s\n", std::string(** i).c_str());
         (* i) -> apply (rovi);
     }
 
@@ -406,7 +407,7 @@ SelectChannelModifier::apply (ROVisibilityIterator * rovi) const
 }
 
 void
-SelectChannelModifier::print (ostream & os) const
+SelectChannelModifier::print (std::ostream & os) const
 {
     os << "SelectChannel::{";
 
@@ -461,7 +462,7 @@ SelectChannelModifier::toCsv (const Vector<Int> & v) const
     for (Vector<Int>::const_iterator i = v.begin(); i != v.end(); ++ i){
         if (! result.empty())
             result += ",";
-        result +=  String::toString (* i);
+        result +=  std::to_string(* i);
     }
 
     return result;
@@ -786,7 +787,7 @@ VlaData::makeReport ()
     String report;
 
     DeltaThreadTimes duration = (timing_p.timeStop_p - timing_p.timeStart_p); // seconds
-    report += String::format ("\nLookahead Stats: nCycles=%d, duration=%.3f sec\n...\n",
+    report += std::format("\nLookahead Stats: nCycles={}, duration={:.3f} sec\n...\n",
                       timing_p.readWait_p.n(), duration.elapsed());
     report += "...ReadWait:    " + timing_p.readWait_p.formatAverage () + "\n";
     report += "...ReadOperate: " + timing_p.readOperate_p.formatAverage() + "\n";
@@ -798,9 +799,9 @@ VlaData::makeReport ()
 
     Double syncCycle = timing_p.fillOperate_p.elapsedAvg() + timing_p.readOperate_p.elapsedAvg();
     Double asyncCycle = max (timing_p.fillCycle_p.elapsedAvg(), timing_p.readCycle_p.elapsedAvg());
-    report += String::format ("...Sync cycle would be %6.1f ms\n", syncCycle * 1000);
-    report += String::format ("...Speedup is %5.1f%%\n", (syncCycle / asyncCycle  - 1) * 100);
-    report += String::format ("...Total time savings estimate is %7.3f seconds\n",
+    report += std::format("...Sync cycle would be {:6.1f} ms\n", syncCycle * 1000);
+    report += std::format("...Speedup is {:5.1f}%\n", (syncCycle / asyncCycle  - 1) * 100);
+    report += std::format("...Total time savings estimate is {:7.3f} seconds\n",
                       (syncCycle - asyncCycle) * timing_p.readWait_p.n());
 
     return report;
@@ -845,7 +846,7 @@ VlaData::readStart (SubChunkPair subchunk)
     interface_p->notifyAllInterfaceChanged();
 
     ThrowIf (! datum->isSubChunk (subchunk),
-             String::format ("Reader wanted subchunk %s while next subchunk is %s",
+             std::format("Reader wanted subchunk {} while next subchunk is {}",
                             subchunk.toString().c_str(), datum->getSubChunkPair().toString().c_str()));
 
     Log (2, "VlaData::readStart on %s\n", subchunk.toString().c_str());

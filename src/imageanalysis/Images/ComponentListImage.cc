@@ -603,7 +603,7 @@ void ComponentListImage::_cacheCoordinateInfo(const CoordinateSystem& csys) {
             else {
                 ThrowCc(
                     "Unsupported stokes value " + mystokes + " at pixel "
-                    + String::toString(s)
+                    + std::to_string(s)
                 );
             }
         }
@@ -897,7 +897,7 @@ void ComponentListImage::_getDirValsDoCache(
             else {
                 std::shared_ptr<MVDirection> newDirVal(new MVDirection);
                 if (! dirCoord.toWorld(*newDirVal, pixelDir)) {
-                    ostringstream oss;
+                    std::ostringstream oss;
                     oss << "Unable to convert to world direction at pixel "
                         << pixelDir;
                     ThrowCc(oss.str());
@@ -926,7 +926,7 @@ void ComponentListImage::_getDirValsNoCache(
             pixelDir[0]<=endLong; ++pixelDir[0], ++iPixelDir[0], ++d
         ) {
             if (! dirCoord.toWorld(dirVals[d], pixelDir)) {
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "Unable to convert to world direction at pixel "
                     << pixelDir;
                 ThrowCc(oss.str());

@@ -479,10 +479,10 @@ template <class T>
 void MomentCalcBase<T>::setPosLabel (casacore::String& title,
                                      const casacore::IPosition& pos) const
 {  
-   ostringstream oss;
+   std::ostringstream oss;
 
    oss << "Position = " << pos+1;
-   casacore::String temp(oss);
+   casacore::String temp(oss.str());
    title = temp;
 }
 
@@ -595,8 +595,8 @@ void MomentCalcBase<T>::setUpCoords (const MomentsBase<T>& iMom,
       } 
    } else {
       os << casacore::LogIO::NORMAL
-           << "You have asked for a coordinate moment from a non-separable " << endl;
-      os << "axis.  This means a coordinate must be computed for each pixel " << endl;
+           << "You have asked for a coordinate moment from a non-separable " << std::endl;
+      os << "axis.  This means a coordinate must be computed for each pixel " << std::endl;
       os << "of each profile which will cause performance degradation" << casacore::LogIO::POST;
    }
 //

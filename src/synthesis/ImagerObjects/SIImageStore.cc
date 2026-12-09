@@ -417,7 +417,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     /// There are two valid states. Check for at least one of them. 
     Bool state = False;
     
-    stringstream oss;
+    std::stringstream oss;
     oss << "shape:" << itsImageShape << " parentimageshape:" << itsParentImageShape 
 	<< " nfacets:" << itsNFacets << "x" << itsNFacets << " facetid:" << itsFacetId 
 	<< " nchanchunks:" << itsNChanChunks << " chanid:" << itsChanId 
@@ -425,7 +425,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	<< " coord-dim:" << itsCoordSys.nPixelAxes() 
 	<< " psf/res:" << (hasPsf() || hasResidual()) ;
     if( hasSumWt() ) oss << " sumwtshape : " << sumwt()->shape() ; 
-	oss << endl;
+	oss << std::endl;
 
 
     try {
@@ -458,7 +458,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     } catch( AipsError &x )  {
       state = False;
-      oss << "  |||||  " << x.getMesg() << endl;
+      oss << "  |||||  " << x.getMesg() << std::endl;
     }
 
     //      cout << " SIIM:validate : " << oss.str() << endl;
@@ -519,7 +519,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	///// not used since itsOverWrite is hardcoded to FALSE (CAS-6937)
 	if (overwrite) //overwrite and make new image
 	  {
-	    if(dbg) cout << "Trying to overwrite and open new image named : " << imagenamefull << " ow:"<< overwrite << endl;
+	    if(dbg) std::cout << "Trying to overwrite and open new image named : " << imagenamefull << " ow:"<< overwrite << std::endl;
 	    try{
 	      buildImage(imPtr, useShape, itsParentCoordSys, imagenamefull) ;
               LatticeLocker lock1(*imPtr, FileLocker::Write);
@@ -527,11 +527,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      imPtr->set(0.0);
 	    }
 	    catch (AipsError &x){
-	      if(dbg)cout << "Cannot overwrite : " << x.getMesg() << endl;
-	      if(dbg)cout << "Open already ? : " << Table::isOpened( imagenamefull ) << "  Writable ? : " << Table::isWritable( imagenamefull ) << endl;
+	      if(dbg)std::cout << "Cannot overwrite : " << x.getMesg() << std::endl;
+	      if(dbg)std::cout << "Open already ? : " << Table::isOpened( imagenamefull ) << "  Writable ? : " << Table::isWritable( imagenamefull ) << std::endl;
 	    if(Table::isWritable( imagenamefull ))
 	      {
-		if(dbg) cout << "--- Trying to open existing image : "<< imagenamefull << endl;
+		if(dbg) std::cout << "--- Trying to open existing image : "<< imagenamefull << std::endl;
 		try{
 		  buildImage( imPtr, imagenamefull );
 		}
@@ -549,7 +549,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    if(1) //Table::isWritable( imagenamefull ))
 	      {
-		if(dbg) cout << "Trying to open existing image : "<< imagenamefull << endl;
+		if(dbg) std::cout << "Trying to open existing image : "<< imagenamefull << std::endl;
 		try{
 		  buildImage( imPtr, imagenamefull ) ;
 
@@ -560,7 +560,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		      if( useShape.product()>0 &&  ! useShape.isEqual( imPtr->shape() ) )
 			{
-			  ostringstream oo1,oo2;
+			  std::ostringstream oo1,oo2;
 			  oo1 << useShape; oo2 << imPtr->shape();
 			  throw( AipsError( "There is a shape mismatch between existing images ("+oo2.str()+") and current parameters ("+oo1.str()+"). If you are attempting to restart a run with a new image shape, please change imagename and supply the old model or mask as inputs (via the startmodel or mask parameters) so that they can be regridded to the new shape before continuing." ) );
 			}
@@ -571,7 +571,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			{
 			  /// Implement an exception to get CAS-9977 to work. Modify the current coordsys to match the parent.
 			  /// "The DirectionCoordinates have differing latpoles"
-			  if( itsParentCoordSys.errorMessage().contains("differing latpoles") )
+			  if( itsParentCoordSys.errorMessage().find("differing latpoles") != std::string::npos )
 			    {
 			      DirectionCoordinate dcord = itsParentCoordSys.directionCoordinate();
 			      //cout << "Latpole from parent : " << dcord.longLatPoles() << endl;
@@ -602,14 +602,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      }// is table writable
 	    else // table exists but not writeable
 	      {
-		if(dbg)cout << "Table exists but not writeable : " << imagenamefull << "  --- Open : " << Table::isOpened( imagenamefull ) << endl;
-		throw( AipsError("Image exists but not able to open for writes :"+imagenamefull+ ". Opened elsewhere : " + String::toString(Table::isOpened(imagenamefull))) );
+		if(dbg)std::cout << "Table exists but not writeable : " << imagenamefull << "  --- Open : " << Table::isOpened( imagenamefull ) << std::endl;
+		throw( AipsError("Image exists but not able to open for writes :"+imagenamefull+ ". Opened elsewhere : " + casacore::ValueToString(Table::isOpened(imagenamefull))) );
 	      }
 	  }// open existing image
       }// if image exists
       else // image doesn't exist. make new one
 	{
-	  if(dbg) cout << "Trying to open new image named : " << imagenamefull <<  endl;
+	  if(dbg) std::cout << "Trying to open new image named : " << imagenamefull <<  std::endl;
 	  try{
 	    buildImage(imPtr, useShape, itsParentCoordSys, imagenamefull) ;
 	    // initialize to zeros...
@@ -961,7 +961,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Directory immodel( modelname ); //  +String(".model") );
     if( !immodel.exists() ) 
       {
-	os << "Starting model image " << modelname <<  " does not exist. No initial prediction will be done" << ((multiterm)?String(" for term")+String::toString(nterm) :"") << LogIO::POST;
+	os << "Starting model image " << modelname <<  " does not exist. No initial prediction will be done" << ((multiterm)?String(" for term")+std::to_string(nterm) :"") << LogIO::POST;
 	return;
       }
 
@@ -1017,12 +1017,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  // Check shapes, coordsys with those of other images.  If different, try to re-grid here.
 	  if( (newmodel->shape() != model(nterm)->shape()) ||  (! itsCoordSys.near(newmodel->coordinates() )) )
 	    {
-	      os << "Regridding input model " << modelname << " to target coordinate system for " << itsImageName << ".model" << ((multiterm)?".tt"+String::toString(nterm) :"") << LogIO::POST;
+	      os << "Regridding input model " << modelname << " to target coordinate system for " << itsImageName << ".model" << ((multiterm)?".tt"+std::to_string(nterm) :"") << LogIO::POST;
 	      regridToModelImage( maskmodel, nterm );
 	    }
 	  else
 	    {
-	      os << "Copying input model " << modelname << " to " << itsImageName << ".model" << ((multiterm)?".tt"+String::toString(nterm) :"")  << LogIO::POST;
+	      os << "Copying input model " << modelname << " to " << itsImageName << ".model" << ((multiterm)?".tt"+std::to_string(nterm) :"")  << LogIO::POST;
 	      model(nterm)->copyData( LatticeExpr<Float> (maskmodel) );
 	    }
 	  
@@ -1038,12 +1038,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Check shapes, coordsys with those of other images.  If different, try to re-grid here.
 	if( (newmodel->shape() != model(nterm)->shape()) ||  (! itsCoordSys.near(newmodel->coordinates() )) )
 	  {
-	    os << "Regridding input model " << modelname << " to target coordinate system for " << itsImageName << ".model" << ((multiterm)?".tt"+String::toString(nterm) :"") << LogIO::POST;
+	    os << "Regridding input model " << modelname << " to target coordinate system for " << itsImageName << ".model" << ((multiterm)?".tt"+std::to_string(nterm) :"") << LogIO::POST;
 	    regridToModelImage( *newmodel, nterm );
 	  }
 	else
 	  {
-	    os << "Copying input model " << modelname << " to " << itsImageName << ".model" << ((multiterm)?".tt"+String::toString(nterm) :"")  << LogIO::POST;
+	    os << "Copying input model " << modelname << " to " << itsImageName << ".model" << ((multiterm)?".tt"+std::to_string(nterm) :"")  << LogIO::POST;
 	    model(nterm)->copyData( LatticeExpr<Float> (*newmodel) );
 	  }
       }//nomask
@@ -1084,7 +1084,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //cerr << "ACCIM itsptr" << ptr.get() << " parent " << parentptr.get() << " label " << label << endl;
     
     Bool sw=False;
-    if( label.contains(imageExts(SUMWT)) ) sw=True;
+    if( label.find(imageExts(SUMWT)) != std::string::npos ) sw=True;
     
     if( !ptr )
       {
@@ -1118,7 +1118,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  { //no facets of chanchunks
 	    if(!parentptr){
 	    ///coordsys for psf can be different ...shape should be the same.
-	      ptr = openImage(itsImageName+label , itsOverWrite, sw, 1, !(label.contains(imageExts(PSF)))); }
+	      ptr = openImage(itsImageName+label , itsOverWrite, sw, 1, !(label.find(imageExts(PSF)) != std::string::npos)); }
 	    else{
 	      ptr=parentptr;
 	    }
@@ -1375,7 +1375,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     //gridwt()->copyData( LatticeExpr<Float> ( *(imagetoset->gridwt()) ) );
     //looks like you have to call them before hand or it crashes in parallel sometimes
     IPosition shape=(imagetoset->gridwt())->shape();
-    os << LogIO::DEBUG2 << "SHAPES " << imagetoset->gridwt()->shape() << "   " << gridwt()->shape() << endl;
+    os << LogIO::DEBUG2 << "SHAPES " << imagetoset->gridwt()->shape() << "   " << gridwt()->shape() << std::endl;
     (gridwt(shape))->copyData( LatticeExpr<Float> ( *(imagetoset->gridwt()) ) );
 
   }
@@ -1408,7 +1408,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
     //// Normalize PB to 1 at the location of the maximum (per pol,chan)
     
-    CountedPtr<ImageInterface<Float> > subim=makeSubImage(0,1, 
+    std::shared_ptr<ImageInterface<Float> > subim=makeSubImage(0,1, 
 							  chan, itsImageShape[3],
 							  pol, itsImageShape[2], 
 							  *weight(0) );
@@ -1431,11 +1431,11 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 
-		  CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
 									  *weight() );
-		  CountedPtr<ImageInterface<Float> > pbsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > pbsubim=makeSubImage(0,1, 
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
 									  *pb() );
@@ -1479,7 +1479,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	       for(Int chan=0; chan<itsImageShape[3]; chan++)
 	      {
 
-		  CountedPtr<ImageInterface<Float> > pbsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > pbsubim=makeSubImage(0,1, 
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
 									  *pb() );
@@ -1519,7 +1519,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
   }
 
   Bool SIImageStore::createMask(LatticeExpr<Bool> &lemask, 
-				CountedPtr<ImageInterface<Float> > outimage)
+				std::shared_ptr<ImageInterface<Float> > outimage)
   {
     //cout << "Calling makeMask for mask0 for " << outimage->name() << endl;
     try
@@ -1544,14 +1544,14 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     return True;
   }
 
-  Bool SIImageStore::copyMask(CountedPtr<ImageInterface<Float> > inimage,
-				CountedPtr<ImageInterface<Float> > outimage)
+  Bool SIImageStore::copyMask(std::shared_ptr<ImageInterface<Float> > inimage,
+				std::shared_ptr<ImageInterface<Float> > outimage)
   {
     //    cout << "In copyMask for " << outimage->name() << endl;
 
     try
       {
-	if( (inimage->getDefaultMask()).matches("mask0") ) // input mask exists.
+	if( (inimage->getDefaultMask()) == "mask0" ) // input mask exists.
 	  {LatticeLocker lock1(*outimage, FileLocker::Write);
 	    removeMask(outimage);
 	    
@@ -1575,7 +1575,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     return True;
   }
   
-  void SIImageStore::removeMask(CountedPtr<ImageInterface<Float> > im)
+  void SIImageStore::removeMask(std::shared_ptr<ImageInterface<Float> > im)
   {
     try
       {
@@ -1674,7 +1674,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	  {
 	    for(Int chan=0; chan<itsImageShape[3]; chan++)
 	      {
-		os << LogIO::NORMAL1 << "Scale factor for [C" +String::toString(chan) + ":P" + String::toString(pol) + "] to keep the model image w.r.to a PB of max=1 is " << getPbMax(pol,chan) << LogIO::POST;
+		os << LogIO::NORMAL1 << "Scale factor for [C" +std::to_string(chan) + ":P" + std::to_string(pol) + "] to keep the model image w.r.to a PB of max=1 is " << getPbMax(pol,chan) << LogIO::POST;
 	      }//chan
 	  }//pol
 
@@ -1707,11 +1707,11 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 
-		CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
 								      chan, itsImageShape[3],
 								      pol, itsImageShape[2], 
 								      *weight() );
-		CountedPtr<ImageInterface<Float> > ressubim=makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > ressubim=makeSubImage(0,1, 
 								      chan, itsImageShape[3],
 								      pol, itsImageShape[2], 
 								      *residual() );
@@ -1722,7 +1722,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if( normtype=="flatnoise"){
 		  LatticeExpr<Float>deno = LatticeExpr<Float> ( sqrt( abs(*(wtsubim)) ) * itsPBScaleFactor );
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +std::to_string(chan) + ":P" + std::to_string(pol) + "] ";
 		  os << "Dividing " << itsImageName+String(".residual") ;
 		  os << " by [ sqrt(weightimage) * " << itsPBScaleFactor ;
 		  os << " ] to get flat noise with unit pb peak."<< LogIO::POST;
@@ -1736,7 +1736,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		else if(normtype=="pbsquare"){
 		  Float deno =  itsPBScaleFactor*itsPBScaleFactor ;
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +std::to_string(chan) + ":P" + std::to_string(pol) + "] ";
 		  os << "Dividing " << itsImageName+String(".residual") ;
 		  os << itsPBScaleFactor ;
 		  os << " ] to get optimal noise with unit pb peak."<< LogIO::POST;
@@ -1749,7 +1749,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
 		  LatticeExpr<Float> deno = LatticeExpr<Float> ( *(wtsubim) );
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +std::to_string(chan) + ":P" + std::to_string(pol) + "] ";
 		  os << "Dividing " << itsImageName+String(".residual") ;
 		  os << " by [ weight ] to get flat sky"<< LogIO::POST;
 		  scalepb=fabs(pblimit*pblimit)*itsPBScaleFactor*itsPBScaleFactor;
@@ -1788,7 +1788,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
         if((residual()->getDefaultMask()=="") && hasPB()  &&  pblimit >=0.0 )
        {copyMask(pb(),residual());}
 
-	if( pblimit <0.0 && (residual()->getDefaultMask()).matches("mask0") ) removeMask( residual() );
+	if( pblimit <0.0 && ((residual()->getDefaultMask()) == "mask0") ) removeMask( residual() );
 
         residual()->unlock();
 
@@ -1825,16 +1825,16 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 		  
-		  CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
 									  *weight() );
-		  CountedPtr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
 									   chan, itsImageShape[3],
 									   pol, itsImageShape[2], 
 									   *model() );
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +std::to_string(chan) + ":P" + std::to_string(pol) + "] ";
 		  os << "Dividing " << itsImageName+String(".model") ;
 		  os << " by [ sqrt(weight) / " << itsPBScaleFactor ;
 		  os <<" ] to get to flat sky model before prediction" << LogIO::POST;
@@ -1880,16 +1880,16 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 		  
-		  CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
 									  *weight() );
-		  CountedPtr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
 									   chan, itsImageShape[3],
 									   pol, itsImageShape[2], 
 									   *model() );
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +std::to_string(chan) + ":P" + std::to_string(pol) + "] ";
 		  os << "Dividing " << itsImageName+String(".model") ;
 		  os << " by [ (weight) / " << itsPBScaleFactor ;
 		  os <<" ] to restore to optimal sky model before prediction" << LogIO::POST;
@@ -1952,11 +1952,11 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 		  
-		  CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
 									  *weight() );
-		  CountedPtr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
 									   chan, itsImageShape[3],
 									   pol, itsImageShape[2], 
 									   *model() );
@@ -1964,7 +1964,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		 
 
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +std::to_string(chan) + ":P" + std::to_string(pol) + "] ";
 		  os << "Multiplying " << itsImageName+String(".model") ;
 		  os << " by [ sqrt(weight) / " << itsPBScaleFactor;
 		  os <<  " ] to take model back to flat noise with unit pb peak." << LogIO::POST;
@@ -1995,11 +1995,11 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
 		else {
 		  
-		  CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
 									  chan, itsImageShape[3],
 									  pol, itsImageShape[2], 
 									  *weight() );
-		  CountedPtr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
+		  std::shared_ptr<ImageInterface<Float> > modsubim=makeSubImage(0,1, 
 									   chan, itsImageShape[3],
 									   pol, itsImageShape[2], 
 									   *model() );
@@ -2007,7 +2007,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 		 
 
 		  os << LogIO::NORMAL1 ;
-		  os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+		  os <<  "[C" +std::to_string(chan) + ":P" + std::to_string(pol) + "] ";
 		  os << "Multiplying " << itsImageName+String(".model") ;
 		  os << " by [ weight / " << itsPBScaleFactor*itsPBScaleFactor;
 		  os <<  " ] to take model back to flat noise with unit pb peak." << LogIO::POST;
@@ -2104,7 +2104,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	else
 	  {
 	    //	    os << LogIO::WARN << "[Chan" << chanid << ":Pol" << polid << "] PSF is blank. Setting null restoring beam." << LogIO::POST ;
-	    blankpsfs += "[C" +String::toString(chanid) + ":P" + String::toString(polid) + "] ";
+	    blankpsfs += "[C" +std::to_string(chanid) + ":P" + std::to_string(polid) + "] ";
 	  }
 
       }// end of pol loop
@@ -2183,7 +2183,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     if(begChan > endChan || begChan <0)
       throw(AipsError("Inconsistent slice of beam in channel requested"));
     if(bs.shape()[0] < (endChan-1))
-      throw(AipsError("beam of channel "+String::toString(endChan)+" does not exist"));
+      throw(AipsError("beam of channel "+std::to_string(endChan)+" does not exist"));
     IPosition blc(2, begChan, 0);
     IPosition trc(2, endChan, bs.shape()[1]-1);
     Matrix<GaussianBeam> sliceBeam=bs.getBeams()(blc, trc);
@@ -2218,7 +2218,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
         // per CAS-11415, verbose=True when restoringbeam='common'
         if( verbose ) 
           {
-            ostringstream oss;
+            std::ostringstream oss;
             oss<<"Beam";
 	    Int nchan = itsImageShape[3];
 	    for( Int chanid=0; chanid<nchan;chanid++) {
@@ -2390,7 +2390,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	  }
 	catch(AipsError &x)
 	  {
-	    throw( AipsError("Restoration Error in chan" + String::toString(chanid) + ":pol" + String::toString(polid) + " : " + x.getMesg() ) );
+	    throw( AipsError("Restoration Error in chan" + std::to_string(chanid) + ":pol" + std::to_string(polid) + " : " + x.getMesg() ) );
 	  }
 	
       }// end of pol loop
@@ -2401,7 +2401,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	//MSK//	
 	if( hasPB() )
 	  {
-	    if( (image(term)->getDefaultMask()).matches("mask0") ) removeMask( image(term) );
+	    if( (image(term)->getDefaultMask()) == "mask0" ) removeMask( image(term) );
 	    copyMask(residual(term),image(term));
 	  }
 
@@ -2688,16 +2688,16 @@ Float SIImageStore :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mea
 	    for(Int chan=0; chan<itsImageShape[3]; chan++)
 	      {
 		
-		CountedPtr<ImageInterface<Float> > restoredsubim=makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > restoredsubim=makeSubImage(0,1, 
 								      chan, itsImageShape[3],
 								      pol, itsImageShape[2], 
 								      *image(term) );
-		CountedPtr<ImageInterface<Float> > pbsubim=makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > pbsubim=makeSubImage(0,1, 
 								      chan, itsImageShape[3],
 								      pol, itsImageShape[2], 
 								      *pb() );
 
-		CountedPtr<ImageInterface<Float> > pbcorsubim=makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > pbcorsubim=makeSubImage(0,1, 
 								      chan, itsImageShape[3],
 								      pol, itsImageShape[2], 
 								      *imagepbcor(term) );
@@ -3076,7 +3076,7 @@ Array<Double> SIImageStore::calcRobustRMS(Array<Double>& mdns, const Float pbmas
   if (hasPB()) {
     // set bool mask: False = masked
     pbmask = LatticeExpr<Bool> (iif(*pb() > pbmasklevel, True, False));
-    os << LogIO::DEBUG1 << "pbmask to be attached===> nfalse(pbmask.getMask())="<<nfalse(pbmask.getMask())<<endl; 
+    os << LogIO::DEBUG1 << "pbmask to be attached===> nfalse(pbmask.getMask())="<<nfalse(pbmask.getMask())<<std::endl; 
   }
   
    
@@ -3332,15 +3332,15 @@ void SIImageStore::regridToModelImage( ImageInterface<Float> &inputimage, Int te
   void SIImageStore::makePersistent(String& fileName)
   {
     LogIO logIO(LogOrigin("SIImageStore", "makePersistent"));
-    ofstream outFile; outFile.open(fileName.c_str(),std::ofstream::out);
+    std::ofstream outFile; outFile.open(fileName.c_str(),std::ofstream::out);
     if (!outFile) logIO << "Failed to open filed \"" << fileName << "\"" << LogIO::EXCEPTION;
     //  String itsImageName;
-    outFile << "itsImageNameBase: " << itsImageName << endl;
+    outFile << "itsImageNameBase: " << itsImageName << std::endl;
 
     //IPosition itsImageShape;
     outFile << "itsImageShape: " << itsImageShape.nelements() << " ";
     for (uInt i=0;i<itsImageShape.nelements(); i++) outFile << itsImageShape(i) << " "; 
-    outFile << endl;
+    outFile << std::endl;
 
     // Don't know what to do with this.  Looks like this gets
     // filled-in from one of the images.  So load this from one of the
@@ -3348,8 +3348,8 @@ void SIImageStore::regridToModelImage( ImageInterface<Float> &inputimage, Int te
     //CoordinateSystem itsCoordSys; 
 
     // Int itsNFacets;
-    outFile << "itsNFacets: " << itsNFacets << endl;
-    outFile << "itsUseWeight: " << itsUseWeight << endl;
+    outFile << "itsNFacets: " << itsNFacets << std::endl;
+    outFile << "itsUseWeight: " << itsUseWeight << std::endl;
     
 
     // Misc Information to go into the header. 
@@ -3373,7 +3373,7 @@ void SIImageStore::regridToModelImage( ImageInterface<Float> &inputimage, Int te
     if ( ! itsForwardGrid )    ImageExists(FORWARDGRID)=False;
     if ( ! itsBackwardGrid )   ImageExists(BACKWARDGRID)=False;
     
-    outFile << "ImagesExist: " << ImageExists << endl;
+    outFile << "ImagesExist: " << ImageExists << std::endl;
   }
   //
   //---------------------------------------------------------------
@@ -3381,7 +3381,7 @@ void SIImageStore::regridToModelImage( ImageInterface<Float> &inputimage, Int te
   void SIImageStore::recreate(String& fileName)
   {
     LogIO logIO(LogOrigin("SIImageStore", "recreate"));
-    ifstream inFile; inFile.open(fileName.c_str(),std::ofstream::out);
+    std::ifstream inFile; inFile.open(fileName.c_str(),std::ofstream::out);
     if (!inFile) logIO << "Failed to open filed \"" << fileName << "\"" << LogIO::EXCEPTION;
 
     String token;
@@ -3457,7 +3457,7 @@ void SIImageStore::regridToModelImage( ImageInterface<Float> &inputimage, Int te
 
         //cerr <<"itsDataPolRep " << itsDataPolRep << endl;
         
-        CountedPtr<PagedImage<Complex> > compliantImage =nullptr;
+        std::shared_ptr<PagedImage<Complex> > compliantImage =nullptr;
         {
           PagedImage<Complex>inputImage(ComplexImageName);
           IPosition theShape=itsImageShape;
@@ -3469,7 +3469,7 @@ void SIImageStore::regridToModelImage( ImageInterface<Float> &inputimage, Int te
           refpix(1)+=(theShape(1)-itsImageShape(1))/2.0;
           cimageCoord.setReferencePixel(refpix);
           String tmpImage=File::newUniqueName(".", "TempImage").absoluteName();
-          compliantImage=new PagedImage<Complex>(theShape, cimageCoord, tmpImage);
+          compliantImage.reset(new PagedImage<Complex>(theShape, cimageCoord, tmpImage));
           compliantImage->set(0.0);
           IPosition iblc(theShape.nelements(),0);
           IPosition itrc=theShape-1;

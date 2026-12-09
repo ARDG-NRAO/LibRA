@@ -29,7 +29,7 @@
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/UnitVal.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -95,7 +95,7 @@ WProjectFT::WProjectFT( Int nWPlanes, Long icachesize, Int itilesize,
   tangentSpecified_p=false;
   lastIndex_p=0;
   useDoubleGrid_p=useDoublePrec;
-  wpConvFunc_p=new WPConvFunc(minW, maxW, rmsW);
+  wpConvFunc_p.reset(new WPConvFunc(minW, maxW, rmsW));
 
 }
 WProjectFT::WProjectFT(Int nWPlanes, 
@@ -114,7 +114,7 @@ WProjectFT::WProjectFT(Int nWPlanes,
   tangentSpecified_p=false;
   mLocation_p=mLocation;
   lastIndex_p=0;
-  wpConvFunc_p=new WPConvFunc(minW, maxW, rmsW);
+  wpConvFunc_p.reset(new WPConvFunc(minW, maxW, rmsW));
   useDoubleGrid_p=useDoublePrec;
 }
 WProjectFT::WProjectFT(
@@ -135,7 +135,7 @@ WProjectFT::WProjectFT(
   tangentSpecified_p=true;
   mLocation_p=mLocation;
   lastIndex_p=0;
-  wpConvFunc_p=new WPConvFunc(minW, maxW, rmsW);
+  wpConvFunc_p.reset(new WPConvFunc(minW, maxW, rmsW));
   useDoubleGrid_p=useDoublePrec;
 }
 
@@ -313,11 +313,11 @@ WProjectFT::~WProjectFT() {
 }
 
 
-void WProjectFT::setConvFunc(CountedPtr<WPConvFunc>& pbconvFunc){
+void WProjectFT::setConvFunc(std::shared_ptr<WPConvFunc>& pbconvFunc){
 
   wpConvFunc_p=pbconvFunc;
 }
-CountedPtr<WPConvFunc>& WProjectFT::getConvFunc(){
+std::shared_ptr<WPConvFunc>& WProjectFT::getConvFunc(){
 
   return wpConvFunc_p;
 }
@@ -370,7 +370,7 @@ void WProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
   // If we are memory-based then read the image in and create an
   // ArrayLattice otherwise just use the PagedImage
   /*if(isTiled) {
-    lattice=CountedPtr<Lattice<Complex> > (image, false);
+    lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
   }
   else {
    }
@@ -395,7 +395,7 @@ void WProjectFT::prepGridForDegrid(){
   griddedData(blc, trc) = image->getSlice(start, image->shape());
   
   //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-  arrayLattice = new ArrayLattice<Complex>(griddedData);
+  arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
   lattice=arrayLattice;
 
   logIO() << LogIO::DEBUGGING << "Starting FFT of image" << LogIO::POST;
@@ -454,8 +454,8 @@ void WProjectFT::finalizeToVis()
   
   //cerr <<"Time to degrid " << timedegrid_p << endl;
   timedegrid_p=0.0;
-  if(!arrayLattice.null()) arrayLattice=0;
-  if(!lattice.null()) lattice=0;
+  if(!(arrayLattice == nullptr)) arrayLattice=0;
+  if(!(lattice == nullptr)) lattice=0;
   griddedData.resize();
   if(isTiled) {
     
@@ -463,7 +463,7 @@ void WProjectFT::finalizeToVis()
     
     AlwaysAssert(imageCache, AipsError);
     AlwaysAssert(image, AipsError);
-    ostringstream o;
+    std::ostringstream o;
     imageCache->flush();
     imageCache->showCacheStatistics(o);
     logIO() << o.str() << LogIO::POST;
@@ -513,7 +513,7 @@ void WProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
   if(isTiled) {
     imageCache->flush();
     image->set(Complex(0.0));
-    lattice=CountedPtr<Lattice<Complex> > (image, false);
+    lattice=std::shared_ptr<Lattice<Complex>>(image, [](Lattice<Complex>*){});
   }
   else {
     IPosition gridShape(4, nx, ny, npol, nchan);
@@ -551,7 +551,7 @@ void WProjectFT::finalizeToSky()
     AlwaysAssert(image, AipsError);
     AlwaysAssert(imageCache, AipsError);
     imageCache->flush();
-    ostringstream o;
+    std::ostringstream o;
     imageCache->showCacheStatistics(o);
     logIO() << o.str() << LogIO::POST;
   }
@@ -1561,10 +1561,10 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
       convertArray(griddedData, griddedData2);
       SynthesisUtilMethods::getResource("mem peak in getImage");
       griddedData2.resize();
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
       lattice=arrayLattice;
     }else{
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice.reset(new ArrayLattice<Complex>(griddedData));
       lattice=arrayLattice;
       LatticeFFT::cfft2d(*lattice,false);
 
@@ -1644,8 +1644,8 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
       griddedData.resize(IPosition(1,0));
     }
   }
-  if(!arrayLattice.null()) arrayLattice=0;
-  if(!lattice.null()) lattice=0;
+  if(!(arrayLattice == nullptr)) arrayLattice=0;
+  if(!(lattice == nullptr)) lattice=0;
   griddedData.resize();
   return *image;
 }
@@ -1683,7 +1683,7 @@ Bool WProjectFT::toRecord(String& error,
 
   /*
 
-  CountedPtr<WPConvFunc> wpConvFunc_p;
+  std::shared_ptr<WPConvFunc> wpConvFunc_p;
   */
 
   // Save the current WProjectFT object to an output state record
@@ -1759,10 +1759,10 @@ Bool WProjectFT::fromRecord(String& error,
   inRec.get("maxw", maxW_p);
   inRec.get("rmsw", rmsW_p);
   if(inRec.isDefined("wpconvfunc")){
-    wpConvFunc_p=new WPConvFunc(inRec.asRecord("wpconvfunc"));
+    wpConvFunc_p.reset(new WPConvFunc(inRec.asRecord("wpconvfunc")));
   }
   else{
-    wpConvFunc_p=new WPConvFunc(minW_p, maxW_p, rmsW_p);
+    wpConvFunc_p.reset(new WPConvFunc(minW_p, maxW_p, rmsW_p));
   }
   inRec.get("padding", padding_p);
   inRec.get("nwplanes", nWPlanes_p);

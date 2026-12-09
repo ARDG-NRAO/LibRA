@@ -597,7 +597,7 @@ Bool ClarkCleanLatModel::singleSolve(LatConvEquation & eqn, Lattice<Float>& resi
   else {
     itsLog << LogIO::WARN 
 	    << "Zero Pixels selected with a Fluxlimit of " << fluxLimit
-	    << " and a maximum Residual of " << maxRes << endl;
+	    << " and a maximum Residual of " << maxRes << std::endl;
     return false;
   }
   

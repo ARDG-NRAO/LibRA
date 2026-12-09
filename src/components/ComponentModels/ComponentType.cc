@@ -48,13 +48,13 @@ String ComponentType::name(ComponentType::Shape shapeEnum) {
 
 ComponentType::Shape ComponentType::shape(const String & shapeName) {
   String canonicalCase(shapeName);
-  canonicalCase.capitalize();
+  casacore::CapitalizeStringInPlace(canonicalCase);
   ComponentType::Shape s;
   String s2;
   for (uInt i = 0; i < NUMBER_SHAPES; i++) {
     s = static_cast<ComponentType::Shape>(i);
     s2 = ComponentType::name(s);
-    if (s2.contains(canonicalCase)) {
+    if (s2.find(canonicalCase) != std::string::npos) {
       return s;
     }
   }
@@ -78,13 +78,13 @@ ComponentType::Polarisation ComponentType::polarisation(
   const String& polarisationName
 ) {
   String canonicalCase(polarisationName);
-  canonicalCase.capitalize();
+  casacore::CapitalizeStringInPlace(canonicalCase);
   ComponentType::Polarisation s;
   String s2;
   for (uInt i = 0; i < NUMBER_POLARISATIONS; i++) {
     s = static_cast<ComponentType::Polarisation>(i);
     s2 = ComponentType::name(s);
-    if (s2.matches(canonicalCase)) {
+    if (casacore::EqualStringsAndNotEmpty(s2, canonicalCase)) {
       return s;
     }
   }
@@ -109,13 +109,13 @@ String ComponentType::name(ComponentType::SpectralShape spectralEnum) {
 ComponentType::SpectralShape ComponentType::spectralShape(const String & 
 							  spectralName) {
   String canonicalCase(spectralName);
-  canonicalCase.capitalize();
+  casacore::CapitalizeStringInPlace(canonicalCase);
   ComponentType::SpectralShape s;
   String s2;
   for (uInt i = 0; i < NUMBER_SPECTRAL_SHAPES; i++) {
     s = static_cast<ComponentType::SpectralShape>(i);
     s2 = ComponentType::name(s);
-    if (s2.matches(canonicalCase)) {
+    if (casacore::EqualStringsAndNotEmpty(s2, canonicalCase)) {
       return s;
     }
   }

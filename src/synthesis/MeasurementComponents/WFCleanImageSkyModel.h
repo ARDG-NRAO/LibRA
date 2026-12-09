@@ -110,8 +110,8 @@ public:
   //void makeApproxPSFs(SkyEquation& se);
   
   /*
-  casacore::PtrBlock<casacore::TempImage<casacore::Complex> *>& cimageBlkPtr() { return cimage_p;};
-  casacore::PtrBlock<casacore::Matrix<casacore::Float> * >& weightBlkPtr(){return weight_p; } ;
+  casacore::Block<casacore::TempImage<casacore::Complex> *>& cimageBlkPtr() { return cimage_p;};
+  casacore::Block<casacore::Matrix<casacore::Float> * >& weightBlkPtr(){return weight_p; } ;
   */
 protected:
 
@@ -128,18 +128,18 @@ protected:
 
 private:
 
-  casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > imageImage_p;
-  casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > residualImage_p;
-  casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > maskImage_p;
+  std::shared_ptr<casacore::ImageInterface<casacore::Float> > imageImage_p;
+  std::shared_ptr<casacore::ImageInterface<casacore::Float> > residualImage_p;
+  std::shared_ptr<casacore::ImageInterface<casacore::Float> > maskImage_p;
 
   casacore::Int facets_p;
   //casacore::Bool largeMem_p;
 
   // Here we store the facets for the various images: Model, Mask
   // and Residual
-  casacore::Block<casacore::CountedPtr<casacore::SubImage<casacore::Float> > > facetImages_p;
-  casacore::Block<casacore::CountedPtr<casacore::SubImage<casacore::Float> > > facetMaskImages_p;
-  casacore::Block<casacore::CountedPtr<casacore::SubImage<casacore::Float> > > facetResidualImages_p;
+  casacore::Block<std::shared_ptr<casacore::SubImage<casacore::Float> > > facetImages_p;
+  casacore::Block<std::shared_ptr<casacore::SubImage<casacore::Float> > > facetMaskImages_p;
+  casacore::Block<std::shared_ptr<casacore::SubImage<casacore::Float> > > facetResidualImages_p;
   
 };
 

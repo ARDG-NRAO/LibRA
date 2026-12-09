@@ -129,7 +129,7 @@ try {
 // Get inputs
     String casadata = EnvironmentVariable::get("CASADATA");
     if (casadata.empty()) {
-        cerr << "CASADATA env variable not defined. Can't find fixtures. Did you source the casainit.(c)sh file?" << endl;
+        std::cerr << "CASADATA env variable not defined. Can't find fixtures. Did you source the casainit.(c)sh file?" << std::endl;
         return 1;
     }
     String *parts = new String[2];
@@ -260,8 +260,8 @@ try {
     
       if (validInputs(REGION)) {  
          LCBox::verify(blc, trc, inc, inImage.shape());
-         cout << "Selected region : " << blc+1<< " to "  
-              << trc+1 << endl;
+         std::cout << "Selected region : " << blc+1<< " to "  
+              << trc+1 << std::endl;
          const LCSlicer region(blc, trc);
 //
          SubImage<Float>* pSubImage = 0;
@@ -362,7 +362,7 @@ try {
 
 // Test copy constructor
 
-      os << LogIO::NORMAL << "Applying copy constructor" << endl;
+      os << LogIO::NORMAL << "Applying copy constructor" << std::endl;
       casa::ImageHistograms<Float> histo2(histo);
 
 // Test assignment operator
@@ -384,12 +384,12 @@ try {
 
    } else {
       os << "images of type " << Int(imageType)
-	 << " not yet supported" << endl;
+	 << " not yet supported" << std::endl;
       return 1;
    }
 }
    catch (AipsError x) {
-      cerr << "aipserror: error " << x.getMesg() << endl;
+      std::cerr << "aipserror: error " << x.getMesg() << std::endl;
       return 1;
   }
 

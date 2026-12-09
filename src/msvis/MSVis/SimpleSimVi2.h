@@ -300,9 +300,9 @@ public:
   virtual void sigmaSpectrum (casacore::Cube<casacore::Float> & wtsp) const override;
   virtual void sigmaSpectrum (casacore::Vector<casacore::Cube<casacore::Float>> & wtsp) const override;
 
-  virtual void setWeightScaling (casacore::CountedPtr<WeightScaling>) override { SSVi2NotPossible() };
+  virtual void setWeightScaling (std::shared_ptr<WeightScaling>) override { SSVi2NotPossible() };
   virtual casacore::Bool hasWeightScaling () const override { return false; };
-  virtual casacore::CountedPtr<WeightScaling> getWeightScaling () const override; //  { SSVi2NotPossible() };
+  virtual std::shared_ptr<WeightScaling> getWeightScaling () const override; //  { SSVi2NotPossible() };
 
   //   +------------------------+
   //   |                        |

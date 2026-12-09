@@ -49,9 +49,9 @@ namespace casa {
 
 template <class T> const String ImageFitterResults<T>::_class = "ImageFitterResults";
 
-template <class T> vector<String> ImageFitterResults<T>::_prefixesWithCenti = vector<String>();
+template <class T> std::vector<String> ImageFitterResults<T>::_prefixesWithCenti = std::vector<String>();
 
-template <class T> vector<String> ImageFitterResults<T>::_prefixes = vector<String>();
+template <class T> std::vector<String> ImageFitterResults<T>::_prefixes = std::vector<String>();
 
 template <class T> ImageFitterResults<T>::ImageFitterResults(
 	SPCIIT image, std::shared_ptr<LogIO> log
@@ -60,7 +60,7 @@ template <class T> ImageFitterResults<T>::ImageFitterResults(
 template <class T> ImageFitterResults<T>::~ImageFitterResults() {}
 
 template <class T> void ImageFitterResults<T>::writeNewEstimatesFile(const String& filename) const {
-	ostringstream out;
+	std::ostringstream out;
 	uInt ndim = _image->ndim();
 	const CoordinateSystem csys = _image->coordinates();
 	Vector<Int> dirAxesNumbers = csys.directionAxesNumbers();
@@ -78,7 +78,7 @@ template <class T> void ImageFitterResults<T>::writeNewEstimatesFile(const Strin
 			out << _peakIntensities[i].getValue() << ", "
 			    << pixel[0] << ", " << pixel[1] << ", "
 			    << _majorAxes[i] << ", " << _minorAxes[i] << ", "
-			    << _positionAngles[i] << endl;
+			    << _positionAngles[i] << std::endl;
 		}
 		else {
 			*_log << LogIO::WARN << "Unable to calculate pixel location of "
@@ -140,8 +140,8 @@ template <class T> String ImageFitterResults<T>::resultsHeader(
 	std::shared_ptr<std::pair<T, T>> excludePixelRange,
 	const String& estimates
 ) const {
-	ostringstream summary;
-	ostringstream chansoss;
+	std::ostringstream summary;
+	std::ostringstream chansoss;
 	if (! chans.empty()) {
 		chansoss << chans;
 	}
@@ -153,32 +153,32 @@ template <class T> String ImageFitterResults<T>::resultsHeader(
 			chansoss << chanVec[0] << "-" << chanVec[1];
 		}
 	}
-	summary << "****** Fit performed at " << Time().toString() << "******" << endl << endl;
-	summary << "Input parameters ---" << endl;
-	summary << "       --- imagename:           " << _image->name() << endl;
-	summary << "       --- region:              " << region << endl;
-	summary << "       --- channel:             " << chansoss.str() << endl;
-	summary << "       --- stokes:              " << _stokes << endl;
-	summary << "       --- mask:                " << mask << endl;
+	summary << "****** Fit performed at " << Time().toString() << "******" << std::endl << std::endl;
+	summary << "Input parameters ---" << std::endl;
+	summary << "       --- imagename:           " << _image->name() << std::endl;
+	summary << "       --- region:              " << region << std::endl;
+	summary << "       --- channel:             " << chansoss.str() << std::endl;
+	summary << "       --- stokes:              " << _stokes << std::endl;
+	summary << "       --- mask:                " << mask << std::endl;
 	summary << "       --- include pixel range: [";
 	if (includePixelRange) {
-		ostringstream os;
+		std::ostringstream os;
 		// os << *includePixelRange;
 		casacore::operator<<(os, *includePixelRange);
 		summary << os.str();
 	}
-	summary << "]" << endl;
+	summary << "]" << std::endl;
 	summary << "       --- exclude pixel range: [";
 	if (excludePixelRange) {
-			ostringstream os;
+			std::ostringstream os;
 			// os << *excludePixelRange;
 			casacore::operator<<(os, *excludePixelRange);
 			summary << os.str();
 		}
-		summary << "]" << endl;
+		summary << "]" << std::endl;
 	if (! estimates.empty()) {
-		summary << "       --- initial estimates:   Peak, X, Y, a, b, PA" << endl;
-		summary << "                                " << estimates << endl;
+		summary << "       --- initial estimates:   Peak, X, Y, a, b, PA" << std::endl;
+		summary << "                                " << estimates << std::endl;
 	}
 	return summary.str();
 }
@@ -187,7 +187,7 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	uInt compNumber, Bool hasBeam
 ) const {
 	auto unitPrefix = unitPrefixes(false);
-	ostringstream fluxes;
+	std::ostringstream fluxes;
 	Quantity fluxDensity = _fluxDensities[compNumber];
 	Quantity fluxDensityError = _fluxDensityErrors[compNumber];
 	Vector<String> polarization = _convolvedList.getStokes(compNumber);
@@ -223,7 +223,7 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	Quantity peakIntensityError = _peakIntensityErrors[compNumber];
 	Quantity tmpFluxError = peakIntensityError * intensityToFluxConversion;
 	uInt precision = 0;
-	fluxes << "Flux ---" << endl;
+	fluxes << "Flux ---" << std::endl;
 
 	if (hasBeam) {
 		precision = precisionForValueErrorPairs(fd, Vector<Double>());
@@ -233,10 +233,10 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 			_fixed[compNumber].contains("f") && _fixed[compNumber].contains("a")
 			&& _fixed[compNumber].contains("b")
 		) {
-			fluxes << " " << fluxDensity.getUnit() << " (fixed)" << endl;
+			fluxes << " " << fluxDensity.getUnit() << " (fixed)" << std::endl;
 		}
 		else {
-			fluxes << " +/- " << fluxDensityError << endl;
+			fluxes << " +/- " << fluxDensityError << std::endl;
 		}
 	}
 	for (uInt i=0; i<n; ++i) {
@@ -264,12 +264,12 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	fluxes << std::fixed << std::setprecision(precision);
 	fluxes << "       --- Peak:         " << peakIntensity.getValue();
 	if (_fixed[compNumber].contains("f")) {
-		fluxes << " " << peakIntensity.getUnit() << " (fixed)" << endl;
+		fluxes << " " << peakIntensity.getUnit() << " (fixed)" << std::endl;
 	}
 	else {
-		fluxes << " +/- " << peakIntensityError << endl;
+		fluxes << " +/- " << peakIntensityError << std::endl;
 	}
-	fluxes << "       --- Polarization: " << _stokes << endl;
+	fluxes << "       --- Polarization: " << _stokes << std::endl;
 	return fluxes.str();
 }
 
@@ -294,7 +294,7 @@ template <class T> std::vector<String> ImageFitterResults<T>::unitPrefixes(Bool 
 template <class T> void ImageFitterResults<T>::writeSummaryFile(
     const String& filename, const CoordinateSystem& csys
 ) const {
-    ostringstream oss;
+    std::ostringstream oss;
     auto fluxUnit = _fluxDensities[0].getUnit();
     uInt planeWidth = 6;
     uInt fluxWidth = max(12, fluxUnit.size());
@@ -348,7 +348,7 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
     if (doFreq) {
         oss << std::setw(freqWidth) << std::right << "GHz" << " ";
     }
-    oss << endl;
+    oss << std::endl;
 
     oss << "# " << std::setw(planeWidth) << std::right << "Plane" << " "
         << std::right << std::setw(fluxWidth) << _stokes << " "
@@ -376,7 +376,7 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
     if (doFreq) {
         oss << std::setw(freqWidth) << std::right << "Freq" << " ";
     }
-    oss << endl;
+    oss << std::endl;
 
     auto n = _convolvedList.nelements();
     for (uInt i=0; i<n; ++i) {
@@ -460,7 +460,7 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
             oss << std::setw(freqWidth) << std::right << std::scientific
                 << std::setprecision(freqWidth-6) << std::noshowpos << freq << " ";
         }
-        oss << endl;
+        oss << std::endl;
     }
     LogFile summary(filename);
     summary.write(oss.str(), true, true);

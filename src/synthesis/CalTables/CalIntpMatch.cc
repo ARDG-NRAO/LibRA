@@ -54,7 +54,7 @@ CalIntpMatch::CalIntpMatch (const MatchType& matchType, const uInt& indexDim):
 //    indexDim_p         Int                      Index dimension
 //    vbIndex_p          Matrix<Int>              Vis. buffer index    
 //    cbIndex_p          Block<Vector<Int>>       Cal. buffer index
-//    matchKeys_p        PtrBlock<Record*>        Match keys
+//    matchKeys_p        Block<Record*>        Match keys
 //    vb_p               VisBuffer*               Ptr. to current vis. buffer
 //    cb_p               CalMainBuffer*           Ptr. to current cal. buffer
 };
@@ -71,7 +71,7 @@ void CalIntpMatch::copy (const CalIntpMatch& other)
 //    indexDim_p         Int                      Index dimension
 //    vbIndex_p          Matrix<Int>              Vis. buffer index    
 //    cbIndex_p          Block<Vector<Int>>       Cal. buffer index
-//    matchKeys_p        PtrBlock<Record*>        Match keys
+//    matchKeys_p        Block<Record*>        Match keys
 //    vb_p               VisBuffer*               Ptr. to current vis. buffer
 //    cb_p               CalMainBuffer*           Ptr. to current cal. buffer
 
@@ -114,7 +114,7 @@ CalIntpMatch::CalIntpMatch (const CalIntpMatch& other)
 //    indexDim_p         Int                      Index dimension
 //    vbIndex_p          Matrix<Int>              Vis. buffer index    
 //    cbIndex_p          Block<Vector<Int>>       Cal. buffer index
-//    matchKeys_p        PtrBlock<Record*>        Match keys
+//    matchKeys_p        Block<Record*>        Match keys
 //    vb_p               VisBuffer*               Ptr. to current vis. buffer
 //    cb_p               CalMainBuffer*           Ptr. to current cal. buffer
 //
@@ -133,7 +133,7 @@ CalIntpMatch& CalIntpMatch::operator= (const CalIntpMatch& other)
 //    indexDim_p         Int                      Index dimension
 //    vbIndex_p          Matrix<Int>              Vis. buffer index    
 //    cbIndex_p          Block<Vector<Int>>       Cal. buffer index
-//    matchKeys_p        PtrBlock<Record*>        Match keys
+//    matchKeys_p        Block<Record*>        Match keys
 //    vb_p               VisBuffer*               Ptr. to current vis. buffer
 //    cb_p               CalMainBuffer*           Ptr. to current cal. buffer
 //
@@ -177,7 +177,7 @@ void CalIntpMatch::reset()
 // Output to private data:
 //    vbIndex_p          Matrix<Int>              Vis. buffer index    
 //    cbIndex_p          Block<Vector<Int>>       Cal. buffer index
-//    matchKeys_p        PtrBlock<Record*>        Match keys
+//    matchKeys_p        Block<Record*>        Match keys
 //
   // Reset all index mappings
   resetCalIndex();
@@ -247,7 +247,7 @@ void CalIntpMatch::setVisBuffer (VisBuffer& vb)
   // Refill the visibility buffer index; loop over all vis. buffer rows
   for (Int row=0; row < vb_p->nRow(); row++) {
     // Define the keys for this row
-    PtrBlock<Record* > keys(indexDim_p);
+    Block<Record* > keys(indexDim_p);
 
     switch (type_p) {
     case MATCHING_ANT_SPW:
@@ -284,7 +284,7 @@ void CalIntpMatch::setCalBuffer (CalMainBuffer& cb)
 //    cb                 CalMainBuffer&           Calibration buffer
 // Output to private data:
 //    cbIndex_p          Block<Vector<Int>>       Cal. buffer index
-//    matchKeys_p        PtrBlock<Record*>        Match keys
+//    matchKeys_p        Block<Record*>        Match keys
 //    cb_p               CalMainBuffer*           Ptr. to current cal. buffer
 //
   // Update the calibration buffer pointer
@@ -296,7 +296,7 @@ void CalIntpMatch::setCalBuffer (CalMainBuffer& cb)
   // Refill the calibration buffer index; loop over all cal. buffer rows
   for (Int row=0; row < cb_p->nRow(); row++) {
     // Define the keys for this row
-    PtrBlock<Record* > keys;
+    Block<Record* > keys;
 
     // Extract cal_desc buffer reference and cal_desc id.
     CalDescBuffer& cdb = cb.calDescBuffer();

@@ -765,33 +765,33 @@ void apply(const Jones& j1, VisVector& v, const Jones& j2, Bool& vflag) {
 }
 
 // print out a Jones matrix (according to type)
-ostream& operator<<(ostream& os, const Jones& mat) {
+std::ostream& operator<<(std::ostream& os, const Jones& mat) {
 
   Complex *ji;
   ji=mat.j_;
 
   switch (mat.type()) {
   case Jones::General:
-    cout << "General Jones: " << endl;
+    std::cout << "General Jones: " << std::endl;
     for (Int i=0;i<2;++i) {
-      cout << " [" << *ji++;
-      cout << ", " << *ji++ << "]";
-      if (i<1) cout << endl;
+      std::cout << " [" << *ji++;
+      std::cout << ", " << *ji++ << "]";
+      if (i<1) std::cout << std::endl;
     }
     break;
   case Jones::GenLinear:
-    cout << "GenLinear Jones: (off diag) " << endl;
-    cout << " [" << *ji++;
-    cout << ", " << *ji << "]";
+    std::cout << "GenLinear Jones: (off diag) " << std::endl;
+    std::cout << " [" << *ji++;
+    std::cout << ", " << *ji << "]";
     break;
   case Jones::Diagonal:
-    cout << "Diagonal Jones: " << endl;
-    cout << " [" << *ji++;
-    cout << ", " << *ji << "]";
+    std::cout << "Diagonal Jones: " << std::endl;
+    std::cout << " [" << *ji++;
+    std::cout << ", " << *ji << "]";
     break;
   case Jones::Scalar:
-    cout << "Scalar Jones: " << endl;
-    cout << "[" << *ji << "]";
+    std::cout << "Scalar Jones: " << std::endl;
+    std::cout << "[" << *ji << "]";
     break;
   }
 

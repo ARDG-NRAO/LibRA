@@ -50,8 +50,8 @@ using namespace casacore;
  * @brief Prints information about a given table.
  * @param tableName The name of the table to print information about.
  */
-void TableInfo_func(const string& MSNBuf="",
-		    const string& OutBuf="",
+void TableInfo_func(const std::string& MSNBuf="",
+		    const std::string& OutBuf="",
 		    const bool& verbose=false);
 
 
@@ -69,7 +69,7 @@ void TableInfo_func(const string& MSNBuf="",
  * @throws AipsError if the input table name is not set.
  */
 void UI(Bool restart, int argc, char **argv, bool interactive,
-	string& MSNBuf, string& OutBuf,
+	std::string& MSNBuf, std::string& OutBuf,
 	bool& verbose);
 
 #endif

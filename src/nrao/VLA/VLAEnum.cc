@@ -73,11 +73,11 @@ String VLAEnum::name(VLAEnum::CorrMode modeEnum) {
 
 VLAEnum::CorrMode VLAEnum::corrMode(const String& modeString) {
   String canonicalCase(modeString);
-  canonicalCase.upcase();
+  casacore::ToUpperCaseInPlace(canonicalCase);
   VLAEnum::CorrMode m;
   for (uInt i = 0; i < NUMBER_MODES; i++) {
     m = VLAEnum::CorrMode(i);
-    if (canonicalCase.matches(VLAEnum::name(m))) {
+    if (casacore::EqualStringsAndNotEmpty(canonicalCase, VLAEnum::name(m))) {
 	    switch(m) {
 	       case VLAEnum::OLDA:
 	            m = VLAEnum::AD;

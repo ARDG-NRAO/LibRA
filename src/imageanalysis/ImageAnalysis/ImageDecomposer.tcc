@@ -618,7 +618,7 @@ void ImageDecomposer<T>::findRegionLocalMax(casacore::Vector<T>& maxvals,
     decrement(pos);
     while (increment(pos,shape())) {     
       if ((getCell(pos) == regionID) && isLocalMax(pos,naxis)) {
-        cout << "Local max at " << pos << endl;
+        std::cout << "Local max at " << pos << std::endl;
         if (maxn % blocksize == 0)  {
           maxvals.resize(maxn+blocksize, true);
           maxvalpos.resize(maxn+blocksize, false, true);
@@ -829,7 +829,7 @@ void ImageDecomposer<T>::estimateComponentWidths(casacore::Matrix<T>& width,
       if (casacore::isNaN(width(r,a)))
       {
         width(r,a) = 1.0;
-        cerr << "WARNING: Nonphysical estimate, setting width to 1.0" << endl;
+        std::cerr << "WARNING: Nonphysical estimate, setting width to 1.0" << std::endl;
       }
 
     }
@@ -1229,7 +1229,7 @@ casacore::uInt ImageDecomposer<T>::identifyRegions(T thrval, casacore::Int naxis
     casacore::Int seta = -1;   //index of highest established anchor
     casacore::Int geta = -1;   //index of highest analyzed anchor
                      //the active surface is all anchors geta < a < seta
-    casacore::PtrBlock<casacore::Matrix<casacore::Int> *> aindex(pageexpsize);  //anchor structure
+    casacore::Block<casacore::Matrix<casacore::Int> *> aindex(pageexpsize);  //anchor structure
     casacore::Int setblock = -1;  //index of page containing highest established anchor
     casacore::Int getblock = -1;  //index of page containing highest analyzed anchor
     setCell(pos,cnum);
@@ -1349,7 +1349,7 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 // pixels in the main itsMapPtr based on this information.
 
   for (casacore::Int c = ncontours-1; c >= 0; c--) {
-    if (printIntermediates == 2) cout << endl << "CONTOUR " << c << endl;
+    if (printIntermediates == 2) std::cout << std::endl << "CONTOUR " << c << std::endl;
 
     casacore::Int lowreg, highreg;   //number of regions in lower contour, current pmap
     contourMap.clear();    //only necessary if region grows between contours
@@ -1358,7 +1358,7 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
     highreg = itsNRegions;          
 
     if (printIntermediates)  {
-      cout << "Now comparing current pmap to contour " << c << '.' << endl;
+      std::cout << "Now comparing current pmap to contour " << c << '.' << std::endl;
       display();
       contourMap.display();
     }
@@ -1400,16 +1400,16 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
     }
 
     if (printIntermediates == 2) {
-      cout << "Contour Level " << c << endl;
-      cout << highreg << ' ' << lowreg << endl;
+      std::cout << "Contour Level " << c << std::endl;
+      std::cout << highreg << ' ' << lowreg << std::endl;
 
       for (casacore::Int hr = 1; hr <= highreg; hr++) {
-        cout << "root of " << hr << ':' << root(hr) << endl;
+        std::cout << "root of " << hr << ':' << root(hr) << std::endl;
       }
 
       for (casacore::Int lr = 1; lr <= lowreg; lr++) {
         for (casacore::Int f = 0; f < nOffspring(lr); f++) {
-          cout << "offspring of " << lr << ':' << (*offspring[lr])(f) << endl;
+          std::cout << "offspring of " << lr << ':' << (*offspring[lr])(f) << std::endl;
         }
       }
     }
@@ -1468,8 +1468,8 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
              
 
               if (printIntermediates == 2) {
-                cout << "Absorbing region " << fr << " (origin at "
-                     << originlevel(fr-1) << ") into region " << frabs << endl;
+                std::cout << "Absorbing region " << fr << " (origin at "
+                     << originlevel(fr-1) << ") into region " << frabs << std::endl;
 	      }
               casacore::IPosition pos(itsDim,0); decrement(pos);
               while (increment(pos,shape())){
@@ -1649,10 +1649,10 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 // nearest "seed" - the first point identified in each region.
 
   if (printIntermediates == 2) {
-    cout << "Located the following seeds:" << endl;
+    std::cout << "Located the following seeds:" << std::endl;
     for (casacore::uInt s = 0; s < itsNRegions; s++)
-      cout << s << " at "  << regcenter[s]
-           << " in component #" << getCell(regcenter[s]) << endl;
+      std::cout << s << " at "  << regcenter[s]
+           << " in component #" << getCell(regcenter[s]) << std::endl;
   }
 
   {
@@ -1691,7 +1691,7 @@ void ImageDecomposer<T>::decomposeImage()
   // Find contiguous regions via thresholding
 
     casacore::uInt nRegions = identifyRegions(itsThresholdVal,itsNAxis);
-    cout << "Found " << nRegions << " regions" << endl;
+    std::cout << "Found " << nRegions << " regions" << std::endl;
 
   // Fit each region.  A further pass is done through each region
   // to ascertain whether there are multiple components to be
@@ -1742,8 +1742,8 @@ void ImageDecomposer<T>::decomposeImage()
     nRegions -= nBadRegions;
     
     if (showProcess) {
-      cout << "Located " << nRegions << " regions above threshold "
-           << itsThresholdVal << "." << endl;
+      std::cout << "Located " << nRegions << " regions above threshold "
+           << itsThresholdVal << "." << std::endl;
       thresholdMap.display();
     }
 
@@ -1756,10 +1756,10 @@ void ImageDecomposer<T>::decomposeImage()
     if (isDerived()) zero();
 
     if (showProcess) {
-      cout << "Bounded " << nRegions<<" regions for decomposition and fitting:"
-           << endl;
+      std::cout << "Bounded " << nRegions<<" regions for decomposition and fitting:"
+           << std::endl;
       for (casacore::uInt r = 0; r < nRegions; r++) {
-        cout << r+1 <<": " << blc[r] << trc[r] << endl;
+        std::cout << r+1 <<": " << blc[r] << trc[r] << std::endl;
       }
     }
 
@@ -1805,9 +1805,9 @@ void ImageDecomposer<T>::decomposeImage()
       }
 
       if (showProcess)  {    
-        cout << "-----------------------------------------" << endl;
-        cout << "Subimage " << r << endl;
-        cout << "Contour Map:" << endl;
+        std::cout << "-----------------------------------------" << std::endl;
+        std::cout << "Subimage " << r << std::endl;
+        std::cout << "Contour Map:" << std::endl;
         subpmap.displayContourMap(*contourPtr);
       }
 
@@ -1815,7 +1815,7 @@ void ImageDecomposer<T>::decomposeImage()
 
       subpmap.deblendRegions(*contourPtr, itsMinRange, itsNAxis);   
       if (showProcess) {
-        cout << "Component Map:" << endl;
+        std::cout << "Component Map:" << std::endl;
         subpmap.display();
       }
 
@@ -1831,9 +1831,9 @@ void ImageDecomposer<T>::decomposeImage()
       }
 
       if (showProcess) {
-        cout << "Object " << r+1 << " subcomponents: " << endl;
+        std::cout << "Object " << r+1 << " subcomponents: " << std::endl;
         subpmap.printComponents(); 
-        cout << endl;
+        std::cout << std::endl;
       }
 
   // Add this region back into the main component map
@@ -1852,7 +1852,7 @@ void ImageDecomposer<T>::decomposeImage()
 template <class T>
 casacore::Matrix<T> ImageDecomposer<T>::fitRegion(casacore::Int nregion)
 {
-  cout << "Fit Region " << nregion << endl;
+  std::cout << "Fit Region " << nregion << std::endl;
 
 // Fits multiple gaussians to a single region.  First performs  a local 
 // maximum scan to estimate the number of components in the region.
@@ -1907,7 +1907,7 @@ casacore::Matrix<T> ImageDecomposer<T>::fitRegion(casacore::Int nregion)
   findRegionLocalMax(maxval, maxvalpos, nregion, 2);
   estimateComponentWidths(width, maxvalpos);
   nGaussians = maxval.nelements();
-  cout << "Found " << nGaussians << " components" << endl;
+  std::cout << "Found " << nGaussians << " components" << std::endl;
 
   casacore::Matrix<T> initestimate(nGaussians, ngpar);
   casacore::Matrix<T> solution(nGaussians, ngpar);
@@ -2158,8 +2158,8 @@ casacore::Matrix<T> ImageDecomposer<T>::fitGauss(const casacore::Matrix<T>& posi
     solution = fitter.fit(positions, dataValues, itsMaximumRMS, itsMaxIter,
                           itsConvCriteria);
   } catch (casacore::AipsError &fiterr) {
-    cout << fiterr.getMesg() << endl;
-    cout << "Fitting failed." << endl;
+    std::cout << fiterr.getMesg() << std::endl;
+    std::cout << "Fitting failed." << std::endl;
     solution = 0;
     //chisquare = -1.0;
     return solution;
@@ -2168,8 +2168,8 @@ casacore::Matrix<T> ImageDecomposer<T>::fitGauss(const casacore::Matrix<T>& posi
   if (fitter.converged()) {  
     //chisquare = fitter.chisquared();
   } else {
-    cout << "Fitting did not converge to a reasonable result - using estimate."
-         << endl;  
+    std::cout << "Fitting did not converge to a reasonable result - using estimate."
+         << std::endl;  
     solution = initestimate;
     //chisquare = -1.0;
     return solution;
@@ -2204,24 +2204,24 @@ void ImageDecomposer<T>::display() const
       while ((cpos += cposinc) < windowwidth && z < shape(2)) {
         for (casacore::Int x = 0; x < itsShape(0); x++) {
           if (getCell(x,y,z) >= 0) {
-             cout << getCell(x,y,z);
+             std::cout << getCell(x,y,z);
           } else if (getCell(x,y,z) == INDETERMINATE) {
-             cout << '*';
+             std::cout << '*';
           } else  if (getCell(x,y,z) == MASKED)  {
-             cout << '-';
+             std::cout << '-';
 	  }
           if (getCell(x,y,z) < 10) {
-             cout << ' ';
+             std::cout << ' ';
           }
         }
         z++;
-        cout << "    ";
+        std::cout << "    ";
       }
       cpos = 0;
-      cout << endl;
+      std::cout << std::endl;
     }
     benchz = z;
-    cout << endl;
+    std::cout << std::endl;
   }
   return;
 }
@@ -2245,24 +2245,24 @@ void ImageDecomposer<T>::displayContourMap(const casacore::Vector<T>& clevels) c
 
   casacore::Int z = 0;
   casacore::Int benchz = 0;
-  cout << "Contour levels:" << clevels << endl;
+  std::cout << "Contour levels:" << clevels << std::endl;
 
   if (itsDim == 2) {
     for (casacore::Int y = 0; y < shape(1); y++) {
       for (casacore::Int x = 0; x < shape(0); x++) {
         if (getContourVal(x,y,clevels) >= 0) {
-          cout << getContourVal(x,y,clevels); 
+          std::cout << getContourVal(x,y,clevels); 
         }
         else if (getContourVal(x,y,clevels) <= -1) {
-          cout << '-';
+          std::cout << '-';
         }
         if (getContourVal(x,y,clevels) < 10) {
-          cout << ' ';
+          std::cout << ' ';
         }
       }
-      cout << endl;
+      std::cout << std::endl;
     }
-    cout << endl;
+    std::cout << std::endl;
   }
 
   if (itsDim == 3){
@@ -2277,25 +2277,25 @@ void ImageDecomposer<T>::displayContourMap(const casacore::Vector<T>& clevels) c
       while ((cpos += cposinc) < windowwidth && (z < shape(2))) {
         for (casacore::Int x = 0; x < shape(0); x++) {
           if (getContourVal(x,y,z,clevels) >= 0) {
-            cout << getContourVal(x,y,z,clevels); 
+            std::cout << getContourVal(x,y,z,clevels); 
           }
           else if (getContourVal(x,y,z,clevels) <= -1) {
-            cout << '-';
+            std::cout << '-';
           }
           if (getContourVal(x,y,z,clevels) < 10) {
-             cout << ' ';
+             std::cout << ' ';
           }
         }
         z++;
-        cout << "    ";
+        std::cout << "    ";
       }
       cpos = 0;
-      cout << endl;
+      std::cout << std::endl;
     }
     benchz = z;
-    cout << endl;
+    std::cout << std::endl;
   }
-  cout << endl;
+  std::cout << std::endl;
   }
 
   return;
@@ -2313,31 +2313,31 @@ void ImageDecomposer<T>::printComponents() const
 
   for (casacore::uInt g = 0; g < clist.nrow(); g++)
   {
-    cout << g+1 << ": ";
+    std::cout << g+1 << ": ";
     if (itsList(g,0) == T(0)) {
-       cout << "Failed"; 
+       std::cout << "Failed"; 
     } else { 
-      cout << "Peak: " << clist(g,0) << "  ";
+      std::cout << "Peak: " << clist(g,0) << "  ";
 
       if (itsDim == 2) {
-        cout << "Mu: [" << clist(g,1) 
+        std::cout << "Mu: [" << clist(g,1) 
              << ", " << clist(g,2) << "]  ";
-        cout << "Axes: [" << clist(g,3)
+        std::cout << "Axes: [" << clist(g,3)
              << ", " << clist(g,3) * clist(g,4) << "]  ";
-        cout << "Rotation: " << clist(g,5) /*  * 180 / M_PI  */;
+        std::cout << "Rotation: " << clist(g,5) /*  * 180 / M_PI  */;
       }
       if (itsDim == 3) {
-        cout << "Mu: [" << clist(g,1) 
+        std::cout << "Mu: [" << clist(g,1) 
              << ", " << clist(g,2) 
              << ", " << clist(g,3) << "]  ";
-        cout << "Axes: [" << clist(g,4)
+        std::cout << "Axes: [" << clist(g,4)
              << ", " << clist(g,5) 
              << ", " << clist(g,6) << "]  ";
-        cout << "Rotation: [" << clist(g,7)/*  *180/M_PI */
+        std::cout << "Rotation: [" << clist(g,7)/*  *180/M_PI */
              << ", " << clist(g,8)         /*  *180/M_PI */ << "]";
       }
     }
-    cout << endl;
+    std::cout << std::endl;
   }
    
   return;

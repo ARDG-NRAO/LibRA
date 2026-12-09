@@ -140,11 +140,11 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
 {
   FSS::Source srcEnum = FSS::UNKNOWN_SOURCE;  
   String tmpSrcName(srcName);
-  tmpSrcName.upcase();
+  casacore::ToUpperCaseInPlace(tmpSrcName);
   for(std::map<FSS::Source, Vector<String> >::const_iterator it = names_p.begin();
       it != names_p.end(); ++it){
     for(Int i = it->second.nelements(); i--;){
-      if(tmpSrcName.contains(it->second[i])){
+      if(tmpSrcName.find(it->second[i]) != std::string::npos){
         srcEnum = it->first;
         break;
       }
@@ -172,8 +172,8 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
       }
       // input source coordinates (input dir must be in J2000)
       Quantum<Vector<Double> > radec = dir.getAngle();
-      String srcRA = String::toString(radec.getValue("rad")[0])+"rad";
-      String srcDec = String::toString(radec.getValue("rad")[1])+"rad";
+      String srcRA = casacore::ValueToString(radec.getValue("rad")[0])+"rad";
+      String srcDec = casacore::ValueToString(radec.getValue("rad")[1])+"rad";
       //String radius("0.0001454441rad"); //search radius is set to 30arcsec
       String radius("4.8481367e-06rad"); //search radius is set to 1arcsec
       String taql="select Name, RA_J2000, Dec_J2000 from "+fcaldatapath+
@@ -189,7 +189,7 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
 	  //cerr<<"srcNameInTable="<<srcNameInTable<<endl;
 	  for (std::map<FSS::Source, Vector<String> >::const_iterator it2 = names_p.begin(); 
 	       it2 != names_p.end(); ++it2) {
-	      if (srcNameInTable.contains(it2->second[0])) {
+	      if (srcNameInTable.find(it2->second[0]) != std::string::npos) {
 		  srcEnum = it2->first;
 		  os << LogIO::NORMAL
 		     << "Found "<<srcNameInTable

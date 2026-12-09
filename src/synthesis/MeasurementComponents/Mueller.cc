@@ -685,57 +685,57 @@ Mueller::MuellerType muellerType(const Jones::JonesType& jtype,const VisVector::
 
 
 // print out a Mueller matrix (according to type)
-ostream& operator<<(ostream& os, const Mueller& mat) {
+std::ostream& operator<<(std::ostream& os, const Mueller& mat) {
 
   Complex *mi;
   mi=mat.m_;
 
   switch (mat.type()) {
   case Mueller::General: {
-    cout << "General Mueller: " << endl;;
+    std::cout << "General Mueller: " << std::endl;;
     for (Int i=0;i<4;++i) {
-      cout << " [" << *mi++;
-      for (Int j=1;j<4;++j,++mi) cout << ", " << *mi;
-      cout << "]";
-      if (i<3) cout << endl;
+      std::cout << " [" << *mi++;
+      for (Int j=1;j<4;++j,++mi) std::cout << ", " << *mi;
+      std::cout << "]";
+      if (i<3) std::cout << std::endl;
     }
     break;
   }
   case Mueller::Diagonal: {
-    cout << "Diagonal Mueller: " << endl;
-    cout << " [";
-    cout << *mi;
+    std::cout << "Diagonal Mueller: " << std::endl;
+    std::cout << " [";
+    std::cout << *mi;
     ++mi;
-    for (Int i=1;i<4;++i,++mi) cout << ", " << *mi;
-    cout << "]";
+    for (Int i=1;i<4;++i,++mi) std::cout << ", " << *mi;
+    std::cout << "]";
     break;
   }
   case Mueller::Diag2: {
-    cout << "Diag2 Mueller: " << endl;
-    cout << " [" << *mi << ", ";
+    std::cout << "Diag2 Mueller: " << std::endl;
+    std::cout << " [" << *mi << ", ";
     ++mi;
-    cout << *mi << "]";
+    std::cout << *mi << "]";
     break;
   }
   case Mueller::AddDiag: {
-    cout << "AddDiag Mueller: " << endl;
-    cout << " [";
-    cout << *mi;
+    std::cout << "AddDiag Mueller: " << std::endl;
+    std::cout << " [";
+    std::cout << *mi;
     ++mi;
-    for (Int i=1;i<4;++i,++mi) cout << ", " << *mi;
-    cout << "]";
+    for (Int i=1;i<4;++i,++mi) std::cout << ", " << *mi;
+    std::cout << "]";
     break;
   }
   case Mueller::AddDiag2: {
-    cout << "AddDiag2 Mueller: " << endl;
-    cout << " [" << *mi << ", ";
+    std::cout << "AddDiag2 Mueller: " << std::endl;
+    std::cout << " [" << *mi << ", ";
     ++mi;
-    cout << *mi << "]";
+    std::cout << *mi << "]";
     break;
   }
   case Mueller::Scalar: {
-    cout << "Scalar Mueller: " << endl;
-    cout << " [ " << *mi << " ]";
+    std::cout << "Scalar Mueller: " << std::endl;
+    std::cout << " [ " << *mi << " ]";
     break;
   }
   }

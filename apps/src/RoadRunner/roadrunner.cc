@@ -37,7 +37,7 @@
 
 std::exception_ptr CFServerThreadExceptionPtr_g = nullptr;
 
-CountedPtr<refim::FTMachine> ftm_g;
+std::shared_ptr<refim::FTMachine> ftm_g;
 hpg::CFSimpleIndexer cfsi_g({1,false},{1,false},{1,true},{1,true}, 1);
 std::shared_ptr<hpg::RWDeviceCFArray> dcfa_sptr_g;
 bool isRoot=true;
@@ -52,7 +52,7 @@ prepCFEngine(casa::refim::MakeCFArray& mkCF,
 	     int nDataPol,
 	     casacore::ImageInterface<casacore::Float>& skyImage,
 	     casacore::Vector<Int>& polMap,
-	     casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l
+	     std::shared_ptr<casa::refim::CFStore2>& cfs2_l
 	     )
 {
   LogIO log_l(LogOrigin("roadrunner","prepCFEngine"));
@@ -101,7 +101,7 @@ void CFServer(libracore::ThreadCoordinator& thcoord,
 	      bool& WBAwp, int& nW,
 	      casacore::ImageInterface<casacore::Float>& skyImage,
 	      casacore::Vector<Int>& polMap,
-	      casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l,
+	      std::shared_ptr<casa::refim::CFStore2>& cfs2_l,
 	      std::vector<int>& spwidList,
 	      std::vector<double>& spwRefFreqList,
 	      int& nDataPol)
@@ -183,7 +183,7 @@ void CFServer(libracore::ThreadCoordinator& thcoord,
 //---------------------------------------------------------------------------------------
 //
 std::vector<std::vector<int>>
-readMNdxText(const string& fileName)
+readMNdxText(const std::string& fileName)
 {
   std::string line;
   std::vector<std::vector<int>> mat;
@@ -217,7 +217,7 @@ readMNdxText(const string& fileName)
 //---------------------------------------------------------------------------------------
 //
 std::tuple<PolMapType, PolMapType>
-makeMNdx(const string& fileName,
+makeMNdx(const std::string& fileName,
 	 const Vector<int>& polMap,
 	 const int& nGridPlanes)
 {
@@ -316,7 +316,7 @@ makeMNdx(const string& fileName,
 //
 //---------------------------------------------------------------------------------------
 //
-double getMakeHPGVBTime(casacore::CountedPtr<casa::refim::VisibilityResamplerBase>& vr)
+double getMakeHPGVBTime(std::shared_ptr<casa::refim::VisibilityResamplerBase>& vr)
 {
   if (vr->name()=="HPGResampler")
     return ((AWVisResamplerHPG*)(&*vr))->getMakeHPGVBTime();
@@ -330,8 +330,8 @@ double getMakeHPGVBTime(casacore::CountedPtr<casa::refim::VisibilityResamplerBas
 // message if the associated thread is still running.
 //
 auto get_async_status(std::shared_future<
-		      std::tuple<CountedPtr<casa::refim::CFStore2>,
-		      CountedPtr<casa::refim::CFStore2>,
+		      std::tuple<std::shared_ptr<casa::refim::CFStore2>,
+		      std::shared_ptr<casa::refim::CFStore2>,
 		      std::exception_ptr>>& future_status,
 		      LogIO& log_l)
 {
@@ -357,17 +357,17 @@ auto get_async_status(std::shared_future<
 // ReturnType.(DATA_VOLUME) --> Number of bytes of data used (visResampler->getDataVolume()).
 // ReturnType(MAKEVB_TIME) --> Cumulative time spend in packing the in-memory data for HPG (getMakeHPGVBTime(visResampler)).
 auto Roadrunner(//bool& restartUI, int& argc, char** argv,
-		string& MSNBuf, string& imageName, string& modelImageName,
-		string& dataColumnName,
-		string& sowImageExt, string& cmplxGridName,
+		std::string& MSNBuf, std::string& imageName, std::string& modelImageName,
+		std::string& dataColumnName,
+		std::string& sowImageExt, std::string& cmplxGridName,
 		int& NX, int& nW, float& cellSize,
-		string& stokes, string& refFreqStr, string& phaseCenter,
-		string& weighting, string& rmode,  float& robust,
-		string& ftmName, string& cfCache, string& imagingMode,
+		std::string& stokes, std::string& refFreqStr, std::string& phaseCenter,
+		std::string& weighting, std::string& rmode,  float& robust,
+		std::string& ftmName, std::string& cfCache, std::string& imagingMode,
 		bool& WBAwp,
-		string& fieldStr, string& spwStr, string& uvDistStr,
+		std::string& fieldStr, std::string& spwStr, std::string& uvDistStr,
 		bool& doPointing, bool& normalize, bool& doPBCorr,
-		bool& conjBeams, float& pbLimit, vector<float>& posigdev,
+		bool& conjBeams, float& pbLimit, std::vector<float>& posigdev,
 		bool& doSPWDataIter) -> RRReturnType
 {
   // LogFilter filter(LogMessage::NORMAL);
@@ -404,7 +404,7 @@ auto Roadrunner(//bool& restartUI, int& argc, char** argv,
       std::set_terminate([]()
 			 {
 			   std::cout << "Unhandled exception, or an error not reported as a C++ exception"
-				     << endl << std::flush;
+				     << std::endl << std::flush;
 			   std::abort();
 			 });
       // A RAII class instance that manages the HPG initialize/finalize scope.
@@ -416,7 +416,7 @@ auto Roadrunner(//bool& restartUI, int& argc, char** argv,
       // to prevent using the same image name by all ranks, we insert
       // substrings into the given image name that encode the rank number
       // on all ranks but the root
-      string imageNamePrefix =
+      std::string imageNamePrefix =
 	imageName.substr(0, imageName.find_last_of("."));
 
       //
@@ -439,7 +439,7 @@ auto Roadrunner(//bool& restartUI, int& argc, char** argv,
       //---------------------------------------------------------------------------------------
       // Construct the CFCache and CFSes.
       //
-      CountedPtr<refim::CFCache> cfc(new refim::CFCache(cfCache.c_str()));
+      std::shared_ptr<refim::CFCache> cfc(new refim::CFCache(cfCache.c_str()));
 
       casa::refim::SynthesisUtils::CFCHelperCodes whichCFS=casa::refim::SynthesisUtils::CFCHelperCodes::MAKE_CFCFS;
       if (imagingMode == "psf" || imagingMode=="weight" )
@@ -452,16 +452,16 @@ auto Roadrunner(//bool& restartUI, int& argc, char** argv,
       refim::CFCache* cfCacheObj=cfc.get();
       std::string cfcMode="dryrun";
 
-      std::future<std::tuple<CountedPtr<casa::refim::CFStore2>,
-			     CountedPtr<casa::refim::CFStore2>,
+      std::future<std::tuple<std::shared_ptr<casa::refim::CFStore2>,
+			     std::shared_ptr<casa::refim::CFStore2>,
 			     std::exception_ptr>> cfsCtor_ret =
 	std::async(std::launch::async,
 		   &casa::refim::SynthesisUtils::constructCFS,
 		   std::ref(cfCacheObj), std::ref(blank),std::ref(blank),
 		   std::ref(cfcMode), std::ref(pa), std::ref(dpa),
 		   std::ref(whichCFS));
-      std::shared_future<std::tuple<CountedPtr<casa::refim::CFStore2>,
-				    CountedPtr<casa::refim::CFStore2>,
+      std::shared_future<std::tuple<std::shared_ptr<casa::refim::CFStore2>,
+				    std::shared_ptr<casa::refim::CFStore2>,
 				    std::exception_ptr>>
 	shared_cfsCtor_ret = cfsCtor_ret.share();
 
@@ -579,7 +579,7 @@ auto Roadrunner(//bool& restartUI, int& argc, char** argv,
       Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false,
 	doPSF=(imagingMode=="psf");
 
-      CountedPtr<refim::VisibilityResamplerBase> visResampler =
+      std::shared_ptr<refim::VisibilityResamplerBase> visResampler =
 	createAWPFTMachine(ftmName, modelImageName, ftm_g,
 			   cfc,
 			   String("EVLA"),
@@ -636,8 +636,8 @@ auto Roadrunner(//bool& restartUI, int& argc, char** argv,
 
       timer.mark();
 
-      CountedPtr<casa::refim::CFStore2> cfs2_l;
-      if (!cfc.null())
+      std::shared_ptr<casa::refim::CFStore2> cfs2_l;
+      if (cfc)
 	{
 	  if (doPSF || (imagingMode=="weight")) cfs2_l =  cfc->getWTCFS();
 	  else cfs2_l = cfc->getCFS();
@@ -934,12 +934,12 @@ auto Roadrunner(//bool& restartUI, int& argc, char** argv,
 	  rrr[IMAGING_RATE]=allVol/griddingTime;
 
 	  //log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << allVol << ".  Data rate: " << allVol/griddingTime << " rows/s" << LogIO::POST;
-	  log_l << "Gridding time: " << griddingTime << ". Data I/O time: " << dataIO_time <<".  No. of bytes processed: " << allVol << endl
-		<< "Data processing rate: " << allVol/griddingTime << " bytes/sec" << endl
-		<< "Visibility I/O rate: " << allVol/dataIO_time << " bytes/sec" << endl
-		<< "Vis processing rate: " << visResampler->getVisGridded()/griddingTime << " vis/sec" << endl
-		<< "Row processing rate: " << nRows/griddingTime << " rows/sec" << endl
-		<< "Data volume from VR: " << visResampler->getDataVolume() << " bytes" << endl
+	  log_l << "Gridding time: " << griddingTime << ". Data I/O time: " << dataIO_time <<".  No. of bytes processed: " << allVol << std::endl
+		<< "Data processing rate: " << allVol/griddingTime << " bytes/sec" << std::endl
+		<< "Visibility I/O rate: " << allVol/dataIO_time << " bytes/sec" << std::endl
+		<< "Vis processing rate: " << visResampler->getVisGridded()/griddingTime << " vis/sec" << std::endl
+		<< "Row processing rate: " << nRows/griddingTime << " rows/sec" << std::endl
+		<< "Data volume from VR: " << visResampler->getDataVolume() << " bytes" << std::endl
 		<< LogIO::POST;
 
 	  // Is the following block of code required?
@@ -983,7 +983,7 @@ auto Roadrunner(//bool& restartUI, int& argc, char** argv,
 	    std::stringstream sowStr;
 	    sowStr << "main: Sum of weights: "
 		   << std::setprecision((std::numeric_limits<long double>::digits10 + 1))
-		   << sow(IPosition(4,0,0,0,0)) << endl;
+		   << sow(IPosition(4,0,0,0,0)) << std::endl;
 	    log_l << sowStr.str() << LogIO::POST;
 	  }
 

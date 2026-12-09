@@ -38,7 +38,7 @@ namespace test{
   const path goldDir = current_path() / "gold_standard";
 
 TEST(AspTest, AspFuncLevel) {
-  string specmode="cube";
+  std::string specmode="cube";
   float largestscale = -1;
   float fusedthreshold = 0;
   int nterms=2;
@@ -53,18 +53,18 @@ TEST(AspTest, AspFuncLevel) {
   size_t nx = 2;
   size_t ny = 5;
 
-  vector<vector<float>> psfb =
+  std::vector<std::vector<float>> psfb =
     {
         {1,8,12,20,25},
         {5,9,13,24,26}
     };
 
-  vector<vector<float>> modelb(nx,vector<float>(ny,0));
-  vector<vector<float>> residualb = {
+  std::vector<std::vector<float>> modelb(nx,std::vector<float>(ny,0));
+  std::vector<std::vector<float>> residualb = {
         {1,8,12,-20,-25},
         {5,9,-13,24,26}
     };
-  vector<vector<float>> maskb = {
+  std::vector<std::vector<float>> maskb = {
         {1,8,0,20,25},
         {5,9,13,24,0}
     };
@@ -116,9 +116,9 @@ TEST(AspTest, AspMDSpanFuncLevel)
 TEST(AspTest, casacore_asp_mfs) {
 
   // Check that the return value is true
-  string imageName = "unittest_hummbee_mfs_revE";
-  string modelImageName = "unittest_hummbee_mfs_revE.image";
-  string specmode="mfs";
+  std::string imageName = "unittest_hummbee_mfs_revE";
+  std::string modelImageName = "unittest_hummbee_mfs_revE.image";
+  std::string specmode="mfs";
   float largestscale = -1;
   float fusedthreshold = 0.007;
   int nterms=2;
@@ -134,7 +134,7 @@ TEST(AspTest, casacore_asp_mfs) {
   //mask[2] = "box[[2077pix,1989pix],[3270pix,2616pix]]";
   
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -189,9 +189,9 @@ TEST(AspTest, casacore_asp_mfs) {
 TEST(AspTest, casacore_asp_mdspan_mfs) {
 
   // Check that the return value is true
-  string imageName = "unittest_hummbee_mfs_revE";
-  string modelImageName = "unittest_hummbee_mfs_revE.image";
-  string specmode="mfs";
+  std::string imageName = "unittest_hummbee_mfs_revE";
+  std::string modelImageName = "unittest_hummbee_mfs_revE.image";
+  std::string specmode="mfs";
   float largestscale = -1;
   float fusedthreshold = 0.007;
   int nterms=2;
@@ -202,7 +202,7 @@ TEST(AspTest, casacore_asp_mdspan_mfs) {
   float cyclefactor=1.0;
 
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 // Create a unique directory for this test case
   path testDir = current_path() / testName;
 
@@ -247,9 +247,9 @@ TEST(AspTest, casacore_asp_mdspan_mfs) {
 
 
 TEST(AspTest, casacore_asp_cube) {
-  string imageName = "unittest_hummbee";
-  string modelImageName = "unittest_hummbee.image";
-  string specmode="cube";
+  std::string imageName = "unittest_hummbee";
+  std::string modelImageName = "unittest_hummbee.image";
+  std::string specmode="cube";
   float largestscale = -1;
   float fusedthreshold = 0;
   int nterms=2;
@@ -267,7 +267,7 @@ TEST(AspTest, casacore_asp_cube) {
   copy(current_path()/"../../../src/tests/gold_standard/unittest_hummbee.residual", current_path()/"unittest_hummbee.residual", copy_options::recursive);
   copy(current_path()/"../../../src/tests/gold_standard/unittest_hummbee.mask", current_path()/"unittest_hummbee.mask", copy_options::recursive);*/
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;

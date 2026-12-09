@@ -39,7 +39,7 @@ TEST(MSSplitTest, UIFactory) {
   char* argv[] = {arg0, arg1, arg2};
 
   // The Factory Settings.
-  string MSNBuf,OutMSBuf,fieldStr,timeStr,spwStr,baselineStr,
+  std::string MSNBuf,OutMSBuf,fieldStr,timeStr,spwStr,baselineStr,
     uvdistStr,taqlStr,scanStr,arrayStr, polnStr,stateObsModeStr,
     observationStr;
     MSNBuf="test.ms";

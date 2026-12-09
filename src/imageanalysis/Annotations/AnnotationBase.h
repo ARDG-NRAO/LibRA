@@ -420,8 +420,8 @@ private:
 	static casacore::Bool _doneUnitInit, _doneColorInit;
 	static std::map<casacore::String, LineStyle> _lineStyleMap;
 	static std::map<casacore::String, Type> _typeMap;
-	static std::map<string, RGB> _colors;
-	static std::map<RGB, string> _rgbNameMap;
+	static std::map<std::string, RGB> _colors;
+	static std::map<RGB, std::string> _rgbNameMap;
 	static std::list<std::string> _colorNames;
 
 	const static casacore::String _class;

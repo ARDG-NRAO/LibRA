@@ -89,7 +89,7 @@ Vector<MDirection> AnnLine::getEndPoints() const {
 	return getConvertedDirections();
 }
 
-ostream& AnnLine::print(ostream &os) const {
+std::ostream& AnnLine::print(std::ostream &os) const {
 	os << "line [["
 		<< _printDirection(_inputPoints(0).first, _inputPoints(0).second)
 		<< "], ["

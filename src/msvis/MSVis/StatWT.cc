@@ -44,7 +44,7 @@ StatWT::StatWT(const ROVisibilityIterator& vi,
                const String& outspw,
                const Bool dorms,
                const uInt minsamp,
-               const vector<uInt> selcorrs) :
+               const std::vector<uInt> selcorrs) :
   GroupWorker(vi),
   datacol_p(datacol),
   fitspw_p(fitspw),

@@ -63,7 +63,7 @@ VisEquation::VisEquation() :
   nVisTotal_(0),
   prtlev_(VISEQPRTLEV)
 {
-  if (prtlev()>0) cout << "VE::VE()" << endl;
+  if (prtlev()>0) std::cout << "VE::VE()" << std::endl;
 };
 
 //----------------------------------------------------------------------
@@ -88,9 +88,9 @@ VisEquation::VisEquation(const VisEquation& other)
 
 
 //----------------------------------------------------------------------
-void VisEquation::setapply(PtrBlock<VisCal*>& vcin) {
+void VisEquation::setapply(Block<VisCal*>& vcin) {
 
-  if (prtlev()>0) cout << "VE::setapply()" << endl;
+  if (prtlev()>0) std::cout << "VE::setapply()" << std::endl;
 
   // Be sure internal pointer points to same PB
   vcpb_ = &vcin;
@@ -105,7 +105,7 @@ void VisEquation::setapply(PtrBlock<VisCal*>& vcin) {
     if (napp_>1) {
       
       // A temporary local copy for sorting:
-      PtrBlock<VisCal*> lvc;
+      Block<VisCal*> lvc;
       lvc.resize(napp_,true,true);
       lvc=vc();
       
@@ -125,12 +125,12 @@ void VisEquation::setapply(PtrBlock<VisCal*>& vcin) {
       }
       
       // Assign VisCals in sorted order
-      if (prtlev()>2) cout << "Sorted VisCals:" << endl;
+      if (prtlev()>2) std::cout << "Sorted VisCals:" << std::endl;
       vc().set(NULL);
       for (Int i=0;i<napp_;i++) {
 	vc()[i]=lvc[order(i)];
 	
-	if (prtlev()>2) cout << vc()[i]->typeName() << " (" << vc()[i]->type() << ")" << endl;
+	if (prtlev()>2) std::cout << vc()[i]->typeName() << " (" << vc()[i]->type() << ")" << std::endl;
 	vc()[i]->initCalFlagCount();
       }
       
@@ -150,7 +150,7 @@ void VisEquation::setapply(PtrBlock<VisCal*>& vcin) {
 //----------------------------------------------------------------------
 void VisEquation::setsolve(SolvableVisCal& svc) {
 
-  if (prtlev()>0) cout << "VE::setsolve()" << endl;
+  if (prtlev()>0) std::cout << "VE::setsolve()" << std::endl;
   
   // VE's own pointer to solvable component
   svc_=&svc;
@@ -165,7 +165,7 @@ void VisEquation::setsolve(SolvableVisCal& svc) {
 //----------------------------------------------------------------------
 void VisEquation::setPivot(VisCal::Type pivot) {
 
-  if (prtlev()>0) cout << "VE::setPivot()" << endl;
+  if (prtlev()>0) std::cout << "VE::setPivot()" << std::endl;
   
   pivot_ = pivot;
 
@@ -175,7 +175,7 @@ void VisEquation::setPivot(VisCal::Type pivot) {
 //----------------------------------------------------------------------
 void VisEquation::setModel(const Vector<Float>& stokes) {
 
-  if (prtlev()>0) cout << "VE::setModel()" << endl;
+  if (prtlev()>0) std::cout << "VE::setModel()" << std::endl;
 
   // Set the internal point source model
   useInternalModel_=true;
@@ -230,7 +230,7 @@ Bool VisEquation::VBOKforCalApply(vi::VisBuffer2& vb) {
 // Correct in place the OBSERVED visibilities in a VisBuffer
 void VisEquation::correct(VisBuffer& vb, Bool trial) {
 
-  if (prtlev()>0) cout << "VE::correct()" << endl;
+  if (prtlev()>0) std::cout << "VE::correct()" << std::endl;
 
   AlwaysAssert(ok(),AipsError);
 
@@ -256,7 +256,7 @@ void VisEquation::correct(VisBuffer& vb, Bool trial) {
 // Correct in place the OBSERVED visibilities in a VisBuffer
 void VisEquation::correct2(vi::VisBuffer2& vb, Bool trial, Bool doWtSp) {
 
-  if (prtlev()>0) cout << "VE::correct2()" << endl;
+  if (prtlev()>0) std::cout << "VE::correct2()" << std::endl;
 
   AlwaysAssert(ok(),AipsError);
 
@@ -289,7 +289,7 @@ Record VisEquation::actionRec() {
 // Corrupt in place the MODEL visibilities in a VisBuffer
 void VisEquation::corrupt(VisBuffer& vb) {
 
-  if (prtlev()>0) cout << "VE::corrupt()" << endl;
+  if (prtlev()>0) std::cout << "VE::corrupt()" << std::endl;
 
   AlwaysAssert(ok(),AipsError);
 
@@ -313,7 +313,7 @@ void VisEquation::corrupt(VisBuffer& vb) {
 // Corrupt in place the MODEL visibilities in a VisBuffer
 void VisEquation::corrupt2(vi::VisBuffer2& vb) {
 
-  if (prtlev()>0) cout << "VE::corrupt2(VB2)" << endl;
+  if (prtlev()>0) std::cout << "VE::corrupt2(VB2)" << std::endl;
 
   AlwaysAssert(ok(),AipsError);
 
@@ -328,7 +328,7 @@ void VisEquation::corrupt2(vi::VisBuffer2& vb) {
 //----------------------------------------------------------------------
 void VisEquation::collapse(VisBuffer& vb) {
 
-  if (prtlev()>0) cout << "VE::collapse()" << endl;
+  if (prtlev()>0) std::cout << "VE::collapse()" << std::endl;
 
   // Handle origin of model data here:
   if (useInternalModel_)
@@ -485,7 +485,7 @@ void VisEquation::diffModelStokes(vi::VisBuffer2& vb, std::map<String,Cube<Compl
 //----------------------------------------------------------------------
 void VisEquation::collapse2(vi::VisBuffer2& vb) {
 
-  if (prtlev()>0) cout << "VE::collapse2(VB2)" << endl;
+  if (prtlev()>0) std::cout << "VE::collapse2(VB2)" << std::endl;
 
   // Trap case of unavailable calibration in any vc we intend to apply below
   //   In the solve context, if we can't pre-cal, we flag it
@@ -689,7 +689,7 @@ void VisEquation::divideByStokesIModel(vi::VisBuffer2& vb) {
 // void VisEquation::collapseForSim(VisBuffer& vb) {
 void VisEquation::collapseForSim(VisBuffer& vb) {
 
-  if (prtlev()>0) cout << "VE::collapseforSim()" << endl;
+  if (prtlev()>0) std::cout << "VE::collapseforSim()" << std::endl;
 
   // Handle origin of model data here (?):
 
@@ -703,8 +703,8 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   Int ridx=napp_-1;
 
 #ifdef RI_DEBUG
-  cout << "vb.visCube    original: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << endl;
-  cout << "vb.model      original: " << vb.modelVisCube()(0,0,500) <<  vb.modelVisCube()(0,0,1216) <<  vb.modelVisCube()(0,0,1224) << endl;
+  std::cout << "vb.visCube    original: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << std::endl;
+  std::cout << "vb.model      original: " << vb.modelVisCube()(0,0,500) <<  vb.modelVisCube()(0,0,1216) <<  vb.modelVisCube()(0,0,1224) << std::endl;
 #endif
 
   // copy data to model, to be corrupted in place there.
@@ -717,48 +717,48 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   vb.setVisCube(0.0);
    
 #ifdef RI_DEBUG
-  cout << "vb.visCube before crct: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << endl;
+  std::cout << "vb.visCube before crct: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << std::endl;
 #endif
 
   // Correct DATA up to pivot 
   while (lidx<napp_ && vc()[lidx]->type() < pivot_) {
-    if (prtlev()>2) cout << vc()[lidx]->typeName();
+    if (prtlev()>2) std::cout << vc()[lidx]->typeName();
     if (vc()[ridx]->extraTag()!="NoiseScale" or vc()[lidx]->type()!=VisCal::T) {
       vc()[lidx]->correct(vb);
-      if (prtlev()>2) cout << " -> correct";
+      if (prtlev()>2) std::cout << " -> correct";
     }
-    if (prtlev()>2) cout << endl;
+    if (prtlev()>2) std::cout << std::endl;
     lidx++;
   }
 
 #ifdef RI_DEBUG
-  cout << "vb.visCube  after crct: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << endl;
-  cout << "vb.model   before crpt: " << vb.modelVisCube()(0,0,500) <<  vb.modelVisCube()(0,0,1216) <<  vb.modelVisCube()(0,0,1224) << endl;
+  std::cout << "vb.visCube  after crct: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << std::endl;
+  std::cout << "vb.model   before crpt: " << vb.modelVisCube()(0,0,500) <<  vb.modelVisCube()(0,0,1216) <<  vb.modelVisCube()(0,0,1224) << std::endl;
 #endif
 
   // Corrupt Model down to (and including) the pivot
   while (ridx>-1    && vc()[ridx]->type() >= pivot_) {
-    if (prtlev()>2) cout << vc()[lidx]->typeName();
+    if (prtlev()>2) std::cout << vc()[lidx]->typeName();
     // manually pick off a T intended to be noise scaling T:
     if (pivot_ <= VisCal::T and vc()[ridx]->type()==VisCal::T) {
       if (vc()[ridx]->extraTag()=="NoiseScale") {
 	vc()[ridx]->correct(vb);  // correct DATA
-	if (prtlev()>2) cout << " -> correct";
+	if (prtlev()>2) std::cout << " -> correct";
       } else {
 	vc()[ridx]->corrupt(vb);
-	if (prtlev()>2) cout << " -> corrupt";
+	if (prtlev()>2) std::cout << " -> corrupt";
       }
     } else { 
       vc()[ridx]->corrupt(vb);
-      if (prtlev()>2) cout << " -> corrupt";
+      if (prtlev()>2) std::cout << " -> corrupt";
     }
-    if (prtlev()>2) cout << endl;
+    if (prtlev()>2) std::cout << std::endl;
     ridx--;
   }
   
 #ifdef RI_DEBUG
-  cout << "vb.model    after crpt: " << vb.modelVisCube()(0,0,500) <<  vb.modelVisCube()(0,0,1216) <<  vb.modelVisCube()(0,0,1224) << endl;
-  cout << "vb.visCube  after crpt: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << endl << endl;
+  std::cout << "vb.model    after crpt: " << vb.modelVisCube()(0,0,500) <<  vb.modelVisCube()(0,0,1216) <<  vb.modelVisCube()(0,0,1224) << std::endl;
+  std::cout << "vb.visCube  after crpt: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << std::endl << std::endl;
 #endif
 
   // add corrected/scaled data (e.g. noise) to corrupted model
@@ -775,45 +775,45 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
 
 void VisEquation::state() {
 
-  if (prtlev()>0) cout << "VE::state()" << endl;
+  if (prtlev()>0) std::cout << "VE::state()" << std::endl;
 
-  cout << boolalpha;
+  std::cout << boolalpha;
 
   // Order in which DATA is corrected
-  cout << "Correct order:" << endl;
+  std::cout << "Correct order:" << std::endl;
   if (napp_>0) {
     for (Int iapp=0;iapp<napp_;iapp++)
-      cout << "  " << iapp << " " 
+      std::cout << "  " << iapp << " " 
 	   << vc()[iapp]->typeName() << " (" 
-	   << vc()[iapp]->type() << ")" << endl;
+	   << vc()[iapp]->type() << ")" << std::endl;
   }
   else
-    cout << " <none>" << endl;
+    std::cout << " <none>" << std::endl;
   
-  cout << endl;
+  std::cout << std::endl;
   
-  cout << "Corrupt order:" << endl;
+  std::cout << "Corrupt order:" << std::endl;
   if (napp_>0) {
     for (Int iapp=(napp_-1);iapp>-1;iapp--)
-      cout << "  " << iapp << " " 
+      std::cout << "  " << iapp << " " 
 	   << vc()[iapp]->typeName() << " (" 
-	   << vc()[iapp]->type() << ")" << endl;
+	   << vc()[iapp]->type() << ")" << std::endl;
   }
   else
-    cout << " <none>" << endl;
+    std::cout << " <none>" << std::endl;
   
-  cout << endl;
+  std::cout << std::endl;
 
-  cout << "Source model:" << endl;
-  cout << "  useInternalModel_ = " << useInternalModel_ << endl;
+  std::cout << "Source model:" << std::endl;
+  std::cout << "  useInternalModel_ = " << useInternalModel_ << std::endl;
   if (useInternalModel_)
-    cout << "  Stokes = " << stokesModel_ << endl;
+    std::cout << "  Stokes = " << stokesModel_ << std::endl;
   else
-    cout << "  <using MODEL_DATA column>" << endl;
-  cout << endl;
+    std::cout << "  <using MODEL_DATA column>" << std::endl;
+  std::cout << std::endl;
 
-  cout << "Collapse order:" << endl;
-  cout << "  freqAveOK_ = " << freqAveOK_ << endl;
+  std::cout << "Collapse order:" << std::endl;
+  std::cout << "  freqAveOK_ = " << freqAveOK_ << std::endl;
   
   if (svc_) {
     Int lidx=0;
@@ -821,66 +821,66 @@ void VisEquation::state() {
 
     if ( freqAveOK_ && !svc().freqDepMat() ) {
       // Correct DATA up to last freqDep term on LHS
-      cout << " LHS (pre-freqAve):" << endl;
+      std::cout << " LHS (pre-freqAve):" << std::endl;
       if (lidx <= lfd_) 
 	while (lidx <= lfd_) {  // up to and including the lfd_th term
-	  cout << "  " << lidx << " " 
+	  std::cout << "  " << lidx << " " 
 	       << vc()[lidx]->typeName() << " (" 
 	       << vc()[lidx]->type() << ")" 
 	       << " (freqDep correct)"
-	       << endl;
+	       << std::endl;
 	  lidx++;
 	}
       else
-	cout << "  <none>" << endl;
+	std::cout << "  <none>" << std::endl;
       
       // Corrupt MODEL down to last freqDep term on RHS
-      cout << " RHS (pre-freqAve):" << endl;
+      std::cout << " RHS (pre-freqAve):" << std::endl;
       if (ridx >= rfd_) 
 	while (ridx >= rfd_) {  // down to and including the rfd_th term
-	  cout << "  " << (ridx) << " " 
+	  std::cout << "  " << (ridx) << " " 
 	       << vc()[ridx]->typeName() << " (" 
 	       << vc()[ridx]->type() << ")" 
 	       << " (freqDep corrupt)"
-	       << endl;
+	       << std::endl;
 	  ridx--;
 	}
       else
-	cout << "  <none>" << endl;
+	std::cout << "  <none>" << std::endl;
       
-      cout << " Frequency average both sides" << endl;
+      std::cout << " Frequency average both sides" << std::endl;
     }
     
-    cout << " LHS:" << endl;
+    std::cout << " LHS:" << std::endl;
     if (lidx<napp_ && vc()[lidx]->type() < svc().type()) 
       while (lidx<napp_ && vc()[lidx]->type() < svc().type()) {
-	cout << "  " << (lidx) << " " 
+	std::cout << "  " << (lidx) << " " 
 	     << vc()[lidx]->typeName() << " (" 
 	     << vc()[lidx]->type() << ")" 
-	     << endl;
+	     << std::endl;
 	lidx++;
       }
     else
-      cout << "  <none>" << endl;
+      std::cout << "  <none>" << std::endl;
     
-    cout << " RHS:" << endl;
+    std::cout << " RHS:" << std::endl;
     if (ridx>-1 && vc()[ridx]->type() >= svc().type())
       while (ridx>-1 && vc()[ridx]->type() >= svc().type()) {
-	cout << "  " << (ridx) << " " 
+	std::cout << "  " << (ridx) << " " 
 	     << vc()[ridx]->typeName() << " (" 
 	     << vc()[ridx]->type() << ")" 
-	     << endl;
+	     << std::endl;
 	ridx--;
       }
     else
-      cout << "  <none>" << endl;
+      std::cout << "  <none>" << std::endl;
 
     
-    cout << "Ready to solve for " << svc().typeName() << " (" << svc().type() << ")" << endl;
+    std::cout << "Ready to solve for " << svc().typeName() << " (" << svc().type() << ")" << std::endl;
 
   }
   else
-    cout << " <Nothing to solve for>" << endl;
+    std::cout << " <Nothing to solve for>" << std::endl;
 
 }
 
@@ -893,12 +893,12 @@ void VisEquation::residuals(VisBuffer& vb,
 			    const Int chan) {
 
 
-  if (prtlev()>3) cout << "VE::residuals()" << endl;
+  if (prtlev()>3) std::cout << "VE::residuals()" << std::endl;
   if (prtlev()>13)                              // Here only to shush a
-    cout << "vb.nRow(): " << vb.nRow()          // compiler warning about
+    std::cout << "vb.nRow(): " << vb.nRow()          // compiler warning about
          << "\nR.shape(): " << R.shape()        // unused variables.
          << "\nchan: " << chan
-         << endl;
+         << std::endl;
 
   // Trap unspecified solvable term
   if (!svc_)
@@ -915,7 +915,7 @@ void VisEquation::residuals(VisBuffer& vb,
 // Calculate residuals and differentiated residuals
 void VisEquation::diffResiduals(CalVisBuffer& cvb) {
 
-  if (prtlev()>3) cout << "VE::diffResiduals(CVB)" << endl;
+  if (prtlev()>3) std::cout << "VE::diffResiduals(CVB)" << std::endl;
 
   // Trap unspecified solvable term
   if (!svc_)
@@ -929,7 +929,7 @@ void VisEquation::diffResiduals(CalVisBuffer& cvb) {
 // Calculate residuals and differentiated residuals
 void VisEquation::differentiate(SolveDataBuffer& sdb) {
 
-  if (prtlev()>3) cout << "VE::differentiate(SDB)" << endl;
+  if (prtlev()>3) std::cout << "VE::differentiate(SDB)" << std::endl;
 
   // Trap unspecified solvable term
   if (!svc_)
@@ -947,7 +947,7 @@ void VisEquation::diffResiduals(VisBuffer& vb,
 				Array<Complex>& dR,
 				Matrix<Bool>& Rflg) {
 
-  if (prtlev()>3) cout << "VE::diffResiduals()" << endl;
+  if (prtlev()>3) std::cout << "VE::diffResiduals()" << std::endl;
 
   // Trap unspecified solvable term
   if (!svc_)
@@ -985,7 +985,7 @@ void VisEquation::diffResiduals(VisBuffer& R,
                                 VisBuffer& dR1,
                                 Matrix<Bool>& Rflg)
 {
-  if (prtlev()>3) cout << "VE::diffResiduals()" << endl;
+  if (prtlev()>3) std::cout << "VE::diffResiduals()" << std::endl;
 
   // Trap unspecified solvable term
   if (!svc_)
@@ -1048,7 +1048,7 @@ void VisEquation::diffResiduals(VisBuffer& R,
 
 void VisEquation::setFreqDep() {
 
-  if (prtlev()>2) cout << "VE::setFreqDep()" << endl;
+  if (prtlev()>2) std::cout << "VE::setFreqDep()" << std::endl;
 
   // Nominal freq-dep is none on either side
   lfd_=-1;      // right-most freq-dep term on LHS

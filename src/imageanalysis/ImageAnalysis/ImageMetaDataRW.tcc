@@ -445,7 +445,7 @@ template <class T> Bool ImageMetaDataRW<T>::removeMask(const String& maskName) {
             "Unable to remove mask " + maskName
         );
         _masks.resize(0);
-        log << LogIO::NORMAL << "Removed mask named " << maskName << endl;
+        log << LogIO::NORMAL << "Removed mask named " << maskName << std::endl;
         _header.assign(Record());
         return true;
     }
@@ -515,7 +515,7 @@ template <class T> Quantity ImageMetaDataRW<T>::_getQuantity(const ValueHolder& 
         return q;
     }
     else {
-        ostringstream os;
+        std::ostringstream os;
         os << "Input ValueHolder is of type "
             << v.dataType() << ", but it must be either "
             << " a Record or a String";
@@ -621,8 +621,8 @@ template <class T> Bool ImageMetaDataRW<T>::set(
         CoordinateSystem csys = _getCoords();
         ObsInfo info = csys.obsInfo();
         auto oldEpoch = info.obsDate();
-        ostringstream oss;
-        oss << oldEpoch << endl;
+        std::ostringstream oss;
+        oss << oldEpoch << std::endl;
         old = ValueHolder(oss.str());
         info.setObsDate(epoch);
         csys.setObsInfo(info);
@@ -757,7 +757,7 @@ template <class T> Bool ImageMetaDataRW<T>::set(
         )
         Quantity v = _getQuantity(value);
         GaussianBeam beam;
-        ostringstream oss;
+        std::ostringstream oss;
         if (c == ImageMetaDataConstants::_BEAMPA || c == ImageMetaDataConstants::_BPA) {
             ThrowIf(
                 ! info.hasBeam(),
@@ -776,18 +776,18 @@ template <class T> Bool ImageMetaDataRW<T>::set(
                 c == ImageMetaDataConstants::_BEAMMAJOR
                 || c == ImageMetaDataConstants::_BMAJ
             ) {
-                oss << beam.getMajor() << endl;
+                oss << beam.getMajor() << std::endl;
                 beam.setMajorMinor(v, beam.getMinor());
             }
             else {
-                oss << beam.getMinor() << endl;
+                oss << beam.getMinor() << std::endl;
                 beam.setMajorMinor(beam.getMajor(), v);
             }
             old = ValueHolder(oss.str());
         }
         else {
             beam = GaussianBeam(v, v, Quantity(0, "deg"));
-            oss << "Added beam " << beam << endl;
+            oss << "Added beam " << beam << std::endl;
             _toHistory(__func__, oss.str());
         }
         info.setRestoringBeam(beam);
@@ -865,7 +865,7 @@ template <class T> void ImageMetaDataRW<T>::_setUserDefined(
         break;
     }
     default:
-        ostringstream os;
+        std::ostringstream os;
         os << "Unhandled value type " << type
             << " for " << key;
         ThrowCc(os.str());
@@ -922,7 +922,7 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
             x = value.asDouble();
         }
         else {
-            ostringstream os;
+            std::ostringstream os;
             os << t;
             ThrowCc("For crpix, value must be numeric, not " + os.str());
         }
@@ -1098,7 +1098,7 @@ template <class T> String ImageMetaDataRW<T>::_getImType() const {
     return _imtype;
 }
 
-template <class T> vector<Quantity> ImageMetaDataRW<T>::_getIncrements() const {
+template <class T> std::vector<Quantity> ImageMetaDataRW<T>::_getIncrements() const {
     if (_increment.size() == 0) {
         Vector<Double> incs = _getCoords().increment();
         Vector<String> units = _getAxisUnits();
@@ -1222,7 +1222,7 @@ template <class T> Record ImageMetaDataRW<T>::_getStatistics() const {
 template <class T> template <class U> void ImageMetaDataRW<T>::_addHistory(
     const String& func, const String& keyword, const U& newVal
 ) {
-    ostringstream oss;
+    std::ostringstream oss;
     oss << "Added " << keyword << " = "
         << _quotify(newVal);
     _toHistory(func, oss.str());
@@ -1232,9 +1232,9 @@ template <class T> template <class U, class V> void ImageMetaDataRW<T>::_modHist
     const String& func, const String& keyword,
     const U& oldVal, const V& newVal
 ) {
-    ostringstream oss;
+    std::ostringstream oss;
     oss << "Modified " << keyword << " from "
-        << _quotify(oldVal) << " to " << _quotify(newVal) << endl;
+        << _quotify(oldVal) << " to " << _quotify(newVal) << std::endl;
     _toHistory(func, oss.str());
 }
 
@@ -1246,7 +1246,7 @@ template <class T> void ImageMetaDataRW<T>::_toHistory(
 }
 
 template <class T> template <class U> String ImageMetaDataRW<T>::_quotify(const U& val) {
-    ostringstream oss;
+    std::ostringstream oss;
     DataType x = whatType(&val);
     if (x == TpOther && typeid(ValueHolder) == typeid(val)) {
         x = ((ValueHolder)val).dataType();

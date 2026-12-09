@@ -127,7 +127,7 @@ void ChannelAverageTVI::initialize()
 	// Populate nchan input-output maps
 	Int spw;
 	uInt spw_idx = 0;
-	map<Int,vector<Int> >::iterator iter;
+	std::map<Int,std::vector<Int> >::iterator iter;
 
 	for(iter=spwInpChanIdxMap_p.begin();iter!=spwInpChanIdxMap_p.end();iter++)
 	{
@@ -159,7 +159,7 @@ void ChannelAverageTVI::initialize()
 			logger_p << LogIO::DEBUG1 << LogOrigin("ChannelAverageTVI", __FUNCTION__)
 					<< "Number of selected channels " << iter->second.size()
 					<< " for SPW " << spw
-				        << " is smaller than specified chanbin " << (uInt)chanbin_p(spw_idx) << endl
+				        << " is smaller than specified chanbin " << (uInt)chanbin_p(spw_idx) << std::endl
 					<< "Setting chanbin to " << iter->second.size()
 					<< " for SPW " << spw
 					<< LogIO::POST;

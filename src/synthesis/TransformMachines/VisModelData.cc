@@ -27,7 +27,7 @@
 //# $Id$
 
 
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/OS/Timer.h>
@@ -75,7 +75,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 VisModelData::VisModelData(): clholder_p(0), ftholder_p(0), flatholder_p(0), version_p(-1){
   
-  cft_p=new SimpleComponentFTMachine();
+  cft_p.reset(new SimpleComponentFTMachine());
   }
 
   VisModelData::~VisModelData(){
@@ -112,9 +112,9 @@ void VisModelData::listModel(const MeasurementSet& thems){
     	if (j==1)
     		thetab=&(thems.source());
     	for (Int k=0; k< nfields; ++k){
-    			if(thetab->keywordSet().isDefined("definedmodel_field_"+String::toString(fields[k])))
+    			if(thetab->keywordSet().isDefined("definedmodel_field_"+std::to_string(fields[k])))
     		{
-    				String elkey=thetab->keywordSet().asString("definedmodel_field_"+String::toString(fields[k]));
+    				String elkey=thetab->keywordSet().asString("definedmodel_field_"+std::to_string(fields[k]));
     				if(thetab->keywordSet().isDefined(elkey))
 				  logio << " " << fldnames[fields[k]] << " (id = " << fields[k] << ")" << LogIO::POST;
     				++nlis;
@@ -135,7 +135,7 @@ void VisModelData::deleteDiskImage(MeasurementSet& theMS, const String& theKey){
     Int numft=0;
     numft=theRec.asInt("numft");
     for (Int k=0; k < numft; ++k){
-      String ftname=String("ft_")+String::toString(k);
+      String ftname=String("ft_")+std::to_string(k);
       const Record& ftrec=theRec.asRecord(ftname);
       if(ftrec.asRecord("container").isDefined("diskimage")){
 	String diskim=ftrec.asRecord("container").asString("diskimage");
@@ -207,13 +207,13 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 	//Remove from Source table
 	removeRecordByKey(newTab, elkey);
 	if(srow > -1){
-	  if(thems.source().keywordSet().isDefined("definedmodel_field_"+String::toString(fields[k]))){
-	    newTab.source().rwKeywordSet().removeField("definedmodel_field_"+String::toString(fields[k]));
+	  if(thems.source().keywordSet().isDefined("definedmodel_field_"+std::to_string(fields[k]))){
+	    newTab.source().rwKeywordSet().removeField("definedmodel_field_"+std::to_string(fields[k]));
 	  }
 	}
 	//Remove from Main table if it is there
-	if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+String::toString(fields[k])))
-	  newTab.rwKeywordSet().removeField("definedmodel_field_"+String::toString(fields[k]));
+	if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+std::to_string(fields[k])))
+	  newTab.rwKeywordSet().removeField("definedmodel_field_"+std::to_string(fields[k]));
       }
       else{
 	///remove keys that point to nowehere
@@ -222,10 +222,10 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 	  newTab.source().rwKeywordSet().removeField(elkey);
 	if(newTab.rwKeywordSet().isDefined(elkey))
 	  newTab.rwKeywordSet().removeField(elkey);
-	if( !newTab.source().isNull() && newTab.source().rwKeywordSet().isDefined("definedmodel_field_"+String::toString(fields[k])))
-	  newTab.source().rwKeywordSet().removeField("definedmodel_field_"+String::toString(fields[k]));
-	if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+String::toString(fields[k])))
-	   newTab.rwKeywordSet().removeField("definedmodel_field_"+String::toString(fields[k]));
+	if( !newTab.source().isNull() && newTab.source().rwKeywordSet().isDefined("definedmodel_field_"+std::to_string(fields[k])))
+	  newTab.source().rwKeywordSet().removeField("definedmodel_field_"+std::to_string(fields[k]));
+	if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+std::to_string(fields[k])))
+	   newTab.rwKeywordSet().removeField("definedmodel_field_"+std::to_string(fields[k]));
       }
   }
   if(!alreadyLocked)
@@ -317,11 +317,11 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 	    logio << " " << fldnames[fields[k]] << " (id = " << fields[k] << ") deleted." << LogIO::POST;
 	    removeRecordByKey(newTab, elkey);
 	    if(srow > -1 ){
-	      if(newTab.source().keywordSet().isDefined("definedmodel_field_"+String::toString(fields[k])))
-		newTab.source().rwKeywordSet().removeField("definedmodel_field_"+String::toString(fields[k]));	      
+	      if(newTab.source().keywordSet().isDefined("definedmodel_field_"+std::to_string(fields[k])))
+		newTab.source().rwKeywordSet().removeField("definedmodel_field_"+std::to_string(fields[k]));	      
 	    }
-	    if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+String::toString(fields[k])))
-	      newTab.rwKeywordSet().removeField("definedmodel_field_"+String::toString(fields[k]));
+	    if(newTab.rwKeywordSet().isDefined("definedmodel_field_"+std::to_string(fields[k])))
+	      newTab.rwKeywordSet().removeField("definedmodel_field_"+std::to_string(fields[k]));
 	  }
 	  else{
 	    //if(newTab.rwKeywordSet().isDefined(elkey)){
@@ -339,8 +339,8 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 	    }
 	    else{
 	    	removeRecordByKey(newTab, elkey);
-	    	if(newTab.source().keywordSet().isDefined("definedmodel_field_"+String::toString(fields[k])))
-	    		newTab.source().rwKeywordSet().removeField("definedmodel_field_"+String::toString(fields[k]));
+	    	if(newTab.source().keywordSet().isDefined("definedmodel_field_"+std::to_string(fields[k])))
+	    		newTab.source().rwKeywordSet().removeField("definedmodel_field_"+std::to_string(fields[k]));
 	    }
 	      /*
 	      Vector<Int> defspws=conteneur.asArrayInt("spws");
@@ -396,7 +396,7 @@ void VisModelData::clearModel(const MeasurementSet& thems){
     		 Vector<String> toberemoved(numft);
     		 Int numrem=0;
     		 for (Int k=0; k < numft; ++k){
-    			 RecordInterface& ftrec=therec.asrwRecord(keyval[j]+String::toString(k));
+    			 RecordInterface& ftrec=therec.asrwRecord(keyval[j]+std::to_string(k));
 		    if(!ftrec.isDefined("version")){
 			 Bool hasField=true;
 			 if(fields.nelements() >0){
@@ -408,7 +408,7 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 			 }
 			 
     			 if(hasField && !removeSpwFromMachineRec(ftrec, spws)){
-    				 toberemoved[numrem]=String(keyval[j]+String::toString(k));
+    				 toberemoved[numrem]=String(keyval[j]+std::to_string(k));
     				 ++numrem;
     			 }
 			}
@@ -433,7 +433,7 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 				}
 				}
 				if(newComb.nrow()==0){
-				   toberemoved[numrem]=String(keyval[j]+String::toString(k));
+				   toberemoved[numrem]=String(keyval[j]+std::to_string(k));
 				    ++numrem;	
 				}
 				else{
@@ -479,8 +479,8 @@ void VisModelData::clearModel(const MeasurementSet& thems){
     	eltype=eltype+String("_");
     	Int id=0;
     	for(uInt k=0; k < therec.nfields(); ++k){
-    		if(therec.name(k).contains(eltype)){
-    			therec.renameField(eltype+String::toString(id), k);
+    		if(therec.name(k).find(eltype) != std::string::npos){
+    			therec.renameField(eltype+std::to_string(id), k);
     			++id;
     		}
     	}
@@ -530,7 +530,7 @@ void VisModelData::clearModel(const MeasurementSet& thems){
       numft=therec.asInt("numft");
       Vector<Int> ft_toremove(numft, 0);
       for(Int k=0; k < numft; ++k){
-	const Record& ftrec=therec.asRecord("ft_"+String::toString(k));
+	const Record& ftrec=therec.asRecord("ft_"+std::to_string(k));
 	const Vector<Int>& ftspws=ftrec.asArrayInt("spws");
 	for (uInt i=0; i<spws.nelements(); ++i){
 	  for (uInt j=0; j<ftspws.nelements(); ++j){
@@ -544,14 +544,14 @@ void VisModelData::clearModel(const MeasurementSet& thems){
       if(sum(ft_toremove) >0){
 	for(Int k=0; k < numft; ++k){
 	  if(ft_toremove[k]==1)
-	    therec.removeField("ft_"+String::toString(k));
+	    therec.removeField("ft_"+std::to_string(k));
 	}
 	numft=numft-sum(ft_toremove);
 	therec.define("numft", numft);
 	Int id=0;
 	for(uInt k=0; k < therec.nfields(); ++k){
-	  if(therec.name(k).contains("ft_")){
-	    therec.renameField("ft_"+String::toString(id), k);
+	  if(therec.name(k).find("ft_") != std::string::npos){
+	    therec.renameField("ft_"+std::to_string(id), k);
 	    ++id;
 	  }
 	}
@@ -561,7 +561,7 @@ void VisModelData::clearModel(const MeasurementSet& thems){
       numcl=therec.asInt("numcl");
       Vector<Int> cl_toremove(numcl, 0);
       for(Int k=0; k < numcl; ++k){
-	const Record& clrec=therec.asRecord("cl_"+String::toString(k));
+	const Record& clrec=therec.asRecord("cl_"+std::to_string(k));
 	const Vector<Int>& clspws=clrec.asArrayInt("spws");
 	for (uInt i=0; i<spws.nelements(); ++i){
 	  for (uInt j=0; j<clspws.nelements(); ++j){
@@ -575,14 +575,14 @@ void VisModelData::clearModel(const MeasurementSet& thems){
       if(sum(cl_toremove) >0){
 	for(Int k=0; k < numcl; ++k){
 	  if(cl_toremove[k]==1)
-	    therec.removeField("cl_"+String::toString(k));
+	    therec.removeField("cl_"+std::to_string(k));
 	}
 	numcl=numcl-sum(cl_toremove);
 	therec.define("numcl", numcl);
 	Int id=0;
 	for(uInt k=0; k < therec.nfields(); ++k){
-	  if(therec.name(k).contains("cl_")){
-	    therec.renameField("cl_"+String::toString(id), k);
+	  if(therec.name(k).find("cl_") != std::string::npos){
+	    therec.renameField("cl_"+std::to_string(id), k);
 	    ++id;
 	  }
 	}
@@ -601,7 +601,7 @@ if(therec.nfields() >0 && ((!therec.isDefined("version")) || (therec.asInt("vers
       numft=therec.asInt("numft");
       Vector<Int> ft_toremove(numft, 0);
       for(Int k=0; k < numft; ++k){
-	const Record& ftrec=therec.asRecord("ft_"+String::toString(k));
+	const Record& ftrec=therec.asRecord("ft_"+std::to_string(k));
 	const Matrix<Int>& ftcombind=ftrec.asArrayInt("indexcombination");
 	for (uInt i=0; i<combind.nrow(); ++i){
 	  for (uInt j=0; j<ftcombind.nrow(); ++j){
@@ -616,14 +616,14 @@ if(therec.nfields() >0 && ((!therec.isDefined("version")) || (therec.asInt("vers
       if(sum(ft_toremove) >0){
 	for(Int k=0; k < numft; ++k){
 	  if(ft_toremove[k]==1)
-	    therec.removeField("ft_"+String::toString(k));
+	    therec.removeField("ft_"+std::to_string(k));
 	}
 	numft=numft-sum(ft_toremove);
 	therec.define("numft", numft);
 	Int id=0;
 	for(uInt k=0; k < therec.nfields(); ++k){
-	  if(therec.name(k).contains("ft_")){
-	    therec.renameField("ft_"+String::toString(id), k);
+	  if(therec.name(k).find("ft_") != std::string::npos){
+	    therec.renameField("ft_"+std::to_string(id), k);
 	    ++id;
 	  }
 	}
@@ -633,7 +633,7 @@ if(therec.nfields() >0 && ((!therec.isDefined("version")) || (therec.asInt("vers
       numcl=therec.asInt("numcl");
       Vector<Int> cl_toremove(numcl, 0);
       for(Int k=0; k < numcl; ++k){
-	const Record& clrec=therec.asRecord("cl_"+String::toString(k));
+	const Record& clrec=therec.asRecord("cl_"+std::to_string(k));
 	const Matrix<Int>& clcombind=clrec.asArrayInt("indexcombination");
 	for (uInt i=0; i<combind.nrow(); ++i){
 	  for (uInt j=0; j<clcombind.nrow(); ++j){
@@ -647,14 +647,14 @@ if(therec.nfields() >0 && ((!therec.isDefined("version")) || (therec.asInt("vers
       if(sum(cl_toremove) >0){
 	for(Int k=0; k < numcl; ++k){
 	  if(cl_toremove[k]==1)
-	    therec.removeField("cl_"+String::toString(k));
+	    therec.removeField("cl_"+std::to_string(k));
 	}
 	numcl=numcl-sum(cl_toremove);
 	therec.define("numcl", numcl);
 	Int id=0;
 	for(uInt k=0; k < therec.nfields(); ++k){
-	  if(therec.name(k).contains("cl_")){
-	    therec.renameField("cl_"+String::toString(id), k);
+	  if(therec.name(k).find("cl_") != std::string::npos){
+	    therec.renameField("cl_"+std::to_string(id), k);
 	    ++id;
 	  }
 	}
@@ -666,7 +666,7 @@ if(therec.nfields() >0 && ((!therec.isDefined("version")) || (therec.asInt("vers
   
 Bool VisModelData::isModelDefined(const Int fieldId, const MeasurementSet& thems, String& thekey, Int& sourceRow){
   sourceRow=-1;
-  String modelkey=String("definedmodel_field_")+String::toString(fieldId);
+  String modelkey=String("definedmodel_field_")+std::to_string(fieldId);
   thekey="";
   if(Table::isReadable(thems.sourceTableName()) && thems.source().nrow() > 0 && (thems.source().keywordSet().isDefined(modelkey))){
       {
@@ -754,7 +754,7 @@ Bool VisModelData::isModelDefined(const Int fieldId, const MeasurementSet& thems
  
     String elkey="model";
     for (uInt k=0; k < fieldIds.nelements();  ++k){
-      elkey=elkey+"_"+String::toString(fieldIds[k]);
+      elkey=elkey+"_"+std::to_string(fieldIds[k]);
     }
     if(theMS.rwKeywordSet().isDefined(elkey))
       theMS.rwKeywordSet().removeField(elkey);
@@ -772,7 +772,7 @@ Bool VisModelData::isModelDefined(const Int fieldId, const MeasurementSet& thems
 	row=rows[0];
       else{
 	LogIO logio;
-	logio << "Invalid Source_id "+String::toString(sid)+" found in FIELD table\n" 
+	logio << "Invalid Source_id "+std::to_string(sid)+" found in FIELD table\n" 
 	      <<"Model is being written at Source ID 0 position which will be erased\n" 
 	      << "Fix the FIELD table before proceeding " 
 	      <<  LogIO::WARN << LogIO::POST;
@@ -783,7 +783,7 @@ Bool VisModelData::isModelDefined(const Int fieldId, const MeasurementSet& thems
       
       putRecordByKey(theMS, elkey, theRec, row);
       for (uInt k=0; k < fieldIds.nelements();  ++k){
-	mss.rwKeywordSet().define("definedmodel_field_"+String::toString(fieldIds[k]), elkey);
+	mss.rwKeywordSet().define("definedmodel_field_"+std::to_string(fieldIds[k]), elkey);
       }
       return true;
       
@@ -791,7 +791,7 @@ Bool VisModelData::isModelDefined(const Int fieldId, const MeasurementSet& thems
     //Oh well no source table so will add it to the main table
     putRecordByKey(theMS, elkey, theRec, -1);
     for (uInt k=0; k < fieldIds.nelements();  ++k){
-      theMS.rwKeywordSet().define("definedmodel_field_"+String::toString(fieldIds[k]), elkey);	
+      theMS.rwKeywordSet().define("definedmodel_field_"+std::to_string(fieldIds[k]), elkey);	
     }
 
     return true;
@@ -818,7 +818,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
     modrec.defineRecord("container", rec);
     String elkey="model";
     for (uInt k=0; k < validfieldids.nelements();  ++k){
-      elkey=elkey+"_"+String::toString(validfieldids[k]);
+      elkey=elkey+"_"+std::to_string(validfieldids[k]);
     }
     TableRecord outRec; 
     Bool addtorec=false;
@@ -858,8 +858,8 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
     //  newTab.rwKeywordSet().define("definedmodel_field_"+String::toString(validfieldids[k]), elkey);
     
     // }
-    iscomponentlist ? outRec.defineRecord("cl_"+String::toString(counter), modrec):
-      outRec.defineRecord("ft_"+String::toString(counter), modrec);
+    iscomponentlist ? outRec.defineRecord("cl_"+std::to_string(counter), modrec):
+      outRec.defineRecord("ft_"+std::to_string(counter), modrec);
     //////////////////;
     //for (uInt k=0; k < newTab.rwKeywordSet().nfields() ; ++k){
     //  cerr << "keys " << k << "  is  " << newTab.rwKeywordSet().name(k) << " type " << newTab.rwKeywordSet().dataType(k) << endl;
@@ -932,7 +932,7 @@ void VisModelData::putModel(const MeasurementSet& thems,const RecordInterface& r
     modrec.defineRecord("container", rec);
     String elkey="model";
     for (uInt k=0; k < validfieldids.nelements();  ++k){
-      elkey=elkey+"_"+String::toString(validfieldids[k]);
+      elkey=elkey+"_"+std::to_string(validfieldids[k]);
     }
     TableRecord outRec; 
     Bool addtorec=false;
@@ -983,8 +983,8 @@ void VisModelData::putModel(const MeasurementSet& thems,const RecordInterface& r
     //  newTab.rwKeywordSet().define("definedmodel_field_"+String::toString(validfieldids[k]), elkey);
     
     // }
-    iscomponentlist ? outRec.defineRecord("cl_"+String::toString(counter), modrec):
-      outRec.defineRecord("ft_"+String::toString(counter), modrec);
+    iscomponentlist ? outRec.defineRecord("cl_"+std::to_string(counter), modrec):
+      outRec.defineRecord("ft_"+std::to_string(counter), modrec);
     //////////////////;
     //for (uInt k=0; k < newTab.rwKeywordSet().nfields() ; ++k){
     //  cerr << "keys " << k << "  is  " << newTab.rwKeywordSet().name(k) << " type " << newTab.rwKeywordSet().dataType(k) << endl;
@@ -1045,7 +1045,7 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
       Int numft=rec.asInt("numft");
       if(numft >0){
 	for(Int ftk=0; ftk < numft; ++ftk){
-	  Record ftrec(rec.asRecord("ft_"+String::toString(ftk)));
+	  Record ftrec(rec.asRecord("ft_"+std::to_string(ftk)));
 	  modifyDiskImagePath(ftrec, vb);
 	  Vector<Int>fields;
 	  Vector<Int> spws;
@@ -1055,7 +1055,7 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
 	    indexft=ftholder_p.nelements();
 	    ftholder_p.resize(indexft+1, false, true);
 	    ftholder_p[indexft].resize(1);
-	    ftholder_p[indexft][0]=NEW_FT(ftrec.asRecord("container"));
+	    ftholder_p[indexft][0].reset(NEW_FT(ftrec.asRecord("container")));
 	    if(!( ftholder_p[indexft][0]))
 	      throw(AipsError("Unsupported FTMachine found in virtual MODEL_DATA column")); 
 	    ftholder_p[indexft][0]->initMaps(vb);
@@ -1099,17 +1099,17 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
 	for(Int clk=0; clk < numcl; ++clk){
 	  Vector<Int>fields;
 	  Vector<Int> spws;
-	  Record clrec(rec.asRecord("cl_"+String::toString(clk)));
+	  Record clrec(rec.asRecord("cl_"+std::to_string(clk)));
 	  clrec.get("fields", fields);
 	  clrec.get("spws", spws);
 	  if(anyEQ(spws, vb.spectralWindow())){
 	    indexcl=clholder_p.nelements();
 	    clholder_p.resize(indexcl+1, false, true);
 	    clholder_p[indexcl].resize(1);
-	    clholder_p[indexcl][0]=new ComponentList();
+	    clholder_p[indexcl][0].reset(new ComponentList());
 	    String err;
 	    if(!((clholder_p[indexcl][0])->fromRecord(err, clrec.asRecord("container"))))
-	      throw(AipsError("Component model failed to load for field "+String::toString(fields)));
+	      throw(AipsError("Component model failed to load for field "+casacore::ValueToString(fields)));
 	    for( uInt fi=0; fi < fields.nelements(); ++fi){
 	      for(uInt spi=0; spi < spws.nelements(); ++spi){
 		Int indx=-1;
@@ -1205,7 +1205,7 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
 	   return getModelVis(vba);
 
   }
-  void VisModelData::getMatchingMachines(Vector<CountedPtr<FTMachine> >& ft, Vector<CountedPtr<ComponentList> >& cl, const VisBuffer& vb){
+  void VisModelData::getMatchingMachines(Vector<std::shared_ptr<FTMachine> >& ft, Vector<std::shared_ptr<ComponentList> >& cl, const VisBuffer& vb){
     if(isVersion2()){
       Vector<Vector<Int> > combindx;
       getUniqueIndicesComb(vb, combindx);
@@ -1233,7 +1233,7 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
       }
       ///Now let's deal with a key that has not been visited before
       if((itCLMap == clindex2_p.end()) && (itFTMap == ftindex2_p.end() )){
-	cerr << "no matching holder " <<  Vector<Int>(indexInBuf) << " num of cl " << clholder_p.nelements() << endl;
+	std::cerr << "no matching holder " <<  Vector<Int>(indexInBuf) << " num of cl " << clholder_p.nelements() << std::endl;
 	updateHolders(vb, indexInBuf);
 	getMatchingMachines(ft, cl, vb);
 		  
@@ -1286,14 +1286,14 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
 		Int numft=therec.asInt("numft");
 		if(numft >0){
 		for(Int ftk=0; ftk < numft; ++ftk){
-		Record ftrec(therec.asRecord("ft_"+String::toString(ftk)));
+		Record ftrec(therec.asRecord("ft_"+std::to_string(ftk)));
 		modifyDiskImagePath(ftrec, vb);
 		const Matrix<Int>& ftcombind=ftrec.asArrayInt("indexcombination");
 	  
 	    indexft=ftholder_p.nelements();
 	    ftholder_p.resize(indexft+1, false, true);
 	    ftholder_p[indexft].resize(1);
-	    ftholder_p[indexft][0]=NEW_FT(ftrec.asRecord("container"));
+	    ftholder_p[indexft][0].reset(NEW_FT(ftrec.asRecord("container")));
 	    if(!( ftholder_p[indexft][0]))
 	      throw(AipsError("Unsupported FTMachine found in virtual MODEL_DATA column")); 
 	    ftholder_p[indexft][0]->initMaps(vb);
@@ -1329,17 +1329,17 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
 		if(numcl >0){
 		for(Int clk=0; clk < numcl; ++clk){
 	  
-		Record clrec(therec.asRecord("cl_"+String::toString(clk)));
+		Record clrec(therec.asRecord("cl_"+std::to_string(clk)));
 		const Matrix<Int>& clcombind=clrec.asArrayInt("indexcombination");
 	  
 	  
 	    indexcl=clholder_p.nelements();
 	    clholder_p.resize(indexcl+1, false, true);
 	    clholder_p[indexcl].resize(1);
-	    clholder_p[indexcl][0]=new ComponentList();
+	    clholder_p[indexcl][0].reset(new ComponentList());
 	    String err;
 	    if(!((clholder_p[indexcl][0])->fromRecord(err, clrec.asRecord("container"))))
-	      throw(AipsError("Component model failed to load for field "+String::toString(clcombind.column(0))));
+	      throw(AipsError("Component model failed to load for field "+casacore::ValueToString(clcombind.column(0))));
 		for(uInt row=0; row < clcombind.nrow(); ++row){
 			std::vector<int> key=clcombind.row(row).tovector();
 			key.push_back(int(vb.msId()));
@@ -1407,10 +1407,10 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
    }
   Bool VisModelData::getModelVis(VisBuffer& vb){
 
-    //Vector<CountedPtr<ComponentList> >cl=getCL(vb.msId(), vb.fieldId(), vb.spectralWindow());
-    //Vector<CountedPtr<FTMachine> > ft=getFT(vb.msId(), vb.fieldId(), vb.spectralWindow());
-	Vector<CountedPtr<ComponentList> >cl(0);
-	Vector<CountedPtr<FTMachine> > ft(0);
+    //Vector<std::shared_ptr<ComponentList> >cl=getCL(vb.msId(), vb.fieldId(), vb.spectralWindow());
+    //Vector<std::shared_ptr<FTMachine> > ft=getFT(vb.msId(), vb.fieldId(), vb.spectralWindow());
+	Vector<std::shared_ptr<ComponentList> >cl(0);
+	Vector<std::shared_ptr<FTMachine> > ft(0);
 	getMatchingMachines(ft, cl, vb);
     //Fill the buffer with 0.0; also prevents reading from disk if MODEL_DATA exists
     ///Oh boy this is really dangerous...
@@ -1421,7 +1421,7 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
     if( cl.nelements()>0){
       //cerr << "In cft " << cl.nelements() << endl;
       for (uInt k=0; k < cl.nelements(); ++k)
-	if(!cl[k].null()){
+	if(!(cl[k] == nullptr)){
 	  cft_p->get(vb, *(cl[k]), -1); 
       //cerr << "max " << max(vb.modelVisCube()) << endl;
 	  incremental=true;
@@ -1433,7 +1433,7 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
 	tmpModel.assign(vb.modelVisCube());
       Bool allnull=true;
       for (uInt k=0; k < ft.nelements(); ++k){
-	if(!ft[k].null()){
+	if(!(ft[k] == nullptr)){
 	  if(k >0) vb.setModelVisCube(Cube<Complex> (vb.nCorr(), vb.nChannel(), vb.nRow(), Complex(0.0)));
     
 	  ft[k]->get(vb, -1);
@@ -1470,26 +1470,26 @@ void VisModelData::modifyDiskImagePath(Record& rec, const VisBuffer& vb){
   }
 
 
-  Vector<CountedPtr<ComponentList> > VisModelData::getCL(const Int msId, const Int fieldId, const Int spwId){
+  Vector<std::shared_ptr<ComponentList> > VisModelData::getCL(const Int msId, const Int fieldId, const Int spwId){
     if(!hasModel(msId, fieldId, spwId))
-      return Vector<CountedPtr<ComponentList> >(0);
+      return Vector<std::shared_ptr<ComponentList> >(0);
     Int indx=clindex_p(spwId, fieldId, msId);
     //cerr << "indx " << indx << "   " << clholder_p[indx].nelements() <<  " spw " << spwId << endl;
     if(indx <0)
-      return Vector<CountedPtr<ComponentList> >(0);
+      return Vector<std::shared_ptr<ComponentList> >(0);
     return clholder_p[indx];
 	
 
   }
 
-  Vector<CountedPtr<FTMachine> >VisModelData::getFT(const Int msId, const Int fieldId, Int spwId){
+  Vector<std::shared_ptr<FTMachine> >VisModelData::getFT(const Int msId, const Int fieldId, Int spwId){
 
     if(!hasModel(msId, fieldId, spwId))
-      return Vector<CountedPtr<FTMachine> >(0);
+      return Vector<std::shared_ptr<FTMachine> >(0);
     Int indx=ftindex_p(spwId, fieldId, msId);
     //cerr << "indx " << indx << endl;
     if(indx <0)
-      return Vector<CountedPtr<FTMachine> >(0);
+      return Vector<std::shared_ptr<FTMachine> >(0);
     return ftholder_p[indx];
   }
 

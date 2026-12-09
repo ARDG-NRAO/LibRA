@@ -1146,7 +1146,7 @@ Length SkyStatus::getNonDispersiveH2OPathLength(unsigned int spwid,
 }
 
 Length SkyStatus::WaterVaporRetrieval_fromFTS(unsigned int spwId,
-                                              const vector<double> &v_transmission,
+                                              const std::vector<double> &v_transmission,
                                               const Frequency &f1,
                                               const Frequency &f2)
 {
@@ -1164,13 +1164,13 @@ Length SkyStatus::WaterVaporRetrieval_fromFTS(unsigned int spwId,
   }
 }
 
-  Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                                 const vector<Temperature> &v_tebb,
-                                                 const vector<double> &skycoupling,
-                                                 const vector<Temperature> &tspill)
+  Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                                 const std::vector<Temperature> &v_tebb,
+                                                 const std::vector<double> &skycoupling,
+                                                 const std::vector<Temperature> &tspill)
   {
-    vector<vector<double> > spwId_filters;
-    vector<double> spwId_filter;
+    std::vector<std::vector<double> > spwId_filters;
+    std::vector<double> spwId_filter;
     for(unsigned int i = 0; i < spwId.size(); i++) {
       for(unsigned int n = 0; n < v_numChan_[spwId[i]]; n++) {
         spwId_filter.push_back(1.0);
@@ -1186,11 +1186,11 @@ Length SkyStatus::WaterVaporRetrieval_fromFTS(unsigned int spwId,
   }
 
   Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
-                                                 const vector<Temperature> &v_tebb,
+                                                 const std::vector<Temperature> &v_tebb,
                                                  double skycoupling,
                                                  const Temperature &tspill)
   {
-    vector<double> spwId_filter;
+    std::vector<double> spwId_filter;
     for(unsigned int n = 0; n < v_numChan_[spwId]; n++) {
       spwId_filter.push_back(1.0);
     }
@@ -1202,13 +1202,13 @@ Length SkyStatus::WaterVaporRetrieval_fromFTS(unsigned int spwId,
   }
 
 
-  Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-						 const vector< vector<Temperature> > &vv_tebb,
-						 const vector<double> &skycoupling,
-						 const vector<Temperature> &tspill)
+  Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+						 const std::vector< std::vector<Temperature> > &vv_tebb,
+						 const std::vector<double> &skycoupling,
+						 const std::vector<Temperature> &tspill)
   {
-    vector<vector<double> > spwId_filters;
-    vector<double> spwId_filter;
+    std::vector<std::vector<double> > spwId_filters;
+    std::vector<double> spwId_filter;
     for(unsigned int i = 0; i < spwId.size(); i++) {
       for(unsigned int n = 0; n < v_numChan_[spwId[i]]; n++) {
         spwId_filter.push_back(1.0);
@@ -1225,11 +1225,11 @@ Length SkyStatus::WaterVaporRetrieval_fromFTS(unsigned int spwId,
 
 Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
                                                const Percent &signalGain,
-                                               const vector<Temperature> &v_tebb,
+                                               const std::vector<Temperature> &v_tebb,
                                                double skycoupling,
                                                const Temperature &tspill)
 {
-  vector<double> spwId_filter;
+  std::vector<double> spwId_filter;
   for(unsigned int n = 0; n < v_numChan_[spwId]; n++) {
     spwId_filter.push_back(1.0);
   }
@@ -1240,14 +1240,14 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
                                       skycoupling,
                                       tspill);
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Percent> &signalGain,
-                                               const vector<vector<Temperature> > &vv_tebb,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Percent> &signalGain,
+                                               const std::vector<std::vector<Temperature> > &vv_tebb,
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
-  vector<vector<double> > spwId_filters;
-  vector<double> spwId_filter;
+  std::vector<std::vector<double> > spwId_filters;
+  std::vector<double> spwId_filter;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     for(unsigned int n = 0; n < v_numChan_[spwId[i]]; n++) {
       spwId_filter.push_back(1.0);
@@ -1262,14 +1262,14 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
                                       skycoupling,
                                       tspill);
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Percent> &signalGain,
-                                               const vector<Temperature> &v_tebb,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Percent> &signalGain,
+                                               const std::vector<Temperature> &v_tebb,
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
-  vector<vector<double> > spwId_filters;
-  vector<double> spwId_filter;
+  std::vector<std::vector<double> > spwId_filters;
+  std::vector<double> spwId_filter;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     for(unsigned int n = 0; n < v_numChan_[spwId[i]]; n++) {
       spwId_filter.push_back(1.0);
@@ -1286,8 +1286,8 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
 }
 
 Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
-                                               const vector<Temperature> &v_tebb,
-                                               const vector<double> &spwId_filter,
+                                               const std::vector<Temperature> &v_tebb,
+                                               const std::vector<double> &spwId_filter,
                                                double skycoupling,
                                                const Temperature &tspill)
 {
@@ -1303,13 +1303,13 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
     return Length(-999.0, Length::UnitMilliMeter);
   }
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<vector<Temperature> > &vv_tebb,
-                                               const vector<vector<double> > &spwId_filters,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<std::vector<Temperature> > &vv_tebb,
+                                               const std::vector<std::vector<double> > &spwId_filters,
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
-  vector<Percent> signalGain;
+  std::vector<Percent> signalGain;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     signalGain.push_back(Percent(100.0, Percent::UnitPercent));
   }
@@ -1321,13 +1321,13 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
                                         skycoupling,
                                         tspill);
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Temperature> &v_tebb,
-                                               const vector<vector<double> > &spwId_filters,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Temperature> &v_tebb,
+                                               const std::vector<std::vector<double> > &spwId_filters,
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
-  vector<Percent> signalGain;
+  std::vector<Percent> signalGain;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     signalGain.push_back(Percent(100.0, Percent::UnitPercent));
   }
@@ -1342,8 +1342,8 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
 
 Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
                                                const Percent &signalGain,
-                                               const vector<Temperature> &v_tebb,
-                                               const vector<double> &spwId_filter,
+                                               const std::vector<Temperature> &v_tebb,
+                                               const std::vector<double> &spwId_filter,
                                                double skycoupling,
                                                const Temperature &tspill)
 {
@@ -1359,12 +1359,12 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
     return Length(-999.0, Length::UnitMilliMeter);
   }
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Percent> &signalGain,
-                                               const vector<vector<Temperature> > &vv_tebb,
-                                               const vector<vector<double> > &spwId_filters,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Percent> &signalGain,
+                                               const std::vector<std::vector<Temperature> > &vv_tebb,
+                                               const std::vector<std::vector<double> > &spwId_filters,
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
   return mkWaterVaporRetrieval_fromTEBB(spwId,
                                         signalGain,
@@ -1374,12 +1374,12 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
                                         skycoupling,
                                         tspill);
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Percent> &signalGain,
-                                               const vector<Temperature> &v_tebb,
-                                               const vector<vector<double> > &spwId_filters,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Percent> &signalGain,
+                                               const std::vector<Temperature> &v_tebb,
+                                               const std::vector<std::vector<double> > &spwId_filters,
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
   return mkWaterVaporRetrieval_fromTEBB(spwId,
                                         signalGain,
@@ -1391,12 +1391,12 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
 }
 
 Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
-                                               const vector<Temperature> &v_tebb,
+                                               const std::vector<Temperature> &v_tebb,
                                                double airmass,
                                                double skycoupling,
                                                const Temperature &tspill)
 {
-  vector<double> spwId_filter;
+  std::vector<double> spwId_filter;
   for(unsigned int n = 0; n < v_numChan_[spwId]; n++) {
     spwId_filter.push_back(1.0);
   }
@@ -1407,14 +1407,14 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
                                       skycoupling,
                                       tspill);
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<vector<Temperature> > &vv_tebb,
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<std::vector<Temperature> > &vv_tebb,
                                                double airmass,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
-  vector<vector<double> > spwId_filters;
-  vector<double> spwId_filter;
+  std::vector<std::vector<double> > spwId_filters;
+  std::vector<double> spwId_filter;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     for(unsigned int n = 0; n < v_numChan_[spwId[i]]; n++) {
       spwId_filter.push_back(1.0);
@@ -1429,14 +1429,14 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
                                       skycoupling,
                                       tspill);
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Temperature> &v_tebb,
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Temperature> &v_tebb,
                                                double airmass,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
-  vector<vector<double> > spwId_filters;
-  vector<double> spwId_filter;
+  std::vector<std::vector<double> > spwId_filters;
+  std::vector<double> spwId_filter;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     for(unsigned int n = 0; n < v_numChan_[spwId[i]]; n++) {
       spwId_filter.push_back(1.0);
@@ -1454,12 +1454,12 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
 
 Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
                                                const Percent &signalGain,
-                                               const vector<Temperature> &v_tebb,
+                                               const std::vector<Temperature> &v_tebb,
                                                double airmass,
                                                double skycoupling,
                                                const Temperature &tspill)
 {
-  vector<double> spwId_filter;
+  std::vector<double> spwId_filter;
   for(unsigned int n = 0; n < v_numChan_[spwId]; n++) {
     spwId_filter.push_back(1.0);
   }
@@ -1471,15 +1471,15 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
                                       skycoupling,
                                       tspill);
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Percent> &signalGain,
-                                               const vector<vector<Temperature> > &vv_tebb,
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Percent> &signalGain,
+                                               const std::vector<std::vector<Temperature> > &vv_tebb,
                                                double airmass,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
-  vector<vector<double> > spwId_filters;
-  vector<double> spwId_filter;
+  std::vector<std::vector<double> > spwId_filters;
+  std::vector<double> spwId_filter;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     for(unsigned int n = 0; n < v_numChan_[spwId[i]]; n++) {
       spwId_filter.push_back(1.0);
@@ -1503,11 +1503,11 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
 						 double skycoupling,
 						 const Temperature &tspill)
   {
-    vector<unsigned int> spwIdv;
-    vector<Percent> signalGainv;
-    vector<Temperature> tebbv;
-    vector<double> skycouplingv;
-    vector<Temperature> tspillv;
+    std::vector<unsigned int> spwIdv;
+    std::vector<Percent> signalGainv;
+    std::vector<Temperature> tebbv;
+    std::vector<double> skycouplingv;
+    std::vector<Temperature> tspillv;
     spwIdv.push_back(spwId);
     signalGainv.push_back(signalGain);
     tebbv.push_back(tebb);
@@ -1518,15 +1518,15 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
 
 
 
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Percent> &signalGain,
-                                               const vector<Temperature> &v_tebb,
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Percent> &signalGain,
+                                               const std::vector<Temperature> &v_tebb,
                                                double airmass,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
-  vector<vector<double> > spwId_filters;
-  vector<double> spwId_filter;
+  std::vector<std::vector<double> > spwId_filters;
+  std::vector<double> spwId_filter;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     for(unsigned int n = 0; n < v_numChan_[spwId[i]]; n++) {
       spwId_filter.push_back(1.0);
@@ -1544,8 +1544,8 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
 }
 
 Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
-                                               const vector<Temperature> &v_tebb,
-                                               const vector<double> &spwId_filter,
+                                               const std::vector<Temperature> &v_tebb,
+                                               const std::vector<double> &spwId_filter,
                                                double airmass,
                                                double skycoupling,
                                                const Temperature &tspill)
@@ -1562,19 +1562,19 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
     return Length(-999.0, Length::UnitMilliMeter);
   }
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<vector<Temperature> > &vv_tebb,
-                                               const vector<vector<double> > &spwId_filters,
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<std::vector<Temperature> > &vv_tebb,
+                                               const std::vector<std::vector<double> > &spwId_filters,
                                                double airmass,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
   for(unsigned int j = 0; j < spwId.size(); j++) {
     if(vv_tebb[j].size() != getSpectralWindow(spwId[j]).size()) {
       return Length(-999.0, Length::UnitMilliMeter);
     }
   }
-  vector<Percent> signalGain;
+  std::vector<Percent> signalGain;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     signalGain.push_back(Percent(100.0, Percent::UnitPercent));
   }
@@ -1586,14 +1586,14 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
                                         skycoupling,
                                         tspill);
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Temperature> &v_tebb,
-                                               const vector<vector<double> > &spwId_filters,
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Temperature> &v_tebb,
+                                               const std::vector<std::vector<double> > &spwId_filters,
                                                double airmass,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
-  vector<Percent> signalGain;
+  std::vector<Percent> signalGain;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     signalGain.push_back(Percent(100.0, Percent::UnitPercent));
   }
@@ -1608,8 +1608,8 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
 
 Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
                                                const Percent &signalGain,
-                                               const vector<Temperature> &v_tebb,
-                                               const vector<double> &spwId_filter,
+                                               const std::vector<Temperature> &v_tebb,
+                                               const std::vector<double> &spwId_filter,
                                                double airmass,
                                                double skycoupling,
                                                const Temperature &tspill)
@@ -1627,13 +1627,13 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(unsigned int spwId,
   }
 }
 
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Percent> &signalGain,
-                                               const vector<vector<Temperature> > &vv_tebb,
-                                               const vector<vector<double> > &spwId_filter,
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Percent> &signalGain,
+                                               const std::vector<std::vector<Temperature> > &vv_tebb,
+                                               const std::vector<std::vector<double> > &spwId_filter,
                                                double airmass,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
 
   if(spwId.size() != signalGain.size()) {
@@ -1663,13 +1663,13 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
                                         tspill);
 }
 
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                               const vector<Percent> &signalGain,
-                                               const vector<Temperature> &v_tebb,
-                                               const vector<vector<double> > &spwId_filter,
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                               const std::vector<Percent> &signalGain,
+                                               const std::vector<Temperature> &v_tebb,
+                                               const std::vector<std::vector<double> > &spwId_filter,
                                                double airmass,
-                                               const vector<double> &skycoupling,
-                                               const vector<Temperature> &tspill)
+                                               const std::vector<double> &skycoupling,
+                                               const std::vector<Temperature> &tspill)
 {
   if(spwId.size() != signalGain.size()) {
     return Length(-999.0, Length::UnitMilliMeter);
@@ -1696,17 +1696,17 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
                                         tspill);
 }
 
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
                                                const Percent &signalGain,
-                                               const vector<Temperature> &v_tebb,
-                                               const vector<vector<double> > &spwId_filters,
+                                               const std::vector<Temperature> &v_tebb,
+                                               const std::vector<std::vector<double> > &spwId_filters,
                                                double airmass,
                                                double skycoupling,
                                                const Temperature &tspill)
 {
-  vector<Percent> v_signalGain;
-  vector<double> v_skycoupling;
-  vector<Temperature> v_tspill;
+  std::vector<Percent> v_signalGain;
+  std::vector<double> v_skycoupling;
+  std::vector<Temperature> v_tspill;
   v_signalGain.reserve(spwId.size());
   v_skycoupling.reserve(spwId.size());
   v_tspill.reserve(spwId.size());
@@ -1724,15 +1724,15 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
                                       v_skycoupling,
                                       v_tspill);
 }
-Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
+Length SkyStatus::WaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
                                                const Percent &signalGain,
-                                               const vector<Temperature> &v_tebb,
+                                               const std::vector<Temperature> &v_tebb,
                                                double airmass,
                                                double skycoupling,
                                                const Temperature &tspill)
 {
-  vector<vector<double> > spwId_filters;
-  vector<double> spwId_filter;
+  std::vector<std::vector<double> > spwId_filters;
+  std::vector<double> spwId_filter;
   for(unsigned int i = 0; i < spwId.size(); i++) {
     for(unsigned int n = 0; n < v_numChan_[spwId[i]]; n++) {
       spwId_filter.push_back(1.0);
@@ -1750,11 +1750,11 @@ Length SkyStatus::WaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId
 }
 
 double SkyStatus::SkyCouplingRetrieval_fromTEBB(unsigned int spwId,
-                                                const vector<Temperature> &v_tebb,
+                                                const std::vector<Temperature> &v_tebb,
                                                 double skycoupling,
                                                 const Temperature &tspill)
 {
-  vector<double> spwId_filter;
+  std::vector<double> spwId_filter;
   for(unsigned int n = 0; n < v_numChan_[spwId]; n++) {
     spwId_filter.push_back(1.0);
   }
@@ -1766,8 +1766,8 @@ double SkyStatus::SkyCouplingRetrieval_fromTEBB(unsigned int spwId,
 }
 
 double SkyStatus::SkyCouplingRetrieval_fromTEBB(unsigned int spwId,
-                                                const vector<Temperature> &v_tebb,
-                                                const vector<double> &spwId_filter,
+                                                const std::vector<Temperature> &v_tebb,
+                                                const std::vector<double> &spwId_filter,
                                                 double skycoupling,
                                                 const Temperature &tspill)
 {
@@ -1785,12 +1785,12 @@ double SkyStatus::SkyCouplingRetrieval_fromTEBB(unsigned int spwId,
 }
 
 double SkyStatus::SkyCouplingRetrieval_fromTEBB(unsigned int spwId,
-                                                const vector<Temperature> &v_tebb,
+                                                const std::vector<Temperature> &v_tebb,
                                                 double airmass,
                                                 double skycoupling,
                                                 const Temperature &tspill)
 {
-  vector<double> spwId_filter;
+  std::vector<double> spwId_filter;
   for(unsigned int n = 0; n < v_numChan_[spwId]; n++) {
     spwId_filter.push_back(1.0);
   }
@@ -1803,8 +1803,8 @@ double SkyStatus::SkyCouplingRetrieval_fromTEBB(unsigned int spwId,
 }
 
 double SkyStatus::SkyCouplingRetrieval_fromTEBB(unsigned int spwId,
-                                                const vector<Temperature> &v_tebb,
-                                                const vector<double> &spwId_filter,
+                                                const std::vector<Temperature> &v_tebb,
+                                                const std::vector<double> &spwId_filter,
                                                 double airmass,
                                                 double skycoupling,
                                                 const Temperature &tspill)
@@ -1823,7 +1823,7 @@ double SkyStatus::SkyCouplingRetrieval_fromTEBB(unsigned int spwId,
 }
 
 double SkyStatus::getSigmaTransmissionFit(unsigned int spwId,
-                                          const vector<double> &v_transmission,
+                                          const std::vector<double> &v_transmission,
                                           double airm,
                                           const Frequency &f1,
                                           const Frequency &f2)
@@ -1853,7 +1853,7 @@ double SkyStatus::getSigmaTransmissionFit(unsigned int spwId,
 }
 
 Temperature SkyStatus::getSigmaFit(unsigned int spwId,
-                                   const vector<Temperature> &v_tebbspec,
+                                   const std::vector<Temperature> &v_tebbspec,
                                    const Length &wh2o,
                                    double airmass,
                                    double skyCoupling,
@@ -1897,7 +1897,7 @@ Temperature SkyStatus::getSigmaFit(unsigned int spwId,
 }
 
 Length SkyStatus::mkWaterVaporRetrieval_fromFTS(unsigned int spwId,
-                                                const vector<double> &measuredSkyTransmission,
+                                                const std::vector<double> &measuredSkyTransmission,
                                                 //double airm,   // unused parameter
                                                 const Frequency &fre1,
                                                 const Frequency &fre2)
@@ -1906,7 +1906,7 @@ Length SkyStatus::mkWaterVaporRetrieval_fromFTS(unsigned int spwId,
   double deltaa = 0.02;
   double sig_fit = -999.0;
   double eps = 0.01;
-  vector<double> transmission_fit;
+  std::vector<double> transmission_fit;
   transmission_fit.reserve(measuredSkyTransmission.size()); // allows resizing
 
   unsigned int num;
@@ -2055,20 +2055,20 @@ Length SkyStatus::mkWaterVaporRetrieval_fromFTS(unsigned int spwId,
 
 }
 
-Length SkyStatus::mkWaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                                 const vector<Percent> &signalGain,
-                                                 const vector<Temperature> &measuredAverageSkyTEBB,
+Length SkyStatus::mkWaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                                 const std::vector<Percent> &signalGain,
+                                                 const std::vector<Temperature> &measuredAverageSkyTEBB,
                                                  double airm,
-                                                 const vector<vector<double> > &spwId_filter,
-                                                 const vector<double> &skycoupling,
-                                                 const vector<Temperature> &tspill)
+                                                 const std::vector<std::vector<double> > &spwId_filter,
+                                                 const std::vector<double> &skycoupling,
+                                                 const std::vector<Temperature> &tspill)
 {
 
   double pfit_wh2o;
   double deltaa = 0.02;
   double sig_fit = -999.0;
   double eps = 0.001;
-  vector<Temperature> v_tebb_fit;
+  std::vector<Temperature> v_tebb_fit;
 
   unsigned int num;
   double flamda;
@@ -2213,21 +2213,21 @@ Length SkyStatus::mkWaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spw
 
 }
 
-Length SkyStatus::mkWaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spwId,
-                                                 const vector<Percent> &signalGain,
-                                                 const vector<vector<Temperature> > &measuredSkyTEBB,
+Length SkyStatus::mkWaterVaporRetrieval_fromTEBB(const std::vector<unsigned int> &spwId,
+                                                 const std::vector<Percent> &signalGain,
+                                                 const std::vector<std::vector<Temperature> > &measuredSkyTEBB,
                                                  double airm,
-                                                 const vector<vector<double> > &spwId_filter,
-                                                 const vector<double> &skycoupling,
-                                                 const vector<Temperature> &tspill)
+                                                 const std::vector<std::vector<double> > &spwId_filter,
+                                                 const std::vector<double> &skycoupling,
+                                                 const std::vector<Temperature> &tspill)
 {
 
   double pfit_wh2o;
   double deltaa = 0.02;
   double sig_fit = -999.0;
   double eps = 0.01;
-  vector<vector<Temperature> > vv_tebb_fit;
-  vector<Temperature> v_tebb_fit;
+  std::vector<std::vector<Temperature> > vv_tebb_fit;
+  std::vector<Temperature> v_tebb_fit;
 
   unsigned int num;
   double flamda;
@@ -2247,8 +2247,8 @@ Length SkyStatus::mkWaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spw
   Length werr(-888, Length::UnitMilliMeter);
   double sigma_fit_transm0;
   Length sigma_wh2o;
-  vector<double> spwIdNorm;
-  vector<double> validchannels;
+  std::vector<double> spwIdNorm;
+  std::vector<double> validchannels;
   spwIdNorm.reserve(spwId.size());
   validchannels.reserve(spwId.size());
   vv_tebb_fit.reserve(spwId.size());
@@ -2461,9 +2461,9 @@ Length SkyStatus::mkWaterVaporRetrieval_fromTEBB(const vector<unsigned int> &spw
 
 double SkyStatus::mkSkyCouplingRetrieval_fromTEBB(unsigned int spwId,
                                                   const Percent &signalGain,
-                                                  const vector<Temperature> &measuredSkyTEBB,
+                                                  const std::vector<Temperature> &measuredSkyTEBB,
                                                   double airm,
-                                                  const vector<double> &spwId_filter,
+                                                  const std::vector<double> &spwId_filter,
                                                   double skycoupling,
                                                   const Temperature &tspill)
 {
@@ -2474,7 +2474,7 @@ double SkyStatus::mkSkyCouplingRetrieval_fromTEBB(unsigned int spwId,
   double deltaa = 0.02;
   // double sig_fit = -999.0;  // [-Wunused_but_set_variable]
   double eps = 0.01;
-  vector<Temperature> tebb_fit;
+  std::vector<Temperature> tebb_fit;
   tebb_fit.reserve(measuredSkyTEBB.size()); // allows resizing
 
   unsigned int num;
@@ -2586,7 +2586,7 @@ double SkyStatus::mkSkyCouplingRetrieval_fromTEBB(unsigned int spwId,
 		       double tspill,
 		       double airmass,
 		       unsigned int spwid,
-		       const vector<double> &spwId_filter,
+		       const std::vector<double> &spwId_filter,
 		       const Percent &signalgain)
   {
 
@@ -2789,7 +2789,7 @@ double SkyStatus::getAverageDispersiveDryPathLength_GroundTemperatureDerivative(
   return b.get(Length::UnitMicrons) - a.get(Length::UnitMicrons);
 }
 
-Temperature SkyStatus::getWVRAverageSigmaTskyFit(const vector<WVRMeasurement> &RadiometerData,
+Temperature SkyStatus::getWVRAverageSigmaTskyFit(const std::vector<WVRMeasurement> &RadiometerData,
                                                  unsigned int n,
                                                  unsigned int m)
 {
@@ -2814,7 +2814,7 @@ Temperature SkyStatus::getWVRAverageSigmaTskyFit(const vector<WVRMeasurement> &R
   }
   return sigmaT;
 }
-Temperature SkyStatus::getWVRSigmaChannelTskyFit(const vector<WVRMeasurement> &RadiometerData,
+Temperature SkyStatus::getWVRSigmaChannelTskyFit(const std::vector<WVRMeasurement> &RadiometerData,
 						 unsigned int ichan,
                                                  unsigned int n,
                                                  unsigned int m)
@@ -2835,10 +2835,10 @@ Temperature SkyStatus::getWVRSigmaChannelTskyFit(const vector<WVRMeasurement> &R
   return sigmaT;
 }
 
-WVRMeasurement SkyStatus::mkWaterVaporRetrieval_fromWVR(const vector<Temperature> &measuredSkyBrightnessVector,
-                                                        const vector<unsigned int> &IdChannels,
-                                                        const vector<double> &skyCoupling,
-                                                        const vector<Percent> &signalGain,
+WVRMeasurement SkyStatus::mkWaterVaporRetrieval_fromWVR(const std::vector<Temperature> &measuredSkyBrightnessVector,
+                                                        const std::vector<unsigned int> &IdChannels,
+                                                        const std::vector<double> &skyCoupling,
+                                                        const std::vector<Percent> &signalGain,
                                                         const Temperature &spilloverTemperature,
                                                         const Angle &elevation)
 {
@@ -2847,7 +2847,7 @@ WVRMeasurement SkyStatus::mkWaterVaporRetrieval_fromWVR(const vector<Temperature
   double deltaa = 0.02;
   double sig_fit = -999.0;
   double eps = 0.01;
-  vector<double> tebb_fit;
+  std::vector<double> tebb_fit;
   tebb_fit.reserve(measuredSkyBrightnessVector.size());
   double airm = 1.0 / sin((3.1415926 * elevation.get(Angle::UnitDegree)) / 180.0);
   unsigned int num;
@@ -2979,7 +2979,7 @@ WVRMeasurement SkyStatus::mkWaterVaporRetrieval_fromWVR(const vector<Temperature
 
   salir:
 
-  vector<Temperature> ttt;
+  std::vector<Temperature> ttt;
 
   for(unsigned int i = 0; i < IdChannels.size(); i++) {
     ttt.push_back(Temperature(tebb_fit[i], Temperature::UnitKelvin));
@@ -2996,7 +2996,7 @@ WVRMeasurement SkyStatus::mkWaterVaporRetrieval_fromWVR(const vector<Temperature
 
 }
 
-void SkyStatus::WaterVaporRetrieval_fromWVR(vector<WVRMeasurement> &RadiometerData,
+void SkyStatus::WaterVaporRetrieval_fromWVR(std::vector<WVRMeasurement> &RadiometerData,
                                             unsigned int n,
                                             unsigned int m)
 {
@@ -3042,7 +3042,7 @@ void SkyStatus::WaterVaporRetrieval_fromWVR(WVRMeasurement &RadiometerData)
 
 }
 
-void SkyStatus::updateSkyCoupling_fromWVR(vector<WVRMeasurement> &RadiometerData,
+void SkyStatus::updateSkyCoupling_fromWVR(std::vector<WVRMeasurement> &RadiometerData,
                                           unsigned int n,
                                           unsigned int m)
 {
@@ -3147,7 +3147,7 @@ void SkyStatus::updateSkyCoupling_fromWVR(vector<WVRMeasurement> &RadiometerData
 
 
 }
-void SkyStatus::updateSkyCouplingChannel_fromWVR(vector<WVRMeasurement> &RadiometerData,
+void SkyStatus::updateSkyCouplingChannel_fromWVR(std::vector<WVRMeasurement> &RadiometerData,
 						 unsigned int ichan,
 						 unsigned int n,
 						 unsigned int m)
@@ -3255,12 +3255,12 @@ void SkyStatus::updateSkyCouplingChannel_fromWVR(vector<WVRMeasurement> &Radiome
 
 double SkyStatus::sigmaSkyCouplingRetrieval_fromWVR(double par_fit,
                                                     const WaterVaporRadiometer &wvr,
-                                                    vector<WVRMeasurement> &RadiometerData,
+                                                    std::vector<WVRMeasurement> &RadiometerData,
                                                     unsigned int n,
                                                     unsigned int m)
 {
 
-  vector<double> skyCoupling = wvr.getSkyCoupling();
+  std::vector<double> skyCoupling = wvr.getSkyCoupling();
 
   for(unsigned int i = 0; i < skyCoupling.size(); i++) {
     skyCoupling[i] = skyCoupling[i] * par_fit;
@@ -3290,13 +3290,13 @@ double SkyStatus::sigmaSkyCouplingRetrieval_fromWVR(double par_fit,
 
 double SkyStatus::sigmaSkyCouplingChannelRetrieval_fromWVR(double par_fit,
 							   const WaterVaporRadiometer &wvr,
-							   vector<WVRMeasurement> &RadiometerData,
+							   std::vector<WVRMeasurement> &RadiometerData,
 							   unsigned int ichan,
 							   unsigned int n,
 							   unsigned int m)
 {
 
-  vector<double> skyCoupling = wvr.getSkyCoupling();
+  std::vector<double> skyCoupling = wvr.getSkyCoupling();
 
   //for(unsigned int i = 0; i < skyCoupling.size(); i++) {
   skyCoupling[ichan] = skyCoupling[ichan] * par_fit;

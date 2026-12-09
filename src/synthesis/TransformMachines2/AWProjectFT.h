@@ -155,7 +155,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     static ATerm* createTelescopeATerm(const casacore::String& telescopeName, 
 				       const casacore::Bool& isATermOn);
-    static casacore::CountedPtr<ConvolutionFunction> makeCFObject(const casacore::String& telescopeName,
+    static std::shared_ptr<ConvolutionFunction> makeCFObject(const casacore::String& telescopeName,
 								  const casacore::Bool aTermOn,
 								  const casacore::Bool psTermOn,
 								  const casacore::Bool wTermOn,
@@ -172,12 +172,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 12, 16 works in most cases). 
     // <group>
     AWProjectFT(casacore::Int nFacets, casacore::Long cachesize, 
-		casacore::CountedPtr<CFCache>& cfcache,
-		casacore::CountedPtr<ConvolutionFunction>& cf,
-		casacore::CountedPtr<VisibilityResamplerBase>& visResampler,
+		std::shared_ptr<CFCache>& cfcache,
+		std::shared_ptr<ConvolutionFunction>& cf,
+		std::shared_ptr<VisibilityResamplerBase>& visResampler,
 		casacore::Bool applyPointingOffset=true,
 		/* casacore::Vector<casacore::Float> PointingOffsetSigDev={10,10}, */
-		vector<float> pointingOffsetSigDev={10,10},
+		std::vector<float> pointingOffsetSigDev={10,10},
 		casacore::Bool doPBCorr=true,
 		casacore::Int tilesize=16, 
 		casacore::Float pbLimit=5e-4,
@@ -199,7 +199,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ~AWProjectFT();
     
     //   void setEPJones(EPJones* ep_j) {epJ = ep_j;}
-    void setEPJones(SolvableVisJones* ep_j) {epJ_p = ep_j;}
+    void setEPJones(SolvableVisJones* ep_j) {epJ_p.reset(ep_j);}
     
     virtual void setDOPBCorrection(casacore::Bool doit=true) {doPBCorrection=doit;};
     virtual casacore::Bool getDOPBCorrection() {return doPBCorrection;};
@@ -218,10 +218,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Imager::createFTMachine() (or is it in CSE?) to cast the
     // pointer to specific types such that this methods gets called
     // when the FTMachine pointer is of type AWProjectFT.
-    virtual void initializeToVis(casacore::Block<casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
-				 casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & modelImageVec, 
-				 casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& weightImageVec, 
-				 casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& fluxScaleVec, 
+    virtual void initializeToVis(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
+				 casacore::Block<casacore::SubImage<casacore::Float> *> & modelImageVec, 
+				 casacore::Block<casacore::SubImage<casacore::Float> *>& weightImageVec, 
+				 casacore::Block<casacore::SubImage<casacore::Float> *>& fluxScaleVec, 
 				 casacore::Block<casacore::Matrix<casacore::Float> >& weightsVec,
 				 const vi::VisBuffer2& vb);
 
@@ -421,12 +421,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void setMiscInfo(const casacore::Int qualifier)
     {
       sensitivityPatternQualifier_p=qualifier;
-      sensitivityPatternQualifierStr_p = ".tt"+casacore::String::toString(sensitivityPatternQualifier_p);
+      sensitivityPatternQualifierStr_p = ".tt"+std::to_string(sensitivityPatternQualifier_p);
     }
     virtual void ComputeResiduals(vi::VisBuffer2&vb, casacore::Bool useCorrected);
     void makeWBCFWt(CFStore2& cfs,const casacore::Double imRefFreq);
 
-    virtual const casacore::CountedPtr<refim::FTMachine>& getFTM2(const casacore::Bool )
+    virtual const std::shared_ptr<refim::FTMachine>& getFTM2(const casacore::Bool )
     {
       return self_p;
     }
@@ -434,7 +434,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CFBStruct cfbst_pub;
     // Image Scaling and offset
     casacore::Vector<casacore::Double> uvScale, uvOffset;
-    CountedPtr<CFBuffer> getCFB(const int irow) {return (*vb2CFBMap_p)[irow];}
+    std::shared_ptr<CFBuffer> getCFB(const int irow) {return (*vb2CFBMap_p)[irow];}
   protected:
     
     casacore::Int nint(casacore::Double val) {return casacore::Int(floor(val+0.5));};
@@ -474,11 +474,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Bool isTiled;
     
     // casacore::Array lattice
-    casacore::CountedPtr<casacore::Lattice<casacore::Complex> > arrayLattice;
+    std::shared_ptr<casacore::Lattice<casacore::Complex> > arrayLattice;
     
     // Lattice. For non-tiled gridding, this will point to arrayLattice,
     //  whereas for tiled gridding, this points to the image
-    casacore::CountedPtr<casacore::Lattice<casacore::Complex> > lattice;
+    std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
     
     casacore::Float maxAbsData;
     
@@ -495,7 +495,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Grid/degrid zero spacing points?
     casacore::Bool usezero_p;
     
-    //    casacore::CountedPtr<ConvolutionFunction> telescopeConvFunc_p;
+    //    std::shared_ptr<ConvolutionFunction> telescopeConvFunc_p;
     //    CFStore cfs_p, cfwts_p;
     // casacore::Array<casacore::Complex> convFunc_p, convWeights_p;
     //
@@ -509,8 +509,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // The average PB for sky image normalization
     //
-    casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > avgPB_p;
-    casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > avgPBSq_p;
+    std::shared_ptr<casacore::ImageInterface<casacore::Float> > avgPB_p;
+    std::shared_ptr<casacore::ImageInterface<casacore::Complex> > avgPBSq_p;
     //
     // No. of vis. polarization planes used in making the user defined
     // casacore::Stokes images
@@ -520,12 +520,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Percentage of the peak of the PB after which the image is set
     // to zero.
     //
-    casacore::CountedPtr<SolvableVisJones> epJ_p;
+    std::shared_ptr<SolvableVisJones> epJ_p;
     casacore::Double sigma;
     casacore::Int Nant_p, doPointing;
     casacore::Bool doPBCorrection, makingPSF, conjBeams_p;
     
-    //    casacore::CountedPtr<CFCache> cfCache_p;
+    //    std::shared_ptr<CFCache> cfCache_p;
     ParAngleChangeDetector paChangeDetector;
     casacore::Double rotateOTFPAIncr_p, computePAIncr_p;
 
@@ -562,11 +562,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			      const casacore::Vector<casacore::Int> &gridShape);
 
     //    AWVisResampler visResampler_p;
-    casacore::CountedPtr<VisibilityResamplerBase> visResampler_p;
+    std::shared_ptr<VisibilityResamplerBase> visResampler_p;
     casacore::Int sensitivityPatternQualifier_p;
     casacore::String sensitivityPatternQualifierStr_p;
     CFStore rotatedConvFunc_p;
-    //casacore::CountedPtr<CFStore2> cfs2_p, cfwts2_p;
+    //std::shared_ptr<CFStore2> cfs2_p, cfwts2_p;
     casacore::Vector<casacore::Int> ConjCFMap_p, CFMap_p;
 
     casacore::Timer timer_p;
@@ -576,9 +576,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     casacore::Int previousSPWID_p;
 
-    casacore::CountedPtr<refim::FTMachine> self_p;
-    casacore::CountedPtr<refim::VB2CFBMap> vb2CFBMap_p;
-    casacore::CountedPtr<refim::PointingOffsets> po_p;
+    std::shared_ptr<refim::FTMachine> self_p;
+    std::shared_ptr<refim::VB2CFBMap> vb2CFBMap_p;
+    std::shared_ptr<refim::PointingOffsets> po_p;
 
     Bool wbAWP_p;
 #include "AWProjectFT.FORTRANSTUFF.INC"

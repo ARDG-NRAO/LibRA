@@ -49,9 +49,9 @@ namespace test
   }
 
   // Helper function to get the values at a position in an image
-  inline vector<float> getValues(const string& imageName, const IPosition &pos) {
+  inline std::vector<float> getValues(const std::string& imageName, const IPosition &pos) {
     PagedImage<float> image(imageName);
-    vector<float> values;
+    std::vector<float> values;
     for (size_t i = 0; i < pos.nelements(); ++i) {
       values.push_back(image(pos));
     }

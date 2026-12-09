@@ -304,7 +304,7 @@ MS::PredefinedColumns Reweighter::dataColStrToEnum(const String& col)
   LogIO os(LogOrigin("Reweighter", "dataColStrToEnum()"));
   String tmpName(col);
 
-  tmpName.upcase();
+  casacore::ToUpperCaseInPlace(tmpName);
 
   MS::PredefinedColumns result = MS::DATA;
 	    
@@ -380,7 +380,7 @@ Bool Reweighter::reweight(String& colname, const String& combine)
     //  in the user interface, too.   (gmoellen, 2015Aug12)
 
     // Make a list of indices of selected correlations
-    vector<uInt> selcorrs;
+    std::vector<uInt> selcorrs;
     uInt nSelCorrs=corrSlices_p[0].nelements();
     if (nSelCorrs>0) {
      for (uInt i = 0; i < nSelCorrs; i++) {
@@ -563,9 +563,9 @@ Bool Reweighter::shouldWatch(Bool& conflict, const String& col,
                              const String& uncombinable,
                              const Bool verbose) const
 {
-  Bool wantWatch = !combine_p.contains(col);
+  Bool wantWatch = !(combine_p.find(col) != std::string::npos);
 
-  if(!wantWatch && uncombinable.contains(col)){
+  if(!wantWatch && (uncombinable.find(col) != std::string::npos)){
     conflict = true;
     wantWatch = false;
 

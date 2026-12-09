@@ -52,13 +52,13 @@ public:
   virtual casacore::Bool selectData(const SynthesisParamsSelect& selpars);
   virtual casacore::Bool defineImage(SynthesisParamsImage& impars, const SynthesisParamsGrid& gridpars);
   virtual casacore::Vector<SynthesisParamsSelect> tuneSelectData();
-  virtual casacore::Bool defineImage(casacore::CountedPtr<SIImageStore> imstor, const casacore::String& ftmachine);
+  virtual casacore::Bool defineImage(std::shared_ptr<SIImageStore> imstor, const casacore::String& ftmachine);
   //Define image via a predefined SIImageStore object and ftmachines
-  virtual casacore::Bool defineImage(casacore::CountedPtr<SIImageStore> imstor, 
+  virtual casacore::Bool defineImage(std::shared_ptr<SIImageStore> imstor, 
                                      const casacore::Record& ftmachine, const casacore::Record& invftmachine);
   //This version is for premade imstor but passing extra parameters that may be needed to 
   //make facets 
-  virtual casacore::Bool defineImage(casacore::CountedPtr<SIImageStore> imstor, 
+  virtual casacore::Bool defineImage(std::shared_ptr<SIImageStore> imstor, 
                                      SynthesisParamsImage& impars, const SynthesisParamsGrid& gridpars);
   virtual casacore::Bool weight(const casacore::String& type="natural", 
 	      const casacore::String& rmode="norm",
@@ -107,8 +107,8 @@ public:
   ///
   bool makeMosaicSensitivity();
   //Some access methods
-  casacore::CountedPtr<vi::VisibilityIterator2> getVi();
-  casacore::CountedPtr<refim::FTMachine> getFTM(const casacore::Int whichfield=0,
+  std::shared_ptr<vi::VisibilityIterator2> getVi();
+  std::shared_ptr<refim::FTMachine> getFTM(const casacore::Int whichfield=0,
 												casacore::Bool ift=true);
 
  protected:
@@ -116,8 +116,8 @@ public:
   void appendToMapperList(casacore::String imagename, 
 			  casacore::CoordinateSystem& csys, 
 			  casacore::IPosition imshape,
-			  casacore::CountedPtr<refim::FTMachine>& ftm,
-			  casacore::CountedPtr<refim::FTMachine>& iftm,
+			  std::shared_ptr<refim::FTMachine>& ftm,
+			  std::shared_ptr<refim::FTMachine>& iftm,
 		  	  casacore::Quantity distance=casacore::Quantity(0.0, "m"), 
 			  casacore::Int facets=1, 
 			  casacore::Int chanchunks=1,
@@ -130,8 +130,8 @@ public:
   virtual void lockMSs();
   virtual void lockMS(MeasurementSet& ms);
   virtual void createVisSet(const casacore::Bool writeaccess=false);
-  void createFTMachine(casacore::CountedPtr<casa::refim::FTMachine>& theFT, 
-		       casacore::CountedPtr<casa::refim::FTMachine>& theIFT,  
+  void createFTMachine(std::shared_ptr<casa::refim::FTMachine>& theFT, 
+		       std::shared_ptr<casa::refim::FTMachine>& theIFT,  
 		       const casacore::String& ftname,
 		       const casacore::uInt nTaylorTerms=1, 
 		       const casacore::String mType="default",
@@ -171,7 +171,7 @@ public:
 		       const casacore::Bool clipMinMax=false,
 		       const casacore::Bool pseudoI=false);
 
-  void createAWPFTMachine(casacore::CountedPtr<refim::FTMachine>& theFT, casacore::CountedPtr<refim::FTMachine>& theIFT, 
+  void createAWPFTMachine(std::shared_ptr<refim::FTMachine>& theFT, std::shared_ptr<refim::FTMachine>& theIFT, 
 			  const casacore::String& ftmName,
 			  const casacore::Int facets,          
 			  //----------------------------
@@ -188,7 +188,7 @@ public:
 			  const casacore::String cfCache,    
 			  const casacore::Bool usePointing,
 			  /* const casacore::Vector<casacore::Float> pointingOffsetSigDev, */
-			  const vector<float> pointingOffsetSigDev,
+			  const std::vector<float> pointingOffsetSigDev,
 			  const casacore::Bool doPBCorr,     
 			  const casacore::Bool conjBeams,    
 			  const casacore::Float computePAStep,
@@ -197,8 +197,8 @@ public:
 			  const casacore::Int tile,
 			  const casacore::String imageNamePrefix="");
 
-  void createSDFTMachine(casacore::CountedPtr<refim::FTMachine>& theFT,
-      casacore::CountedPtr<refim::FTMachine>& theIFT,
+  void createSDFTMachine(std::shared_ptr<refim::FTMachine>& theFT,
+      std::shared_ptr<refim::FTMachine>& theIFT,
       const casacore::String &pointingDirCol,
       const casacore::Float skyPosThreshold,
       const casacore::Bool doPBCorr,
@@ -225,17 +225,17 @@ public:
   virtual bool runCubeGridding(casacore::Bool dopsf=false, const casacore::Record controlrec=casacore::Record());
   
  
- void createMosFTMachine(casacore::CountedPtr<casa::refim::FTMachine>& theFT,
-                         casacore::CountedPtr<casa::refim::FTMachine>&  theIFT,
+ void createMosFTMachine(std::shared_ptr<casa::refim::FTMachine>& theFT,
+                         std::shared_ptr<casa::refim::FTMachine>&  theIFT,
                          const casacore::Float  padding,
                          const casacore::Bool useAutoCorr,
                          const casacore::Bool useDoublePrec,
                          const casacore::Float rotatePAStep,
                          const casacore::String Stokes="I", const casacore::Bool doConjBeam=false);
-  casacore::CountedPtr<SIMapper> createSIMapper(casacore::String mappertype,  
-				      casacore::CountedPtr<SIImageStore> imagestore, //// make this inside !!!!!
-				      casacore::CountedPtr<refim::FTMachine> ftmachine,
-				      casacore::CountedPtr<refim::FTMachine> iftmachine,
+  std::shared_ptr<SIMapper> createSIMapper(casacore::String mappertype,  
+				      std::shared_ptr<SIImageStore> imagestore, //// make this inside !!!!!
+				      std::shared_ptr<refim::FTMachine> ftmachine,
+				      std::shared_ptr<refim::FTMachine> iftmachine,
 				      casacore::uInt ntaylorterms=1);
 
   // Calculate apparent sensitivity (for _Visibility_ spectrum)
@@ -257,8 +257,8 @@ public:
 
    // Other Options
   //casacore::Block<const casacore::MeasurementSet *> mss_p;
-  casacore::CountedPtr<vi::VisibilityIterator2>  vi_p;
-  casacore::CountedPtr<vi::FrequencySelections> fselections_p;
+  std::shared_ptr<vi::VisibilityIterator2>  vi_p;
+  std::shared_ptr<vi::FrequencySelections> fselections_p;
   std::vector<std::pair<casacore::Int, casacore::Double> >freqBegs_p;
   std::vector<std::pair<casacore::Int, casacore::Double> > freqEnds_p;
   std::vector<std::pair<casacore::Int, casacore::Double> > freqSpws_p;

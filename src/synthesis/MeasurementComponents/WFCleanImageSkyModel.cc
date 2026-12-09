@@ -75,14 +75,14 @@ Int WFCleanImageSkyModel::add(ImageInterface<Float>& image,
 			      const Int maxNumXfr)
 {
   // Is this the first image?
-  if(imageImage_p.null()) {
+  if((imageImage_p == nullptr)) {
     // Create the facet images and copy the relevant region from the 
     // original image
-    imageImage_p=CountedPtr<ImageInterface<Float> >(&image, false);
+    imageImage_p=std::shared_ptr<ImageInterface<Float>>(&image, [](ImageInterface<Float>*){});
     facetImages_p.resize(nfacets_p);
     for (Int facet=0;facet<nfacets_p;facet++) {
-      facetImages_p[facet] = makeFacet(facet, image);
-      AlwaysAssert(!facetImages_p[facet].null(), AipsError);
+      facetImages_p[facet].reset(makeFacet(facet, image));
+      AlwaysAssert(!(facetImages_p[facet] == nullptr), AipsError);
       AlwaysAssert(MFCleanImageSkyModel::add(*facetImages_p[facet], maxNumXfr)==facet,
 		   AipsError);
     }
@@ -100,12 +100,12 @@ Bool WFCleanImageSkyModel::addMask(Int image, ImageInterface<Float>& mask)
   // Create the facet images and copy the relevant region from the 
   // original image
   AlwaysAssert(image>-1, AipsError);
-  if(maskImage_p.null()) {
-    maskImage_p=CountedPtr<ImageInterface<Float> >(&mask, false);
+  if((maskImage_p == nullptr)) {
+    maskImage_p=std::shared_ptr<ImageInterface<Float>>(&mask, [](ImageInterface<Float>*){});
     facetMaskImages_p.resize(nfacets_p);
     for (Int facet=0;facet<nfacets_p;facet++) {
-      facetMaskImages_p[facet] = makeFacet(facet, mask);
-      AlwaysAssert(!facetMaskImages_p[facet].null(), AipsError);
+      facetMaskImages_p[facet].reset(makeFacet(facet, mask));
+      AlwaysAssert(!(facetMaskImages_p[facet] == nullptr), AipsError);
       AlwaysAssert(MFCleanImageSkyModel::addMask(facet, *facetMaskImages_p[facet]),
 		   AipsError);
     }
@@ -123,12 +123,12 @@ Bool WFCleanImageSkyModel::addResidual(Int image,
   // Create the facet images and copy the relevant region from the 
   // original image
   AlwaysAssert(image>-1, AipsError);
-  if(residualImage_p.null()) {
-    residualImage_p=CountedPtr<ImageInterface<Float> >(&residual, false);
+  if((residualImage_p == nullptr)) {
+    residualImage_p=std::shared_ptr<ImageInterface<Float>>(&residual, [](ImageInterface<Float>*){});
     facetResidualImages_p.resize(nfacets_p);
     for (Int facet=0;facet<nfacets_p;facet++) {
-      facetResidualImages_p[facet] = makeFacet(facet, residual);
-      AlwaysAssert(!facetResidualImages_p[facet].null(), AipsError);
+      facetResidualImages_p[facet].reset(makeFacet(facet, residual));
+      AlwaysAssert(!(facetResidualImages_p[facet] == nullptr), AipsError);
       AlwaysAssert(MFCleanImageSkyModel::addResidual(facet, *facetResidualImages_p[facet]),
 		   AipsError);
     }
@@ -182,12 +182,12 @@ Bool WFCleanImageSkyModel::solve(SkyEquation& se) {
 ImageInterface<Float>& WFCleanImageSkyModel::getResidual(Int trueMod){
 
   if(trueMod==0){
-    if(residualImage_p.null()){
-      residualImage_p=new TempImage<Float>(imageImage_p->shape(), imageImage_p->coordinates());
+    if((residualImage_p == nullptr)){
+      residualImage_p.reset(new TempImage<Float>(imageImage_p->shape(), imageImage_p->coordinates()));
       facetResidualImages_p.resize(nfacets_p);
       for (Int facet=0;facet<nfacets_p; ++facet) {
-	facetResidualImages_p[facet] = makeFacet(facet, *residualImage_p);
-	AlwaysAssert(!facetResidualImages_p[facet].null(), AipsError);	
+	facetResidualImages_p[facet].reset(makeFacet(facet, *residualImage_p));
+	AlwaysAssert(!(facetResidualImages_p[facet] == nullptr), AipsError);	
       }
       
     }

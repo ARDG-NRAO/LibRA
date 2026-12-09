@@ -88,7 +88,7 @@ Vector<MDirection> AnnVector::getEndPoints() const {
 	return getConvertedDirections();
 }
 
-ostream& AnnVector::print(ostream &os) const {
+std::ostream& AnnVector::print(std::ostream &os) const {
 	os << "vector [["
 		<< _printDirection(_inputPoints[0].first, _inputPoints[0].second)
 		<< "], ["

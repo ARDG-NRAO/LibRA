@@ -29,7 +29,7 @@ SingleDishBeamUtil::SingleDishBeamUtil(const MeasurementSet &ms,
        : referenceFrame_(referenceFrame), movingSource_(movingSource),
 	 pointingColumn_(pointingColumn), antSel_(antenna)
 {
-  ms_ = new MeasurementSet(ms);
+  ms_.reset(new MeasurementSet(ms));
   directionUnit_ = Unit("rad");
 }
 
@@ -118,7 +118,7 @@ Bool SingleDishBeamUtil::getMapPointings(Matrix<Double> &pointingList) {
 	throw(AipsError("Invalid antenna selection"));
       }
       MeasurementSet tmp = (*ms_)(exprNode);
-      CountedPtr<MeasurementSet> sortedMS = new MeasurementSet(tmp.sort(sortColumns));
+      std::shared_ptr<MeasurementSet> sortedMS(new MeasurementSet(tmp.sort(sortColumns)));
       AlwaysAssert(sortedMS->nrow() == pointingList.column(0).size(), AipsError);
       ScalarMeasColumn<MEpoch> timeColumn_;
       timeColumn_.attach(*sortedMS, "TIME");
@@ -191,7 +191,7 @@ Bool SingleDishBeamUtil::getMapPointings(Matrix<Double> &pointingList) {
 	os << LogIO::DEBUG1 << "position angle of scan direction: " << positionAngle << LogIO::POST;
       }
       { // sampling interval orthogonal to scan row
-	vector<uInt> gap_idx(0);
+	std::vector<uInt> gap_idx(0);
 	uInt numAntGap = 0;
 	os << LogIO::DEBUG1 << "start analysing raster pattern by time gap " << LogIO::POST;
 	{// detect raster gap by time interval

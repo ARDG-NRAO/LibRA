@@ -127,8 +127,8 @@ SkyCompRep::~SkyCompRep() {}
 
 SkyCompRep& SkyCompRep::operator=(const SkyCompRep& other) {
   if (this != &other) {
-    itsShapePtr = other.itsShapePtr->clone();
-    itsSpectrumPtr = other.itsSpectrumPtr->clone();
+    itsShapePtr.reset(other.itsShapePtr->clone());
+    itsSpectrumPtr.reset(other.itsSpectrumPtr->clone());
     itsFlux = other.itsFlux.copy();
     itsLabel = other.itsLabel;
     itsOptParms = other.itsOptParms;
@@ -155,7 +155,7 @@ ComponentShape& SkyCompRep::shape() {
 }
 
 void SkyCompRep::setShape(const ComponentShape& newShape) {
-  itsShapePtr = newShape.clone();
+  itsShapePtr.reset(newShape.clone());
 }
 
 SpectralModel& SkyCompRep::spectrum() {
@@ -167,7 +167,7 @@ const SpectralModel& SkyCompRep::spectrum() const {
 }
 
 void SkyCompRep::setSpectrum(const SpectralModel& newSpectrum) {
-  itsSpectrumPtr = newSpectrum.clone();
+  itsSpectrumPtr.reset(newSpectrum.clone());
 }
 
 String& SkyCompRep::label() {
@@ -377,7 +377,7 @@ Bool SkyCompRep::fromRecord(String& errorMessage,
     } else {
       LogIO logErr(LogOrigin("SkyCompRep", "fromRecord()"));
       logErr << LogIO::WARN 
-	     << "The component does not have a 'flux' field." << endl
+	     << "The component does not have a 'flux' field." << std::endl
 	     << "The default is 1.0 Jy in I and 0.0 in Q, U & V"
 	     << LogIO::POST;
       itsFlux = Flux<Double>(1);
@@ -412,13 +412,13 @@ Bool SkyCompRep::fromRecord(String& errorMessage,
     } else {
       LogIO logErr(LogOrigin("SkyCompRep", "fromRecord()"));
       logErr << LogIO::WARN 
-	     << "The component does not have a 'shape' field." << endl
+	     << "The component does not have a 'shape' field." << std::endl
 	     << "The default is a point component at the J2000 north pole"
 	     << LogIO::POST;
       const Unit deg("deg");
-      itsShapePtr = new PointShape(MDirection(Quantum<Double>(0.0, deg),
+      itsShapePtr.reset(new PointShape(MDirection(Quantum<Double>(0.0, deg),
 					      Quantum<Double>(90.0, deg),
-					      MDirection::J2000));
+					      MDirection::J2000)));
     }
   }
   {
@@ -449,10 +449,10 @@ Bool SkyCompRep::fromRecord(String& errorMessage,
     } else {
       LogIO logErr(LogOrigin("SkyCompRep", "fromRecord()"));
       logErr << LogIO::WARN 
-	     << "The component does not have a 'spectrum' field." << endl
+	     << "The component does not have a 'spectrum' field." << std::endl
 	     << "The default is a constant spectrum"
 	     << LogIO::POST;
-      itsSpectrumPtr = new ConstantSpectrum;
+      itsSpectrumPtr.reset(new ConstantSpectrum);
     }
   }
   {
@@ -518,7 +518,7 @@ Bool SkyCompRep::toRecord(String& errorMessage,
 }
 
 Bool SkyCompRep::ok() const {
-  if (itsShapePtr.null()) {
+  if (!itsShapePtr) {
     LogIO logErr(LogOrigin("SkyCompRep", "ok()"));
     logErr << LogIO::SEVERE << "Shape pointer is null"
            << LogIO::POST;
@@ -530,7 +530,7 @@ Bool SkyCompRep::ok() const {
            << LogIO::POST;
     return false;
   }
-  if (itsSpectrumPtr.null()) {
+  if (!itsSpectrumPtr) {
     LogIO logErr(LogOrigin("SkyCompRep", "ok()"));
     logErr << LogIO::SEVERE << "Spectrum pointer is null"
            << LogIO::POST;
@@ -742,7 +742,7 @@ Unit SkyCompRep::defineBrightnessUnits (
 	// Define "beam" units if needed
 	// ugh this gets confusing because of the static nature of UnitMap. In some
 	// cases elsewhere beam and pixel are dimensionless
-	if (brightnessUnitIn.getName().contains("beam")) {
+	if (brightnessUnitIn.getName().find("beam") != std::string::npos) {
 		if (! restoringBeam.isNull()) {
 			// GaussianBeam rB = restoringBeam;
 			// Double fac = std::numbers::pi / 4.0 / log(2.0) * rB.getMajor().getValue(Unit("rad")) * rB.getMinor().getValue(Unit("rad"));
@@ -776,7 +776,7 @@ Unit SkyCompRep::defineBrightnessUnits (
 			Quantity t1(1.0, Unit("rad2"));
 			Quantity t2 = t0 * t1;
 			if (!t2.isConform(Unit("Jy"))) {
-				os << LogIO::WARN << "The image units '" << unitOut.getName() << "' are not consistent " << endl;
+				os << LogIO::WARN << "The image units '" << unitOut.getName() << "' are not consistent " << std::endl;
 				os << "with Jy when integrated over the sky.  Assuming Jy/pixel" << LogIO::POST;
 				unitOut = Unit("Jy/pixel");
 			}

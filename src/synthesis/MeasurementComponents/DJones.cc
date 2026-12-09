@@ -75,7 +75,7 @@ DJones::DJones(VisSet& vs) :
   SolvableVisJones(vs),   // immediate parent
   solvePol_(0)
 {
-  if (prtlev()>2) cout << "D::D(vs)" << endl;
+  if (prtlev()>2) std::cout << "D::D(vs)" << std::endl;
 
 }
 
@@ -86,7 +86,7 @@ DJones::DJones(String msname,Int MSnAnt,Int MSnSpw) :
   SolvableVisJones(msname,MSnAnt,MSnSpw),   // immediate parent
   solvePol_(0)
 {
-  if (prtlev()>2) cout << "D::D(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "D::D(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 DJones::DJones(const MSMetaInfoForCal& msmc) :
@@ -95,7 +95,7 @@ DJones::DJones(const MSMetaInfoForCal& msmc) :
   SolvableVisJones(msmc),   // immediate parent
   solvePol_(0)
 {
-  if (prtlev()>2) cout << "D::D(msmc)" << endl;
+  if (prtlev()>2) std::cout << "D::D(msmc)" << std::endl;
 }
 
 
@@ -105,12 +105,12 @@ DJones::DJones(const Int& nAnt) :
   SolvableVisJones(nAnt),
   solvePol_(0)
 {
-  if (prtlev()>2) cout << "D::D(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "D::D(nAnt)" << std::endl;
 
 }
 
 DJones::~DJones() {
-  if (prtlev()>2) cout << "D::~D()" << endl;
+  if (prtlev()>2) std::cout << "D::~D()" << std::endl;
 }
 
 void DJones::setApply(const Record& apply) {
@@ -131,11 +131,11 @@ void DJones::setSolve(const Record& solvepar) {
   // Determine if we are solving for source pol or not
   if (solvepar.isDefined("type")) {
     String type = solvepar.asString("type");
-    if (type.contains("QU")) {
+    if (type.find("QU") != std::string::npos) {
       solvePol_=2;
       logSink() << "Will solve for source polarization (Q,U)" << LogIO::POST;
     }
-    else if (type.contains("X")) {
+    else if (type.find("X") != std::string::npos) {
       solvePol_=1;
       logSink() << "Will solve for source polarization position angle correction" << LogIO::POST;
     }
@@ -162,7 +162,7 @@ void DJones::setSolve(const Record& solvepar) {
 void DJones::calcOneJones(Vector<Complex>& mat, Vector<Bool>& mOk,
 			  const Vector<Complex>& par, const Vector<Bool>& pOk) {
 
-  if (prtlev()>10) cout << "   D::calcOneJones(vb)" << endl;
+  if (prtlev()>10) std::cout << "   D::calcOneJones(vb)" << std::endl;
 
   // Only if both pars are good, form matrix
   if (allEQ(pOk,true)) {
@@ -184,7 +184,7 @@ void DJones::calcOneJones(Vector<Complex>& mat, Vector<Bool>& mOk,
 
 void DJones::guessPar(VisBuffer& vb) {
 
-  if (prtlev()>4) cout << "   D::guessPar(vb)" << endl;
+  if (prtlev()>4) std::cout << "   D::guessPar(vb)" << std::endl;
 
   // TBD: Should we use a common wt for the X-hands??
 
@@ -326,7 +326,7 @@ void DJones::setUpForPolSolve(vi::VisBuffer2& vb) {
 
 void DJones::guessPar(SDBList& sdbs,const casacore::Bool& corrDepFlags) {
 
-  if (prtlev()>4) cout << "   D::guessPar(sdbs,corrDepFlags)" << endl;
+  if (prtlev()>4) std::cout << "   D::guessPar(sdbs,corrDepFlags)" << std::endl;
 
   if (corrDepFlags)
     throw(AipsError("Hmmm, corrDepFlags=True in DJones::guessPar(sdbs,corrDepFlags"));
@@ -519,9 +519,9 @@ void DJones::logResults() {
     fl=ctiter.flag().xyPlane(0).column(0);
 
     if (ispw!=lastspw)    
-      logSink() << " Spw " << ispw << ":" << endl;
+      logSink() << " Spw " << ispw << ":" << std::endl;
     if (time !=lasttime)
-      logSink() << " Time " << MVTime(time/C::day).string(MVTime::YMD,7) << ":" << endl;
+      logSink() << " Time " << MVTime(time/C::day).string(MVTime::YMD,7) << ":" << std::endl;
 
     logSink().output().setf(ios::left, ios::adjustfield);
 
@@ -542,7 +542,7 @@ void DJones::logResults() {
 	logSink() << "(flagged)" << " ";
       }
     } // ipol
-    logSink() << endl;
+    logSink() << std::endl;
     logSink() << LogIO::POST;
 
     lastspw=ispw;
@@ -556,7 +556,7 @@ void DJones::logResults() {
 // Fill the trivial DJ matrix elements
 void DJones::initTrivDJ() {
 
-  if (prtlev()>4) cout << "   D::initTrivDJ" << endl;
+  if (prtlev()>4) std::cout << "   D::initTrivDJ" << std::endl;
 
   // Must be trivial
   AlwaysAssert((trivialDJ()),AipsError);
@@ -585,7 +585,7 @@ void DJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
 {
   
   LogIO os(LogOrigin("D", "createCorruptor()", WHERE));  
-  if (prtlev()>2) cout << "   D::createCorruptor()" << endl;
+  if (prtlev()>2) std::cout << "   D::createCorruptor()" << std::endl;
   
   // this may not be the best place for this:
   solvePol_=2;
@@ -627,7 +627,7 @@ DfJones::DfJones(VisSet& vs) :
   VisMueller(vs),         // virtual base
   DJones(vs)              // immediate parent
 {
-  if (prtlev()>2) cout << "Df::Df(vs)" << endl;
+  if (prtlev()>2) std::cout << "Df::Df(vs)" << std::endl;
 }
 
 DfJones::DfJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -635,7 +635,7 @@ DfJones::DfJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DJones(msname,MSnAnt,MSnSpw)              // immediate parent
 {
-  if (prtlev()>2) cout << "Df::Df(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Df::Df(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 DfJones::DfJones(const MSMetaInfoForCal& msmc) :
@@ -643,7 +643,7 @@ DfJones::DfJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   DJones(msmc)              // immediate parent
 {
-  if (prtlev()>2) cout << "Df::Df(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Df::Df(msmc)" << std::endl;
 }
 
 DfJones::DfJones(const Int& nAnt) :
@@ -651,11 +651,11 @@ DfJones::DfJones(const Int& nAnt) :
   VisMueller(nAnt),
   DJones(nAnt)
 {
-  if (prtlev()>2) cout << "Df::Df(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Df::Df(nAnt)" << std::endl;
 }
 
 DfJones::~DfJones() {
-  if (prtlev()>2) cout << "Df::~Df()" << endl;
+  if (prtlev()>2) std::cout << "Df::~Df()" << std::endl;
 }
 
 
@@ -670,7 +670,7 @@ DlinJones::DlinJones(VisSet& vs)  :
   VisMueller(vs),         // virtual base
   DJones(vs)              // immediate parent
 {
-  if (prtlev()>2) cout << "Dlin::Dlin(vs)" << endl;
+  if (prtlev()>2) std::cout << "Dlin::Dlin(vs)" << std::endl;
 }
 
 DlinJones::DlinJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -678,7 +678,7 @@ DlinJones::DlinJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DJones(msname,MSnAnt,MSnSpw)              // immediate parent
 {
-  if (prtlev()>2) cout << "Dlin::Dlin(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Dlin::Dlin(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 DlinJones::DlinJones(const MSMetaInfoForCal& msmc) :
@@ -686,7 +686,7 @@ DlinJones::DlinJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   DJones(msmc)              // immediate parent
 {
-  if (prtlev()>2) cout << "Dlin::Dlin(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Dlin::Dlin(msmc)" << std::endl;
 }
 
 DlinJones::DlinJones(const Int& nAnt) :
@@ -694,11 +694,11 @@ DlinJones::DlinJones(const Int& nAnt) :
   VisMueller(nAnt),
   DJones(nAnt)
 {
-  if (prtlev()>2) cout << "Dlin::Dlin(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Dlin::Dlin(nAnt)" << std::endl;
 }
 
 DlinJones::~DlinJones() {
-  if (prtlev()>2) cout << "Dlin::~Dlin()" << endl;
+  if (prtlev()>2) std::cout << "Dlin::~Dlin()" << std::endl;
 }
 
 
@@ -712,7 +712,7 @@ DflinJones::DflinJones(VisSet& vs)  :
   VisMueller(vs),         // virtual base
   DlinJones(vs)             // immediate parent
 {
-  if (prtlev()>2) cout << "Dflin::Dflin(vs)" << endl;
+  if (prtlev()>2) std::cout << "Dflin::Dflin(vs)" << std::endl;
 }
 
 DflinJones::DflinJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -720,7 +720,7 @@ DflinJones::DflinJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DlinJones(msname,MSnAnt,MSnSpw)             // immediate parent
 {
-  if (prtlev()>2) cout << "Dflin::Dflin(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Dflin::Dflin(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 DflinJones::DflinJones(const MSMetaInfoForCal& msmc) :
@@ -728,7 +728,7 @@ DflinJones::DflinJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   DlinJones(msmc)             // immediate parent
 {
-  if (prtlev()>2) cout << "Dflin::Dflin(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Dflin::Dflin(msmc)" << std::endl;
 }
 
 DflinJones::DflinJones(const Int& nAnt) :
@@ -736,11 +736,11 @@ DflinJones::DflinJones(const Int& nAnt) :
   VisMueller(nAnt),
   DlinJones(nAnt)
 {
-  if (prtlev()>2) cout << "Dflin::Dflin(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Dflin::Dflin(nAnt)" << std::endl;
 }
 
 DflinJones::~DflinJones() {
-  if (prtlev()>2) cout << "Dflin::~Dflin()" << endl;
+  if (prtlev()>2) std::cout << "Dflin::~Dflin()" << std::endl;
 }
 
 
@@ -756,7 +756,7 @@ DllsJones::DllsJones(VisSet& vs)  :
   VisMueller(vs),         // virtual base
   DJones(vs)              // immediate parent
 {
-  if (prtlev()>2) cout << "Dlls::Dlls(vs)" << endl;
+  if (prtlev()>2) std::cout << "Dlls::Dlls(vs)" << std::endl;
 }
 
 DllsJones::DllsJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -764,7 +764,7 @@ DllsJones::DllsJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DJones(msname,MSnAnt,MSnSpw)              // immediate parent
 {
-  if (prtlev()>2) cout << "Dlls::Dlls(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Dlls::Dlls(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 DllsJones::DllsJones(const MSMetaInfoForCal& msmc) :
@@ -772,7 +772,7 @@ DllsJones::DllsJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   DJones(msmc)              // immediate parent
 {
-  if (prtlev()>2) cout << "Dlls::Dlls(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Dlls::Dlls(msmc)" << std::endl;
 }
 
 DllsJones::DllsJones(const Int& nAnt) :
@@ -780,11 +780,11 @@ DllsJones::DllsJones(const Int& nAnt) :
   VisMueller(nAnt),
   DJones(nAnt)
 {
-  if (prtlev()>2) cout << "Dlls::Dlls(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Dlls::Dlls(nAnt)" << std::endl;
 }
 
 DllsJones::~DllsJones() {
-  if (prtlev()>2) cout << "Dlls::~Dlls()" << endl;
+  if (prtlev()>2) std::cout << "Dlls::~Dlls()" << std::endl;
 }
 
 void DllsJones::solveOneVB(const VisBuffer& vb) {
@@ -1111,7 +1111,7 @@ DfllsJones::DfllsJones(VisSet& vs)  :
   VisMueller(vs),         // virtual base
   DllsJones(vs)             // immediate parent
 {
-  if (prtlev()>2) cout << "Dflls::Dflls(vs)" << endl;
+  if (prtlev()>2) std::cout << "Dflls::Dflls(vs)" << std::endl;
 }
 
 DfllsJones::DfllsJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -1119,7 +1119,7 @@ DfllsJones::DfllsJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DllsJones(msname,MSnAnt,MSnSpw)           // immediate parent
 {
-  if (prtlev()>2) cout << "Dflls::Dflls(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Dflls::Dflls(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 DfllsJones::DfllsJones(const MSMetaInfoForCal& msmc) :
@@ -1127,7 +1127,7 @@ DfllsJones::DfllsJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   DllsJones(msmc)           // immediate parent
 {
-  if (prtlev()>2) cout << "Dflls::Dflls(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Dflls::Dflls(msmc)" << std::endl;
 }
 
 DfllsJones::DfllsJones(const Int& nAnt) :
@@ -1135,11 +1135,11 @@ DfllsJones::DfllsJones(const Int& nAnt) :
   VisMueller(nAnt),
   DllsJones(nAnt)
 {
-  if (prtlev()>2) cout << "Dflls::Dflls(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Dflls::Dflls(nAnt)" << std::endl;
 }
 
 DfllsJones::~DfllsJones() {
-  if (prtlev()>2) cout << "Dflls::~Dflls()" << endl;
+  if (prtlev()>2) std::cout << "Dflls::~Dflls()" << std::endl;
 }
 
 /*

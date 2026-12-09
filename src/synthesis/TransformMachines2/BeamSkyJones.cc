@@ -294,7 +294,7 @@ void BeamSkyJones::update(const vi::VisBuffer2& vb, Int row)
   lastMSId_p=vb.msId();
   lastTime_p=vb.time()(0);
   if(!vbutil_p){
-    vbutil_p=new VisBufferUtil(vb);
+    vbutil_p.reset(new VisBufferUtil(vb));
   }
   // The pointing direction depends on feed, antenna, pointing errors, etc  
   //MDirection pointingDirection1 = vb.direction1()(row);
@@ -727,7 +727,7 @@ MDirection BeamSkyJones::convertDir(const vi::VisBuffer2& vb, const MDirection& 
    if (vb.subtableColumns().observation().nrow() > 0) {
      tel = vb.subtableColumns().observation().telescopeName()(vb.observationId()(0));
    }
-   if (tel.length() == 0 || !tel.contains("VLA") ||
+   if (tel.length() == 0 || !(tel.find("VLA") != std::string::npos) ||
        !MeasTable::Observatory(pos,tel)) {
      // unknown observatory, use first antenna
      Int ant1=vb.antenna1()(0);

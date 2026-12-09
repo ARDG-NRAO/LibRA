@@ -141,12 +141,12 @@ Bool CompiledSpectralElement::toRecord(RecordInterface& out) const {
 	return true;
 }
 
-ostream &operator<<(ostream& os, const CompiledSpectralElement& elem) {
-	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
-	os << "  Function:    " << elem.getFunction() << endl;
+std::ostream &operator<<(std::ostream& os, const CompiledSpectralElement& elem) {
+	os << SpectralElement::fromType((elem.getType())) << " element: " << std::endl;
+	os << "  Function:    " << elem.getFunction() << std::endl;
 	const Vector<Double> p = elem.get();
 	for (uInt i=0; i<p.size(); i++) {
-		os << "p" << i << ": " << p[i] << endl;
+		os << "p" << i << ": " << p[i] << std::endl;
 	}
 	return os;
 }

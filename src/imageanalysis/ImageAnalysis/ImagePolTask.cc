@@ -378,7 +378,7 @@ String ImagePolTask::_stokesName (StokesTypes index) const {
     case U: return "U";
     case V: return "V";
     default:
-        ThrowCc("Unsupported stokes index " + String::toString(index));
+        ThrowCc("Unsupported stokes index " + casacore::ValueToString(index));
     }
 }
 

@@ -36,7 +36,7 @@ AnnRegion::AnnRegion(
 	_requireImageRegion(requireImageRegion),
 	_isAnnotationOnly(annotationOnly),
 	_isDifference(false), _constructing(true), _imShape(imShape),
-	_spectralPixelRange(vector<Double>(0)) {
+	_spectralPixelRange(std::vector<Double>(0)) {
 	_init();
 	// just before returning
 	_constructing = false;
@@ -51,7 +51,7 @@ AnnRegion::AnnRegion(
 ) :	AnnotationBase(shape, csys, stokes),
 	_requireImageRegion(requireImageRegion),
 	_isDifference(false), _constructing(true), _imShape(imShape),
-	_spectralPixelRange(vector<Double>(0)) {
+	_spectralPixelRange(std::vector<Double>(0)) {
 	_init();
 	// just before returning
 	_constructing = false;
@@ -133,11 +133,11 @@ ImageRegion AnnRegion::asImageRegion() const {
 	return _imageRegion;
 }
 
-CountedPtr<const WCRegion>  AnnRegion::getRegion() const {
+std::shared_ptr<const WCRegion>  AnnRegion::getRegion() const {
 	if (hasImageRegion()) {
-		return _imageRegion.asWCRegionPtr()->cloneRegion();
+		return std::shared_ptr<const WCRegion>(_imageRegion.asWCRegionPtr()->cloneRegion());
 	} else {
-		return CountedPtr<const WCRegion>(nullptr);
+		return std::shared_ptr<const WCRegion>(nullptr);
 	}
 }
 
@@ -155,7 +155,7 @@ Bool AnnRegion::isRegion() const {
 
 void AnnRegion::_init() {
 	if (_imShape.nelements() != getCsys().nPixelAxes()) {
-		ostringstream oss;
+		std::ostringstream oss;
 		oss << _class << "::" << __FUNCTION__ << ": Number of coordinate axes ("
 			<< getCsys().nPixelAxes() << ") differs from number of dimensions in image shape ("
 			<< _imShape.nelements() << ")";
@@ -193,7 +193,7 @@ void AnnRegion::_setDirectionRegion(const ImageRegion& region) {
 }
 
 
-vector<Double> AnnRegion::getSpectralPixelRange() const {
+std::vector<Double> AnnRegion::getSpectralPixelRange() const {
 	return _spectralPixelRange;
 }
 
@@ -233,19 +233,19 @@ void AnnRegion::_extend() {
 		}
 		nBoxes = 1;
 	}
-	vector<Stokes::StokesTypes> stokesRanges;
+	std::vector<Stokes::StokesTypes> stokesRanges;
 	Vector<Stokes::StokesTypes> stokes = getStokes();
 	if (
 		csys.hasPolarizationCoordinate() && stokes.size() > 0
 		&& (stokesAxis = csys.polarizationAxisNumber()) >= 0
 	) {
-		vector<uInt> stokesNumbers(2*stokes.size());
+		std::vector<uInt> stokesNumbers(2*stokes.size());
 		for (uInt i=0; i<stokes.size(); i++) {
 			stokesNumbers[2*i] = (uInt)stokes[i];
 			stokesNumbers[2*i + 1] = stokesNumbers[2*i];
 		}
         uInt nSel = 0;
-		vector<uInt> orderedRanges = ParameterParser::consolidateAndOrderRanges(
+		std::vector<uInt> orderedRanges = ParameterParser::consolidateAndOrderRanges(
 			nSel, stokesNumbers
 		);
 		for (uInt i=0; i<orderedRanges.size(); i++) {
@@ -282,7 +282,7 @@ void AnnRegion::_extend() {
 			_imageRegion = ImageRegion(WCExtension(_directionRegion, wbox));
 		}
 		else {
-			PtrBlock<const WCRegion*> regions(nBoxes);
+			Block<const WCRegion*> regions(nBoxes);
 			for (uInt i=0; i<nBoxes; i++) {
 				Vector<Stokes::StokesTypes> stokesRange(2);
 				stokesRange[0] = stokesRanges[2*i];
@@ -331,7 +331,7 @@ Quantity AnnRegion::_lengthToAngle(
 	}
 	else if (! quantity.isConform("rad")) {
 		throw AipsError (
-			"Quantity " + String::toString(quantity)
+			"Quantity " + casacore::ValueToString(quantity)
 			+ " is not an angular measure nor is it in pixel units."
 		);
 	}
@@ -340,7 +340,7 @@ Quantity AnnRegion::_lengthToAngle(
 	}
 }
 
-void AnnRegion::_printPrefix(ostream& os) const {
+void AnnRegion::_printPrefix(std::ostream& os) const {
 	if (isAnnotationOnly()) {
 		os << "ann ";
 	}

@@ -139,7 +139,7 @@ void SepImageConvolver<T>::setKernel(
    casacore::String sunit = width.getFullUnit().getName();
    if (sunit==casacore::String("pix")) {
       setKernel (axis, kernelType, width.getValue(), autoScale, useImageShapeExactly, scale);
-      itsOs.output() << "Axis " << axis+1<< " : setting width "  << width << endl;
+      itsOs.output() << "Axis " << axis+1<< " : setting width "  << width << std::endl;
       itsOs << casacore::LogIO::NORMAL;
       return;
    }
@@ -160,7 +160,7 @@ void SepImageConvolver<T>::setKernel(
    casacore::Double width2 = abs(width.getValue(unit)/inc);
 
    itsOs.output() << "Axis " << axis+1<< " : setting width "
-         << width << " = " << width2 << " pixels" << endl;
+         << width << " = " << width2 << " pixels" << std::endl;
    itsOs <<  casacore::LogIO::NORMAL;
    setKernel(axis, kernelType, width2, autoScale, useImageShapeExactly, scale);
 }
@@ -311,9 +311,9 @@ void SepImageConvolver<T>::_smoothProfiles (
            nMax *= in.shape()(i);
         }
      }
-     ostringstream oss;
+     std::ostringstream oss;
      oss << "Convolve Image Axis " << axis+1;
-     pProgressMeter = new casacore::ProgressMeter(nMin, nMax, casacore::String(oss),
+     pProgressMeter = new casacore::ProgressMeter(nMin, nMax, oss.str(),
                                         casacore::String("Spectrum Convolutions"),
                                         casacore::String(""), casacore::String(""),
                                         true, max(1,casacore::Int(nMax/20)));   

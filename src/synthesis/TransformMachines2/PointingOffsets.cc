@@ -85,12 +85,12 @@ namespace casa{
     Vector<Vector<double> >antOffsets;
     storeImageParams(image,vb);
 
-    if (epJ_p.null())
+    if ((epJ_p == nullptr))
       {
 	int numRow_p = vb.nRows();
 	antOffsets.resize(numRow_p); // The array is resized to fit for a given vb
 	if (PO_DEBUG_P==1)
-	  cerr << "-------------------------------------------------------------------------" << endl;
+	  std::cerr << "-------------------------------------------------------------------------" << std::endl;
 	for (int irow=0; irow<numRow_p;irow++)
 	  {
 	    MDirection antDir1 =vbUtils_p.getPointingDir(vb, vb.antenna1()[irow], irow, dc_p.directionType(), doPointing); 
@@ -104,18 +104,18 @@ namespace casa{
 	    antOffsets(irow) = gradPerPixel(thePix_p);
 	    if (PO_DEBUG_P==1)
 	      {
-		cerr << irow << " " 
+		std::cerr << irow << " " 
 		     << vb.antenna1()[irow] << " " << vb.antenna2()[irow] << " " 
 		     << antDir1 << " " << antDir2 << " "
 		     << vb.direction1()(irow) << " " << vb.direction2()(irow) << " "
 		     << toPix(vb, antDir1, antDir2) << " " << toPix(vb, antDir2,antDir1)
-		     << endl;
+		     << std::endl;
 		
 	      }
 	    //cerr << irow << " " << antOffsets[irow]<< endl;
 	  }
 	if (PO_DEBUG_P==1)
-	  cerr << "=========================================================================" << endl;
+	  std::cerr << "=========================================================================" << std::endl;
       }
     else
       {
@@ -192,12 +192,12 @@ namespace casa{
   //----------------------------------------------------------------------
   //
 
-  vector<vector<double> > PointingOffsets::fetchAntOffsetToPix(const VisBuffer2& vb, const Bool doPointing)
+  std::vector<std::vector<double> > PointingOffsets::fetchAntOffsetToPix(const VisBuffer2& vb, const Bool doPointing)
   {
     // Int numRow_p = vb.nRows();
-    vector<vector<double> > pix_l;
+    std::vector<std::vector<double> > pix_l;
 
-    vector<int> ant1, ant2;
+    std::vector<int> ant1, ant2;
     ant1 = (vb.antenna1()).tovector();
     ant2 = (vb.antenna2()).tovector();
     ant1.insert(ant1.end(),ant2.begin(),ant2.end());
@@ -251,7 +251,7 @@ namespace casa{
 	    tel = vb.subtableColumns().observation().telescopeName()
 	      (mscol.observationId()(0));
 	  }
-	if (tel.length() == 0 || !tel.contains("VLA") ||  
+	if (tel.length() == 0 || !(tel.find("VLA") != std::string::npos) ||  
 	    !MeasTable::Observatory(pos,tel)) 
 	  {
 	    // unknown observatory, use first antenna

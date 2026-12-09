@@ -251,7 +251,7 @@ namespace casa {
       }
     catch (AipsError &x)
       {
-	cout << x.getMesg() << endl;
+	std::cout << x.getMesg() << std::endl;
 	return -1;
       }
 

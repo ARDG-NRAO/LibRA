@@ -138,8 +138,8 @@ public:
 
 protected:
 
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > mask_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > fluxmask_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > mask_p;
+  casacore::Block<casacore::ImageInterface<casacore::Float> * > fluxmask_p;
   casacore::Bool doPolJoint_p;
 
 };

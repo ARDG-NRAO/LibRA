@@ -23,7 +23,7 @@
 #include <casacore/images/Regions/ImageRegion.h>
 #include <casacore/measures/Measures/MDirection.h>
 #include <casacore/measures/Measures/MFrequency.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 namespace casa {
 
@@ -68,7 +68,7 @@ public:
 
 	// this version is deprecated, use the version that returns
 	// std::shared_ptr instead
-	virtual casacore::CountedPtr<const casacore::WCRegion> getRegion() const;
+	virtual std::shared_ptr<const casacore::WCRegion> getRegion() const;
 
 	virtual std::shared_ptr<const casacore::WCRegion> getRegion2() const;
 

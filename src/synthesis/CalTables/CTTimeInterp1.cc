@@ -69,7 +69,7 @@ CTTimeInterp1::CTTimeInterp1(NewCalTable& ct,
   rflag_()
 {
 
-  if (CTTIMEINTERPVERB1) cout << "CTTimeInterp1::ctor()" << endl;
+  if (CTTIMEINTERPVERB1) std::cout << "CTTimeInterp1::ctor()" << std::endl;
 
   // Access to main columns  (move to NewCalTable?)
   mcols_p = new ROCTMainColumns(ct_);
@@ -102,7 +102,7 @@ CTTimeInterp1::CTTimeInterp1(NewCalTable& ct,
   // Get fiducial frequency
 
   // Get cycles, if nec.
-  if (timetype.contains("PD")) {
+  if (timetype.find("PD") != std::string::npos) {
     Int spw=mcols_p->spwId()(0);
     MSSpWindowColumns spwcol(ct_.spectralWindow());
     Int nChan=spwcol.numChan()(spw);
@@ -130,13 +130,13 @@ CTTimeInterp1::~CTTimeInterp1() {
 
 Bool CTTimeInterp1::interpolate(Double newtime) {
 
-  if (CTTIMEINTERPVERB1) {cout.precision(12);cout << "CTTimeInterp1::interpolate("<<newtime<<"):" << endl;}
+  if (CTTIMEINTERPVERB1) {std::cout.precision(12);std::cout << "CTTimeInterp1::interpolate("<<newtime<<"):" << std::endl;}
 
   // Don't work unnecessarily
   if (newtime==currTime_)
     return false;  // no change
 
-  if (CTTIMEINTERPVERB1) cout << " newtime is new..." << endl;
+  if (CTTIMEINTERPVERB1) std::cout << " newtime is new..." << std::endl;
 
   // A new time is specified, so some work may be required
 
@@ -149,20 +149,20 @@ Bool CTTimeInterp1::interpolate(Double newtime) {
   Bool newReg=findTimeRegistration(newIdx,exact,fnewtime);
 
   if (CTTIMEINTERPVERB1) 
-    cout <<boolalpha<< " newReg="<<newReg<< " newIdx="<<newIdx<< " exact="<<exact
-	 << " lastWasExact_=" << lastWasExact_ << endl;
+    std::cout <<boolalpha<< " newReg="<<newReg<< " newIdx="<<newIdx<< " exact="<<exact
+	 << " lastWasExact_=" << lastWasExact_ << std::endl;
 
   // Update interpolator coeffs if new registr. and not nearest
   if (newReg || (!exact && lastWasExact_)) {
     // Only bother if not 'nearest' nor exact...
-    if (!timeType().contains("nearest") && !exact) { 
-      if (timeType().contains("linear")) {
+    if (!(timeType().find("nearest") != std::string::npos) && !exact) { 
+      if (timeType().find("linear") != std::string::npos) {
 	ScalarSampledFunctional<Float> xf(timelist_(Slice(newIdx,2)));
 	Vector<uInt> rows(2); indgen(rows); rows+=uInt(newIdx);
 	Array<Float> ya(mcols_p->fparamArray("",rows));
 	ArraySampledFunctional<Array<Float> > yf(ya);
 	tInterpolator_p->setData(xf,yf,true);
-      } else if (timeType().contains("cubic")) { // Added for CAS-10787 (16/2/2018 WK)
+      } else if (timeType().find("cubic") != std::string::npos) { // Added for CAS-10787 (16/2/2018 WK)
 	Int newIdxCubic(newIdx-1);
 	if (newIdxCubic < 0) {
 	  newIdxCubic = 0;
@@ -180,18 +180,18 @@ Bool CTTimeInterp1::interpolate(Double newtime) {
   }
   else
     // Escape if registration unchanged and 'nearest' or exact
-    if (timeType().contains("nearest") || exact) return false;  // no change
+    if ((timeType().find("nearest") != std::string::npos) || exact) return false;  // no change
 
   // Now calculate the interpolation result
 
-  if (timeType().contains("nearest") || exact) {
-    if (CTTIMEINTERPVERB1) cout << " nearest or exact" << endl;
+  if ((timeType().find("nearest") != std::string::npos) || exact) {
+    if (CTTIMEINTERPVERB1) std::cout << " nearest or exact" << std::endl;
     Cube<Float> r(mcols_p->fparamArray("",Vector<uInt>(1,newIdx)));
     result_=r.xyPlane(0);
     rflag_=flaglist_.xyPlane(newIdx);
   }
   else {
-    if (CTTIMEINTERPVERB1) cout << " non-trivial non-nearest" << endl;
+    if (CTTIMEINTERPVERB1) std::cout << " non-trivial non-nearest" << std::endl;
     // Delegate to the interpolator
     // The next line is needed to restore the given interpolation type, which has been overwritten to linear in setData() above - CAS-10787 (16/2/2018 WK)
     setInterpType(timeType());
@@ -212,7 +212,7 @@ Bool CTTimeInterp1::interpolate(Double newtime, Double freq) {
 
   Bool newcal=this->interpolate(newtime);
 
-  if (newcal && timeType().contains("PD"))
+  if (newcal && (timeType().find("PD") != std::string::npos))
     applyPhaseDelay(freq);
 
   return newcal;
@@ -221,38 +221,38 @@ Bool CTTimeInterp1::interpolate(Double newtime, Double freq) {
 
 void CTTimeInterp1::state(Bool verbose) {
 
-  cout << endl << "-state---------" << endl;
-  cout.precision(12);
-  cout << " timeType_= " << timeType_ << endl;
-  cout << " ntime    = " << timelist_.nelements() << endl;
-  cout << " currTime_= " << currTime_ << " (" << Float(currTime_-timeRef_) << ")" << endl;
-  cout << " currIdx_ = " << currIdx_ << endl;
-  cout << " timeRef_ = " << timeRef_ << endl;
-  cout << " domain_  = " << domain_ << endl;
+  std::cout << std::endl << "-state---------" << std::endl;
+  std::cout.precision(12);
+  std::cout << " timeType_= " << timeType_ << std::endl;
+  std::cout << " ntime    = " << timelist_.nelements() << std::endl;
+  std::cout << " currTime_= " << currTime_ << " (" << Float(currTime_-timeRef_) << ")" << std::endl;
+  std::cout << " currIdx_ = " << currIdx_ << std::endl;
+  std::cout << " timeRef_ = " << timeRef_ << std::endl;
+  std::cout << " domain_  = " << domain_ << std::endl;
   if (verbose) {
-    cout << " result_  = " << result_ << endl;
-    cout << boolalpha;
-    cout << " rflag_   = " << rflag_ << endl;
+    std::cout << " result_  = " << result_ << std::endl;
+    std::cout << boolalpha;
+    std::cout << " rflag_   = " << rflag_ << std::endl;
   }
-  cout << "---------------" << endl;
+  std::cout << "---------------" << std::endl;
 }
 
 void CTTimeInterp1::setInterpType(String strtype) {
   timeType_=strtype;
   currTime_=-999.0; // ensure force refreshed calculation
-  if (strtype.contains("nearest")) {
+  if (strtype.find("nearest") != std::string::npos) {
     tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::nearestNeighbour);
     return;
   }
-  if (strtype.contains("linear")) {
+  if (strtype.find("linear") != std::string::npos) {
     tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::linear);
     return;
   }
-  if (strtype.contains("cubic")) {
+  if (strtype.find("cubic") != std::string::npos) {
     tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::cubic);
     return;
   }
-  if (strtype.contains("spline")) {
+  if (strtype.find("spline") != std::string::npos) {
     tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::spline);
     return;
   }
@@ -261,7 +261,7 @@ void CTTimeInterp1::setInterpType(String strtype) {
 
 Bool CTTimeInterp1::findTimeRegistration(Int& idx,Bool& exact,Float newtime) {
 
-  if (CTTIMEINTERPVERB1) cout << " CTTimeInterp1::findTimeRegistration()" << endl;
+  if (CTTIMEINTERPVERB1) std::cout << " CTTimeInterp1::findTimeRegistration()" << std::endl;
 
   Int ntime=timelist_.nelements();
 
@@ -297,7 +297,7 @@ Bool CTTimeInterp1::findTimeRegistration(Int& idx,Bool& exact,Float newtime) {
       if (idx>0) idx--;
 
       // If nearest, fine-tune slot to actual nearest:
-      if ( timeType().contains("nearest") ) {
+      if ( timeType().find("nearest") != std::string::npos ) {
 	//        exact=true;   // Nearest behaves like exact match
         if (idx!=(ntime-1) && 
             (timelist_(idx+1)-newtime) < (newtime-timelist_(idx)) )

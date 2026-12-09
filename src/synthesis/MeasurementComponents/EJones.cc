@@ -68,7 +68,7 @@ EGainCurve::EGainCurve(VisSet& vs) :
   za_(),
   eff_(nSpw(),1.0)
 {
-  if (prtlev()>2) cout << "EGainCurve::EGainCurve(vs)" << endl;
+  if (prtlev()>2) std::cout << "EGainCurve::EGainCurve(vs)" << std::endl;
 }
 
 EGainCurve::EGainCurve(String msname,Int MSnAnt,Int MSnSpw) :
@@ -78,7 +78,7 @@ EGainCurve::EGainCurve(String msname,Int MSnAnt,Int MSnSpw) :
   za_(),
   eff_(nSpw(),1.0)
 {
-  if (prtlev()>2) cout << "EGainCurve::EGainCurve(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "EGainCurve::EGainCurve(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 EGainCurve::EGainCurve(const MSMetaInfoForCal& msmc) :
@@ -88,13 +88,13 @@ EGainCurve::EGainCurve(const MSMetaInfoForCal& msmc) :
   za_(),
   eff_(nSpw(),1.0)
 {
-  if (prtlev()>2) cout << "EGainCurve::EGainCurve(msmc)" << endl;
+  if (prtlev()>2) std::cout << "EGainCurve::EGainCurve(msmc)" << std::endl;
 }
 
 
 
 EGainCurve::~EGainCurve() {
-  if (prtlev()>2) cout << "EGainCurve::~EGainCurve()" << endl;
+  if (prtlev()>2) std::cout << "EGainCurve::~EGainCurve()" << std::endl;
 }
 
 void EGainCurve::setApply(const Record& applypar) {
@@ -109,12 +109,12 @@ void EGainCurve::setApply(const Record& applypar) {
 
   if (usertab=="") {
 
-    { ostringstream o;
-      o<< "Invoking gaincurve application without a caltable (e.g., " << endl
-       << " via gaincurve=T in calibration tasks) will soon be disabled." << endl
-       << " Please begin using gencal to generate a gaincurve caltable, " << endl
-       << " and then supply that table in the standard manner." << endl;
-      message.message(o);
+    { std::ostringstream o;
+      o<< "Invoking gaincurve application without a caltable (e.g., " << std::endl
+       << " via gaincurve=T in calibration tasks) will soon be disabled." << std::endl
+       << " Please begin using gencal to generate a gaincurve caltable, " << std::endl
+       << " and then supply that table in the standard manner." << std::endl;
+      message.message(o.str());
       message.priority(LogMessage::WARN);
       logSink().post(message);
     }
@@ -199,7 +199,7 @@ void EGainCurve::setSpecify(const Record& specify) {
 
   } 
   // If VLA, use standard file
-  else if (telescope.contains("VLA")) {
+  else if (telescope.find("VLA") != std::string::npos) {
     gainCurveSrc_=Aipsrc::aipsRoot() + "/data/nrao/VLA/GainCurves";
     if ( !Table::isReadable(gainCurveSrc_) )
       throw(AipsError("Standard VLA gain curve table "+gainCurveSrc_+" is unreadable or absent."));
@@ -234,8 +234,8 @@ void EGainCurve::setSpecify(const Record& specify) {
     Vector<Double> chanfreqs=spwcol.chanFreq()(ispw);
     spwfreqs_(ispw)=chanfreqs(chanfreqs.nelements()/2);
     String bname=spwcol.name()(ispw);
-    if (bname.contains("EVLA"))
-      spwbands_(ispw)=String(bname.before("#")).after("EVLA_");
+    if (bname.find("EVLA") != std::string::npos)
+      spwbands_(ispw)=String(std::string(casacore::GetStringUpToExcluding(bname, "#"))).after("EVLA_");
   }
   //  cout << "spwfreqs_ = " << spwfreqs_ << endl;
   //  cout << "spwbands_ = " << spwbands_ << endl;
@@ -322,8 +322,8 @@ void EGainCurve::specify(const Record& specify) {
   if (specify.isDefined("caltype")) {
     String caltype=specify.asString("caltype");
     //cout << "caltype=" << caltype  << endl;
-    doeff = (caltype.contains("eff"));
-    dogc = (caltype.contains("gc"));
+    doeff = (caltype.find("eff") != std::string::npos);
+    dogc = (caltype.find("gc") != std::string::npos);
   }
 
   // Open raw gain curve source table
@@ -493,7 +493,7 @@ void EGainCurve::syncMeta2(const vi::VisBuffer2& vb) {
 
 void EGainCurve::calcPar() {
 
-  if (prtlev()>6) cout << "      EGainCurve::calcPar()" << endl;
+  if (prtlev()>6) std::cout << "      EGainCurve::calcPar()" << std::endl;
 
   // Could do the following in setApply, so it only happens once?
   if (ci_ || cpp_)
@@ -509,7 +509,7 @@ void EGainCurve::calcPar() {
 
 void EGainCurve::calcAllJones() {
 
-  if (prtlev()>6) cout << "       EGainCurve::calcAllJones()" << endl;
+  if (prtlev()>6) std::cout << "       EGainCurve::calcAllJones()" << std::endl;
 
   // Nominally no gain curve effect
   currJElem()=Complex(1.0);
@@ -550,7 +550,7 @@ EPowerCurve::EPowerCurve(VisSet& vs) :
   EGainCurve(vs),
   gainCurveTabName_("")
 {
-  if (prtlev()>2) cout << "EPowerCurve::EPowerCurve(vs)" << endl;
+  if (prtlev()>2) std::cout << "EPowerCurve::EPowerCurve(vs)" << std::endl;
 }
 
 EPowerCurve::EPowerCurve(String msname,Int MSnAnt,Int MSnSpw) :
@@ -559,7 +559,7 @@ EPowerCurve::EPowerCurve(String msname,Int MSnAnt,Int MSnSpw) :
   EGainCurve(msname,MSnAnt,MSnSpw),
   gainCurveTabName_("")
 {
-  if (prtlev()>2) cout << "EPowerCurve::EPowerCurve(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "EPowerCurve::EPowerCurve(msname,MSnAnt,MSnSpw)" << std::endl;
 
   // Temporary MS to get some info
   MeasurementSet ms(msname);
@@ -574,7 +574,7 @@ EPowerCurve::EPowerCurve(const MSMetaInfoForCal& msmc) :
   EGainCurve(msmc),
   gainCurveTabName_("")
 {
-  if (prtlev()>2) cout << "EPowerCurve::EPowerCurve(msmc)" << endl;
+  if (prtlev()>2) std::cout << "EPowerCurve::EPowerCurve(msmc)" << std::endl;
 
   // Temporary MS to get some info
   MeasurementSet ms(this->msmc().msname());
@@ -584,7 +584,7 @@ EPowerCurve::EPowerCurve(const MSMetaInfoForCal& msmc) :
 }
 
 EPowerCurve::~EPowerCurve() {
-  if (prtlev()>2) cout << "EPowerCurve::~EPowerCurve()" << endl;
+  if (prtlev()>2) std::cout << "EPowerCurve::~EPowerCurve()" << std::endl;
 }
 
 void EPowerCurve::setSpecify(const Record& specify) {
@@ -675,7 +675,7 @@ void EPowerCurve::specify(const Record& specify) {
       gain = product(m, gain);
 
       // Square voltage to get power.
-      if (typeCol(irow).startsWith("VOLTAGE")) {
+      if (typeCol(irow).starts_with("VOLTAGE")) {
 	Vector<Float> v(nPar(), 0.0);
 	for (Int i = 0; i < nPar()/2; i++) {
 	  for (Int j = 0; j < nPar()/2; j++) {
@@ -724,7 +724,7 @@ void EPowerCurve::specify(const Record& specify) {
 
 void EPowerCurve::calcAllJones() {
 
-  if (prtlev()>6) cout << "       EPowerCurve::calcAllJones()" << endl;
+  if (prtlev()>6) std::cout << "       EPowerCurve::calcAllJones()" << std::endl;
 
   // Nominally no gain curve effect
   currJElem()=Complex(1.0);

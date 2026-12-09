@@ -116,7 +116,7 @@ template<class T> SPIIT ImageMomentsTask<T>::makeMoments() const {
             MDoppler::Types velType;
             if (! MDoppler::getType(velType, _velocityType)) {
                 LogOrigin logOrigin(getClass(), __func__);
-                ostringstream oss;
+                std::ostringstream oss;
                 oss << "Illegal velocity type " << _velocityType << ". Using RADIO";
                 auto msg = oss.str();
                 *this->_getLog() << logOrigin << LogIO::WARN << msg << LogIO::POST;
@@ -174,7 +174,7 @@ template<class T> void ImageMomentsTask<T>::setAxis(Int axis) {
 }
 
 template<class T> void ImageMomentsTask<T>::setIncludeExcludeRange(
-    const vector<T>& range, Bool isInclude
+    const std::vector<T>& range, Bool isInclude
 ) {
     ThrowIf(
        _range.size() > 2, "range cannot have more than 2 values"

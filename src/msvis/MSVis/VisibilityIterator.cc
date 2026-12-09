@@ -73,7 +73,7 @@ PrefetchColumns::columnName (Int id)
     // This method is called only occasionally for debuggin so at this time a
     // brute-force implmentation is acceptable.
 
-    map<Int,String> names;
+    std::map<Int,String> names;
 
     names [VisBufferComponents::Ant1] = "Ant1";
     names [VisBufferComponents::Ant2] = "Ant2";
@@ -825,7 +825,7 @@ ROVisibilityIterator::getMeasurementSetId () const
     return readImpl_p->getMeasurementSetId ();
 }
 
-vector<MeasurementSet>
+std::vector<MeasurementSet>
 ROVisibilityIterator::getMeasurementSets () const
 {
     CheckImplementationPointerR ();

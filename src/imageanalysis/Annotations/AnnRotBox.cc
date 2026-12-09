@@ -83,7 +83,7 @@ AnnRotBox& AnnRotBox::operator= (
 	return *this;
 }
 
-ostream& AnnRotBox::print(ostream &os) const {
+std::ostream& AnnRotBox::print(std::ostream &os) const {
 	_printPrefix(os);
 	os << "rotbox [["
 		<< _printDirection(_inputCenter[0].first, _inputCenter[0].second)

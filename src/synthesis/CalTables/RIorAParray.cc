@@ -60,7 +60,7 @@ RIorAPArray::RIorAPArray(const Array<Complex>& c) :
   c_(),
   f_()
 {
-  if (RIORAPVERB) cout << "ctor(A<Complex>))" << endl;
+  if (RIORAPVERB) std::cout << "ctor(A<Complex>))" << std::endl;
 
   // Delegate to setData
   this->setData(c);
@@ -74,7 +74,7 @@ RIorAPArray::RIorAPArray(const Array<Float>& f) :
   c_(),
   f_()
 {
-  if (RIORAPVERB) cout << "ctor(A<Float>))" << endl;
+  if (RIORAPVERB) std::cout << "ctor(A<Float>))" << std::endl;
 
   // Delegate to setData
   setData(f);
@@ -119,17 +119,17 @@ void RIorAPArray::setData(const Array<Float>& f) {
 // State
 void RIorAPArray::state(Bool verbose) {
 
-  cout << boolalpha;
-  cout << "--state--" << endl;
-  cout << "f_: ok=" << f_ok_ << " &=" << f_.data() << " sh=" << f_.shape() << " nrefs=" << f_.nrefs() << endl;
-  cout << "c_: ok=" << c_ok_ << " &=" << c_.data() << " sh=" << c_.shape() << " nrefs=" << c_.nrefs() << endl;
+  std::cout << boolalpha;
+  std::cout << "--state--" << std::endl;
+  std::cout << "f_: ok=" << f_ok_ << " &=" << f_.data() << " sh=" << f_.shape() << " nrefs=" << f_.nrefs() << std::endl;
+  std::cout << "c_: ok=" << c_ok_ << " &=" << c_.data() << " sh=" << c_.shape() << " nrefs=" << c_.nrefs() << std::endl;
 
   if (verbose) {
-    cout.precision(10);
-    cout << "f_ = " << f_ << endl;
-    cout << "c_ = " << c_ << endl;
+    std::cout.precision(10);
+    std::cout << "f_ = " << f_ << std::endl;
+    std::cout << "c_ = " << c_ << std::endl;
   }
-  cout << "---------" << endl;
+  std::cout << "---------" << std::endl;
 
 }
 
@@ -156,13 +156,13 @@ Array<Float> RIorAPArray::f(Bool trackphase) {
 }
 
 void RIorAPArray::resizec_() {
-  if (RIORAPVERB) cout << "resizec_()" << endl;
+  if (RIORAPVERB) std::cout << "resizec_()" << std::endl;
   IPosition cip(f_.shape());
   cip(0)/=2;  // First axis float->complex (half as long)
   c_.resize(cip);
 }
 void RIorAPArray::resizef_() {
-  if (RIORAPVERB) cout << "resizef_()" << endl;
+  if (RIORAPVERB) std::cout << "resizef_()" << std::endl;
   IPosition fip(c_.shape());
   fip(0)*=2;  // First axis complex->float (twice as long)
   f_.resize(fip);
@@ -176,7 +176,7 @@ void RIorAPArray::resizef_() {
 //   (assumes c_ already correct size)
 void RIorAPArray::calc_c() {
 
-  if (RIORAPVERB) cout << "calc_c()" << endl;
+  if (RIORAPVERB) std::cout << "calc_c()" << std::endl;
   
   if (!f_ok_) 
     throw(AipsError("RIorAParray::f(): Can't calculate complex version from absent float version."));
@@ -208,7 +208,7 @@ void RIorAPArray::calc_c() {
 //   (assumes f_ already correct size)
 void RIorAPArray::calc_f(Bool trackphase) {
 
-  if (RIORAPVERB) cout << "calc_f(" << boolalpha << trackphase << ")" << endl;
+  if (RIORAPVERB) std::cout << "calc_f(" << boolalpha << trackphase << ")" << std::endl;
 
   if (!c_ok_) 
     throw(AipsError("RIorAParray::f(): Can't calculate float version from absent complex version."));
@@ -234,7 +234,7 @@ void RIorAPArray::calc_f(Bool trackphase) {
 // Track phase _on_last_axis_
 void RIorAPArray::trackPhase(Array<Float>& ph) {
 
-  if (RIORAPVERB) cout << "trackPhase()" << endl;
+  if (RIORAPVERB) std::cout << "trackPhase()" << std::endl;
 
   IPosition phsh(ph.shape());
   ArrayIterator<Float> phiter(ph,IPosition(1,ph.ndim()-1));

@@ -236,13 +236,13 @@ namespace casa {
 
       inline casacore::String telFromAntDesc(const casacore::String& antDesc){
 	casacore::String tempstr = antDesc;
-	if(tempstr.contains(" ")) return tempstr.before(" ");
+	if(tempstr.find(" ") != std::string::npos) return std::string(casacore::GetStringUpToExcluding(tempstr, " "));
 	return tempstr;
       };
 
       inline casacore::String antTypeFromAntDesc(const casacore::String& antDesc){
 	casacore::String tempstr = antDesc;
-	if(tempstr.contains(" ")) return tempstr.after(" ");
+	if(tempstr.find(" ") != std::string::npos) return tempstr.after(" ");
 	tempstr = "";
 	return tempstr;
       };

@@ -36,7 +36,7 @@ using namespace std;
 int parseString(String callibString, Bool testString=true) {
   /* Return value of 1 = parsing succeeded */
   try {
-    cout << "\ntCalLibraryParse STRING " << endl;
+    std::cout << "\ntCalLibraryParse STRING " << std::endl;
 
     Record callibRec = callibSetParams(callibString);
     if (testString) {
@@ -45,43 +45,43 @@ int parseString(String callibString, Bool testString=true) {
 
         // Check 1 - number of fields in returned Record
         ok1 = (callibRec.nfields() == 1);
-        cout << "callib Record nfields=1 check: ";
-        cout << (ok1 ? "PASS" : "FAIL")<< endl;
+        std::cout << "callib Record nfields=1 check: ";
+        std::cout << (ok1 ? "PASS" : "FAIL")<< std::endl;
 
         // Check 2 - bcal has 2 fields
         Record bcalRec = callibRec.asRecord("ngc5921.bcal");
         ok2 = (bcalRec.nfields() == 2);
-        cout << "bcal Record nfields=2 check: ";
-        cout << (ok2 ? "PASS" : "FAIL") << endl;
+        std::cout << "bcal Record nfields=2 check: ";
+        std::cout << (ok2 ? "PASS" : "FAIL") << std::endl;
 
         // Check 3 - bcal tinterp check
         Record bcalRec0 = bcalRec.asRecord("0");
         ok3 = (bcalRec0.asString("tinterp") == "nearest"); 
-        cout << "bcal tinterp='nearest' check: ";
-        cout << (ok3 ? "PASS" : "FAIL") << endl;
+        std::cout << "bcal tinterp='nearest' check: ";
+        std::cout << (ok3 ? "PASS" : "FAIL") << std::endl;
 
         // Check 4 - bcal calwt=false 
         ok4 = (bcalRec.asBool("calwt") == 0); 
-        cout << "bcal calwt=0 check: ";
-        cout << (ok4 ? "PASS" : "FAIL") << endl;
+        std::cout << "bcal calwt=0 check: ";
+        std::cout << (ok4 ? "PASS" : "FAIL") << std::endl;
 
         return (ok1 && ok2 && ok3 && ok4);
     } else {
         // Feedback to user; cannot check for right answers!
-        cout << "callib Record nfields = " << callibRec.nfields() << endl;
-        cout << "Record parsed from string:" << endl;
-        cout << callibRec << endl;
+        std::cout << "callib Record nfields = " << callibRec.nfields() << std::endl;
+        std::cout << "Record parsed from string:" << std::endl;
+        std::cout << callibRec << std::endl;
         return 1;
     }
   } catch (AipsError x) {
-    cout << "ERROR: " << x.getMesg() << endl;
+    std::cout << "ERROR: " << x.getMesg() << std::endl;
     return 0;
   }
 }
 
 int parseFile(String callibName) {
   /* Return value of 1 = parsing succeeded */
-  cout << "\ntCalLibraryParse FILE " << callibName << endl;
+  std::cout << "\ntCalLibraryParse FILE " << callibName << std::endl;
 
   try {
     Record callibRec = callibSetParams(callibName);
@@ -92,40 +92,40 @@ int parseFile(String callibName) {
 
         // Check 1 - number of fields in returned Record
         ok1 = (callibRec.nfields() == 3);  // 3 caltables
-        cout << "callib Record nfields=3 check: ";
-        cout << (ok1 ? "PASS" : "FAIL") << endl;
+        std::cout << "callib Record nfields=3 check: ";
+        std::cout << (ok1 ? "PASS" : "FAIL") << std::endl;
 
         // Check 2 - gcal has 2 Records plus calwt
         ok2 = (callibRec.asRecord("ngc5921.gcal").nfields() == 3);
-        cout << "gcal nfields=3 check: ";
-        cout << (ok2 ? "PASS" : "FAIL") << endl;
+        std::cout << "gcal nfields=3 check: ";
+        std::cout << (ok2 ? "PASS" : "FAIL") << std::endl;
 
         // Check 3 - gcal kept calwt=true setting
         Record gcalRec = callibRec.asRecord("ngc5921.gcal");
         ok3 = (gcalRec.asBool("calwt") == 1); 
-        cout << "gcal calwt=1 check: ";
-        cout << (ok3 ? "PASS" : "FAIL") << endl;
+        std::cout << "gcal calwt=1 check: ";
+        std::cout << (ok3 ? "PASS" : "FAIL") << std::endl;
 
         // Check 4 - properly parsed fldmap list
         Record gcalRec1 = gcalRec.asRecord("1");
         ok4a = (gcalRec1.dataType("fldmap") == TpArrayInt); 
-        cout << "gcal1 fldmap type is Array<Int> check: ";
-        cout << (ok4a ? "PASS" : "FAIL") << endl;
+        std::cout << "gcal1 fldmap type is Array<Int> check: ";
+        std::cout << (ok4a ? "PASS" : "FAIL") << std::endl;
         Array<Int> fldmap = gcalRec1.asArrayInt("fldmap");
         ok4b = (fldmap.size() == 4);
-        cout << "gcal1 fldmap size=4 check: ";
-        cout << (ok4b ? "PASS" : "FAIL") << endl;
+        std::cout << "gcal1 fldmap size=4 check: ";
+        std::cout << (ok4b ? "PASS" : "FAIL") << std::endl;
 
         return (ok1 && ok2 && ok3 && ok4a && ok4b);
     } else {
         // Feedback to user; cannot check for right answers!
-        cout << "callib Record nfields = " << callibRec.nfields() << endl;
-        cout << "Record parsed from file:" << endl;
-        cout << callibRec << endl;
+        std::cout << "callib Record nfields = " << callibRec.nfields() << std::endl;
+        std::cout << "Record parsed from file:" << std::endl;
+        std::cout << callibRec << std::endl;
         return 1;
     }
   } catch (AipsError x) {
-    cout << "ERROR: " << x.getMesg() << endl;
+    std::cout << "ERROR: " << x.getMesg() << std::endl;
     return 0;
   }
 }
@@ -135,7 +135,7 @@ int main(int argc, const char* argv[])
     String callib;
     if (argc == 2) {
         callib = argv[1];
-        if (callib.contains("="))
+        if (callib.find("=") != std::string::npos)
             parseString(callib, false);
         else
             parseFile(callib);
@@ -154,7 +154,7 @@ int main(int argc, const char* argv[])
 
         // make callib file from strings
         const char* filename = "/tmp/test_callib_parse.txt";
-        ofstream callibFile;
+        std::ofstream callibFile;
         callibFile.open(filename);
         callibFile << cal1 << "\n";
         callibFile << cal5 << "\n";  // insert comment
@@ -167,7 +167,7 @@ int main(int argc, const char* argv[])
 
         int ok_file = parseFile(callib);
 
-        cout << "\ntCalLibraryParse result = " << ((ok_string && ok_string2 && ok_file) ? "PASS" : "FAIL") << endl;
+        std::cout << "\ntCalLibraryParse result = " << ((ok_string && ok_string2 && ok_file) ? "PASS" : "FAIL") << std::endl;
     }
   return 0;
 }  

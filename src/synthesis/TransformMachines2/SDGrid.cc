@@ -468,10 +468,10 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
 	pointIndex = getIndex(act_mspc, vb.time()(row), vb.timeInterval()(row), vb.antenna1()(row));
     }
     if (!nullPointingTable && ((pointIndex < 0) || (pointIndex >= Int(act_mspc.time().nrow())))) {
-      ostringstream o;
+      std::ostringstream o;
       o << "Failed to find pointing information for time " <<
 	MVTime(vb.time()(row)/86400.0);
-      logIO_p << String(o) << LogIO::EXCEPTION;
+      logIO_p << o.str() << LogIO::EXCEPTION;
     }
 
     MEpoch epoch(Quantity(vb.time()(row), "s"));
@@ -1570,10 +1570,10 @@ Bool SDGrid::getXYPos(const vi::VisBuffer2& vb, Int row) {
       pointIndex = getIndex(act_mspc, vb.time()(row), vb.timeInterval()(row), vb.antenna1()(row));
   }
   if (!nullPointingTable && ((pointIndex < 0) || (pointIndex >= Int(act_mspc.time().nrow())))) {
-    ostringstream o;
+    std::ostringstream o;
     o << "Failed to find pointing information for time " <<
       MVTime(vb.time()(row)/86400.0) << ": Omitting this point";
-    logIO_p << LogIO::DEBUGGING << String(o) << LogIO::POST;
+    logIO_p << LogIO::DEBUGGING << o.str() << LogIO::POST;
     //    logIO_p << String(o) << LogIO::POST;
     return false;
   }
@@ -1678,9 +1678,9 @@ Bool SDGrid::getXYPos(const vi::VisBuffer2& vb, Int row) {
     //via HADEC or AZEL for parallax of near sources
     MDirection::Ref outref1(MDirection::AZEL, mFrame_p);
     MDirection tmphadec;
-    if (upcase(movingDir_p.getRefString()).contains("APP")) {
+    if (upcase(movingDir_p.getRefString()).find("APP") != std::string::npos) {
       tmphadec = MDirection::Convert((vbutil_p->getEphemDir(vb, phaseCenterTime_p)), outref1)();
-    } else if (upcase(movingDir_p.getRefString()).contains("COMET")) {
+    } else if (upcase(movingDir_p.getRefString()).find("COMET") != std::string::npos) {
       MeasComet mcomet(Path(ephemTableName_p).absoluteName());
       mFrame_p.set(mcomet);
       tmphadec = MDirection::Convert(movingDir_p, outref1)();
@@ -1707,17 +1707,17 @@ MDirection SDGrid::directionMeas(const MSPointingColumns& mspc, const Int& index
     if (!mspc.pointingOffsetMeasCol().isNull()) {
       return mspc.pointingOffsetMeas(index);
     }
-    cerr << "No PONTING_OFFSET column in POINTING table" << endl;
+    std::cerr << "No PONTING_OFFSET column in POINTING table" << std::endl;
   } else if (pointingDirCol_p == "SOURCE_OFFSET") {
     if (!mspc.sourceOffsetMeasCol().isNull()) {
       return mspc.sourceOffsetMeas(index);
     }
-    cerr << "No SOURCE_OFFSET column in POINTING table" << endl;
+    std::cerr << "No SOURCE_OFFSET column in POINTING table" << std::endl;
   } else if (pointingDirCol_p == "ENCODER") {
     if (!mspc.encoderMeas().isNull()) {
       return mspc.encoderMeas()(index);
     }
-    cerr << "No ENCODER column in POINTING table" << endl;
+    std::cerr << "No ENCODER column in POINTING table" << std::endl;
   }
 
   //default  return this
@@ -1786,21 +1786,21 @@ MDirection SDGrid::interpolateDirectionMeas(const MSPointingColumns& mspc,
       dir1 = mspc.pointingOffsetMeas(indx1).getAngle("rad").getValue();
       dir2 = mspc.pointingOffsetMeas(indx2).getAngle("rad").getValue();
     } else {
-      cerr << "No PONTING_OFFSET column in POINTING table" << endl;
+      std::cerr << "No PONTING_OFFSET column in POINTING table" << std::endl;
     }
   } else if (pointingDirCol_p == "SOURCE_OFFSET") {
     if (!mspc.sourceOffsetMeasCol().isNull()) {
       dir1 = mspc.sourceOffsetMeas(indx1).getAngle("rad").getValue();
       dir2 = mspc.sourceOffsetMeas(indx2).getAngle("rad").getValue();
     } else {
-      cerr << "No SOURCE_OFFSET column in POINTING table" << endl;
+      std::cerr << "No SOURCE_OFFSET column in POINTING table" << std::endl;
     }
   } else if (pointingDirCol_p == "ENCODER") {
     if (!mspc.encoderMeas().isNull()) {
       dir1 = mspc.encoderMeas()(indx1).getAngle("rad").getValue();
       dir2 = mspc.encoderMeas()(indx2).getAngle("rad").getValue();
     } else {
-      cerr << "No ENCODER column in POINTING table" << endl;
+      std::cerr << "No ENCODER column in POINTING table" << std::endl;
     }
   } else {
     dir1 = mspc.directionMeas(indx1).getAngle("rad").getValue();

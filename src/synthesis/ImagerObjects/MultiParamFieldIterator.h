@@ -49,7 +49,7 @@ public:
 		, field_index(0) {};
 
 	MultiParamFieldIterator(
-		std::array<casacore::Record *,N> &recs, const string prefix = "")
+		std::array<casacore::Record *,N> &recs, const std::string prefix = "")
 		: records(recs)
 		, prefix(casacore::String(prefix))
 		, field_index(0) {};
@@ -82,19 +82,19 @@ public:
 
 	std::array<casacore::Record *,N> operator*() {
 		std::array<casacore::Record *,N> result;
-		casacore::String field_name = prefix + casacore::String::toString(field_index);
+		casacore::String field_name = prefix + std::to_string(field_index);
 		for (size_t i = 0; i < N; ++i)
 			result[i] = &records[i]->rwSubRecord(field_name);
 		return result;
 	};
 
 	static MultiParamFieldIterator<N> begin(std::array<casacore::Record *,N> &recs,
-	                                        const string &prefix = "") {
+	                                        const std::string &prefix = "") {
 		return MultiParamFieldIterator(recs, prefix);
 	};
 
 	static MultiParamFieldIterator<N> end(std::array<casacore::Record *,N> &recs,
-	                                      const string &prefix = "") {
+	                                      const std::string &prefix = "") {
 		MultiParamFieldIterator result(recs, prefix);
 		result.field_index = recs[0]->nfields();
 		return result;

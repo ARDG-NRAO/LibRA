@@ -102,7 +102,7 @@ Int main(/*int argc, char **argv*/){
     std::vector<String> ftmachines={"GridFT", "WProjectFT", "SetJyGridFT"};
     refim::FTMachine * ftm=nullptr;
     for (uInt k=0; k < ftmachines.size(); ++k){
-     cerr << "########### Test " << ftmachines[k] << endl; 
+     std::cerr << "########### Test " << ftmachines[k] << std::endl; 
       im.set(Complex(0.0));
       MPosition loc;
       MeasTable::Observatory(loc, MSColumns(thems).observation().telescopeName()(0));
@@ -143,10 +143,10 @@ Int main(/*int argc, char **argv*/){
     //detach the ms for cleaning up
     thems=MeasurementSet();
      } catch (AipsError x) {
-    cout << "Caught exception " << endl;
-    cout << x.getMesg() << endl;
+    std::cout << "Caught exception " << std::endl;
+    std::cout << x.getMesg() << std::endl;
     return(1);
   }
-  cerr <<"OK" << endl;
+  std::cerr <<"OK" << std::endl;
   exit(0);
 }

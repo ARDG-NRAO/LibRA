@@ -430,7 +430,7 @@ protected:
                                        const casacore::Vector<casacore::Int> & correlations,
                                        const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsDefined,
                                        const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsSelected,
-                                       casacore::CountedPtr<WeightScaling> weightScaling);
+                                       std::shared_ptr<WeightScaling> weightScaling);
 
     virtual void copyRow (casacore::Int sourceRow, casacore::Int destinationRow);
     virtual void dirtyComponentsAdd (const VisBufferComponents2 & additionalDirtyComponents);
@@ -475,13 +475,13 @@ protected:
     casacore::Float getSigmaScaled (casacore::Int row) const;
     casacore::Float getSigmaScaled (casacore::Int correlation, casacore::Int row) const;
     casacore::Float getSigmaScaled (casacore::Int correlation, casacore::Int channel, casacore::Int row) const;
-    virtual casacore::CountedPtr<WeightScaling> getWeightScaling () const;
+    virtual std::shared_ptr<WeightScaling> getWeightScaling () const;
     void setIterationInfo (casacore::Int msId, const casacore::String & msName, casacore::Bool isNewMs,
                            casacore::Bool isNewArrayId, casacore::Bool isNewFieldId, casacore::Bool isNewSpectralWindow,
                            const Subchunk & subchunk, const casacore::Vector<casacore::Int> & correlations,
                            const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsDefined,
                            const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsSelected,
-                           casacore::CountedPtr <WeightScaling> weightScaling);
+                           std::shared_ptr <WeightScaling> weightScaling);
     casacore::Bool weightSpectrumPresent () const;
     casacore::Bool sigmaSpectrumPresent () const;
 

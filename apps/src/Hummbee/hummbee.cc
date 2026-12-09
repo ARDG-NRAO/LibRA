@@ -225,17 +225,17 @@ int cleanComplete()
 
 
 HBReturnType Hummbee(
-        string& imageName, string& modelImageName,
-        string& deconvolver,
-        vector<float>& scales,
+        std::string& imageName, std::string& modelImageName,
+        std::string& deconvolver,
+        std::vector<float>& scales,
         float& largestscale, float& fusedthreshold,
         int& nterms,
         float& gain, float& threshold,
         float& nsigma,
         int& cycleniter, float& cyclefactor,
-        vector<string>& mask, string& specmode,
+        std::vector<std::string>& mask, std::string& specmode,
         bool& doPBCorr,
-        string& imagingMode)
+        std::string& imagingMode)
 {
   LogIO os(LogOrigin("Hummbee","hummbee_func"));
 

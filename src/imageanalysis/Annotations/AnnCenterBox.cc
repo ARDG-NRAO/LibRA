@@ -78,7 +78,7 @@ AnnCenterBox& AnnCenterBox::operator= (
 	return *this;
 }
 
-ostream& AnnCenterBox::print(ostream &os) const {
+std::ostream& AnnCenterBox::print(std::ostream &os) const {
 	_printPrefix(os);
 	os << "centerbox [[" << _printDirection(_inpXCenter, _inpYCenter) << "], ["
 		<< _toArcsec(_inpXWidth) << ", " << _toArcsec(_inpYWidth) << "]]";

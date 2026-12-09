@@ -194,7 +194,7 @@ itsTooLongForFname = false;
                     Matrix<Quantity> dummyqmat;
                     Matrix<Float> dummyfmat;
                     ret=SDMaskHandler::regionToImageMask(tempMaskImage, myrec.get(), dummyqmat, dummyfmat);
-                    if (!ret) cout<<"regionToImageMask failed..."<<endl;
+                    if (!ret) std::cout<<"regionToImageMask failed..."<<std::endl;
                       os << "Reading region record mask: " << maskString << LogIO::POST;
                   }
                 }
@@ -421,7 +421,7 @@ itsTooLongForFname = false;
     Vector<Quantum<Double> > trc(2);
     Int nrow=blctrcs.shape()(0);
     Vector<Int> absRel(2, RegionType::Abs);
-    PtrBlock<const WCRegion *> lesbox(nrow);
+    Block<const WCRegion *> lesbox(nrow);
     for (Int k=0; k < nrow; ++k){
       blc(0) = blctrcs(k,0);
       blc(1) = blctrcs(k,1);
@@ -517,7 +517,7 @@ itsTooLongForFname = false;
        }
        else { // direct text input....
          Regex rx (Regex::fromPattern("*\\[*\\]*"));
-         if (text.matches(rx)) {
+         if (std::regex_match(text, rx)) {
            RegionTextList CRTFList(csys, text, imshape);
            myrec = CRTFList.regionAsRecord();
            //cerr<<"myrec.nfields()="<<myrec.nfields()<<endl;
@@ -682,8 +682,8 @@ itsTooLongForFname = false;
         stokesInc = inShape(inStokesAxis);
       }
       else {
-        throw(AipsError("Cannot extend the input mask of "+String::toString(inNpol)+
-              " Stokes planes to the output mask of "+String::toString(outNpol)+
+        throw(AipsError("Cannot extend the input mask of "+std::to_string(inNpol)+
+              " Stokes planes to the output mask of "+std::to_string(outNpol)+
               " Stokes planes. Please modify the input mask to make it a Stokes I mask or a mask with the same number of Stokes planes as the output.") );
       }
 
@@ -785,8 +785,8 @@ itsTooLongForFname = false;
           stokesInc = inShape(inStokesAxis);
         }
         else {
-          throw(AipsError("Cannot extend the input mask of "+String::toString(inNpol)+
-              " Stokes planes to the output mask of "+String::toString(outNpol)+
+          throw(AipsError("Cannot extend the input mask of "+std::to_string(inNpol)+
+              " Stokes planes to the output mask of "+std::to_string(outNpol)+
               " Stokes planes. Please modify the input mask to make it a Stokes I mask or a mask with the same number of Stokes planes as the output.") );
         }
       }
@@ -927,7 +927,7 @@ itsTooLongForFname = false;
     String imageName = imstore->getName()+".residual"+(imstore->getNTaylorTerms()>1?".tt0":"");
     String maskName = imstore->getName() + ".mask";
     imstore->mask()->unlock();
-    cout << "Before interaction : niter : " << niter << " cycleniter : " << cycleniter << " thresh : " << threshold << "  cyclethresh : " << cyclethreshold << endl;
+    std::cout << "Before interaction : niter : " << niter << " cycleniter : " << cycleniter << " thresh : " << threshold << "  cyclethresh : " << cyclethreshold << std::endl;
     //    ret = interactiveMasker_p->interactivemask(imageName, maskName,
     //                                            niter, ncycles, threshold);
     return ret;
@@ -1163,7 +1163,7 @@ itsTooLongForFname = false;
     // note: tempres is res image with pblimit applied
     Bool robust(false); // robust is false by default (turn it on for 'multithresh') 
     Bool doAnnulus(false); // turn off stats on an annulus
-    if (alg.contains("multithresh") ) {
+    if (alg.find("multithresh") != std::string::npos ) {
        robust=true;
        // define an annulus 
        Float outerRadius=0.0;
@@ -1186,7 +1186,7 @@ itsTooLongForFname = false;
           if (ntrue(testres->getMask()) > 0 ) {
               String pbname = imstore->getName()+".pb";
               if (doAnnulus) { 
-                  LELmask=pbname+"<"+String::toString(innerRadius)+" && "+pbname+">"+String::toString(outerRadius);   
+                  LELmask=pbname+"<"+casacore::ValueToString(innerRadius)+" && "+pbname+">"+casacore::ValueToString(outerRadius);   
               }
           }
           delete testres; testres=0;
@@ -1212,7 +1212,7 @@ itsTooLongForFname = false;
       os<< LogIO::DEBUG1 << " *** Using classic image statistics ***"<<LogIO::POST;
       os<< LogIO::DEBUG1 << "All rms's on the input image -- rms.nelements()="<<rmss.nelements()<<" rms="<<rmss<<LogIO::POST;
       //os<< LogIO::DEBUG1 << "All max's on the input image -- max.nelements()="<<maxs.nelements()<<" max="<<maxs<<LogIO::POST;
-      if (alg.contains("multithresh")) {
+      if (alg.find("multithresh") != std::string::npos) {
         thestats.get(RecordFieldId("medabsdevmed"), mads);
         os<< LogIO::DEBUG1 << "All MAD's on the input image -- mad.nelements()="<<mads.nelements()<<" mad="<<mads<<LogIO::POST;
       }
@@ -1227,7 +1227,7 @@ itsTooLongForFname = false;
       catch( AipsError &x )
       {
 	//now that there are part images that are masked...should just not proceed rather than throw an exception
-	if(x.getMesg().contains("zero element data"))
+	if(x.getMesg().find("zero element data") != std::string::npos)
 	  return;
 	else
 	  throw(x);
@@ -1238,7 +1238,7 @@ itsTooLongForFname = false;
       os<< LogIO::DEBUG1 << "*** Using the new image statistics *** "<<LogIO::POST;
       os<< LogIO::DEBUG1 << "All NEW rms's on the input image -- rms.nelements()="<<newrmss.nelements()<<" rms="<<newrmss<<LogIO::POST;
       //os<< LogIO::DEBUG1 << "All NEW max's on the input image -- max.nelements()="<<newmaxs.nelements()<<" max="<<newmaxs<<LogIO::POST;
-      if (alg.contains("multithresh")) {
+      if (alg.find("multithresh") != std::string::npos) {
          thenewstats.get(RecordFieldId("medabsdevmed"), newmads);
          os<< LogIO::DEBUG1 << "All NEW MAD's on the input image -- mad.nelements()="<<newmads.nelements()<<" mad="<<newmads<<LogIO::POST;
       }
@@ -1988,7 +1988,7 @@ itsTooLongForFname = false;
     stats.get(RecordFieldId("rms"), rms);
     minMax(minmaxval,maxmaxval,minmaxpos, maxmaxpos, max);
     minMax(minrmsval,maxrmsval,minrmspos, maxrmspos, rms); 
-    os << LogIO::DEBUG1 <<"stats on the image: max="<<maxmaxval<<" rms="<<maxrmsval<<endl;
+    os << LogIO::DEBUG1 <<"stats on the image: max="<<maxmaxval<<" rms="<<maxrmsval<<std::endl;
     if (fracofpeak) {
       rmsthresh = maxmaxval * fracofpeak; 
       //os << LogIO::NORMAL <<"Threshold by fraction of the peak(="<<fracofpeak<<") * max: "<<rmsthresh<< LogIO::POST;
@@ -2163,7 +2163,7 @@ itsTooLongForFname = false;
     stats.get(RecordFieldId("rms"), rms);
     minMax(minmaxval,maxmaxval,minmaxpos, maxmaxpos, max);
     minMax(minrmsval,maxrmsval,minrmspos, maxrmspos, rms); 
-    os << LogIO::DEBUG1 <<"stats on the image: max="<<maxmaxval<<" rms="<<maxrmsval<<endl;
+    os << LogIO::DEBUG1 <<"stats on the image: max="<<maxmaxval<<" rms="<<maxrmsval<<std::endl;
     if (fracofpeak) {
       rmsthresh = maxmaxval * fracofpeak; 
       os << LogIO::NORMAL <<"Threshold by fraction of the peak(="<<fracofpeak<<") * max: "<<rmsthresh<< LogIO::POST;
@@ -2255,7 +2255,7 @@ itsTooLongForFname = false;
 
     //debug
     if (debug2) {
-      PagedImage<Float> tempcurinmask(mask.shape(), mask.coordinates(), "currrent-in-mask-"+String::toString(iterdone)+".im");
+      PagedImage<Float> tempcurinmask(mask.shape(), mask.coordinates(), "currrent-in-mask-"+std::to_string(iterdone)+".im");
       tempcurinmask.copyData(mask);
     }
       
@@ -2448,7 +2448,7 @@ itsTooLongForFname = false;
         os << LogIO::DEBUG1 <<" sidelobeTreshold="<<sidelobeThreshold<<" noiseThreshold="<<noiseThreshold<<" lowNoiseThreshold="<<lowNoiseThreshold<<LogIO::POST;
         os << LogIO::DEBUG1 <<" negativeThreshold(abs)="<<negativeThreshold<<", all thresholds include  location ="<<(Float)mdns(chindx)<<LogIO::POST;
         //os << LogIO::DEBUG1 <<" Using "<<ThresholdType(ich)<<" threshold for chan "<<String::toString(ich)<<" threshold="<<maskThreshold(ich)<<LogIO::POST;
-        os << LogIO::DEBUG1 <<" Using "<<ThresholdType(ipol, ich)<<" threshold for pol "<<String::toString(ipol)<<",  chan "<< String::toString(ich)<<" threshold="<<maskThreshold(ipol, ich)<<LogIO::POST;
+        os << LogIO::DEBUG1 <<" Using "<<ThresholdType(ipol, ich)<<" threshold for pol "<<std::to_string(ipol)<<",  chan "<< std::to_string(ich)<<" threshold="<<maskThreshold(ipol, ich)<<LogIO::POST;
       } // for-ipol
     } // for-ich
 
@@ -2556,7 +2556,7 @@ itsTooLongForFname = false;
               //if (!iterdone) noMaskCheck(maskedRes, ThresholdType(ipol,ich));
               if (debug2) {
                 os<<LogIO::DEBUG2<<"Saving intermediate masks for this cycle: with name tmp****-"<<iterdone<<".im"<<LogIO::POST;
-                String tmpfname1="tmpInitThresh-ch"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im";
+                String tmpfname1="tmpInitThresh-ch"+std::to_string(ich)+"pol"+std::to_string(ipol)+"iter"+std::to_string(iterdone)+".im";
                 PagedImage<Float> savedPreMask(planeResImage.shape(),planeResImage.coordinates(),tmpfname1);
                 savedPreMask.copyData(maskedRes);
               }
@@ -2601,7 +2601,7 @@ itsTooLongForFname = false;
               //makeMaskByPerChanThreshold(res, chanFlag, tempmask, maskThreshold, dummysizes); 
               makeMaskByPerChanThreshold(planeResImage, chanFlag1elem, planeTempMask, maskThreshold1elem, dummysizes);
               if (debug2) {
-                String tmpnopruneinitmask="tmpInitThreshNoprune-ch"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im";
+                String tmpnopruneinitmask="tmpInitThreshNoprune-ch"+std::to_string(ich)+"pol"+std::to_string(ipol)+"iter"+std::to_string(iterdone)+".im";
                  PagedImage<Float> savedThreshmask(planeResImage.shape(), planeResImage.coordinates(), tmpnopruneinitmask);
                  savedThreshmask.copyData(planeTempMask);
               }
@@ -2620,7 +2620,7 @@ itsTooLongForFname = false;
             timer.mark();
             SPIIF outmask = convolveMask(planeTempMask, modbeam );
             if (debug2 ) {
-                String tmpfname3="tmp-postSmoothMask-"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im";
+                String tmpfname3="tmp-postSmoothMask-"+std::to_string(ich)+"pol"+std::to_string(ipol)+"iter"+std::to_string(iterdone)+".im";
                 PagedImage<Float> savedSmoothedMask(planeResImage.shape(),planeResImage.coordinates(),tmpfname3);
                 savedSmoothedMask.copyData(*(outmask.get()));
             }
@@ -2663,7 +2663,7 @@ itsTooLongForFname = false;
           }
           ***/
           if (debug2 ) {
-              String tmpnewmask="tmp-AfterSmooth-"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im";
+              String tmpnewmask="tmp-AfterSmooth-"+std::to_string(ich)+"pol"+std::to_string(ipol)+"iter"+std::to_string(iterdone)+".im";
               PagedImage<Float> savedthenewmask(planeResImage.shape(), planeResImage.coordinates(), tmpnewmask);
               savedthenewmask.copyData(thenewmask);
           }
@@ -2677,7 +2677,7 @@ itsTooLongForFname = false;
             //
             SubImage<Float>  subMask(mask,sl, true, aspec, true);
             if(debug2) {
-              String tmpsubmaskName = "tmp-submask-"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im";
+              String tmpsubmaskName = "tmp-submask-"+std::to_string(ich)+"pol"+std::to_string(ipol)+"iter"+std::to_string(iterdone)+".im";
               PagedImage<Float> tmpsubmask(planeResImage.shape(), planeResImage.coordinates(), tmpsubmaskName);
               tmpsubmask.copyData(subMask);
             }
@@ -2722,7 +2722,7 @@ itsTooLongForFname = false;
               makeMaskByPerChanThreshold(planeResImage, chanFlag1elem, constraintMaskImage, lowMaskThreshold1elem, dummysizes);
               if(debug2 && ipol==0 && ich==0) {
                 os<< LogIO::NORMAL3<<"saving constraint mask " << LogIO::POST;
-                PagedImage<Float> beforepruneconstIm(planeResImage.shape(), planeResImage.coordinates(),"tmpConstraint-"+String::toString(iterdone)+".im");
+                PagedImage<Float> beforepruneconstIm(planeResImage.shape(), planeResImage.coordinates(),"tmpConstraint-"+std::to_string(iterdone)+".im");
                 beforepruneconstIm.copyData(constraintMaskImage);
               }
 
@@ -2758,7 +2758,7 @@ itsTooLongForFname = false;
               se(IPosition(2,2,1))=1.0;
               se(IPosition(2,1,2))=1.0;
               if(debug2 && ich==0 && ipol == 0) {
-                String tmpbeforeBD="tmp-BeforeBD-"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im";
+                String tmpbeforeBD="tmp-BeforeBD-"+std::to_string(ich)+"pol"+std::to_string(ipol)+"iter"+std::to_string(iterdone)+".im";
                 PagedImage<Float> beforeBinaryDilationIm(planeResImage.shape(), planeResImage.coordinates(),tmpbeforeBD);
                 //`beforeBinaryDilationIm.copyData(constraintMaskImage);
                 beforeBinaryDilationIm.copyData(subMask);
@@ -2768,14 +2768,14 @@ itsTooLongForFname = false;
               subprevmask.set(0);
               binaryDilation(subMask, se, growIterations, constraintMask, dogrow, subprevmask); 
               if(debug2) {
-                PagedImage<Float> afterBinaryDilationIm(planeResImage.shape(), planeResImage.coordinates(),"tmpAfterBinaryDilation-"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im");
+                PagedImage<Float> afterBinaryDilationIm(planeResImage.shape(), planeResImage.coordinates(),"tmpAfterBinaryDilation-"+std::to_string(ich)+"pol"+std::to_string(ipol)+"iter"+std::to_string(iterdone)+".im");
                 afterBinaryDilationIm.copyData(subprevmask);
               }
               // multiply binary dilated mask by constraintmask
               //prevmask.copyData( LatticeExpr<Float> (constraintMaskImage*prevmask));
               subprevmask.copyData( LatticeExpr<Float> (constraintMaskImage*subprevmask));
               if(debug2) {
-                PagedImage<Float> beforepruneconstIm(planeResImage.shape(), planeResImage.coordinates(),"tmpBeforePruneGrowMask-"+String::toString(ich)+"ipol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im");
+                PagedImage<Float> beforepruneconstIm(planeResImage.shape(), planeResImage.coordinates(),"tmpBeforePruneGrowMask-"+std::to_string(ich)+"ipol"+std::to_string(ipol)+"iter"+std::to_string(iterdone)+".im");
                 beforepruneconstIm.copyData(subprevmask);
               }
               timeGrow(0) += timer.real(); timeGrow(1) += timer.user(); timeGrow(2) += timer.system(); 
@@ -2804,7 +2804,7 @@ itsTooLongForFname = false;
                     << timer.real() <<"s (user "<< timer.user() << "s, system "<< timer.system() << "s)" << LogIO::POST;
                 }
                 if(debug2) {
-                  String tmpafterprunegrowname="tmpAfterPruneGrowMask-"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im";
+                  String tmpafterprunegrowname="tmpAfterPruneGrowMask-"+std::to_string(ich)+"pol"+std::to_string(ipol)+"iter"+std::to_string(iterdone)+".im";
                   PagedImage<Float> afterpruneconstIm(planeResImage.shape(), planeResImage.coordinates(),tmpafterprunegrowname);
                   afterpruneconstIm.copyData(subprevmask);
                }
@@ -2858,10 +2858,10 @@ itsTooLongForFname = false;
 
             //
             if (debug2 ) {
-              String beforesumSPmaskname= "beforesumSPmask-ch"+String::toString(ich)+"pol"+String::toString(ipol)+"-iter"+String::toString(iterdone)+".im";
+              String beforesumSPmaskname= "beforesumSPmask-ch"+std::to_string(ich)+"pol"+std::to_string(ipol)+"-iter"+std::to_string(iterdone)+".im";
               PagedImage<Float> tempsubposmask(TiledShape(subposmask.shape()), subposmask.coordinates(), beforesumSPmaskname);
               tempsubposmask.copyData(subposmask);
-              String beforesumSPrevmaskname = "beforesumSPrevmask-ch"+String::toString(ich)+"pol"+String::toString(ipol)+"-iter"+String::toString(iterdone)+".im";
+              String beforesumSPrevmaskname = "beforesumSPrevmask-ch"+std::to_string(ich)+"pol"+std::to_string(ipol)+"-iter"+std::to_string(iterdone)+".im";
               PagedImage<Float> tempsubprevmask(TiledShape(subposmask.shape()), subposmask.coordinates(), beforesumSPrevmaskname);
               tempsubprevmask.copyData(subprevmask);
             } 
@@ -2950,7 +2950,7 @@ itsTooLongForFname = false;
             posmask.putSlice(posmaskdata,start,stride);
             thenegmask.putSlice(negmaskdata,start,stride);
             if (debug2) {
-              PagedImage<Float> tempfinalmask(TiledShape(mask.shape()), mask.coordinates(), "tmpfinalmask"+String::toString(iterdone)+".im");
+              PagedImage<Float> tempfinalmask(TiledShape(mask.shape()), mask.coordinates(), "tmpfinalmask"+std::to_string(iterdone)+".im");
               tempfinalmask.copyData(mask);
             }
         } // if not chanFlag=True
@@ -3008,7 +3008,7 @@ itsTooLongForFname = false;
     ***/
     if (debug) {
         //saved prev unmodified mask
-        PagedImage<Float> tmpUntouchedPrevMask(res.shape(), res.coordinates(),"tmpUnmodPrevMask"+String::toString(iterdone)+".im");
+        PagedImage<Float> tmpUntouchedPrevMask(res.shape(), res.coordinates(),"tmpUnmodPrevMask"+std::to_string(iterdone)+".im");
         tmpUntouchedPrevMask.copyData(mask);
 
     }
@@ -3023,11 +3023,11 @@ itsTooLongForFname = false;
       // mask = untouched prev mask, prevmask=modified prev mask by the grow func, thenewmask=mask by thresh on current residual 
       //mask.copyData( (LatticeExpr<Float>)( iif((mask+prevmask + thenewmask + thenegmask) > 0.0 && pixmask, 1.0, 0.0  ) ) );
       if(debug) {
-         PagedImage<Float> savedUnmod(res.shape(), res.coordinates(), "savedUmmod"+String::toString(iterdone)+".im");
+         PagedImage<Float> savedUnmod(res.shape(), res.coordinates(), "savedUmmod"+std::to_string(iterdone)+".im");
          savedUnmod.copyData(mask);
-         PagedImage<Float> savedPosmask(res.shape(), res.coordinates(), "savedPosmask"+String::toString(iterdone)+".im");
+         PagedImage<Float> savedPosmask(res.shape(), res.coordinates(), "savedPosmask"+std::to_string(iterdone)+".im");
          savedPosmask.copyData(posmask);
-         PagedImage<Float> savedNegmask(res.shape(), res.coordinates(), "savedNegmask"+String::toString(iterdone)+".im");
+         PagedImage<Float> savedNegmask(res.shape(), res.coordinates(), "savedNegmask"+std::to_string(iterdone)+".im");
          savedPosmask.copyData(thenegmask);
       }   
       mask.copyData( (LatticeExpr<Float>)( iif((mask + posmask + thenegmask ) > 0.0 && pixmask, 1.0, 0.0  ) ) );
@@ -3162,7 +3162,7 @@ itsTooLongForFname = false;
       }
 
       //if (thresholdtype(ichan).contains("noise") && isthresholdreached && !chanFlag(ichan)) {
-      if (thresholdtype(0, ichan).contains("noise") && !chanFlag(ichan)) {
+      if ((thresholdtype(0, ichan).find("noise") != std::string::npos) && !chanFlag(ichan)) {
         Array<Float> prevmaskdata;
         prevmask.doGetSlice(prevmaskdata,sl);
         Float prevmaskpix = sum(prevmaskdata);
@@ -3479,7 +3479,7 @@ itsTooLongForFname = false;
       os<<" j="<<j<<" blcs="<<blcs[j]<<" trcs="<<trcs[j]<<LogIO::POST;
     }
     Vector<Int> absRel(ndim, RegionType::Abs);
-    PtrBlock<const WCRegion *> wbox;
+    Block<const WCRegion *> wbox;
     uInt iSubComp=0;
     uInt removeByNMask=0;
     uInt removeBySize=0;
@@ -3666,14 +3666,14 @@ itsTooLongForFname = false;
         }
       }
       Vector<Int> absRel(ndim, RegionType::Abs);
-      PtrBlock<const WCRegion *> wbox;
+      Block<const WCRegion *> wbox;
       uInt iSubComp=0;
       uInt removeByNMask=0;
       uInt removeBySize=0;
       for (uInt icomp=0; icomp < sortedindx.nelements(); icomp++) {
         Bool removeit(False);
         if (debug) {
-          cerr<<"sortedindx="<<sortedindx[icomp]<<" comp="<<clmat.row(sortedindx[icomp])<<endl;
+          std::cerr<<"sortedindx="<<sortedindx[icomp]<<" comp="<<clmat.row(sortedindx[icomp])<<std::endl;
         }
         Vector<Quantum<Double> > qblc(ndim);
         Vector<Quantum<Double> > qtrc(ndim);
@@ -3690,8 +3690,8 @@ itsTooLongForFname = false;
         cSys.toWorld(wblc,pblc);
         cSys.toWorld(wtrc,ptrc);
         if (debug) {
-          cerr<<"cSys.workdAxisUnits=="<<cSys.worldAxisUnits()<<endl;
-          cerr<<"cSys increment = "<<cSys.increment()<<endl;
+          std::cerr<<"cSys.workdAxisUnits=="<<cSys.worldAxisUnits()<<std::endl;
+          std::cerr<<"cSys increment = "<<cSys.increment()<<std::endl;
         }
         for (uInt i=0; i < ndim; i++) {
           qblc[i] = Quantum<Double>(wblc[i], cSys.worldAxisUnits()(cSys.pixelAxisToWorldAxis(i)));
@@ -3717,7 +3717,7 @@ itsTooLongForFname = false;
           //Double axpix2 = ceil(abs(qax2/(qinc2.convert(qax2),qinc2)).get().getValue()); 
           //Int regpix = Int(M_PI * axpix1 * axpix2 /(4. * M_LN2)); 
           if (debug) {
-            cerr<<"regpix="<<regpix<<" prunesize="<<prunesize<<" xboxdim="<<xboxdim<<" yboxdim="<<yboxdim<<endl;
+            std::cerr<<"regpix="<<regpix<<" prunesize="<<prunesize<<" xboxdim="<<xboxdim<<" yboxdim="<<yboxdim<<std::endl;
           }
           // regpix seems to be a bit too small ..., try pruning by blc, trc ...
           if ( xboxdim*yboxdim < Int(ceil(prunesize)) ) {
@@ -3874,7 +3874,7 @@ itsTooLongForFname = false;
 	// log reporting ...
         String chanlabel("");
         if (showchanlabel) {
-	   chanlabel = "[C"+String::toString(ich)+"]";
+	   chanlabel = "[C"+std::to_string(ich)+"]";
         }
 	if (removeBySize>0) {
 	  os <<LogIO::DEBUG1<<chanlabel<<" pruneRegions removed "<<removeBySize<<" regions (out of "<<nBlob<<" ) from the mask image. "<<LogIO::POST;
@@ -4437,7 +4437,7 @@ itsTooLongForFname = false;
     os << LogIO::DEBUG1 << "npol="<<npol<< " nchan="<<nchan<<LogIO::POST;
     IPosition statshp = rmss.shape();
     // Note: stats record collapse the axis with 1
-    os<<LogIO::DEBUG1 <<"rmss shape="<< String::toString(statshp) <<LogIO::POST;
+    os<<LogIO::DEBUG1 <<"rmss shape="<< casacore::ValueToString(statshp) <<LogIO::POST;
     // For the historical reason it is called chanidx but it is an index for a single plane stats
     IPosition chanidx = statshp;
     //uInt ndim = rmss.ndim();
@@ -4462,7 +4462,7 @@ itsTooLongForFname = false;
           //os << LogIO::DEBUG1 << "chanidx="<<chanidx<< " peaks("<<ipol<<")="<<peaks(ipol)<<LogIO::POST;
           
         }
-        String peakStr = npol==1? String::toString(peaks(0)):String::toString(peaks);
+        String peakStr = npol==1? casacore::ValueToString(peaks(0)):casacore::ValueToString(peaks);
         // only tested for single pol (normally stokes I)
         String domasking = chanflag(ich)==0? "T":"F";
         //String domasking = zeroChanMask[ich]==1? "F":"T";
@@ -4491,12 +4491,12 @@ itsTooLongForFname = false;
           os<<LogIO::DEBUG1<<" mdns.shape="<<mdns.shape()<<"chanidx="<<chanidx<<" trc="<<trc<<LogIO::POST;
           if (chanidx.nelements()==1) {
             if (nchan==1) {
-              mdnsStr=String::toString(mdns);
-              rmssStr=String::toString(rmss);
+              mdnsStr=casacore::ValueToString(mdns);
+              rmssStr=casacore::ValueToString(rmss);
             }
             else {
-              mdnsStr=String::toString(mdns(chanidx));
-              rmssStr=String::toString(rmss(chanidx));
+              mdnsStr=casacore::ValueToString(mdns(chanidx));
+              rmssStr=casacore::ValueToString(rmss(chanidx));
             } 
           }
           else {
@@ -4504,15 +4504,15 @@ itsTooLongForFname = false;
             Matrix<Double> rmssChan=rmss(chanidx, trc);
             //mdnsStr=String::toString(mdns(chanidx,trc));
             //rmssStr=String::toString(rmss(chanidx,trc));
-            mdnsStr=String::toString(mdnsChan.column(0));
-            rmssStr=String::toString(rmssChan.column(0));
+            mdnsStr=casacore::ValueToString(mdnsChan.column(0));
+            rmssStr=casacore::ValueToString(rmssChan.column(0));
           }
           Vector<Float> maskthreshvec = maskthreshold.column(ich); 
           if (maskthreshvec.nelements()==1) {
-            maskthresholdStr=String::toString(maskthreshvec(0));
+            maskthresholdStr=casacore::ValueToString(maskthreshvec(0));
           }
           else {
-            maskthresholdStr=String::toString(maskthreshvec);
+            maskthresholdStr=casacore::ValueToString(maskthreshvec);
           }
         }
 
@@ -4523,10 +4523,10 @@ itsTooLongForFname = false;
         //Nreg = String::toString(nreg[ich]);  
         Vector<uInt> nregvec = nreg.column(ich);  
         if (nregvec.nelements()==1) {
-          Nreg = String::toString(nregvec(0));  
+          Nreg = std::to_string(nregvec(0));  
         }
         else {
-          Nreg = String::toString(nregvec);  
+          Nreg = casacore::ValueToString(nregvec);  
         }
       }
       if (!npruned.nelements()) {
@@ -4536,10 +4536,10 @@ itsTooLongForFname = false;
         //Npruned = String::toString(npruned[ich]);
         Vector<uInt> nprunedvec = npruned.column(ich);  
         if (nprunedvec.nelements()==1) {
-          Npruned = String::toString(nprunedvec(0));
+          Npruned = std::to_string(nprunedvec(0));
         }
         else {
-          Npruned = String::toString(nprunedvec);
+          Npruned = casacore::ValueToString(nprunedvec);
         }
       }
       if (!ngrowreg.nelements()) {
@@ -4549,10 +4549,10 @@ itsTooLongForFname = false;
         //Ngrowreg = String::toString(ngrowreg[ich]);
         Vector<uInt> ngrowregvec = ngrowreg.column(ich);
         if (ngrowregvec.nelements()==1) {
-          Ngrowreg = String::toString(ngrowregvec(0));
+          Ngrowreg = std::to_string(ngrowregvec(0));
         }
         else {
-          Ngrowreg = String::toString(ngrowreg.column(ich));
+          Ngrowreg = casacore::ValueToString(ngrowreg.column(ich));
         }
       }
       if (!ngrowpruned.nelements()) {
@@ -4562,10 +4562,10 @@ itsTooLongForFname = false;
         //NgrowPruned = String::toString(ngrowpruned[ich]);
         Vector<uInt> ngrowprunedvec=ngrowpruned.column(ich);
         if (ngrowprunedvec.nelements()==1) {
-          NgrowPruned = String::toString(ngrowprunedvec(0));
+          NgrowPruned = std::to_string(ngrowprunedvec(0));
         }
         else {
-          NgrowPruned = String::toString(ngrowprunedvec);
+          NgrowPruned = casacore::ValueToString(ngrowprunedvec);
         }
       }
       if (!negmaskpixs.nelements()) {
@@ -4575,10 +4575,10 @@ itsTooLongForFname = false;
         //Nnegpix = String::toString(negmaskpixs[ich]);
         Vector<Float> negmaskpixsvec=negmaskpixs.column(ich);
         if (negmaskpixsvec.nelements()==1) {
-          Nnegpix = String::toString(negmaskpixsvec(0));
+          Nnegpix = casacore::ValueToString(negmaskpixsvec(0));
         }
         else {
-          Nnegpix = String::toString(negmaskpixsvec);
+          Nnegpix = casacore::ValueToString(negmaskpixsvec);
         }
       }
       Vector<String> threshtypevec=thresholdtype.column(ich);
@@ -4587,7 +4587,7 @@ itsTooLongForFname = false;
         threshtypeStr=threshtypevec(0); 
       }
       else {
-        threshtypeStr=String::toString(threshtypevec); 
+        threshtypeStr=casacore::ValueToString(threshtypevec); 
       }
  
       os << LogIO::NORMAL << "[C" << ich << "] " 

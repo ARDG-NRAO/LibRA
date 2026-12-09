@@ -38,7 +38,7 @@
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/lattices/LatticeMath/LatticeCleaner.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -292,7 +292,7 @@ protected:
   casacore::Float itsGain;
   casacore::Int itsMaxNiter;      // maximum possible number of iterations
   casacore::Quantum<casacore::Double> itsThreshold;
-  casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsMask;
+  std::shared_ptr<casacore::Matrix<casacore::Float> > itsMask;
   casacore::IPosition itsPositionPeakPsf;
   casacore::Float itsSmallScaleBias;
   casacore::Block<casacore::Matrix<casacore::Float> > itsScaleMasks;
@@ -308,8 +308,8 @@ protected:
   //# because all information must be supplied in the input arguments
 
 
-  casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsDirty;
-  casacore::CountedPtr<casacore::Matrix<casacore::Complex> >itsXfr;
+  std::shared_ptr<casacore::Matrix<casacore::Float> > itsDirty;
+  std::shared_ptr<casacore::Matrix<casacore::Complex> >itsXfr;
 
   casacore::Vector<casacore::Float> itsScaleSizes;
 

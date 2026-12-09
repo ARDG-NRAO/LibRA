@@ -227,7 +227,7 @@ public:
   virtual void setMiscInfo(const casacore::Int qualifier){(void)qualifier;};
   virtual void ComputeResiduals(vi::VisBuffer2&/*vb*/, casacore::Bool /*useCorrected*/) {};
   ///estimate of memory necessary in kB
-   virtual casacore::Long estimateRAM(const casacore::CountedPtr<SIImageStore>& imstore);
+   virtual casacore::Long estimateRAM(const std::shared_ptr<SIImageStore>& imstore);
   
 protected:
 

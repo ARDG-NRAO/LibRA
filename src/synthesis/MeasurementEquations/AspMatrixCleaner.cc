@@ -58,7 +58,7 @@
 #include <synthesis/TransformMachines/StokesImageUtil.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <casacore/coordinates/Coordinates/TabularCoordinate.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 #ifdef _OPENMP
 #include <omp.h>
@@ -97,10 +97,10 @@ AspMatrixCleaner::AspMatrixCleaner():
   itsPrevPeakResidual(0.0),
   itsOrigDirty( ),
   itsFusedThreshold(0.0),
-  itsdimensionsareeven(true),
   itsNumNoChange(0),
   itsBinSizeForSumFlux(4),
   itsUserLargestScale(-1.0),
+  itsdimensionsareeven(true),
   sf("state.txt")
 {
   itsInitScales.resize(0);
@@ -129,7 +129,7 @@ AspMatrixCleaner::~AspMatrixCleaner()
   destroyAspScales();
   destroyInitMasks();
   destroyInitScales();
-  if(!itsMask.null())
+  if(!(itsMask == nullptr))
     itsMask=0;
 }
 
@@ -264,7 +264,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   itsdimensionsareeven = (psfShape_p(0) == 2*(psfShape_p(0)/2));
 
   os <<LogIO::NORMAL3<< "Starting iteration"<< LogIO::POST;
-  vector<Float> tempScaleSizes;
+  std::vector<Float> tempScaleSizes;
   itsIteration = itsStartingIter; // 0
 
   Matrix<Float> itsScale0 = Matrix<Float>(psfShape_p);
@@ -288,8 +288,8 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   minMaxMasked(minVal, maxVal, posmin, posmax, (*itsDirty), itsInitScaleMasks[0]);
   itsPeakResidual = (fabs(maxVal) > fabs(minVal)) ? fabs(maxVal) : fabs(minVal);
 
-  vector<Float> vecItsStrengthOptimum;
-  vector<Float> vecItsOptimumScaleSize;
+  std::vector<Float> vecItsStrengthOptimum;
+  std::vector<Float> vecItsOptimumScaleSize;
   vecItsStrengthOptimum.clear();
   vecItsOptimumScaleSize.clear();
 
@@ -440,7 +440,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
       itsMaximumResidual = abs(itsPeakResidual);
       tmpMaximumResidual = itsMaximumResidual;
       os <<LogIO::NORMAL3 << "Initial maximum residual is " << itsMaximumResidual;
-      if( !itsMask.null() )
+      if( !(itsMask == nullptr) )
         os <<LogIO::NORMAL3 << " within the mask ";
 
       os <<LogIO::NORMAL3 << LogIO::POST;
@@ -749,14 +749,14 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   }
   // End of iteration
 
-   vector<Float> sumFluxByBins(itsBinSizeForSumFlux,0.0);
-   vector<Float> rangeFluxByBins(itsBinSizeForSumFlux+1,0.0);
+   std::vector<Float> sumFluxByBins(itsBinSizeForSumFlux,0.0);
+   std::vector<Float> rangeFluxByBins(itsBinSizeForSumFlux+1,0.0);
 
    getFluxByBins(vecItsOptimumScaleSize,vecItsStrengthOptimum,itsBinSizeForSumFlux,sumFluxByBins,rangeFluxByBins);
 
 
 
-  os << " The number of bins for collecting the sum of Flux: " << itsBinSizeForSumFlux << endl;
+  os << " The number of bins for collecting the sum of Flux: " << itsBinSizeForSumFlux << std::endl;
 
   for (Int ii = 0; ii < itsBinSizeForSumFlux ; ii++)
   {
@@ -905,8 +905,6 @@ void AspMatrixCleaner::makeInitScaleImage(Matrix<Float>& iscale, const Float& sc
 void AspMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSize, const Float& amp, const IPosition& center)
 {
 
-  const Int nx = iscale.shape()(0);
-  const Int ny = iscale.shape()(1);
   iscale = 0.0;
 
   if(scaleSize == 0.0)
@@ -1220,12 +1218,12 @@ Bool AspMatrixCleaner::setInitScaleMasks(const casacore::Matrix<casacore::Float>
   destroyMasks();
 
   //Matrix<Float> mask(arrmask); // casa6 version
-  itsMask = new Matrix<Float>(mask.shape());
+  itsMask.reset(new Matrix<Float>(mask.shape()));
   itsMask->assign(mask);
   itsMaskThreshold = maskThreshold;
   noClean_p=(max(*itsMask) < itsMaskThreshold) ? true : false;
 
-  if(itsMask.null() || noClean_p)
+  if((itsMask == nullptr) || noClean_p)
     return false;
 
   // make scale masks
@@ -1302,7 +1300,7 @@ Bool AspMatrixCleaner::setInitScaleMasks(const casacore::Matrix<casacore::Float>
   blcDirty = IPosition(itsInitScaleMasks[0].shape().nelements(), 0);
   trcDirty = IPosition(itsInitScaleMasks[0].shape() - 1);
 
-  if(!itsMask.null())
+  if(!(itsMask == nullptr))
   {
     os << LogIO::NORMAL3 << "Finding initial scales for Asp using given mask" << LogIO::POST;
     if (itsMaskThreshold < 0)
@@ -1463,7 +1461,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
 
       // Note, must find peak from the (blcDirty, trcDirty) subregion to ensure components are within mask
       // this is using patch already
-      if (!itsMask.null())
+      if (!(itsMask == nullptr))
       {
         findMaxAbsMask(vecWork_p[scale], itsInitScaleMasks[scale],
           maxima(scale), posMaximum[scale]);
@@ -1520,7 +1518,7 @@ void AspMatrixCleaner::runLBFGS(
     minlbfgsstate &state,
     real_1d_array &x,
     minlbfgsreport &rep,
-    const vector<IPosition> &activeSetCenter,
+    const std::vector<IPosition> &activeSetCenter,
     FFTServer<Float,Complex> &fft) const
 {
     ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft);
@@ -1533,7 +1531,7 @@ void AspMatrixCleaner::runLBFGS(
 }
 
 // ALGLIB - gold - not "log"
-vector<Float> AspMatrixCleaner::getActiveSetAspen(const float peakres)
+std::vector<Float> AspMatrixCleaner::getActiveSetAspen(const float peakres)
 {
   LogIO os(LogOrigin("AspMatrixCleaner", "getActiveSetAspen()", WHERE));
 
@@ -1607,8 +1605,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen(const float peakres)
   else
   {
     // the new aspen is always added to the active-set
-    vector<Float> tempx;
-    vector<IPosition> activeSetCenter;
+    std::vector<Float> tempx;
+    std::vector<IPosition> activeSetCenter;
 
     tempx.push_back(strengthOptimum);
     tempx.push_back(itsInitScaleSizes[optimumScale]);
@@ -1915,7 +1913,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 }*/
 
 // Define the Asp scales without doing anything else
-void AspMatrixCleaner::defineAspScales(vector<Float>& scaleSizes)
+void AspMatrixCleaner::defineAspScales(std::vector<Float>& scaleSizes)
 {
   sort(scaleSizes.begin(), scaleSizes.end());
   // No longe needed since we only update with the latest Aspen. Remove the duplicated scales
@@ -1964,12 +1962,12 @@ void AspMatrixCleaner::switchedToHogbom(bool runlong)
 }
 
 void AspMatrixCleaner::setOrigDirty(const Matrix<Float>& dirty){
-  itsOrigDirty=new Matrix<Float>(dirty.shape());
+  itsOrigDirty.reset(new Matrix<Float>(dirty.shape()));
   itsOrigDirty->assign(dirty);
 }
 
 
-void AspMatrixCleaner::getFluxByBins(const vector<Float>& scaleSizes,const vector<Float>& optimum, Int binSize, vector<Float>&  sumFluxByBins,vector<Float>& rangeFluxByBins) {
+void AspMatrixCleaner::getFluxByBins(const std::vector<Float>& scaleSizes,const std::vector<Float>& optimum, Int binSize, std::vector<Float>&  sumFluxByBins,std::vector<Float>& rangeFluxByBins) {
 
   double maxScaleSize = *std::max_element(scaleSizes.begin(),scaleSizes.end());
   double minScaleSize = *std::min_element(scaleSizes.begin(),scaleSizes.end());

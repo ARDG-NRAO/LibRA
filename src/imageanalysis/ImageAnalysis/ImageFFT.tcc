@@ -238,7 +238,7 @@ template <class T> template <class U> void ImageFFT<T>::_copyMask(
             if (! out.pixelMask().isWritable()) {
                 LogIO os(LogOrigin("ImageFFT", "copyMask(...)", WHERE));
                 os << LogIO::WARN << "The input image is masked but the output "
-                    << "image does "<< endl;
+                    << "image does "<< std::endl;
                 os << "not have a writable mask.  Therefore no mask will be "
                     << "transferred" << LogIO::POST;
                 return;

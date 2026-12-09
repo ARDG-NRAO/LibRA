@@ -47,9 +47,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class AWConvFuncEPJones : public AWConvFunc
   {
   public:
-    AWConvFuncEPJones(const casacore::CountedPtr<ATerm> ATerm,
-		      const casacore::CountedPtr<PSTerm> psTerm,
-		      const casacore::CountedPtr<WTerm> wTerm,
+    AWConvFuncEPJones(const std::shared_ptr<ATerm> ATerm,
+		      const std::shared_ptr<PSTerm> psTerm,
+		      const std::shared_ptr<WTerm> wTerm,
 		      const casacore::Bool wbAWP=false,
 		      const casacore::Bool conjPB=casacore::True):
       AWConvFunc(ATerm,psTerm,wTerm,wbAWP,conjPB), imageDC_p(),imageObsInfo_p(),
@@ -64,7 +64,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void makeConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 				  const VisBuffer& vb,
 				  const casacore::Int wConvSize,
-				  const casacore::CountedPtr<PolOuterProduct>& pop,
+				  const std::shared_ptr<PolOuterProduct>& pop,
 				  const casacore::Float pa,
 				  const casacore::Float dpa,
 				  const casacore::Vector<casacore::Double>& uvScale, const casacore::Vector<casacore::Double>& uvOffset,

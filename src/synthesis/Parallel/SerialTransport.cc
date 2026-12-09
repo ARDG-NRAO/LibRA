@@ -40,14 +40,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 SerialTransport::SerialTransport(): PTransport(), inQue(0), outQue(0), lastInQue(0)
 {
     if (debug_p) {
-        cerr << "constructing SerialTransport" << std::endl;
+        std::cerr << "constructing SerialTransport" << std::endl;
     }
     _data.resize(20);
 }
 
 Int SerialTransport::add2Queue(void *item){
    if (debug_p) {
-       cerr << ">add2Queue: " << item << ", " << inQue << ", " << outQue << ", " <<
+       std::cerr << ">add2Queue: " << item << ", " << inQue << ", " << outQue << ", " <<
            lastInQue << ", " << _data.nelements() << "\n";
    }
 
@@ -67,7 +67,7 @@ Int SerialTransport::add2Queue(void *item){
 void *SerialTransport::getFromQueue(){
    void *ptr2data(nullptr);
    if (debug_p) {
-       cerr << ">getFromQueue: " << _data[outQue] << ", " << inQue << ", " <<
+       std::cerr << ">getFromQueue: " << _data[outQue] << ", " << inQue << ", " <<
            outQue << ", " << lastInQue << "\n";
    }
    if(outQue < lastInQue){
@@ -75,7 +75,7 @@ void *SerialTransport::getFromQueue(){
       ++outQue;
    }
    else {
-       cerr << "**** inconsistency in SerialTransport::getFromQueue" << std::endl;
+       std::cerr << "**** inconsistency in SerialTransport::getFromQueue" << std::endl;
    }
    return(ptr2data);
 }

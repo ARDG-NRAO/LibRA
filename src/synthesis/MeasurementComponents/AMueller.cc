@@ -55,7 +55,7 @@ AMueller::AMueller(VisSet& vs) :
   doSub_p(true),
   nCorr_p(-1)
 {
-  if (prtlev()>2) cout << "A::A(vs)" << endl;
+  if (prtlev()>2) std::cout << "A::A(vs)" << std::endl;
 
   init();
 }
@@ -68,7 +68,7 @@ AMueller::AMueller(String msname,Int MSnAnt,Int MSnSpw) :
   doSub_p(true),
   nCorr_p(-1)
 {
-  if (prtlev()>2) cout << "A::A(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "A::A(msname,MSnAnt,MSnSpw)" << std::endl;
 
   init();
 }
@@ -82,7 +82,7 @@ AMueller::AMueller(const MSMetaInfoForCal& msmc) :
   doSub_p(true),
   nCorr_p(-1)
 {
-  if (prtlev()>2) cout << "A::A(msmc)" << endl;
+  if (prtlev()>2) std::cout << "A::A(msmc)" << std::endl;
 
   init();
 }
@@ -96,13 +96,13 @@ AMueller::AMueller(const Int& nAnt) :
   doSub_p(true),
   nCorr_p(-1)
 {
-  if (prtlev()>2) cout << "A::A(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "A::A(nAnt)" << std::endl;
 
   init();
 }
 
 AMueller::~AMueller() {
-  if (prtlev()>2) cout << "A::~A()" << endl;
+  if (prtlev()>2) std::cout << "A::~A()" << std::endl;
 }
 
 void AMueller::init()
@@ -439,7 +439,7 @@ void AMueller::corrupt(VisBuffer& vb)
 
 void ANoise::createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim)
 {
-  if (prtlev()>2) cout << " AN::createCorruptor()" << endl;
+  if (prtlev()>2) std::cout << " AN::createCorruptor()" << std::endl;
   AlwaysAssert((isSimulated()),AipsError);
 
   acorruptor_p = new ANoiseCorruptor();
@@ -467,7 +467,7 @@ void ANoise::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
 
   acorruptor_p->mode()=Mode;
 
-  if (prtlev()>2) cout << " ~AN::createCorruptor()" << endl;
+  if (prtlev()>2) std::cout << " ~AN::createCorruptor()" << std::endl;
 
 }
 
@@ -477,7 +477,7 @@ ANoise::ANoise(VisSet& vs) :
   VisMueller(vs),         // virtual base
   SolvableVisMueller(vs)  // immediate parent
 {
-  if (prtlev()>2) cout << "ANoise::ANoise(vs)" << endl;
+  if (prtlev()>2) std::cout << "ANoise::ANoise(vs)" << std::endl;
 }
 
 ANoise::ANoise(String msname,Int MSnAnt,Int MSnSpw) :
@@ -485,7 +485,7 @@ ANoise::ANoise(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisMueller(msname,MSnAnt,MSnSpw)  // immediate parent
 {
-  if (prtlev()>2) cout << "ANoise::ANoise(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "ANoise::ANoise(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 ANoise::ANoise(const MSMetaInfoForCal& msmc) :
@@ -493,7 +493,7 @@ ANoise::ANoise(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   SolvableVisMueller(msmc)  // immediate parent
 {
-  if (prtlev()>2) cout << "ANoise::ANoise(msmc)" << endl;
+  if (prtlev()>2) std::cout << "ANoise::ANoise(msmc)" << std::endl;
 }
 
 ANoise::ANoise(const Int& nAnt) :
@@ -501,18 +501,18 @@ ANoise::ANoise(const Int& nAnt) :
   VisMueller(nAnt),
   SolvableVisMueller(nAnt)
 {
-  if (prtlev()>2) cout << "ANoise::ANoise(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "ANoise::ANoise(nAnt)" << std::endl;
 }
 
 ANoise::~ANoise() {
-  if (prtlev()>2) cout << "ANoise::~ANoise()" << endl;
+  if (prtlev()>2) std::cout << "ANoise::~ANoise()" << std::endl;
 }
 
 
 // Calculate Mueller matrices for all baselines
 void ANoise::calcAllMueller() {
 
-  if (prtlev()>6) cout << "        AN::calcAllMueller" << endl;
+  if (prtlev()>6) std::cout << "        AN::calcAllMueller" << std::endl;
 
   // Should handle OK flags in this method, and only
   //  do Mueller calc if OK
@@ -578,10 +578,10 @@ void ANoise::calcOneMueller(Vector<Complex>& mat, Vector<Bool>& mOk,
 			    const Vector<Complex>& par, const Vector<Bool>& pOk) {
   
   if(prtlev() > 10)
-    cout << "        AN::calcOneMueller()\n"
+    std::cout << "        AN::calcOneMueller()\n"
          << "par: " << par                     // These are more to remove a compiler
          << "\npOk: " << pOk                   // warning (par & pOK unused)
-         << endl;                              // than anything.
+         << std::endl;                              // than anything.
 
   // If Mueller matrix is trivial, shouldn't get here
   if (trivialMuellerElem()) 

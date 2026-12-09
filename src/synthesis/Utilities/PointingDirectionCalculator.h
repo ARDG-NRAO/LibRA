@@ -34,7 +34,7 @@
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Quanta/MVDirection.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/ms/MeasurementSets/MSPointing.h>
 #include <casacore/ms/MeasurementSets/MSPointingColumns.h>
@@ -324,10 +324,10 @@ private:
 
     // table access stuff
 
-    casacore::CountedPtr<casacore::MeasurementSet> 		originalMS_;
-    casacore::CountedPtr<casacore::MeasurementSet> 		selectedMS_;
-    casacore::CountedPtr<casacore::MSPointing> 			pointingTable_;
-    casacore::CountedPtr<casacore::MSPointingColumns>           pointingColumns_;
+    std::shared_ptr<casacore::MeasurementSet> 		originalMS_;
+    std::shared_ptr<casacore::MeasurementSet> 		selectedMS_;
+    std::shared_ptr<casacore::MSPointing> 			pointingTable_;
+    std::shared_ptr<casacore::MSPointingColumns>           pointingColumns_;
     casacore::ScalarMeasColumn<casacore::MEpoch> 		timeColumn_;
     casacore::ScalarColumn<casacore::Double> 			intervalColumn_;
     casacore::ScalarColumn<casacore::Int> 			antennaColumn_;
@@ -340,14 +340,14 @@ private:
     casacore::MPosition 			antennaPosition_;
     casacore::MEpoch 				referenceEpoch_;
     casacore::MeasFrame 			referenceFrame_;
-    casacore::CountedPtr<casacore::MDirection::Convert> directionConvert_;
+    std::shared_ptr<casacore::MDirection::Convert> directionConvert_;
     casacore::MDirection::Types 			directionType_;
-    casacore::CountedPtr<casacore::MDirection> 		movingSource_;
-    casacore::CountedPtr<casacore::MDirection::Convert> movingSourceConvert_;
+    std::shared_ptr<casacore::MDirection> 		movingSource_;
+    std::shared_ptr<casacore::MDirection::Convert> movingSourceConvert_;
 
     void (*movingSourceCorrection_)(
-            casacore::CountedPtr<casacore::MDirection::Convert> &convertToAzel,
-            casacore::CountedPtr<casacore::MDirection::Convert> &convertToCelestial,
+            std::shared_ptr<casacore::MDirection::Convert> &convertToAzel,
+            std::shared_ptr<casacore::MDirection::Convert> &convertToCelestial,
             casacore::Vector<casacore::Double> &direction);
 
     // other

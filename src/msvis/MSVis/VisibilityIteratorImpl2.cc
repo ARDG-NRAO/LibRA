@@ -65,6 +65,7 @@
 #include <memory>
 #include <map>
 #include <vector>
+#include <format>
 
 using std::make_pair;
 using namespace casacore;
@@ -175,7 +176,7 @@ protected:
 
 private:
 
-	vector<Slice> subslicer_p;
+	std::vector<Slice> subslicer_p;
 };
 
 // ChannelSlicer - represents the channels selected in a window.
@@ -190,7 +191,7 @@ class ChannelSlicer
 
 public:
 
-	typedef vector<ChannelSubslicer> Rep;
+	typedef std::vector<ChannelSubslicer> Rep;
 	typedef Vector<Vector <Slice> > CoreRep;
 
 	ChannelSlicer()
@@ -366,8 +367,8 @@ public:
 				for (uInt j = 0; j < subslicer.nelements(); j++) {
 
 					const Slice & slice = subslicer.getSlice(j);
-					result += String::format(
-						"(st=%d, len=%d, inc=%d)",
+					result += std::format(
+						"(st={}, len={}, inc={})",
 						slice.start(), slice.length(), slice.inc());
 				}
 
@@ -502,7 +503,7 @@ public:
 
 		const ChannelSubslicer & correlationAxis = slicer_p.getSubslicer(0);
 
-		vector<Int> correlations;
+		std::vector<Int> correlations;
 
 		for (uInt i = 0; i < correlationAxis.nelements(); i++) {
 
@@ -632,8 +633,8 @@ public:
 
 private:
 
-    typedef pair<Double, Int> Key; // (time, spectralWindowId)
-    typedef map <Key, std::shared_ptr<ChannelSelector>> Cache;
+    typedef std::pair<Double, Int> Key; // (time, spectralWindowId)
+    typedef std::map <Key, std::shared_ptr<ChannelSelector>> Cache;
 
     Cache cache_p;          // the cache itself
     Int frameOfReference_p; // cache's frame of reference
@@ -750,7 +751,7 @@ public:
 		{
 
 			ThrowIf(channel < 0 || channel >= (int) size(),
-			        String::format("Channel %d not in range [0,%d])", channel,
+			        std::format("Channel {} not in range [0,{}])", channel,
 			                       size()-1));
 
 			double result = at(channel).getFrequency();
@@ -763,7 +764,7 @@ public:
 		{
 
 			ThrowIf(channel < 0 || channel >= (int) size(),
-			        String::format("Channel %d not in range [0,%d])", channel,
+			        std::format("Channel {} not in range [0,{}])", channel,
 			                       size()-1));
 
 			double result = at(channel).getWidth();
@@ -895,7 +896,7 @@ public:
 
 private:
 
-	typedef map<Int, const SpectralWindowChannels *> Map;
+	typedef std::map<Int, const SpectralWindowChannels *> Map;
 	// spectralWindowId->SpectralWindowChannels *
 
 	Map map_p;
@@ -914,7 +915,7 @@ Subchunk::noMoreData()
 String
 Subchunk::toString() const
 {
-	return String::format("(%d,%d)", first, second);
+	return std::format("({},{})", first, second);
 }
 
 template <typename T>
@@ -1199,7 +1200,7 @@ VisibilityIteratorImpl2 &
 VisibilityIteratorImpl2::operator=(const VisibilityIteratorImpl2& vii)
 {
     // clone msIter_p
-    msIter_p = vii.msIter_p->clone();
+    msIter_p.reset(vii.msIter_p->clone());
 
     // copy cache
     cache_p = vii.cache_p;
@@ -1465,18 +1466,18 @@ VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss,
 
         // This version uses the MSSmartInterval for time comparisons in the
         // Table sort/iteration
-        msIter_p = new MSIter2(measurementSets_p,
+        msIter_p.reset(new MSIter2(measurementSets_p,
                 sortColumns_p.getColumnIds(),
                 timeInterval_p,
                 sortColumns_p.shouldAddDefaultColumns(),
-                false);
+                false));
     else
         // The old-fashioned version
-        msIter_p = new MSIter(measurementSets_p,
+        msIter_p.reset(new MSIter(measurementSets_p,
                 sortColumns_p.getColumnIds(),
                 timeInterval_p,
                 sortColumns_p.shouldAddDefaultColumns(),
-                false);
+                false));
 
     subtableColumns_p = new SubtableColumns(msIter_p);
 
@@ -1529,8 +1530,8 @@ VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss)
         (*tileCacheIsSet_p)[k] = false;
     }
 
-    msIter_p = new MSIter(measurementSets_p,
-                sortColumns_p.sortingDefinition());
+    msIter_p.reset(new MSIter(measurementSets_p,
+                sortColumns_p.sortingDefinition()));
 
     subtableColumns_p = new SubtableColumns(msIter_p);
 
@@ -2671,7 +2672,7 @@ Int
 VisibilityIteratorImpl2::getPolarizationId(Int spectralWindowId, Int msId) const
 {
     ThrowIf(msId != this->msId(),
-        String::format("Requested MS number is %d but current is %d", msId,
+        std::format("Requested MS number is {} but current is {}", msId,
                        this->msId()));
 
     auto & ddCols = subtableColumns_p->dataDescription();
@@ -2692,9 +2693,9 @@ VisibilityIteratorImpl2::getPolarizationId(Int spectralWindowId, Int msId) const
         return polID;
 
     // spectralWindowId is not present in subtables 
-    ThrowIf(true, String::format(
+    ThrowIf(true, std::format(
             "Could not find entry for spectral window id"
-            "%d in spectral_window in MS #%d", spectralWindowId, msId));
+            "{} in spectral_window in MS #{}", spectralWindowId, msId));
 
     return -1; // Can't get here so make the compiler happy
 }
@@ -2725,7 +2726,7 @@ VisibilityIteratorImpl2::makeChannelSelectorC(
             selection.applyRefinement(spwcFetcher);
     }
 
-    vector<Slice> frequencySlices;
+    std::vector<Slice> frequencySlices;
 
     // Iterate over all of the frequency selections for the specified spectral
     // window and collect them into a vector of Slice objects.
@@ -2790,7 +2791,7 @@ VisibilityIteratorImpl2::makeChannelSelectorF(
 	const FrequencySelectionUsingFrame & selection =
 		dynamic_cast<const FrequencySelectionUsingFrame &>(selectionIn);
 
-	vector<Slice> frequencySlices;
+	std::vector<Slice> frequencySlices;
 
 	selection.filterByWindow(spectralWindowId);
 
@@ -2920,8 +2921,8 @@ VisibilityIteratorImpl2::findChannelsInRange(
     const vi::SpectralWindowChannels & spectralWindowChannels) const
 {
     ThrowIf(spectralWindowChannels.empty(),
-            String::format(
-            "No spectral window channel info for  ms=%d", msId()));
+            std::format(
+            "No spectral window channel info for  ms={}", msId()));
 
     return spectralWindowChannels.getIntersection(lowerFrequency, upperFrequency);
 }
@@ -3000,8 +3001,8 @@ VisibilityIteratorImpl2::getSpectralWindowChannels(
 	for (Int i = 1; i <(int) frequencies.nelements(); i++) {
 		ThrowIf(
 			abs((*result)[i].getChannel() -(*result)[i-1].getChannel()) != 1,
-			String::format(
-				"Spectral window %d in MS #%d has random ordered frequencies",
+			std::format(
+				"Spectral window {} in MS #{} has random ordered frequencies",
 				spectralWindowId, msId));
 	}
 
@@ -3120,11 +3121,11 @@ VisibilityIteratorImpl2::setTileCache()
 //        return; // take the default behavior
 //    }
 
-	vector<MSMainEnums::PredefinedColumns> columnIds =
+	std::vector<MSMainEnums::PredefinedColumns> columnIds =
 		{ MS::CORRECTED_DATA, MS::DATA, MS::FLAG, MS::MODEL_DATA, MS::SIGMA,
 		  MS::SIGMA_SPECTRUM, MS::UVW, MS::WEIGHT, MS::WEIGHT_SPECTRUM };
 
-	vector<String> msNames;
+	std::vector<String> msNames;
 
 	if (theMs.tableInfo().subType() == "CONCATENATED") {
 
@@ -3145,7 +3146,7 @@ VisibilityIteratorImpl2::setTileCache()
 
 void VisibilityIteratorImpl2::setMsCacheSizes(
 	const MeasurementSet & ms,
-	vector<MSMainEnums::PredefinedColumns> columnIds)
+	std::vector<MSMainEnums::PredefinedColumns> columnIds)
 {
 	const ColumnDescSet & cds = ms.tableDesc().columnDescSet();
 
@@ -3181,7 +3182,7 @@ void VisibilityIteratorImpl2::setMsCacheSizes(
 
 void
 VisibilityIteratorImpl2::setMsColumnCacheSizes(const MeasurementSet & partMs,
-                                               const string & column)
+                                               const std::string & column)
 {
 	// For the column in the provided MS, loop over the hypercubes and
 	// set the cache size appropriately.
@@ -3286,7 +3287,7 @@ VisibilityIteratorImpl2::usesTiledDataManager(
 		String dataManType =
 			RODataManAccessor(theMs, columnName, true).dataManagerType();
 
-		usesTiles = dataManType.contains("Tiled");
+		usesTiles = (dataManType.find("Tiled") != std::string::npos);
 	}
 
 	return usesTiles;
@@ -3882,7 +3883,7 @@ VisibilityIteratorImpl2::sigmaSpectrum(Vector<Cube<Float>> & spectrum) const
 
 void
 VisibilityIteratorImpl2::setWeightScaling(
-	CountedPtr<WeightScaling> weightScaling)
+	std::shared_ptr<WeightScaling> weightScaling)
 {
 	weightScaling_p = weightScaling;
 }
@@ -3890,10 +3891,10 @@ VisibilityIteratorImpl2::setWeightScaling(
 Bool
 VisibilityIteratorImpl2::hasWeightScaling() const
 {
-	return !weightScaling_p.null();
+	return weightScaling_p != nullptr;
 }
 
-CountedPtr<WeightScaling>
+std::shared_ptr<WeightScaling>
 VisibilityIteratorImpl2::getWeightScaling() const
 {
 	return weightScaling_p;
@@ -3948,7 +3949,7 @@ void
 VisibilityIteratorImpl2::setReportingFrameOfReference(Int frame)
 {
 	ThrowIf(frame < 0 || frame >= MFrequency::N_Types,
-	        String::format("Unknown frame: id=%d", frame));
+	        std::format("Unknown frame: id={}", frame));
 
 	reportingFrame_p = frame;
 }
@@ -4087,8 +4088,8 @@ VisibilityIteratorImpl2::slurp() const
 
 				}
 			} else {
-				cerr << "Data manager info has unexpected shape! "
-				     << sub << endl;
+				std::cerr << "Data manager info has unexpected shape! "
+				     << sub << std::endl;
 			}
 		}
 	}
@@ -4293,7 +4294,7 @@ VisibilityIteratorImpl2::writeModel(
 	 chansel.column(1)=firstChannels;
 	 chansel.column(2)=nChannels;
 	 chansel.column(3)=channelIncrement;
-	CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+	std::shared_ptr<VisModelDataI> visModelData(VisModelDataI::create());
 
 	/*visModelData->putModelI(
 		ms(), rec, fields, selectedWindows, firstChannels, nChannels,
@@ -4321,7 +4322,7 @@ VisibilityIteratorImpl2::getChannelInformationUsingFrequency() const
 
 
     Int i = 0;
-    map<int, pair<int, int> > spwRanges=frequencySelection->getChannelRange ( measurementSets_p [msId()]) ;
+    std::map<int, std::pair<int, int> > spwRanges=frequencySelection->getChannelRange ( measurementSets_p [msId()]) ;
 
     for (set<Int>::iterator j = windows.begin(); j != windows.end(); j++){
 
@@ -4445,9 +4446,9 @@ VisibilityIteratorImpl2::writeBackChanges(VisBuffer2 * vb)
 	     dirtyComponent++) {
 
 		ThrowIf(backWriters_p.find(* dirtyComponent) == backWriters_p.end(),
-		        String::format(
-			        "No writer defined for VisBuffer component %d",
-			        *dirtyComponent));
+		        std::format(
+			        "No writer defined for VisBuffer component {}",
+			        static_cast<int>(*dirtyComponent)));
 		BackWriter * backWriter = backWriters_p[ * dirtyComponent];
 
 		try {
@@ -4455,9 +4456,9 @@ VisibilityIteratorImpl2::writeBackChanges(VisBuffer2 * vb)
 		} catch(AipsError & e) {
 			Rethrow(
 				e,
-				String::format(
-					"Error while writing back VisBuffer component %d",
-					*dirtyComponent));
+				std::format(
+					"Error while writing back VisBuffer component {}",
+					static_cast<int>(*dirtyComponent)));
 		}
 	}
 }
@@ -4523,13 +4524,13 @@ Bool
 VisibilityIteratorImpl2::PendingChanges::empty() const
 {
 	Bool result = frequencySelections_p == 0 &&
-		interval_p == Empty &&
+		interval_p == static_cast<casacore::Double>(Empty) &&
 		nRowBlocking_p == Empty;
 
 	return result;
 }
 
-pair<Bool, FrequencySelections *>
+std::pair<Bool, FrequencySelections *>
 VisibilityIteratorImpl2::PendingChanges::popFrequencySelections()
 {
 	// yields ownership
@@ -4539,23 +4540,23 @@ VisibilityIteratorImpl2::PendingChanges::popFrequencySelections()
 	frequencySelections_p = 0;
 	frequencySelectionsPending_p = false;
 
-	return make_pair(wasPending, result);
+	return std::make_pair(wasPending, result);
 }
 
-pair<Bool, Double>
+std::pair<Bool, Double>
 VisibilityIteratorImpl2::PendingChanges::popInterval()
 {
-	pair<Bool,Double> result = make_pair(interval_p != Empty, interval_p);
+	std::pair<Bool,Double> result = std::make_pair(interval_p != static_cast<casacore::Double>(Empty), interval_p);
 
 	interval_p = Empty;
 
 	return result;
 }
 
-pair<Bool, Int>
+std::pair<Bool, Int>
 VisibilityIteratorImpl2::PendingChanges::popNRowBlocking()
 {
-	pair<Bool,Int> result = make_pair(nRowBlocking_p != Empty, nRowBlocking_p);
+	std::pair<Bool,Int> result = std::make_pair(nRowBlocking_p != Empty, nRowBlocking_p);
 
 	nRowBlocking_p = Empty;
 
@@ -4595,7 +4596,7 @@ VisibilityIteratorImpl2::fillFromVirtualModel(Cube <Complex> & value) const
 	// The model is virtual if there is no model column or there is a virtual
 	// model defined in the MS.
 
-	String modelKey = "definedmodel_field_" + String::toString(vb_p->fieldId());
+	String modelKey = "definedmodel_field_" + casacore::ValueToString(vb_p->fieldId());
 	Int sourceRow;
 	Bool hasModelKey= !(modelDataGenerator_p == 0) &&
 		modelDataGenerator_p->isModelDefinedI(vb_p->fieldId()(0), ms(),

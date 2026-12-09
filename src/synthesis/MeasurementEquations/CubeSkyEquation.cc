@@ -34,7 +34,7 @@
 #include <casacore/casa/Arrays/MatrixMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 #include <casacore/casa/System/ProgressMeter.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -126,22 +126,22 @@ void CubeSkyEquation::init(FTMachine& ft){
   if(ft.name() == "MosaicFT"){
     ft_=new MosaicFT(static_cast<MosaicFT &>(ft));
     ift_=new MosaicFT(static_cast<MosaicFT &>(ft));
-    ftm_p[0]=ft_;
-    iftm_p[0]=ift_;
+    ftm_p[0].reset(ft_);
+    iftm_p[0].reset(ift_);
     //For mosaic ...outlier fields get normal GridFT's
     
     MPosition loc=ift_->getLocation();
     for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new GridFT(1000000, 16, "SF", loc, 1.0, false);
-      iftm_p[k]=new GridFT(1000000, 16, "SF", loc, 1.0, false);
+      ftm_p[k].reset(new GridFT(1000000, 16, "SF", loc, 1.0, false));
+      iftm_p[k].reset(new GridFT(1000000, 16, "SF", loc, 1.0, false));
     }
   }
   else if(ft.name()== "WProjectFT"){
     ft_=new WProjectFT(static_cast<WProjectFT &>(ft));
     ift_=new WProjectFT(static_cast<WProjectFT &>(ft));
-    ftm_p[0]=ft_;
-    iftm_p[0]=ift_;
-    CountedPtr<WPConvFunc> sharedconvFunc= new WPConvFunc( *(static_cast<WProjectFT &>(ft).getConvFunc()));
+    ftm_p[0].reset(ft_);
+    iftm_p[0].reset(ift_);
+    std::shared_ptr<WPConvFunc> sharedconvFunc(new WPConvFunc( *(static_cast<WProjectFT &>(ft).getConvFunc())));
     static_cast<WProjectFT &>(ft).setConvFunc(sharedconvFunc);
     static_cast<WProjectFT &>(*ftm_p[0]).setConvFunc(sharedconvFunc);
     static_cast<WProjectFT &>(*iftm_p[0]).setConvFunc(sharedconvFunc);
@@ -149,8 +149,8 @@ void CubeSkyEquation::init(FTMachine& ft){
     //but should be seperated between GridFT's for the outliers and 
     //WProject for the facets.
     for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new WProjectFT(static_cast<WProjectFT &>(*ft_));
-      iftm_p[k]=new WProjectFT(static_cast<WProjectFT &>(*ift_));
+      ftm_p[k].reset(new WProjectFT(static_cast<WProjectFT &>(*ft_)));
+      iftm_p[k].reset(new WProjectFT(static_cast<WProjectFT &>(*ift_)));
       // Give each pair of FTMachine a convolution function set to share
       static_cast<WProjectFT &>(*ftm_p[k]).setConvFunc(sharedconvFunc);
       static_cast<WProjectFT &>(*iftm_p[k]).setConvFunc(sharedconvFunc);
@@ -160,8 +160,8 @@ void CubeSkyEquation::init(FTMachine& ft){
   else if(ft.name()== "GridBoth"){
     ft_=new GridBoth(static_cast<GridBoth &>(ft));
     ift_=new GridBoth(static_cast<GridBoth &>(ft));
-    ftm_p[0]=ft_;
-    iftm_p[0]=ift_;
+    ftm_p[0].reset(ft_);
+    iftm_p[0].reset(ift_);
     if(nmod > 1){
       throw(AipsError("No multifield with joint gridding allowed"));
     }
@@ -169,26 +169,26 @@ void CubeSkyEquation::init(FTMachine& ft){
   else if(ft.name()== "PBWProjectFT"){
      ft_=new nPBWProjectFT(static_cast<nPBWProjectFT &>(ft));
      ift_=new nPBWProjectFT(static_cast<nPBWProjectFT &>(ft));
-     ftm_p[0]=ft_;
-     iftm_p[0]=ift_;
+     ftm_p[0].reset(ft_);
+     iftm_p[0].reset(ift_);
      if(nmod != (2 * sm_->numberOfTaylorTerms() - 1)) /* MFS */
        throw(AipsError("No multifield with pb-projection allowed"));
      for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new nPBWProjectFT(static_cast<nPBWProjectFT &>(*ft_));
-      iftm_p[k]=new nPBWProjectFT(static_cast<nPBWProjectFT &>(*ift_));
+      ftm_p[k].reset(new nPBWProjectFT(static_cast<nPBWProjectFT &>(*ft_)));
+      iftm_p[k].reset(new nPBWProjectFT(static_cast<nPBWProjectFT &>(*ift_)));
     }
   }
   else if(ft.name()== "AWProjectFT"){
      ft_=new AWProjectFT(static_cast<AWProjectFT &>(ft));
      ift_=new AWProjectFT(static_cast<AWProjectFT &>(ft));
      //     ift_=ft_;
-     ftm_p[0]=ft_;
-     iftm_p[0]=ift_;
+     ftm_p[0].reset(ft_);
+     iftm_p[0].reset(ift_);
      if(nmod != (2 * sm_->numberOfTaylorTerms() - 1)) /* MFS */
        throw(AipsError("No multifield with a-projection allowed"));
      for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new AWProjectFT(static_cast<AWProjectFT &>(*ft_));
-      iftm_p[k]=new AWProjectFT(static_cast<AWProjectFT &>(*ift_));
+      ftm_p[k].reset(new AWProjectFT(static_cast<AWProjectFT &>(*ft_)));
+      iftm_p[k].reset(new AWProjectFT(static_cast<AWProjectFT &>(*ift_)));
       //      iftm_p[k]=ftm_p[k];
     }
   }
@@ -196,13 +196,13 @@ void CubeSkyEquation::init(FTMachine& ft){
      ft_=new AWProjectWBFT(static_cast<AWProjectWBFT &>(ft));
      ift_=new AWProjectWBFT(static_cast<AWProjectWBFT &>(ft));
      //     ift_=ft_;
-     ftm_p[0]=ft_;
-     iftm_p[0]=ift_;
+     ftm_p[0].reset(ft_);
+     iftm_p[0].reset(ift_);
      // if(nmod != (2 * sm_->numberOfTaylorTerms() - 1)) /* MFS */
      //   throw(AipsError("No multifield with a-projection allowed"));
      for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new AWProjectWBFT(static_cast<AWProjectWBFT &>(*ft_));
-      iftm_p[k]=new AWProjectWBFT(static_cast<AWProjectWBFT &>(*ift_));
+      ftm_p[k].reset(new AWProjectWBFT(static_cast<AWProjectWBFT &>(*ft_)));
+      iftm_p[k].reset(new AWProjectWBFT(static_cast<AWProjectWBFT &>(*ift_)));
       if(sm_->numberOfTaylorTerms()>1) 
 	{
 	  for (Int model=0; model < (sm_->numberOfModels()) ; ++model)
@@ -219,34 +219,34 @@ void CubeSkyEquation::init(FTMachine& ft){
   else if(ft.name()== "PBMosaicFT"){
      ft_=new PBMosaicFT(static_cast<PBMosaicFT &>(ft));
      ift_=new PBMosaicFT(static_cast<PBMosaicFT &>(ft));
-     ftm_p[0]=ft_;
-     iftm_p[0]=ift_;
+     ftm_p[0].reset(ft_);
+     iftm_p[0].reset(ift_);
      if(nmod != (2 * sm_->numberOfTaylorTerms() - 1)) /* MFS */
        throw(AipsError("No multifield with pb-mosaic allowed"));
      for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new PBMosaicFT(static_cast<PBMosaicFT &>(*ft_));
-      iftm_p[k]=new PBMosaicFT(static_cast<PBMosaicFT &>(*ift_));
+      ftm_p[k].reset(new PBMosaicFT(static_cast<PBMosaicFT &>(*ft_)));
+      iftm_p[k].reset(new PBMosaicFT(static_cast<PBMosaicFT &>(*ift_)));
     }
   }
   else if (ft.name() == "SetJyGridFT") {
     ft_=new SetJyGridFT(static_cast<SetJyGridFT &>(ft));
     ift_=new SetJyGridFT(static_cast<SetJyGridFT &>(ft));
-    // ftm_p[0]=CountedPtr<FTMachine>(ft_, false);
-    ftm_p[0]=ft_;
-    iftm_p[0]=ift_;
+    // ftm_p[0]=std::shared_ptr<FTMachine>(ft_, [](FTMachine*){});
+    ftm_p[0].reset(ft_);
+    iftm_p[0].reset(ift_);
     for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new SetJyGridFT(static_cast<SetJyGridFT &>(*ft_));
-      iftm_p[k]=new SetJyGridFT(static_cast<SetJyGridFT &>(*ift_));
+      ftm_p[k].reset(new SetJyGridFT(static_cast<SetJyGridFT &>(*ft_)));
+      iftm_p[k].reset(new SetJyGridFT(static_cast<SetJyGridFT &>(*ift_)));
     }
   }
   else if (ft.name() == "MultiTermFT") {
     ft_=new MultiTermFT(static_cast<MultiTermFT &>(ft));
     ift_=new MultiTermFT(static_cast<MultiTermFT &>(ft));
-    ftm_p[0]=ft_;
-    iftm_p[0]=ift_;
+    ftm_p[0].reset(ft_);
+    iftm_p[0].reset(ift_);
     for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new MultiTermFT(static_cast<MultiTermFT &>(*ft_));
-      iftm_p[k]=new MultiTermFT(static_cast<MultiTermFT &>(*ift_));
+      ftm_p[k].reset(new MultiTermFT(static_cast<MultiTermFT &>(*ft_)));
+      iftm_p[k].reset(new MultiTermFT(static_cast<MultiTermFT &>(*ift_)));
     }
      for (Int k=0; k < (nmod); ++k){ 
        uInt tayindex = k/(sm_->numberOfModels()/sm_->numberOfTaylorTerms());
@@ -258,32 +258,32 @@ void CubeSkyEquation::init(FTMachine& ft){
   else if (ft.name() == "NewMultiTermFT") {
     ft_=new NewMultiTermFT(static_cast<NewMultiTermFT &>(ft));
     ift_=new NewMultiTermFT(static_cast<NewMultiTermFT &>(ft));
-    ftm_p[0]=ft_;
-    iftm_p[0]=ift_;
+    ftm_p[0].reset(ft_);
+    iftm_p[0].reset(ift_);
     for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new NewMultiTermFT(static_cast<NewMultiTermFT &>(*ft_));
-      iftm_p[k]=new NewMultiTermFT(static_cast<NewMultiTermFT &>(*ift_));
+      ftm_p[k].reset(new NewMultiTermFT(static_cast<NewMultiTermFT &>(*ft_)));
+      iftm_p[k].reset(new NewMultiTermFT(static_cast<NewMultiTermFT &>(*ift_)));
     }
   }
   else if (ft.name() == "SDGrid") {
     ft_=new SDGrid(static_cast<SDGrid &>(ft));
     ift_=new SDGrid(static_cast<SDGrid &>(ft));
-    ftm_p[0]=ft_;
-    iftm_p[0]=ift_;
+    ftm_p[0].reset(ft_);
+    iftm_p[0].reset(ift_);
     for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new SDGrid(static_cast<SDGrid &>(*ft_));
-      iftm_p[k]=new SDGrid(static_cast<SDGrid &>(*ift_));
+      ftm_p[k].reset(new SDGrid(static_cast<SDGrid &>(*ft_)));
+      iftm_p[k].reset(new SDGrid(static_cast<SDGrid &>(*ift_)));
     }
   }
   else {
     ft_=new GridFT(static_cast<GridFT &>(ft));
     ift_=new GridFT(static_cast<GridFT &>(ft));
-    // ftm_p[0]=CountedPtr<FTMachine>(ft_, false);
-    ftm_p[0]=ft_;
-    iftm_p[0]=ift_;
+    // ftm_p[0]=std::shared_ptr<FTMachine>(ft_, [](FTMachine*){});
+    ftm_p[0].reset(ft_);
+    iftm_p[0].reset(ift_);
     for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k]=new GridFT(static_cast<GridFT &>(*ft_));
-      iftm_p[k]=new GridFT(static_cast<GridFT &>(*ift_));
+      ftm_p[k].reset(new GridFT(static_cast<GridFT &>(*ft_)));
+      iftm_p[k].reset(new GridFT(static_cast<GridFT &>(*ift_)));
     }
   }
 
@@ -462,7 +462,7 @@ void  CubeSkyEquation::predict(Bool incremental, MS::PredefinedColumns col) {
   
 }
 
-void CubeSkyEquation::makeApproxPSF(PtrBlock<ImageInterface<Float> * >& psfs) 
+void CubeSkyEquation::makeApproxPSF(Block<ImageInterface<Float> * >& psfs) 
 {
 
   if(iftm_p[0]->name()=="MosaicFT")
@@ -471,7 +471,7 @@ void CubeSkyEquation::makeApproxPSF(PtrBlock<ImageInterface<Float> * >& psfs)
     makeSimplePSF(psfs);
 
 }
-void CubeSkyEquation::makeMosaicPSF(PtrBlock<ImageInterface<Float> * >& psfs){
+void CubeSkyEquation::makeMosaicPSF(Block<ImageInterface<Float> * >& psfs){
   //lets try to make the psf directly
   LogIO os(LogOrigin("SkyEquation", "makeMosaicPSF"));
   Bool centered=true;
@@ -524,8 +524,8 @@ void CubeSkyEquation::makeMosaicPSF(PtrBlock<ImageInterface<Float> * >& psfs){
      << "Will retry to make an approximate one without primary beam "
      << LogIO::POST;
   MPosition loc=iftm_p[0]->getLocation();
-  ftm_p[0]=new GridFT(1000000, 16, "SF", loc, 1.0, false);
-  iftm_p[0]=new GridFT(1000000, 16, "SF", loc, 1.0, false);
+  ftm_p[0].reset(new GridFT(1000000, 16, "SF", loc, 1.0, false));
+  iftm_p[0].reset(new GridFT(1000000, 16, "SF", loc, 1.0, false));
   ft_=&(*ftm_p[0]);
   ift_=&(*iftm_p[0]);
   
@@ -535,13 +535,13 @@ void CubeSkyEquation::makeMosaicPSF(PtrBlock<ImageInterface<Float> * >& psfs){
   makeSimplePSF(psfs);
   //that 's the best psf you'd get
   //restore back MosaicFT machinas
-  ftm_p[0]=ft_back;
+  ftm_p[0].reset(ft_back);
   ft_=ft_back;
-  iftm_p[0]=ift_back;
+  iftm_p[0].reset(ift_back);
   ift_=ift_back;
 }
 
-void CubeSkyEquation::makeSimplePSF(PtrBlock<ImageInterface<Float> * >& psfs) {
+void CubeSkyEquation::makeSimplePSF(Block<ImageInterface<Float> * >& psfs) {
 
     Int nmodels=psfs.nelements();
     LogIO os(LogOrigin("CubeSkyEquation", "makeSimplePSF"));
@@ -1090,9 +1090,9 @@ void  CubeSkyEquation::isLargeCube(ImageInterface<Complex>& theIm,
 	memtot=2000000;
     }
     if(memtot < 512000){
-      ostringstream oss;
-      oss << "The amount of memory reported " << memtot << " kB is too small to work with" << endl;
-      throw(AipsError(String(oss))); 
+      std::ostringstream oss;
+      oss << "The amount of memory reported " << memtot << " kB is too small to work with" << std::endl;
+      throw(AipsError(oss.str())); 
 
     }
     Long pixInMem=(memtot/8)*1024;
@@ -1167,7 +1167,7 @@ void CubeSkyEquation::newInitializePutSlice(const VisBuffer& vb, Bool dopsf,
     Int ntaylors = sm_->numberOfTaylorTerms();
     if(dopsf) ntaylors = 2 * sm_->numberOfTaylorTerms() - 1;
 
-    Block<CountedPtr<ImageInterface<Complex> > > imPutSliceVec(ntaylors);
+    Block<std::shared_ptr<ImageInterface<Complex> > > imPutSliceVec(ntaylors);
     Block<Matrix<Float> > weightSliceVec(ntaylors);
     for(Int taylor=0; taylor < ntaylors ; ++taylor) 
       {
@@ -1341,10 +1341,10 @@ void CubeSkyEquation::newFinalizePutSlice(const VisBuffer& vb,  Bool dopsf,
 	  if(dopsf) ntaylors = 2 * sm_->numberOfTaylorTerms() - 1;
 
 	  // Build a list of reference images to send into FTMachine
-	  PtrBlock<SubImage<Float> *> gSSliceVec(ntaylors);
-	  PtrBlock<SubImage<Float> *> ggSSliceVec(ntaylors);
-	  PtrBlock<SubImage<Float> *> fluxScaleVec(ntaylors);
-	  Block<CountedPtr<ImageInterface<Complex> > > imPutSliceVec(ntaylors);
+	  Block<SubImage<Float> *> gSSliceVec(ntaylors);
+	  Block<SubImage<Float> *> ggSSliceVec(ntaylors);
+	  Block<SubImage<Float> *> fluxScaleVec(ntaylors);
+	  Block<std::shared_ptr<ImageInterface<Complex> > > imPutSliceVec(ntaylors);
 	  Block<Matrix<Float> > weightSliceVec(ntaylors); // this is by value
 	  for (Int taylor=0; taylor < ntaylors; ++taylor)
 	    {
@@ -1485,10 +1485,10 @@ void CubeSkyEquation::newInitializeGetSlice(const VisBuffer& vb,
       ft_=&(*ftm_p[field]);
       ift_=&(*iftm_p[field]);
       
-      Block<CountedPtr<ImageInterface<Complex> > > imGetSliceVec(sm_->numberOfTaylorTerms());
-      PtrBlock<SubImage<Float> *> modelSliceVec(sm_->numberOfTaylorTerms());
-      PtrBlock<SubImage<Float> *> weightSliceVec(sm_->numberOfTaylorTerms());
-      PtrBlock<SubImage<Float> *> fluxScaleVec(sm_->numberOfTaylorTerms());
+      Block<std::shared_ptr<ImageInterface<Complex> > > imGetSliceVec(sm_->numberOfTaylorTerms());
+      Block<SubImage<Float> *> modelSliceVec(sm_->numberOfTaylorTerms());
+      Block<SubImage<Float> *> weightSliceVec(sm_->numberOfTaylorTerms());
+      Block<SubImage<Float> *> fluxScaleVec(sm_->numberOfTaylorTerms());
       Block<Matrix<Float> > weightVec(sm_->numberOfTaylorTerms()); // this is by value
       
       for(Int taylor=0; taylor < sm_->numberOfTaylorTerms(); ++taylor)
@@ -1559,7 +1559,7 @@ void CubeSkyEquation::oldInitializeGetSlice(const VisBuffer& vb,
   
 }
 
-void CubeSkyEquation::sliceCube(CountedPtr<ImageInterface<Complex> >& slice,Int model, Int cubeSlice, 
+void CubeSkyEquation::sliceCube(std::shared_ptr<ImageInterface<Complex> >& slice,Int model, Int cubeSlice, 
 				Int nCubeSlice, Int typeOfSlice){
   
   IPosition blc(4,0,0,0,0);
@@ -1578,8 +1578,8 @@ void CubeSkyEquation::sliceCube(CountedPtr<ImageInterface<Complex> >& slice,Int 
   if(typeOfSlice==0){    
     
     Double memoryMB=HostInfo::memoryFree()/1024.0/(5.0*(sm_->numberOfModels()));
-    slice=new TempImage<Complex> (TiledShape(sliceIm->shape(), 
-					     IPosition(4, min(sliceIm->shape()(0)/4, 1000), min(sliceIm->shape()(1)/4, 1000),sliceIm->shape()(2) , 1)), sliceIm->coordinates(), sm_->getMemoryUse() ? memoryMB: 0);
+    slice.reset(new TempImage<Complex> (TiledShape(sliceIm->shape(), 
+					     IPosition(4, min(sliceIm->shape()(0)/4, 1000), min(sliceIm->shape()(1)/4, 1000),sliceIm->shape()(2) , 1)), sliceIm->coordinates(), sm_->getMemoryUse() ? memoryMB: 0));
     
  
     //slice->setMaximumCacheSize((sliceIm->shape()[0])*(sliceIm->shape()[1])/4);
@@ -1590,7 +1590,7 @@ void CubeSkyEquation::sliceCube(CountedPtr<ImageInterface<Complex> >& slice,Int 
     delete sliceIm;
   }
   else{
-    slice=sliceIm;
+    slice.reset(sliceIm);
   }
   
 }

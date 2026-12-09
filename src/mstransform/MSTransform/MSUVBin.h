@@ -149,7 +149,7 @@ private:
 	casacore::Vector<casacore::Int> whichStokes_p;
 	casacore::Bool existOut_p;
 	casacore::String outMSName_p;
-	casacore::CountedPtr<casacore::MeasurementSet> outMsPtr_p;
+	std::shared_ptr<casacore::MeasurementSet> outMsPtr_p;
 	casacore::Block<const casacore::MeasurementSet *> mss_p;
 	VisBufferUtil vbutil_p;
 	casacore::Float memFraction_p;

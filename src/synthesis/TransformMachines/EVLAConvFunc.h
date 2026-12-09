@@ -57,7 +57,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class EVLAConvFunc : public ConvolutionFunction
   {
   public:
-    //    EVLAConvFunc(const casacore::CountedPtr<IlluminationConvFunc> ATerm):
+    //    EVLAConvFunc(const std::shared_ptr<IlluminationConvFunc> ATerm):
     //      ConvolutionFunction(),bandID_p(-1), polMap_p(), feedStokes_p(), ATerm_p(ATerm)
     EVLAConvFunc():     
       ConvolutionFunction(),bandID_p(-1), polMap_p(), feedStokes_p()
@@ -95,7 +95,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::LogIO logIO_p;
     casacore::Vector<casacore::Int> polMap_p;
     casacore::Vector<casacore::Int> feedStokes_p;
-    casacore::CountedPtr<IlluminationConvFunc> ATerm_p;
+    std::shared_ptr<IlluminationConvFunc> ATerm_p;
   };
 };
 #endif

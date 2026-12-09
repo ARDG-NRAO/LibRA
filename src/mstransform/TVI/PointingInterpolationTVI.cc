@@ -71,7 +71,7 @@ void PI_TVI::setupInterpolator(){
 		// Selected, data-taking antennas
 		Vector<Bool> isSelected(nAnts);
 		MSColumns msCols(ms);
-		cout << "Extracting active antennas ..." << endl;
+		std::cout << "Extracting active antennas ..." << std::endl;
 		for (auto antId : msCols.antenna1().getColumn()) isSelected[antId] = true;
 		for (auto antId : msCols.antenna2().getColumn()) isSelected[antId] = true;
 		std::set<Int> selectedAntIds;
@@ -142,9 +142,9 @@ void PI_TVI::setupInterpolator(){
 
 		// cout << "myTVI.constructor: done" << endl;
 	} catch (const std::exception& e) {
-		cout << "Unexcepted exception caught in " << __func__  << endl;
-		cout << "Error message: " << endl;
-		cout << e.what() << endl;
+		std::cout << "Unexcepted exception caught in " << __func__  << std::endl;
+		std::cout << "Error message: " << std::endl;
+		std::cout << e.what() << std::endl;
 		exit(1);
 	}
 }

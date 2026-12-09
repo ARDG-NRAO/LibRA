@@ -40,20 +40,20 @@ TEST(RestoreTest, RestoreFuncLevel)
   const int nx = 2;
   const int ny = 5;
 
-  vector<vector<float>> model =
+  std::vector<std::vector<float>> model =
     {
         {1,3,5,7,9},
         {2,4,6,8,10}
     };
 
-  vector<vector<float>> residual = {
+  std::vector<std::vector<float>> residual = {
         {1, 1, 1, 1, 1},
         {-1, -1, -1, -1, -1}
     };
 
-  vector<vector<float>> image(nx,vector<float>(ny,0));
-  vector<vector<float>> pb(nx,vector<float>(ny,0));
-  vector<vector<float>> image_pbcor(nx,vector<float>(ny,0));
+  std::vector<std::vector<float>> image(nx,std::vector<float>(ny,0));
+  std::vector<std::vector<float>> pb(nx,std::vector<float>(ny,0));
+  std::vector<std::vector<float>> image_pbcor(nx,std::vector<float>(ny,0));
 
  
   double refi = 1.0;
@@ -142,7 +142,7 @@ TEST(RestoreTest, RestoreMdspanFuncLevel)
 TEST(RestoreTest, casacore_restore) {
 
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
 
@@ -159,7 +159,7 @@ TEST(RestoreTest, casacore_restore) {
   // Set the current working directory to the test directory
   current_path(testDir);
 
-  string imageName = "unittest_hummbee_mfs_revE_restore";
+  std::string imageName = "unittest_hummbee_mfs_revE_restore";
   bool doPBCorr = false;
   casacore_restore(imageName, doPBCorr);
 
@@ -183,7 +183,7 @@ TEST(RestoreTest, casacore_restore) {
 
 TEST(RestoreTest, casacore_restore_pbcor) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 // Create a unique directory for this test case
   path testDir = current_path() / testName;
 
@@ -202,7 +202,7 @@ TEST(RestoreTest, casacore_restore_pbcor) {
   // Set the current working directory to the test directory
   current_path(testDir);
 
-  string imageName = "unittest_hummbee_mfs_revE_restore";
+  std::string imageName = "unittest_hummbee_mfs_revE_restore";
   bool doPBCorr = true;
   casacore_restore(imageName, doPBCorr);
 
@@ -230,7 +230,7 @@ TEST(RestoreTest, casacore_restore_pbcor) {
 TEST(RestoreTest, casacore_restore_psf) {
 
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
   
@@ -248,7 +248,7 @@ TEST(RestoreTest, casacore_restore_psf) {
   // Set the current working directory to the test directory
   current_path(testDir);
 
-  string imageName = "unittest_hummbee_mfs_revE_restore";
+  std::string imageName = "unittest_hummbee_mfs_revE_restore";
   bool doPBCorr = false;
   casacore_restore_psf(imageName, doPBCorr);
 

@@ -192,15 +192,15 @@ private:
    * @param msg a message.
    * @return The formatted message.
    */
-  string formatMsg(const char* file, const char* routine, int line, const char* msg);
+  std::string formatMsg(const char* file, const char* routine, int line, const char* msg);
   //@}
 
 private:
-  string file_m; //!< The file where the exception raised.
-  string routine_m; //!< The routine where the exception raised.
+  std::string file_m; //!< The file where the exception raised.
+  std::string routine_m; //!< The routine where the exception raised.
   int line_m; //!< The line where the exception raised.
-  string msg_m; //!< The message where the exception raised.
-  string what_m; //!< The error message to be displayed.
+  std::string msg_m; //!< The message where the exception raised.
+  std::string what_m; //!< The error message to be displayed.
 }; // class AtmException
 
 ATM_NAMESPACE_END

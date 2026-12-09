@@ -199,8 +199,8 @@ private:
   casacore::Vector<casacore::Int> nFreq_;          // (nSpw_) number of _data_ channels per spw
 
   // Freq lists
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> solFreq_;   // [nSpw](nChan)
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> datFreq_;   // [nSpw](nFreq)
+  casacore::Block<casacore::Vector<casacore::Double>*> solFreq_;   // [nSpw](nChan)
+  casacore::Block<casacore::Vector<casacore::Double>*> datFreq_;   // [nSpw](nFreq)
 
   casacore::Int currSpw_;
   casacore::Vector<casacore::Int> currSlot_;
@@ -215,9 +215,9 @@ private:
   casacore::Cube<casacore::Complex> r, r_;
 
   // casacore::Array shapes
-  casacore::PtrBlock<casacore::IPosition*> ip4d_;     // [nSpw]
-  casacore::PtrBlock<casacore::IPosition*> ip3d_;     // [nSpw]
-  casacore::PtrBlock<casacore::IPosition*> ip2d_;     // [nSpw]
+  casacore::Block<casacore::IPosition*> ip4d_;     // [nSpw]
+  casacore::Block<casacore::IPosition*> ip3d_;     // [nSpw]
+  casacore::Block<casacore::IPosition*> ip2d_;     // [nSpw]
 
   // casacore::Time Interpolation ordinate info (per spw)
   casacore::Vector<casacore::Double>            t0_;         // (nSpw)
@@ -225,24 +225,24 @@ private:
   casacore::Vector<casacore::Int>               lastlo_;     // (nSpw)
 
   // casacore::Time Interpolation coefficients (per spw)
-  casacore::PtrBlock<casacore::Array<casacore::Float>*>   tAC_, tPC_;  // [nSpw](2,nPar,nChan,nElem)
-  casacore::PtrBlock<casacore::Array<casacore::Complex>*> tCC_;        // [nSpw](2,nPar,nChan,nElem)
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>     tOk_;        // [nSpw](nPar,nChan,nElem)
+  casacore::Block<casacore::Array<casacore::Float>*>   tAC_, tPC_;  // [nSpw](2,nPar,nChan,nElem)
+  casacore::Block<casacore::Array<casacore::Complex>*> tCC_;        // [nSpw](2,nPar,nChan,nElem)
+  casacore::Block<casacore::Cube<casacore::Bool>*>     tOk_;        // [nSpw](nPar,nChan,nElem)
 
   // casacore::Time Interpolation results (currSpw)
   casacore::Cube<casacore::Float>    tA_, tP_;    // (nPar,nChan,nElem)
   casacore::Cube<casacore::Complex>  tC_;         // (nPar,nChan,nElem)
 
   // Freq Interpolation ordinate info (per spw)
-  casacore::PtrBlock<casacore::Vector<casacore::Int>*>    ch0_;        // [nSpw](nFreq)
-  casacore::PtrBlock<casacore::Vector<casacore::Bool>*>   ef_;         // [nSpw](nFreq)
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> df_;         // [nSpw](nFreq)
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> fdf_;        // [nSpw](nFreq)
+  casacore::Block<casacore::Vector<casacore::Int>*>    ch0_;        // [nSpw](nFreq)
+  casacore::Block<casacore::Vector<casacore::Bool>*>   ef_;         // [nSpw](nFreq)
+  casacore::Block<casacore::Vector<casacore::Double>*> df_;         // [nSpw](nFreq)
+  casacore::Block<casacore::Vector<casacore::Double>*> fdf_;        // [nSpw](nFreq)
 
   // Freq Interpolation coefficients (per spw)
-  casacore::PtrBlock<casacore::Array<casacore::Float>*>   fAC_, fPC_;  // [nSpw](2,nPar,nFreq,nElem)
-  casacore::PtrBlock<casacore::Array<casacore::Complex>*> fCC_;        // [nSpw](2,nPar,nFreq,nElem)
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>     fOk_;        // [nSpw](nPar,nFreq,nElem)
+  casacore::Block<casacore::Array<casacore::Float>*>   fAC_, fPC_;  // [nSpw](2,nPar,nFreq,nElem)
+  casacore::Block<casacore::Array<casacore::Complex>*> fCC_;        // [nSpw](2,nPar,nFreq,nElem)
+  casacore::Block<casacore::Cube<casacore::Bool>*>     fOk_;        // [nSpw](nPar,nFreq,nElem)
 
   // Freq Interpolation results (currSspw)
   casacore::Cube<casacore::Float>    fA_, fP_;               // (nPar,nFreq,nElem)

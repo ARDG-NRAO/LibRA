@@ -132,7 +132,7 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
       
       os << "Model " << model+1 << ": max, min, maxOuter PSF = "
          << psfmax(model) << ", " << psfmin(model) << ", " <<
-        psfmaxouter(model) << endl;
+        psfmaxouter(model) << std::endl;
       if(abs(psfmin(model))>maxSidelobe) maxSidelobe=abs(psfmin(model));
       if(psfmaxouter(model) > maxSidelobe) maxSidelobe= psfmaxouter(model );
     }
@@ -188,7 +188,7 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
     
     for (model=0;model<numberOfModels();model++) {
       os << "Model " << model+1 << ": max, min residuals = "
-	 << resmax(model) << ", " << resmin(model) << endl;
+	 << resmax(model) << ", " << resmin(model) << std::endl;
     }
     os << LogIO::POST;
     
@@ -427,7 +427,7 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
     
     for (model=0;model<numberOfModels();model++) {
       os << "Model " << model+1 << ": max, min residuals = "
-	 << resmax(model) << ", " << resmin(model) << endl;
+	 << resmax(model) << ", " << resmin(model) << std::endl;
     }
   }
   else {

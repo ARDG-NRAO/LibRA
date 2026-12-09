@@ -109,7 +109,7 @@ protected:
                               InFitSpecMap &fitspec) const;
     void fitSpecToPerFieldMap(const InFitSpecMap &fitspec);
     void spwInputChecks(const MeasurementSet *msVii, MSSelection &spwChan) const;
-    unordered_map<int, vector<int>> makeLineFreeChannelSelMap(std::string spwChanStr) const;
+    unordered_map<int, std::vector<int>> makeLineFreeChannelSelMap(std::string spwChanStr) const;
 
     mutable uint fitOrder_p;
     mutable bool want_cont_p;
@@ -121,7 +121,7 @@ protected:
 
     // Maps field->SPW->(order, channel_mask), 1s will be or-ed with flags to exclude chans.
     unordered_map<int, unordered_map<int, FitSpec>> perFieldSpecMap_p;
-    mutable map<int, unique_ptr<denoising::GslPolynomialModel<double>>> inputFrequencyMap_p;
+    mutable std::map<int, unique_ptr<denoising::GslPolynomialModel<double>>> inputFrequencyMap_p;
 
     mutable UVContSubResult result_p;
 

@@ -89,9 +89,9 @@ SolNorm::SolNorm(const SolNorm& other) :
 {}
 
 void SolNorm::report() {
-  cout << "Forming SolNorm object:" << endl;
-  cout << " donorm=" << boolalpha << donorm_ << endl
-       << " normtype=" << normtypeString() << endl;
+  std::cout << "Forming SolNorm object:" << std::endl;
+  std::cout << " donorm=" << boolalpha << donorm_ << std::endl
+       << " normtype=" << normtypeString() << std::endl;
 }
  
 String SolNorm::normTypeAsString(Type type) {
@@ -112,8 +112,8 @@ String SolNorm::normTypeAsString(Type type) {
 SolNorm::Type SolNorm::normTypeFromString(String type) {
 
   String uptype=upcase(type);
-  if (uptype.contains("MEAN")) return SolNorm::MEAN;
-  else if (uptype.contains("MED")) return SolNorm::MEDIAN;
+  if (uptype.find("MEAN") != std::string::npos) return SolNorm::MEAN;
+  else if (uptype.find("MED") != std::string::npos) return SolNorm::MEDIAN;
   else {
     throw(AipsError("Invalid normalization type specifiec!"));
   }						
@@ -214,10 +214,10 @@ void FreqMetaData::calcFreqMeta(const Vector< Vector<Double> >& msfreq,
 
     { 
       // Report spw freq-metadetails....
-      ostringstream os;
+      std::ostringstream os;
       os.precision(15);
       os << " Selected spw=" << ispw << " (nchan=" << freq_(ispw).nelements() << ") has centroid freq = " << mean(freq_(ispw));
-      log << LogIO::NORMAL << os  << LogIO::POST;
+      log << LogIO::NORMAL << os.str()  << LogIO::POST;
       //log << LogOrigin("FreqMetaData","calcFreqMeta") << LogIO::NORMAL << os  << LogIO::POST;
     }
 
@@ -354,10 +354,10 @@ void FreqMetaData::calcFreqMeta(const Vector< Vector<Double> >& msfreq,
 
 	{ 
 	  // Report fanin details....
-	  ostringstream os;
+	  std::ostringstream os;
 	  os.precision(15);
 	  os << " Combining spws=" << fannedin(ispw) << " into (aggregate) spw=" << ispw << " (nchan=" << freq_(ispw).nelements() << ") at centroid freq = " << mean(freq_(ispw));
-	  log << LogIO::NORMAL << os << LogIO::POST;
+	  log << LogIO::NORMAL << os.str() << LogIO::POST;
 	  //log << LogOrigin("FreqMetaData","calcFreqMeta") << LogIO::NORMAL << os << LogIO::POST;
 	}
 
@@ -499,7 +499,7 @@ SolvableVisCal::SolvableVisCal(VisSet& vs) :
   simint_("integration"),
   onthefly_(false)
 {
-  if (prtlev()>2) cout << "SVC::SVC(vs)" << endl;
+  if (prtlev()>2) std::cout << "SVC::SVC(vs)" << std::endl;
 
   caiRC_p = Aipsrc::registerRC("calibrater.activity.interval", "3600.0");
   cafRC_p = Aipsrc::registerRC("calibrater.activity.fraction", "0.00001");
@@ -570,7 +570,7 @@ SolvableVisCal::SolvableVisCal(String msname,Int MSnAnt,Int MSnSpw) :
   simint_("integration"),
   onthefly_(false)
 {
-  if (prtlev()>2) cout << "SVC::SVC(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "SVC::SVC(msname,MSnAnt,MSnSpw)" << std::endl;
 
   caiRC_p = Aipsrc::registerRC("calibrater.activity.interval", "3600.0");
   cafRC_p = Aipsrc::registerRC("calibrater.activity.fraction", "0.00001");
@@ -643,7 +643,7 @@ SolvableVisCal::SolvableVisCal(const MSMetaInfoForCal& msmc) :
   simint_("integration"),
   onthefly_(False)
 {
-  if (prtlev()>2) cout << "SVC::SVC(msmc)" << endl;
+  if (prtlev()>2) std::cout << "SVC::SVC(msmc)" << std::endl;
 
   caiRC_p = Aipsrc::registerRC("calibrater.activity.interval", "3600.0");
   cafRC_p = Aipsrc::registerRC("calibrater.activity.fraction", "0.00001");
@@ -703,7 +703,7 @@ SolvableVisCal::SolvableVisCal(const Int& nAnt) :
   simint_("inf"),
   onthefly_(false)
 {  
-  if (prtlev()>2) cout << "SVC::SVC(i,j,k)" << endl;
+  if (prtlev()>2) std::cout << "SVC::SVC(i,j,k)" << std::endl;
 
   caiRC_p = Aipsrc::registerRC("calibrater.activity.interval", "3600.0");
   cafRC_p = Aipsrc::registerRC("calibrater.activity.fraction", "0.00001");
@@ -721,7 +721,7 @@ SolvableVisCal::SolvableVisCal(const Int& nAnt) :
 
 SolvableVisCal::~SolvableVisCal() {
 
-  if (prtlev()>2) cout << "SVC::~SVC()" << endl;
+  if (prtlev()>2) std::cout << "SVC::~SVC()" << std::endl;
   
   // TODO RI do we ever have the same corruptor working on multiple VCs?  then we need some kind of 
   // multiuse locking...
@@ -742,7 +742,7 @@ SolvableVisCal::~SolvableVisCal() {
 // Generic setapply
 void SolvableVisCal::setApply() {
 
-  if (prtlev()>2) cout << "SVC::setApply()" << endl;
+  if (prtlev()>2) std::cout << "SVC::setApply()" << std::endl;
 
   // Generic settings
   calTableName()="<none>";
@@ -766,7 +766,7 @@ void SolvableVisCal::setApply(const Record& apply) {
   //    
 
   if (prtlev()>2) 
-    cout << "SVC::setApply(apply)" << endl;
+    std::cout << "SVC::setApply(apply)" << std::endl;
 
   // Call VisCal version for generic stuff
   VisCal::setApply(apply);
@@ -781,8 +781,8 @@ void SolvableVisCal::setApply(const Record& apply) {
   // Collect interpolation parameters
   if (apply.isDefined("interp")) {
     String interp=apply.asString("interp");
-    if (interp.contains(',')) {
-      tInterpType()=String(interp.before(','));
+    if (interp.find(',') != std::string::npos) {
+      tInterpType()=String(std::string(casacore::GetStringUpToExcluding(interp, ",")));
       fInterpType() = interp.after(',');
     }
     else
@@ -796,7 +796,7 @@ void SolvableVisCal::setApply(const Record& apply) {
     fInterpType()="linear";
 
   // Catch use of deprecated 'aipslin' interpolation
-  if (tInterpType().contains("aips") || fInterpType().contains("aips") )
+  if ((tInterpType().find("aips") != std::string::npos) || (fInterpType().find("aips") != std::string::npos) )
     throw(AipsError("The (peculiar) 'aipslin' interpolation type was deprecated in CASA v3.4; use 'linear'."));
 
 
@@ -851,7 +851,7 @@ void SolvableVisCal::setApply(const Record& apply) {
 
   // Catch spwmap that is too long
   if (spwMap().nelements()>uInt(nSpw()))
-    throw(AipsError("Specified spwmap has more elements ("+String::toString(spwMap().nelements())+") than the number of spectral windows in the MS ("+String::toString(nSpw())+")."));
+    throw(AipsError("Specified spwmap has more elements ("+std::to_string(spwMap().nelements())+") than the number of spectral windows in the MS ("+std::to_string(nSpw())+")."));
 
   // TBD: move interval to VisCal version?
   // TBD: change to "reach"
@@ -888,11 +888,11 @@ void SolvableVisCal::setCallib(const Record& callib,
 			       const MeasurementSet& selms) {
 
   if (prtlev()>2) 
-    cout << "SVC::setCallib(callib)" << endl;
+    std::cout << "SVC::setCallib(callib)" << std::endl;
 
 
-  if (typeName().contains("BPOLY") ||
-      typeName().contains("GSPLINE"))
+  if ((typeName().find("BPOLY") != std::string::npos) ||
+      (typeName().find("GSPLINE") != std::string::npos))
     throw(AipsError(typeName()+" not yet supported for apply by cal library."));
 
   // Call VisCal version for generic stuff
@@ -932,7 +932,7 @@ void SolvableVisCal::setCallib(const Record& callib,
 void SolvableVisCal::createCorruptor(const VisIter& vi,const Record& simpar, const Int nSim) {
   LogIO os(LogOrigin("SVC", "createCorruptor", WHERE));
 
-  if (prtlev()>3) cout << "  SVC::createCorruptor:" << endl;
+  if (prtlev()>3) std::cout << "  SVC::createCorruptor:" << std::endl;
 
   // this is the generic create and init 
   // ** specialists should call this after createing their corruptor
@@ -994,9 +994,9 @@ void SolvableVisCal::createCorruptor(const VisIter& vi,const Record& simpar, con
   }
   // see MSsummary.cc for more info/examples
   if (prtlev()>3) 
-    cout << "   SVC::fnChan = "<<corruptor_p->fnChan()<<" reffreq = "<<corruptor_p->fRefFreq()<<" fWidth = "<<corruptor_p->fWidth()<<endl;
+    std::cout << "   SVC::fnChan = "<<corruptor_p->fnChan()<<" reffreq = "<<corruptor_p->fRefFreq()<<" fWidth = "<<corruptor_p->fWidth()<<std::endl;
 
-  if (prtlev()>3) cout << "  ~SVC::createCorruptor:" << endl;
+  if (prtlev()>3) std::cout << "  ~SVC::createCorruptor:" << std::endl;
 
 }
 
@@ -1005,7 +1005,7 @@ void SolvableVisCal::createCorruptor(const VisIter& vi,const Record& simpar, con
 void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& solTimes) {
 
   LogIO os(LogOrigin("SVC["+typeName()+"]", "setSimulate()", WHERE));
-  if (prtlev()>2) cout << " SVC::setSimulate(simpar)" << endl;
+  if (prtlev()>2) std::cout << " SVC::setSimulate(simpar)" << std::endl;
 
   //  cout << "SVC::setSimulate" << endl;
 
@@ -1017,10 +1017,10 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
   if (simpar.isDefined("simint"))
     simint()=simpar.asString("simint");
   
-  if (upcase(simint()).contains("INF") || simint()=="") {
+  if ((upcase(simint()).find("INF") != std::string::npos) || simint()=="") {
     simint()="infinite";
     interval()=-1.0;
-  } else if (upcase(simint()).contains("INT")) {
+  } else if (upcase(simint()).find("INT") != std::string::npos) {
     simint()="integration";
     interval()=0.0;
   } else {
@@ -1128,8 +1128,8 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
   // independent of simpar details
 
   nSim=sizeUpSim(vs,nChunkPerSol,solTimes);
-  if (prtlev()>1 and prtlev()<=4) cout << "  VisCal sized for Simulation with " << nSim << " slots." << endl;
-  if (prtlev()>4) cout << "  solTimes = " << solTimes-solTimes[0] << endl;  
+  if (prtlev()>1 and prtlev()<=4) std::cout << "  VisCal sized for Simulation with " << nSim << " slots." << std::endl;
+  if (prtlev()>4) std::cout << "  solTimes = " << solTimes-solTimes[0] << std::endl;  
   
   if (!(simpar.isDefined("startTime"))) {    
     throw(AipsError("can't add startTime field to Record"));
@@ -1177,7 +1177,7 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
   } else {
    
     if (prtlev()>5) 
-      cout << "  slot_times= " 
+      std::cout << "  slot_times= " 
 	   << corruptor_p->slot_time(1)-corruptor_p->slot_time(0) << " " 
 	   << corruptor_p->slot_time(2)-corruptor_p->slot_time(0) << " " 
 	   << corruptor_p->slot_time(3)-corruptor_p->slot_time(0) << " " 
@@ -1185,7 +1185,7 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
 	   << corruptor_p->slot_time(5)-corruptor_p->slot_time(0) << " " 
 	   << corruptor_p->slot_time(6)-corruptor_p->slot_time(0) << " " 
 	   << corruptor_p->slot_time(7)-corruptor_p->slot_time(0) << " " 
-	   << endl;  
+	   << std::endl;  
  
     os << LogIO::NORMAL << "Calculating corruption terms for " << siminfo() << LogIO::POST;
     //-------------------
@@ -1237,7 +1237,7 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
     
         for (vi.origin(); vi.more(); vi++) {
     
-    	if (prtlev()>5) cout << "  vi++"<<endl;
+    	if (prtlev()>5) std::cout << "  vi++"<<std::endl;
     	vi.antenna1(a1);
           vi.antenna2(a2);
           vi.flag(flags);
@@ -1374,7 +1374,7 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
     // RI todo SVC::setSimulate check if user wants to overwrite calTable
     os << LogIO::NORMAL 
        << "Writing calTable = "+calTableName()+" ("+typeName()+")" 
-       << endl << LogIO::POST;      
+       << std::endl << LogIO::POST;      
     // write the table
     append()=false; 
     storeNCT();
@@ -1404,7 +1404,7 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
   //  cout << "End of SVC::setSimulate" << endl;
 
 
-  if (prtlev()>2) cout << " ~SVC::setSimulate(simpar)" << endl;
+  if (prtlev()>2) std::cout << " ~SVC::setSimulate(simpar)" << std::endl;
 }
 
 
@@ -1415,12 +1415,12 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
 
 String SolvableVisCal::siminfo() {
 
-  ostringstream o;
+  std::ostringstream o;
   o << "simulated " << typeName() 
     << ": output table="      << calTableName()
     << " simint="     << simint()
     << " t="          << interval();
-  return String(o);
+  return o.str();
 }
 
 // ===================================================
@@ -1432,7 +1432,7 @@ String SolvableVisCal::siminfo() {
 
 String SolvableVisCal::applyinfo() {
 
-  ostringstream o;
+  std::ostringstream o;
   o << typeName()
     << ": table="  << calTableName();
 
@@ -1450,14 +1450,14 @@ String SolvableVisCal::applyinfo() {
   o << boolalpha << " calWt=" << calWt();
     //    << " t="      << interval();
 
-  return String(o);
+  return o.str();
 
 }
 
 // NEWCALTABLE ?????
 void SolvableVisCal::setSolve() {
 
-  if (prtlev()>2) cout << "SVC::setSolve()" << endl;
+  if (prtlev()>2) std::cout << "SVC::setSolve()" << std::endl;
 
   interval()=10.0;
   urefantlist_.resize(1);
@@ -1477,7 +1477,7 @@ void SolvableVisCal::setSolve() {
 void SolvableVisCal::setSolve(const Record& solve) 
 {
 
-  if (prtlev()>2) cout << "SVC::setSolve(solve)" << endl;
+  if (prtlev()>2) std::cout << "SVC::setSolve(solve)" << std::endl;
 
   // Collect parameters
   if (solve.isDefined("table"))
@@ -1491,9 +1491,9 @@ void SolvableVisCal::setSolve(const Record& solve)
   fsolint()="none";
   if (solve.isDefined("solint")) {
     usolint_=solve.asString("solint");
-    if (usolint_.contains(',')) {
+    if (usolint_.find(',') != std::string::npos) {
       // both time and freq solint specified
-      solint()=usolint_.before(',');
+      solint()=std::string(casacore::GetStringUpToExcluding(usolint_, ","));
       fsolint()=usolint_.after(',');
     }
     else
@@ -1502,11 +1502,11 @@ void SolvableVisCal::setSolve(const Record& solve)
   }
 
   // Handle solint format
-  if (upcase(solint()).contains("INF") || solint()=="") {
+  if ((upcase(solint()).find("INF") != std::string::npos) || solint()=="") {
     solint()="inf";
     interval()=-1.0;
   }
-  else if (upcase(solint()).contains("INT"))
+  else if (upcase(solint()).find("INT") != std::string::npos)
     interval()=0.0;
   else {
     QuantumHolder qhsolint;
@@ -1532,7 +1532,7 @@ void SolvableVisCal::setSolve(const Record& solve)
   }
 
   // Handle fsolint format
-  if (upcase(fsolint()).contains("NONE") || !freqDepPar()) {
+  if ((upcase(fsolint()).find("NONE") != std::string::npos) || !freqDepPar()) {
     fsolint()="none";
     fintervalCh_.set(0.0); 
     fintervalHz_=-1.0;
@@ -1540,9 +1540,9 @@ void SolvableVisCal::setSolve(const Record& solve)
   else {
     if (freqDepPar()) {
       // Try to parse it
-      if (upcase(fsolint()).contains("CH")) {
+      if (upcase(fsolint()).find("CH") != std::string::npos) {
 	String fsolintstr=upcase(fsolint());
-	fintervalCh_.set(String::toDouble(upcase(fsolint()).before("CH")));
+	fintervalCh_.set(casacore::StringToDouble(std::string(casacore::GetStringUpToExcluding(upcase(fsolint()), "CH"))));
 	fintervalHz_=-1.0;  // Don't know in Hz, and don't really care
 	fsolint()=downcase(fsolint());
       }
@@ -1595,7 +1595,7 @@ void SolvableVisCal::setSolve(const Record& solve)
 
   if (solve.isDefined("apmode"))
     apmode()=solve.asString("apmode");
-  apmode().upcase();
+  casacore::ToUpperCaseInPlace(apmode());
 
   if (solve.isDefined("append"))
     append()=solve.asBool("append");
@@ -1650,7 +1650,7 @@ String SolvableVisCal::solveinfo() {
     }
   }
 
-  ostringstream o;
+  std::ostringstream o;
   o << boolalpha
     << typeName()
     << ": table="      << calTableName()
@@ -1665,7 +1665,7 @@ String SolvableVisCal::solveinfo() {
     << " apmode="  << apmode()
     << " solnorm=" << solnorm()
     << (solnorm() ? " normtype="+solNorm().normtypeString() : "");
-  return String(o);
+  return o.str();
 
 }
 
@@ -1867,7 +1867,7 @@ void SolvableVisCal::specify(const Record& specify) {
   if (specify.isDefined("caltype")) {
     String caltype=specify.asString("caltype");
     logSink() << "Generating '" << caltype << "' corrections." << LogIO::POST;
-    if (upcase(caltype).contains("PH"))
+    if (upcase(caltype).find("PH") != std::string::npos)
       apmode()="P";
     else
       apmode()="A";
@@ -2007,11 +2007,11 @@ void SolvableVisCal::specify(const Record& specify) {
 	// Report details as compactly as possible
 	if (!repspw || iUspw==0)
 	  logSink() << "spwId=" 
-		    << (repspw ? "<all>" : String::toString(currSpw()) )
+		    << (repspw ? "<all>" : std::to_string(currSpw()) )
 		    << " antId=" 
-		    << (antennas.nelements()>0 ? String::toString(antennas(iant)) : "<all>")
+		    << (antennas.nelements()>0 ? std::to_string(antennas(iant)) : "<all>")
 		    << " polId=" 
-		    << (pols.nelements()>0 ? String::toString(pols(ipol)) : "<all>")
+		    << (pols.nelements()>0 ? std::to_string(pols(ipol)) : "<all>")
 		    << " parameter= " << parameters(ipar)
 		    << "   (ip0,ip1 = " << ip0 << "," << ip1 << ")"
 		    << LogIO::POST;
@@ -2138,8 +2138,8 @@ Int SolvableVisCal::sizeUpSolve(VisSet& vs, Vector<Int>& nChunkPerSol) {
       nSolPerSpw(thisspw)++;
 
       if (verby) {
-	cout << "--------------------------------" << endl;
-	cout << "sol = " << sol << endl;
+	std::cout << "--------------------------------" << std::endl;
+	std::cout << "sol = " << sol << std::endl;
       }
       // increase size of nChunkPerSol array, if needed
       if (nChunkPerSol.nelements()<uInt(sol+1))
@@ -2151,22 +2151,22 @@ Int SolvableVisCal::sizeUpSolve(VisSet& vs, Vector<Int>& nChunkPerSol) {
     nChunkPerSol(sol)++;
 
     if (verby) {
-      cout << "          ck=" << chunk << " " << soltime1-time0 << endl;
+      std::cout << "          ck=" << chunk << " " << soltime1-time0 << std::endl;
       
       Int iter(0);
       for (vi.origin(); vi.more();vi++,iter++) {
 	time=vb.time()(0);
-	cout  << "                 " << "vb=" << iter << " ";
-	cout << "ob=" << vb.observationId()(0) << " ";
-	cout << "ar=" << vb.arrayId() << " ";
-	cout << "ob=" << vb.observationId()(0) << " ";
-	cout << "sc=" << vb.scan()(0) << " ";
-	if (!combfld()) cout << "fl=" << vb.fieldId() << " ";
-	if (!combspw()) cout << "sp=" << vb.spectralWindow() << " ";
-	cout << "t=" << floor(time-time0)  << " (" << floor(time-soltime1) << ") ";
-	if (combfld()) cout << "fl=" << vb.fieldId() << " ";
-	if (combspw()) cout << "sp=" << vb.spectralWindow() << " ";
-	cout << endl;
+	std::cout  << "                 " << "vb=" << iter << " ";
+	std::cout << "ob=" << vb.observationId()(0) << " ";
+	std::cout << "ar=" << vb.arrayId() << " ";
+	std::cout << "ob=" << vb.observationId()(0) << " ";
+	std::cout << "sc=" << vb.scan()(0) << " ";
+	if (!combfld()) std::cout << "fl=" << vb.fieldId() << " ";
+	if (!combspw()) std::cout << "sp=" << vb.spectralWindow() << " ";
+	std::cout << "t=" << floor(time-time0)  << " (" << floor(time-soltime1) << ") ";
+	if (combfld()) std::cout << "fl=" << vb.fieldId() << " ";
+	if (combspw()) std::cout << "sp=" << vb.spectralWindow() << " ";
+	std::cout << std::endl;
       }
     }
     
@@ -2178,9 +2178,9 @@ Int SolvableVisCal::sizeUpSolve(VisSet& vs, Vector<Int>& nChunkPerSol) {
   }
   
   if (verby) {
-    cout << "nSolPerSpw = " << nSolPerSpw << endl;
-    cout << "nChunkPerSpw = " << nChunkPerSpw << " " << sum(nChunkPerSpw) << endl;
-    cout << "nchunk = " << chunk << endl;
+    std::cout << "nSolPerSpw = " << nSolPerSpw << std::endl;
+    std::cout << "nChunkPerSpw = " << nChunkPerSpw << " " << sum(nChunkPerSpw) << std::endl;
+    std::cout << "nchunk = " << chunk << std::endl;
   }
 
   Int nSol(sol+1);
@@ -2193,13 +2193,13 @@ Int SolvableVisCal::sizeUpSolve(VisSet& vs, Vector<Int>& nChunkPerSol) {
   Int spwlab=0;
   if (combspw()) {
     while (nChunkPerSpw(spwlab)<1) spwlab++;
-    if (verby) cout << "Obtaining " << nSol << " solutions, labelled as spw=" << spwlab  << endl;
+    if (verby) std::cout << "Obtaining " << nSol << " solutions, labelled as spw=" << spwlab  << std::endl;
     spwMap()=-1;  // TBD: needed?
     spwMap()(nChunkPerSpw>0)=spwlab;
 
     if (verby)
-      cout << "nChanParList = " << nChanParList()(nChunkPerSpw>0).getCompressedArray() 
-	   << "==" << nChanParList()(spwlab) <<  endl;
+      std::cout << "nChanParList = " << nChanParList()(nChunkPerSpw>0).getCompressedArray() 
+	   << "==" << nChanParList()(spwlab) <<  std::endl;
 
     // Verify that all spws have same number of channels (so they can be combined!)
     if (!allEQ(nChanParList()(spwMap()>-1).getCompressedArray(),nChanParList()(spwlab)))
@@ -2214,12 +2214,12 @@ Int SolvableVisCal::sizeUpSolve(VisSet& vs, Vector<Int>& nChunkPerSol) {
   }
 
   if (verby) {
-    cout << " spwMap()  = " << spwMap() << endl;
-    cout << " spwlist = " << spwlist << endl;
-    cout << "nSolPerSpw = " << nSolPerSpw << endl;
-    cout << "nChunkPerSpw = " << nChunkPerSpw << " " << sum(nChunkPerSpw) << endl;
-    cout << "Total solutions = " << nSol << endl;
-    cout << "nChunkPerSol = " << nChunkPerSol << endl;
+    std::cout << " spwMap()  = " << spwMap() << std::endl;
+    std::cout << " spwlist = " << spwlist << std::endl;
+    std::cout << "nSolPerSpw = " << nSolPerSpw << std::endl;
+    std::cout << "nChunkPerSpw = " << nChunkPerSpw << " " << sum(nChunkPerSpw) << std::endl;
+    std::cout << "Total solutions = " << nSol << std::endl;
+    std::cout << "nChunkPerSol = " << nChunkPerSol << std::endl;
   }
 
   if (combobs())
@@ -2256,11 +2256,11 @@ void SolvableVisCal::sortVisSet(VisSet& vs, const Bool verbose)
   }
 
   if (verbose) {
-    cout << "   interval() = " << interval() ;
-    cout << boolalpha << "   combobs()  = " << combobs();
-    cout << boolalpha << "   combscan() = " << combscan();
-    cout << boolalpha << "   combfld()  = " << combfld() ;
-    cout << boolalpha << "   combspw()  = " << combspw() ;
+    std::cout << "   interval() = " << interval() ;
+    std::cout << boolalpha << "   combobs()  = " << combobs();
+    std::cout << boolalpha << "   combscan() = " << combscan();
+    std::cout << boolalpha << "   combfld()  = " << combfld() ;
+    std::cout << boolalpha << "   combspw()  = " << combspw() ;
   }
 
   Int nsortcol(4+(combscan()?0:1)+(combobs()?0:1) );  // include room for scan,obs
@@ -2277,10 +2277,10 @@ void SolvableVisCal::sortVisSet(VisSet& vs, const Bool verbose)
   if (combspw()) columns[i++]=MS::DATA_DESC_ID;  // effectively ignore spw boundaries
   
   if (verbose) {
-    cout << " sort columns: ";
+    std::cout << " sort columns: ";
     for (Int i=0;i<nsortcol;++i) 
-      cout << columns[i] << " ";
-    cout << endl;
+      std::cout << columns[i] << " ";
+    std::cout << std::endl;
   }
 
   // this sets the vi to send chunks by iterInterval (e.g. integration time)
@@ -2294,7 +2294,7 @@ Int SolvableVisCal::sizeUpSim(VisSet& vs, Vector<Int>& nChunkPerSol, Vector<Doub
   //   field and/or ddid) rather than chunks
   LogIO os(LogOrigin("SVC", "sizeUpSim()", WHERE));
 
-  if (prtlev()>2) cout << "  SVC::sizeUpSim" << endl;
+  if (prtlev()>2) std::cout << "  SVC::sizeUpSim" << std::endl;
   
   sortVisSet(vs, prtlev() > 2);
 
@@ -2352,8 +2352,8 @@ Int SolvableVisCal::sizeUpSim(VisSet& vs, Vector<Int>& nChunkPerSol, Vector<Doub
       soltime1=time1;
       sol++;
       if (prtlev()>5) {
-	cout << "--------------------------------" << endl;
-	cout << "   sol = " << sol << endl;
+	std::cout << "--------------------------------" << std::endl;
+	std::cout << "   sol = " << sol << std::endl;
       }
       // increase size of nChunkPerSol array, if needed
       if (nChunkPerSol.nelements()<uInt(sol+1))
@@ -2369,20 +2369,20 @@ Int SolvableVisCal::sizeUpSim(VisSet& vs, Vector<Int>& nChunkPerSol, Vector<Doub
     nChunkPerSol(sol)++;
 
     if (prtlev()>5) {
-      cout << "          ck=" << chunk << " " << soltime1-time0 << endl;
+      std::cout << "          ck=" << chunk << " " << soltime1-time0 << std::endl;
       
       Int iter(0);
       for (vi.origin(); vi.more();vi++,iter++) {
 	time=vb.time()(0);
-	cout  << "                 " << "vb=" << iter << " ";
-	cout << "ar=" << vb.arrayId() << " ";
-	cout << "sc=" << vb.scan()(0) << " ";
-	if (!combfld()) cout << "fl=" << vb.fieldId() << " ";
-	if (!combspw()) cout << "sp=" << vb.spectralWindow() << " ";
-	cout << "t=" << floor(time-time0)  << " (" << floor(time-soltime1) << ") ";
-	if (combfld()) cout << "fl=" << vb.fieldId() << " ";
-	if (combspw()) cout << "sp=" << vb.spectralWindow() << " ";
-	cout << endl;
+	std::cout  << "                 " << "vb=" << iter << " ";
+	std::cout << "ar=" << vb.arrayId() << " ";
+	std::cout << "sc=" << vb.scan()(0) << " ";
+	if (!combfld()) std::cout << "fl=" << vb.fieldId() << " ";
+	if (!combspw()) std::cout << "sp=" << vb.spectralWindow() << " ";
+	std::cout << "t=" << floor(time-time0)  << " (" << floor(time-soltime1) << ") ";
+	if (combfld()) std::cout << "fl=" << vb.fieldId() << " ";
+	if (combspw()) std::cout << "sp=" << vb.spectralWindow() << " ";
+	std::cout << std::endl;
       }
     }
     
@@ -2398,20 +2398,20 @@ Int SolvableVisCal::sizeUpSim(VisSet& vs, Vector<Int>& nChunkPerSol, Vector<Doub
   solTimes.resize(nSol,true);
 
   if (prtlev()>5) {
-    cout << "   solTimes = " << solTimes-solTimes[0] << endl;
-    cout << "   nChunkPerSol = " << nChunkPerSol << " " << sum(nChunkPerSol) << endl;
+    std::cout << "   solTimes = " << solTimes-solTimes[0] << std::endl;
+    std::cout << "   nChunkPerSol = " << nChunkPerSol << " " << sum(nChunkPerSol) << std::endl;
   }
   } // if not inTheFly
 
   // Set Nominal per-spw channelization - this does set chanParList to full
   // # chans
   setSolveChannelization(vs);
-  if (prtlev()>3) cout<<"   freqDepPar="<<freqDepPar()<<endl;
-  if (prtlev()>2) cout<<"   nSpw()="<<nSpw()
+  if (prtlev()>3) std::cout<<"   freqDepPar="<<freqDepPar()<<std::endl;
+  if (prtlev()>2) std::cout<<"   nSpw()="<<nSpw()
 		      <<" nPar()="<<nPar()<<" nChanParList="<<nChanParList()
 		      <<" nElem()="<<nElem()<<" nSol="<<nSol
 		      <<" approx size = "<<(nSpw()*(nChanParList().size())*nElem()*nSol*nPar())
-		      <<"x size(complex)"<<endl;
+		      <<"x size(complex)"<<std::endl;
   
   if (not simOnTheFly()) {
 
@@ -2431,13 +2431,13 @@ Int SolvableVisCal::sizeUpSim(VisSet& vs, Vector<Int>& nChunkPerSol, Vector<Doub
   Int spwlab=0;
   if (combspw()) {
     while (nChunkPerSpw(spwlab)<1) spwlab++;
-    if (prtlev()>2) cout << "   obtaining " << nSol << " solutions, labelled as spw=" << spwlab  << endl;
+    if (prtlev()>2) std::cout << "   obtaining " << nSol << " solutions, labelled as spw=" << spwlab  << std::endl;
     spwMap()=-1;  // TBD: needed?
     spwMap()(nChunkPerSpw>0)=spwlab;
 
     if (prtlev()>2)
-      cout << "   nChanParList = " << nChanParList()(nChunkPerSpw>0).getCompressedArray() 
-	   << "==" << nChanParList()(spwlab) <<  endl;
+      std::cout << "   nChanParList = " << nChanParList()(nChunkPerSpw>0).getCompressedArray() 
+	   << "==" << nChanParList()(spwlab) <<  std::endl;
 
     // Verify that all spws have same number of channels (so they can be combined!)
     if (!allEQ(nChanParList()(spwMap()>-1).getCompressedArray(),nChanParList()(spwlab)))
@@ -2448,13 +2448,13 @@ Int SolvableVisCal::sizeUpSim(VisSet& vs, Vector<Int>& nChunkPerSol, Vector<Doub
   }
 
   if (prtlev()>2) {
-    cout << "   spwMap()  = " << spwMap() ;
-    cout << " spwlist = " << spwlist ;
-    cout << " nChunkPerSpw = " << nChunkPerSpw << " " << sum(nChunkPerSpw) << " = " << nSol << endl;
+    std::cout << "   spwMap()  = " << spwMap() ;
+    std::cout << " spwlist = " << spwlist ;
+    std::cout << " nChunkPerSpw = " << nChunkPerSpw << " " << sum(nChunkPerSpw) << " = " << nSol << std::endl;
     //cout << "Total solutions = " << nSol << endl;
   }
   if (prtlev()>5) 
-    cout << "   nChunkPerSim = " << nChunkPerSol << endl;
+    std::cout << "   nChunkPerSim = " << nChunkPerSol << std::endl;
   
   
   if (combscan())
@@ -2523,7 +2523,7 @@ Int SolvableVisCal::sizeUpSim(VisSet& vs, Vector<Int>& nChunkPerSol, Vector<Doub
        << LogIO::POST;
   }
 
-  if (prtlev()>2) cout << "  ~SVC::sizeUpSim" << endl;
+  if (prtlev()>2) std::cout << "  ~SVC::sizeUpSim" << std::endl;
 
   // Return the total number of solution intervals
   return nSol;
@@ -2550,7 +2550,7 @@ Int SolvableVisCal::sizeSolveParCurrSpw(Int nVisChan) {
 
   // Sizes the solvePar arrays for the currSpw()
   
-  if (prtlev()>3) cout << " SVJ::sizeSolveParCurrSpw()" << endl;
+  if (prtlev()>3) std::cout << " SVJ::sizeSolveParCurrSpw()" << std::endl;
 
   // Use nVisChan only for freqDepPar() types
   Int nChan = ( freqDepPar() ? nVisChan : 1);
@@ -2648,9 +2648,9 @@ void SolvableVisCal::reParseSolintForVI2() {
   // Internal default solint 
   solint()="inf";
   fsolint()="none";
-  if (usolint_.contains(',')) {
+  if (usolint_.find(',') != std::string::npos) {
     // both time and freq solint specified
-    solint()=usolint_.before(',');
+    solint()=std::string(casacore::GetStringUpToExcluding(usolint_, ","));
     fsolint()=usolint_.after(',');
   }
   else
@@ -2658,17 +2658,17 @@ void SolvableVisCal::reParseSolintForVI2() {
     solint()=usolint_;
 
   // solint is always "int" for single dish calibration
-  if (longTypeName().startsWith("SDGAIN_OTFD")) {
+  if (longTypeName().starts_with("SDGAIN_OTFD")) {
     //return;
     solint() = "int";
   }
 
   // Handle solint format
-  if (upcase(solint()).contains("INF") || solint()=="") {
+  if ((upcase(solint()).find("INF") != std::string::npos) || solint()=="") {
     solint()="inf";
     solTimeInterval_=DBL_MAX;
   }
-  else if (upcase(solint()).contains("INT"))
+  else if (upcase(solint()).find("INT") != std::string::npos)
     solTimeInterval_=FLT_MIN;  // implausibly small; forces chunk boundaries at integrations
   else {
     QuantumHolder qhsolint;
@@ -2699,7 +2699,7 @@ void SolvableVisCal::reParseSolintForVI2() {
 
   // Handle fsolint format
   // TBD:  compare to logic in Calibrater::genericGatherAndSolve (line ~2298)
-  if (upcase(fsolint()).contains("NONE") ||   // unspecified  OR  
+  if ((upcase(fsolint()).find("NONE") != std::string::npos) ||   // unspecified  OR  
       !freqDepMat()) {                        // cal is entirely unchannelizedb 
     fsolint()="none";
     fintervalCh_.set(-1.0);    // signals full averaging (this is different from old way)
@@ -2710,9 +2710,9 @@ void SolvableVisCal::reParseSolintForVI2() {
     //   if pars are freq-dep, specification indicates desired soln resolution
     if (freqDepPar()) {
       // Try to parse it
-      if (upcase(fsolint()).contains("CH")) {
+      if (upcase(fsolint()).find("CH") != std::string::npos) {
 	String fsolintstr=upcase(fsolint());
-	fintervalCh_.set(String::toDouble(upcase(fsolint()).before("CH")));
+	fintervalCh_.set(casacore::StringToDouble(std::string(casacore::GetStringUpToExcluding(upcase(fsolint()), "CH"))));
 	fintervalHz_=-1.0;  // Don't know in Hz, and don't really care
 	fsolint()=downcase(fsolint());
       }
@@ -2903,15 +2903,15 @@ void SolvableVisCal::setOrVerifyCTFrequencies(Int spw) {
     }
 
     if (!allEQ(currCTFreq,currFreqHz)) {
-      cout << "For spw=" << spw << ":" << endl;
-      cout << "Current CalTable nchan= " << currCTFreq.nelements() << endl;
-      cout << "Current CalTable freq = " << currCTFreq << endl;
-      cout << "Current Solution nchan= " << (freqDepPar() ? nChan : 1) << endl;
-      cout << "Current Solution freq = " << currFreqHz << endl;
-      cout << "Diff = " << currFreqHz-currCTFreq << endl;
+      std::cout << "For spw=" << spw << ":" << std::endl;
+      std::cout << "Current CalTable nchan= " << currCTFreq.nelements() << std::endl;
+      std::cout << "Current CalTable freq = " << currCTFreq << std::endl;
+      std::cout << "Current Solution nchan= " << (freqDepPar() ? nChan : 1) << std::endl;
+      std::cout << "Current Solution freq = " << currFreqHz << std::endl;
+      std::cout << "Diff = " << currFreqHz-currCTFreq << std::endl;
 
       
-      throw(AipsError("Mismatch between Solution frequencies and existing CalTable frequencies for spw="+String::toString(spw)));
+      throw(AipsError("Mismatch between Solution frequencies and existing CalTable frequencies for spw="+std::to_string(spw)));
     }
   }
 }
@@ -2987,14 +2987,14 @@ void SolvableVisCal::setCTFrequencies(Int spw) {
 
     // If values mismatch, we need to abort
     if (numChan!=numChanOut || !allEQ(currCTFreq,chfr)) {
-      cout << "For spw=" << outspw << ":" << endl;
-      cout << "Current CalTable nchan= " << numChan << endl;
-      cout << "Current CalTable freq = " << currCTFreq << endl;
-      cout << "Current Solution nchan= " << numChan << endl;
-      cout << "Current Solution freq = " << chfr << endl;
-      cout << "Diff = " << chfr-currCTFreq << endl;
+      std::cout << "For spw=" << outspw << ":" << std::endl;
+      std::cout << "Current CalTable nchan= " << numChan << std::endl;
+      std::cout << "Current CalTable freq = " << currCTFreq << std::endl;
+      std::cout << "Current Solution nchan= " << numChan << std::endl;
+      std::cout << "Current Solution freq = " << chfr << std::endl;
+      std::cout << "Diff = " << chfr-currCTFreq << std::endl;
       
-      throw(AipsError("Mismatch between Solution frequencies and existing CalTable frequencies for spw="+String::toString(spw)));
+      throw(AipsError("Mismatch between Solution frequencies and existing CalTable frequencies for spw="+std::to_string(spw)));
     }
 
   } // !needToSet
@@ -3071,7 +3071,7 @@ void SolvableVisCal::discernAndSetSolnFrequencies(const vi::VisibilityIterator2&
 	// Insist nchan and freq(s) match!
 	if (numChan!=fMDfreq.nelements() || !allEQ(currCTFreq,fMDfreq))
 	  throw(AipsError("Mismatch with frequency meta-data in append to "+
-			  calTableName()+" detected in spw="+String::toString(ispw)+". Check spw selection."));
+			  calTableName()+" detected in spw="+std::to_string(ispw)+". Check spw selection."));
 
       } // !flagged in disk table
 
@@ -3098,7 +3098,7 @@ void SolvableVisCal::discernAndSetSolnFrequencies(const vi::VisibilityIterator2&
 // Inflate the internal CalSet according to VisSet info
 void SolvableVisCal::inflate(VisSet& vs, const Bool& /* fillMeta */) {
 
-  if (prtlev()>3) cout << " SVC::inflate(vs)" << endl;
+  if (prtlev()>3) std::cout << " SVC::inflate(vs)" << std::endl;
 
   // This method sets up various shape parameters
   //  according to the current VisSet.  It is necessary
@@ -3140,7 +3140,7 @@ void SolvableVisCal::inflate(const Vector<Int>& /*nChan*/,
 			     const Vector<Int>& /*startChan*/,
 			     const Vector<Int>& /*nSlot*/) {
 
-  if (prtlev()>3) cout << "  SVC::inflate(,,)" << endl;
+  if (prtlev()>3) std::cout << "  SVC::inflate(,,)" << std::endl;
 
   throw(AipsError("Attempt to use deprecated SVC::inflate method."));
 
@@ -3211,7 +3211,7 @@ void SolvableVisCal::convertHzToCh() {
   //  cout << "convertHzToCh!" << endl;
 
   // Access the channel widths vis msmc, etc.
-  vector<QVD> chanwidths=msmc().msmd().getChanWidths();
+  std::vector<QVD> chanwidths=msmc().msmd().getChanWidths();
 
   logSink() << LogIO::NORMAL;
   logSink() << " Frequency solint parsing:" << LogIO::POST;
@@ -3252,10 +3252,10 @@ void SolvableVisCal::setFracChanAve() {
     // Calculate channel increment from Hz
     if (fintervalCh()<0.0 && fintervalHz()>0.0) {
       Double datawidth=abs(spwcol.chanWidth()(ispw)(IPosition(1,0)));
-      cout << "ispw=" << ispw << " datawidth=" << datawidth << flush;
+      std::cout << "ispw=" << ispw << " datawidth=" << datawidth << flush;
       fintervalCh()=floor(fintervalHz()/datawidth);
       if (fintervalCh()<1.0) fintervalCh()=1.0;
-      cout << " dHz=" << fintervalHz() << " --> " << fintervalCh() << " channels." << endl;
+      std::cout << " dHz=" << fintervalHz() << " --> " << fintervalCh() << " channels." << std::endl;
     }
 
     Int extrach=nChanPar()%Int(fintervalCh());
@@ -3292,7 +3292,7 @@ void SolvableVisCal::setFracChanAve() {
 // Inflate an empty Caltable w/ meta-data from a VisSet
 void SolvableVisCal::inflateNCTwithMetaData(VisSet& vs) {
 
-  if (prtlev()>3) cout << "  SVC::inflateNCTwithMetaData(vs)" << endl;
+  if (prtlev()>3) std::cout << "  SVC::inflateNCTwithMetaData(vs)" << std::endl;
 
   // NB: Currently, this is only used for the accumulate
   //     context; in solve, meta-data is filled on-the-fly
@@ -3397,7 +3397,7 @@ void SolvableVisCal::syncSolveMeta(SDBList& sdbs) {  // VI2
 Bool SolvableVisCal::syncSolveMeta(VisBuffer& vb, 
 				   const Int&) {
 
-  if (prtlev()>2) cout << "SVC::syncSolveMeta(,,)" << endl;
+  if (prtlev()>2) std::cout << "SVC::syncSolveMeta(,,)" << std::endl;
 
   // Returns true, only if sum of weights is positive,
   //  i.e., there is data to solve with
@@ -3846,13 +3846,13 @@ Bool SolvableVisCal::verifyForSolve(VisBuffer& vb) {
   //  cout << "solveParOK() = " << solveParOK() << endl;
   //  cout << "amp(solveCPar()) = " << amplitude(solveCPar()) << endl;
 
-  if (nAntForSolve<4) cout << "Only " << nAntForSolve 
+  if (nAntForSolve<4) std::cout << "Only " << nAntForSolve 
 			   << "/" << nAnt() 
 			   << " antennas (" 
 			   << floor(100*Float(nAntForSolve/nAnt()))
 			   << "%) have sufficient baselines at " 
 			   << MVTime(refTime()/C::day).string(MVTime::YMD,7)
-			   << endl;
+			   << std::endl;
   return (nAntForSolve>3);
     
 }
@@ -3981,29 +3981,29 @@ void SolvableVisCal::applySNRThreshold() {
   
   if (false) {
     // Report some stuff re SNR
-    cout << endl 
-	 << "Time = " << MVTime(refTime()/C::day).string(MVTime::YMD,7) << endl;
-    cout << "SNR      = " << solveParSNR() << endl;
-    cout << nOk1 << " " << nOk2 << " " << nFail << endl;
+    std::cout << std::endl 
+	 << "Time = " << MVTime(refTime()/C::day).string(MVTime::YMD,7) << std::endl;
+    std::cout << "SNR      = " << solveParSNR() << std::endl;
+    std::cout << nOk1 << " " << nOk2 << " " << nFail << std::endl;
     Float meansnr(0.0f);
     if (ntrue(solveParOK())>0) {
       meansnr=mean(solveParSNR()(solveParOK()));
-      cout << "mean solution SNR = " << meansnr
+      std::cout << "mean solution SNR = " << meansnr
 	   << " (passing threshold)."
-	   << endl;
+	   << std::endl;
     }
   }
   
   if (nFail>0) {
-    cout << nFail << " of " << nOk1
+    std::cout << nFail << " of " << nOk1
 	 << " solutions flagged due to SNR < " << minSNR() 
 	 << " in spw=" << currSpw();
     // if multi-chan, report channel
     if (freqDepPar())
-      cout << " (chan="<<focusChan()<<")";
+      std::cout << " (chan="<<focusChan()<<")";
 
-    cout << " at " << MVTime(refTime()/C::day).string(MVTime::YMD,7)
-	 << endl;
+    std::cout << " at " << MVTime(refTime()/C::day).string(MVTime::YMD,7)
+	 << std::endl;
   }
 
 }
@@ -4043,7 +4043,7 @@ void SolvableVisCal::smooth(Vector<Int>& fields,
 
 void SolvableVisCal::syncSolveCal() {
 
-  if (prtlev()>4) cout << "    SVC::syncSolveCal()" << endl;
+  if (prtlev()>4) std::cout << "    SVC::syncSolveCal()" << std::endl;
   
   // Ensure parameters are ready
   syncSolvePar();
@@ -4058,7 +4058,7 @@ void SolvableVisCal::syncSolveCal() {
 }
 void SolvableVisCal::syncSolvePar() {
 
-  if (prtlev()>5) cout << "      SVC::syncSolvePar()" << endl;
+  if (prtlev()>5) std::cout << "      SVC::syncSolvePar()" << std::endl;
 
   // In solve context, reference solveCPar(), etc.
   AlwaysAssert((solveCPar().nelements()>0 || solveRPar().nelements()>0),AipsError);
@@ -4072,12 +4072,12 @@ void SolvableVisCal::syncSolvePar() {
 void SolvableVisCal::calcPar() {
 
   if (simOnTheFly() and isSimulated()) {
-    if (prtlev()>3) cout << "SVC:calcPar triggered simOTF with isSolved=" << isSolved()
-	 << " isApplied=" << isApplied() << " isSimulated=" << isSimulated() << endl;
+    if (prtlev()>3) std::cout << "SVC:calcPar triggered simOTF with isSolved=" << isSolved()
+	 << " isApplied=" << isApplied() << " isSimulated=" << isSimulated() << std::endl;
     syncSolvePar(); // OTF simulation context RI 20100831    
   } else { 
 
-  if (prtlev()>6) cout << "      SVC::calcPar()" << endl;
+  if (prtlev()>6) std::cout << "      SVC::calcPar()" << std::endl;
 
   // This method is relevant only to the apply (& simulate) context
 
@@ -4094,7 +4094,7 @@ void SolvableVisCal::calcPar() {
     //cout << "currFreq() = " << currFreq().shape() << " " << currFreq() << endl;
 
     // Call w/ freq-dep
-    if (fInterpType().contains("rel")) {
+    if (fInterpType().find("rel") != std::string::npos) {
       // Relative freq
       Double freqOff(msmc().centerFreq(currSpw()));
       Double SBfactor(1.0);
@@ -4296,7 +4296,7 @@ void SolvableVisCal::createMemCalTable() {
 	  calwid.resize(nchan);
 	  calres.resize(nchan);
 	  caleff.resize(nchan);
-	  cout.precision(12);
+	  std::cout.precision(12);
 	  for (Int ochan=0;ochan<nchan;++ochan) {
 	    blc(0)=bounds(ochan,0);
 	    trc(0)=bounds(ochan,1);
@@ -4546,7 +4546,7 @@ void SolvableVisCal::keepNCT() {
   //    setSpwFreqInCT(currSpw(),currFreq());
 
   if (prtlev()>4) 
-    cout << " SVC::keepNCT" << endl;    
+    std::cout << " SVC::keepNCT" << std::endl;    
 
   // Add some rows to fill 
   //  nElem() gets it right for both baseline- and antenna-based
@@ -4687,7 +4687,7 @@ void SolvableVisCal::normalize() {
 
 void SolvableVisCal::storeNCT() {
 
-  if (prtlev()>3) cout << " SVC::storeNCT()" << endl;
+  if (prtlev()>3) std::cout << " SVC::storeNCT()" << std::endl;
 
   // Escape from attempt to write to an empty name,
   //  because this may delete more than one wants
@@ -4755,7 +4755,7 @@ void SolvableVisCal::storeNCT() {
 
 void SolvableVisCal::storeNCT(const String& table,const Bool& append) {
 
-  if (prtlev()>3) cout << " SVC::store(table,append)" << endl;
+  if (prtlev()>3) std::cout << " SVC::store(table,append)" << std::endl;
 
   // Override tablename
   calTableName()=table;
@@ -4809,33 +4809,33 @@ void SolvableVisCal::stateSVC(const Bool& doVC) {
   // If requested, report VisCal state
   if (doVC) VisCal::state();
 
-  if (prtlev()>3) cout << "SVC::stateSVC():" << endl;
-  cout << boolalpha;
+  if (prtlev()>3) std::cout << "SVC::stateSVC():" << std::endl;
+  std::cout << boolalpha;
 
   // Now SVC-specific stuff:
-  cout << "  isSolved() = " << isSolved() << endl;
-  cout << "  calTableName() = " << calTableName() << endl;
-  cout << "  calTableSelect() = " << calTableSelect() << endl;
-  cout << "  apmode() = " << apmode() << endl;
-  cout << "  phandonly() = " << phandonly() << endl;
-  cout << "  tInterpType() = " << tInterpType() << endl;
-  cout << "  fInterpType() = " << fInterpType() << endl;
-  cout << "  spwMap() = " << spwMap() << endl;
-  cout << "  refantmode() = " << refantmode() << endl;
-  cout << "  refant() = " << refant() << endl;
-  cout << "  refantlist() = " << refantlist() << endl;
-  cout << "  solmode = " << solmode() << endl;
-  cout << "  rmsthresh = " << rmsthresh() << endl;
+  std::cout << "  isSolved() = " << isSolved() << std::endl;
+  std::cout << "  calTableName() = " << calTableName() << std::endl;
+  std::cout << "  calTableSelect() = " << calTableSelect() << std::endl;
+  std::cout << "  apmode() = " << apmode() << std::endl;
+  std::cout << "  phandonly() = " << phandonly() << std::endl;
+  std::cout << "  tInterpType() = " << tInterpType() << std::endl;
+  std::cout << "  fInterpType() = " << fInterpType() << std::endl;
+  std::cout << "  spwMap() = " << spwMap() << std::endl;
+  std::cout << "  refantmode() = " << refantmode() << std::endl;
+  std::cout << "  refant() = " << refant() << std::endl;
+  std::cout << "  refantlist() = " << refantlist() << std::endl;
+  std::cout << "  solmode = " << solmode() << std::endl;
+  std::cout << "  rmsthresh = " << rmsthresh() << std::endl;
 
-  cout << "  solveCPar().shape()   = " << solveCPar().shape() 
-       << " (" << solveCPar().data() << ")" << endl;
-  cout << "  solveRPar().shape()   = " << solveRPar().shape() 
-       << " (" << solveRPar().data() << ")" << endl;
-  cout << "  solveParOK().shape() = " << solveParOK().shape()
+  std::cout << "  solveCPar().shape()   = " << solveCPar().shape() 
+       << " (" << solveCPar().data() << ")" << std::endl;
+  std::cout << "  solveRPar().shape()   = " << solveRPar().shape() 
+       << " (" << solveRPar().data() << ")" << std::endl;
+  std::cout << "  solveParOK().shape() = " << solveParOK().shape()
        << " (" << solveParOK().data() << ") "
-       << " (ntrue=" << ntrue(solveParOK()) << ")" << endl;
+       << " (ntrue=" << ntrue(solveParOK()) << ")" << std::endl;
 
-  cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << endl;
+  std::cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << std::endl;
 
 }
 
@@ -4878,19 +4878,19 @@ Complex SolvableVisCal::normSolnArray(Array<Complex>& sol,
 
 void SolvableVisCal::currMetaNote() {
 
-  cout << "   ("
+  std::cout << "   ("
        << "time=" << MVTime(refTime()/C::day).string(MVTime::YMD,7)
        << " field=" << currField()
        << " spw=" << currSpw()
        << " chan=" << focusChan()
        << ")"
-       << endl;
+       << std::endl;
 
 }
 
 void SolvableVisCal::initSVC() {
 
-  if (prtlev()>2) cout << " SVC::initSVC()" << endl;
+  if (prtlev()>2) std::cout << " SVC::initSVC()" << std::endl;
 
   for (Int ispw=0;ispw<nSpw(); ispw++) {
 
@@ -4919,7 +4919,7 @@ void SolvableVisCal::initSVC() {
 
 void SolvableVisCal::deleteSVC() {
 
-  if (prtlev()>2) cout << " SVC::deleteSVC()" << endl;
+  if (prtlev()>2) std::cout << " SVC::deleteSVC()" << std::endl;
 
   for (Int ispw=0; ispw<nSpw(); ispw++) {
     if (solveCPar_[ispw])  delete solveCPar_[ispw];
@@ -4952,11 +4952,11 @@ void SolvableVisCal::verifyCalTable(const String& caltablename) {
 
   // Check if proper Calibration type...
   if (calType!=typeName()) {
-    ostringstream o;
+    std::ostringstream o;
     o << "Table " << caltablename 
       << " has wrong Calibration type: " << calType
       << " (expected: " << typeName() << ")";
-    throw(AipsError(String(o)));
+    throw(AipsError(o.str()));
   }
 }
 
@@ -4965,7 +4965,7 @@ void SolvableVisCal::applyChanMask(VisBuffer& vb) {
   if (chanmask_) {
 
     // A reference to de-referenced pointer
-    PtrBlock<Vector<Bool>*>& chmask(*chanmask_);
+    Block<Vector<Bool>*>& chmask(*chanmask_);
   
     Int spw=vb.spectralWindow();
     Int chan0=vb.channel()(0);
@@ -5052,7 +5052,7 @@ SolvableVisMueller::SolvableVisMueller(VisSet& vs) :
   diffMElem_(),
   DMValid_(false)
 {
-  if (prtlev()>2) cout << "SVM::SVM(vs)" << endl;
+  if (prtlev()>2) std::cout << "SVM::SVM(vs)" << std::endl;
 }
 
 SolvableVisMueller::SolvableVisMueller(String msname,Int MSnAnt,Int MSnSpw) :
@@ -5063,7 +5063,7 @@ SolvableVisMueller::SolvableVisMueller(String msname,Int MSnAnt,Int MSnSpw) :
   diffMElem_(),
   DMValid_(false)
 {
-  if (prtlev()>2) cout << "SVM::SVM(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "SVM::SVM(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 SolvableVisMueller::SolvableVisMueller(const MSMetaInfoForCal& msmc) :
@@ -5074,7 +5074,7 @@ SolvableVisMueller::SolvableVisMueller(const MSMetaInfoForCal& msmc) :
   diffMElem_(),
   DMValid_(False)
 {
-  if (prtlev()>2) cout << "SVM::SVM(msmc)" << endl;
+  if (prtlev()>2) std::cout << "SVM::SVM(msmc)" << std::endl;
 }
 
 SolvableVisMueller::SolvableVisMueller(const Int& nAnt) :
@@ -5085,12 +5085,12 @@ SolvableVisMueller::SolvableVisMueller(const Int& nAnt) :
   diffMElem_(),
   DMValid_(false)
 {
-  if (prtlev()>2) cout << "SVM::SVM(i,j,k)" << endl;
+  if (prtlev()>2) std::cout << "SVM::SVM(i,j,k)" << std::endl;
 }
 
 SolvableVisMueller::~SolvableVisMueller() {
 
-  if (prtlev()>2) cout << "SVM::~SVM()" << endl;
+  if (prtlev()>2) std::cout << "SVM::~SVM()" << std::endl;
 
 }
 
@@ -5099,7 +5099,7 @@ void SolvableVisMueller::initSolvePar() {
 
   // TBD: NCT: attention to solveAllPar
 
-  if (prtlev()>3) cout << " SVM::initSolvePar()" << endl;
+  if (prtlev()>3) std::cout << " SVM::initSolvePar()" << std::endl;
   
   for (Int ispw=0;ispw<nSpw();++ispw) {
     
@@ -5140,8 +5140,8 @@ void SolvableVisMueller::initSolvePar() {
 
 void SolvableVisMueller::syncDiffMat() {
 
-  if (prtlev()>5) cout << "     SVM::syncDiffMat()" 
-		       << " (DMValid()=" << DMValid() << ")" << endl;
+  if (prtlev()>5) std::cout << "     SVM::syncDiffMat()" 
+		       << " (DMValid()=" << DMValid() << ")" << std::endl;
 
   // Sync the diff'd Mueller matrices
   if (!DMValid()) syncDiffMueller();
@@ -5150,7 +5150,7 @@ void SolvableVisMueller::syncDiffMat() {
 
 void SolvableVisMueller::syncDiffMueller() {
 
-  if (prtlev()>6) cout << "      SVM::syncDiffMueller()" << endl;
+  if (prtlev()>6) std::cout << "      SVM::syncDiffMueller()" << std::endl;
 
   // TBD:  validateDM() for trivialMuellerElem()=true??
   //    (cf. where does invalidateDM() occur?)
@@ -5178,7 +5178,7 @@ void SolvableVisMueller::syncDiffMueller() {
 
 void SolvableVisMueller::calcAllDiffMueller() {
 
-  if (prtlev()>6) cout << "       SVM::calcAllDiffMueller" << endl;
+  if (prtlev()>6) std::cout << "       SVM::calcAllDiffMueller" << std::endl;
 
   // Should handle OK flags in this method, and only
   //  do  calc if OK
@@ -5218,7 +5218,7 @@ void SolvableVisMueller::calcAllDiffMueller() {
 void SolvableVisMueller::calcOneDiffMueller(Matrix<Complex>&, 
 					    const Vector<Complex>&) {
 
-  if (prtlev()>10) cout << "        SVM::calcOneDiffMueller()" << endl;
+  if (prtlev()>10) std::cout << "        SVM::calcOneDiffMueller()" << std::endl;
 
   // If Mueller matrix is trivial, shouldn't get here
   if (trivialMuellerElem()) 
@@ -5232,7 +5232,7 @@ void SolvableVisMueller::calcOneDiffMueller(Matrix<Complex>&,
 
 void SolvableVisMueller::createDiffMueller() {
 
-  if (prtlev()>6) cout << "       SVM::createDiffMueller()" << endl;
+  if (prtlev()>6) std::cout << "       SVM::createDiffMueller()" << std::endl;
 
   Mueller::MuellerType mtype(muellerType());
 
@@ -5246,7 +5246,7 @@ void SolvableVisMueller::createDiffMueller() {
 
 void SolvableVisMueller::initTrivDM() {
 
-  if (prtlev()>7) cout << "        SVM::initTrivDM()" << endl;
+  if (prtlev()>7) std::cout << "        SVM::initTrivDM()" << std::endl;
 
   // If DM matrice not trivial, shouldn't get here
   if (!trivialDM()) 
@@ -5266,7 +5266,7 @@ void SolvableVisMueller::keepNCT() {
   SolvableVisCal::keepNCT();
 
   if (prtlev()>4) 
-    cout << " SVM::keepNCT" << endl;
+    std::cout << " SVM::keepNCT" << std::endl;
 
   // Form antenna pairs
   Vector<Int> a1(nElem()),a2(nElem());
@@ -5298,15 +5298,15 @@ void SolvableVisMueller::stateSVM(const Bool& doVC) {
   SolvableVisCal::stateSVC(false);
 
   if (applyByMueller()) {
-    if (prtlev()>3) cout << "SVM::stateSVM()" << endl;
-    cout << boolalpha;
+    if (prtlev()>3) std::cout << "SVM::stateSVM()" << std::endl;
+    std::cout << boolalpha;
 
   // Now SVM-specific stuff:
-    cout << "DMValid() = " << DMValid() << endl;
-    cout << "diffMElem().shape() = " << diffMElem().shape() 
-	 << " (" << diffMElem().data() << ")" << endl;
+    std::cout << "DMValid() = " << DMValid() << std::endl;
+    std::cout << "diffMElem().shape() = " << diffMElem().shape() 
+	 << " (" << diffMElem().data() << ")" << std::endl;
     
-    cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << endl;
+    std::cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << std::endl;
   }
 }
 
@@ -5353,7 +5353,7 @@ SolvableVisJones::SolvableVisJones(VisSet& vs) :
   diffJElem_(),
   DJValid_(false)
 {
-  if (prtlev()>2) cout << "SVJ::SVJ(vs)" << endl;
+  if (prtlev()>2) std::cout << "SVJ::SVJ(vs)" << std::endl;
 }
 
 SolvableVisJones::SolvableVisJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -5366,7 +5366,7 @@ SolvableVisJones::SolvableVisJones(String msname,Int MSnAnt,Int MSnSpw) :
   diffJElem_(),
   DJValid_(false)
 {
-  if (prtlev()>2) cout << "SVJ::SVJ(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "SVJ::SVJ(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 SolvableVisJones::SolvableVisJones(const MSMetaInfoForCal& msmc) :
@@ -5379,7 +5379,7 @@ SolvableVisJones::SolvableVisJones(const MSMetaInfoForCal& msmc) :
   diffJElem_(),
   DJValid_(False)
 {
-  if (prtlev()>2) cout << "SVJ::SVJ(msmc)" << endl;
+  if (prtlev()>2) std::cout << "SVJ::SVJ(msmc)" << std::endl;
 }
 
 
@@ -5393,12 +5393,12 @@ SolvableVisJones::SolvableVisJones(const Int& nAnt) :
   diffJElem_(),
   DJValid_(false)
 {
-  if (prtlev()>2) cout << "SVJ::SVJ(i,j,k)" << endl;
+  if (prtlev()>2) std::cout << "SVJ::SVJ(i,j,k)" << std::endl;
 }
 
 SolvableVisJones::~SolvableVisJones() {
 
-  if (prtlev()>2) cout << "SVJ::~SVJ()" << endl;
+  if (prtlev()>2) std::cout << "SVJ::~SVJ()" << std::endl;
   if (dJ1_)
       delete dJ1_;
   if (dJ2_)
@@ -5453,7 +5453,7 @@ void SolvableVisJones::reReference() {
 
 void SolvableVisJones::differentiate(CalVisBuffer& cvb) {
 
-  if (prtlev()>3) cout << "  SVJ::differentiate(CVB)" << endl;
+  if (prtlev()>3) std::cout << "  SVJ::differentiate(CVB)" << std::endl;
 
   // NB: For freqDepPar()=true, the data and solutions are
   //     multi-channel, but nChanMat()=1 because we only 
@@ -5636,7 +5636,7 @@ void SolvableVisJones::differentiate(CalVisBuffer& cvb) {
 
 void SolvableVisJones::differentiate(SolveDataBuffer& sdb) {  // VI2
 
-  if (prtlev()>3) cout << "  SVJ::differentiate(SDB)" << endl;
+  if (prtlev()>3) std::cout << "  SVJ::differentiate(SDB)" << std::endl;
 
   // NB: For freqDepPar()=True, the data and solutions are
   //     multi-channel, but nChanMat()=1 because we only 
@@ -5805,7 +5805,7 @@ void SolvableVisJones::differentiate(VisBuffer& vb,
 				     Array<Complex>& dVout,
 				     Matrix<Bool>& Vflg) {
     
-  if (prtlev()>3) cout << "  SVJ::differentiate()" << endl;
+  if (prtlev()>3) std::cout << "  SVJ::differentiate()" << std::endl;
 
   // NB: For freqDepPar()=true, the data and solutions are
   //     multi-channel, but nChanMat()=1 because we only 
@@ -6005,7 +6005,7 @@ void SolvableVisJones::differentiate(VisBuffer& vb,
 void SolvableVisJones::diffSrc(VisBuffer& vb,
 			       Array<Complex>& dVout) {
     
-  if (prtlev()>3) cout << "  SVJ::diffSrc()" << endl;
+  if (prtlev()>3) std::cout << "  SVJ::diffSrc()" << std::endl;
 
   // Some vb shape info
   Int& nRow(vb.nRow());
@@ -6145,7 +6145,7 @@ void SolvableVisJones::accumulate(SolvableVisCal* incr,
   cols[1]="TIME";
   CTIter ctiter(*ct_,cols);
 
-  cout << boolalpha;
+  std::cout << boolalpha;
   Int piter(0);
   Int prow(0);
   while (!ctiter.pastEnd()) {
@@ -6219,7 +6219,7 @@ void SolvableVisJones::accumulate(SolvableVisCal* incr,
 // Setup solvePar shape (Jones version)
 void SolvableVisJones::initSolvePar() {
 
-  if (prtlev()>3) cout << " SVJ::initSolvePar()" << endl;
+  if (prtlev()>3) std::cout << " SVJ::initSolvePar()" << std::endl;
 
   for (Int ispw=0;ispw<nSpw();++ispw) {
 
@@ -6280,8 +6280,8 @@ void SolvableVisJones::initSolvePar() {
 
 void SolvableVisJones::syncDiffMat() {
 
-  if (prtlev()>5) cout << "     SVJ::syncDiffMat()" 
-		       << " (DJValid()=" << DJValid() << ")" << endl;
+  if (prtlev()>5) std::cout << "     SVJ::syncDiffMat()" 
+		       << " (DJValid()=" << DJValid() << ")" << std::endl;
 
   // Sync the diff'd Jones matrices
   if (!DJValid()) syncDiffJones();
@@ -6295,7 +6295,7 @@ void SolvableVisJones::syncDiffMat() {
 
 void SolvableVisJones::syncDiffJones() {
 
-  if (prtlev()>6) cout << "      SVJ::syncDiffJones()" << endl;
+  if (prtlev()>6) std::cout << "      SVJ::syncDiffJones()" << std::endl;
 
   // If differentiated Jones are trivial, we are
   // already referencing the type-dep trivial versions
@@ -6327,7 +6327,7 @@ void SolvableVisJones::syncDiffJones() {
 
 void SolvableVisJones::calcAllDiffJones() {
 
-  if (prtlev()>6) cout << "       SVJ::calcAllDiffJones" << endl;
+  if (prtlev()>6) std::cout << "       SVJ::calcAllDiffJones" << std::endl;
 
   // Should handle OK flags in this method, and only
   //  do  calc if OK
@@ -6363,7 +6363,7 @@ void SolvableVisJones::calcAllDiffJones() {
 void SolvableVisJones::calcOneDiffJones(Matrix<Complex>&, 
 					const Vector<Complex>&) {
 
-  if (prtlev()>10) cout << "        SVJ::calcOneDiffJones()" << endl;
+  if (prtlev()>10) std::cout << "        SVJ::calcOneDiffJones()" << std::endl;
 
   // If Jones matrix is trivial, shouldn't get here
   if (trivialJonesElem()) 
@@ -6377,7 +6377,7 @@ void SolvableVisJones::calcOneDiffJones(Matrix<Complex>&,
 
 void SolvableVisJones::createDiffJones() {
 
-  if (prtlev()>6) cout << "       SVJ::createDiffJones()" << endl;
+  if (prtlev()>6) std::cout << "       SVJ::createDiffJones()" << std::endl;
 
   Jones::JonesType jtype(jonesType());
 
@@ -6393,7 +6393,7 @@ void SolvableVisJones::createDiffJones() {
 
 void SolvableVisJones::initTrivDJ() {
 
-  if (prtlev()>7) cout << "        SVJ::initTrivDJ()" << endl;
+  if (prtlev()>7) std::cout << "        SVJ::initTrivDJ()" << std::endl;
 
   // If DJ matrice not trivial, shouldn't get here
   if (!trivialDJ()) 
@@ -6412,7 +6412,7 @@ void SolvableVisJones::keepNCT() {
   SolvableVisCal::keepNCT();
 
   if (prtlev()>4) 
-    cout << " SVJ::keepNCT" << endl;
+    std::cout << " SVJ::keepNCT" << std::endl;
 
   // Antenna id sequence
   Vector<Int> a1(nAnt());
@@ -6439,15 +6439,15 @@ void SolvableVisJones::stateSVJ(const Bool& doVC) {
   SolvableVisMueller::stateSVM(false);
 
   if (applyByJones()) {
-    if (prtlev()>3) cout << "SVJ::stateSVJ()" << endl;
-    cout << boolalpha;
+    if (prtlev()>3) std::cout << "SVJ::stateSVJ()" << std::endl;
+    std::cout << boolalpha;
     
     // Now SVJ-specific stuff:
-    cout << "  DJValid() = " << DJValid() << endl;
+    std::cout << "  DJValid() = " << DJValid() << std::endl;
     
-    cout << "  diffJElem().shape() = " << diffJElem().shape() 
-	 << " (" << diffJElem().data() << ")" << endl;
-    cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << endl;
+    std::cout << "  diffJElem().shape() = " << diffJElem().shape() 
+	 << " (" << diffJElem().data() << ")" << std::endl;
+    std::cout << "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" << std::endl;
   }
 }
 
@@ -6844,10 +6844,10 @@ void SolvableVisJones::applyRefAnt() {
 
   if (usedaltrefant)
     logSink() << LogIO::NORMAL
-	      << " NB: An alternate refant was used at least once to maintain" << endl
-	      << "  phase continuity where the user's preferred refant drops out." << endl
-	      << "  Alternate refants are held constant in phase (_not_ zeroed)" << endl
-	      << "  during these periods, and the preferred refant may return at" << endl
+	      << " NB: An alternate refant was used at least once to maintain" << std::endl
+	      << "  phase continuity where the user's preferred refant drops out." << std::endl
+	      << "  Alternate refants are held constant in phase (_not_ zeroed)" << std::endl
+	      << "  during these periods, and the preferred refant may return at" << std::endl
 	      << "  a non-zero phase.  This is generally harmless."
 	      << LogIO::POST;
 
@@ -6902,13 +6902,13 @@ void SolvableVisJones::fluxscale(const String& outfile,
   //  LogIO oss(LogOrigin("calibrater", "fluxscale()"), logSink_p);
 
   // PtrBlocks to hold mean gain moduli and related
-  PtrBlock< Cube<Bool>* >   MGOK;
-  PtrBlock< Cube<Double>* > MG;
-  PtrBlock< Cube<Double>* > MG2;
-  PtrBlock< Cube<Double>* > MGWT;
-  PtrBlock< Cube<Double>* > MGVAR;
-  PtrBlock< Cube<Int>* >    MGN;
-  PtrBlock< Cube<Int>* >    MGNALL;
+  Block< Cube<Bool>* >   MGOK;
+  Block< Cube<Double>* > MG;
+  Block< Cube<Double>* > MG2;
+  Block< Cube<Double>* > MGWT;
+  Block< Cube<Double>* > MGVAR;
+  Block< Cube<Int>* >    MGN;
+  Block< Cube<Int>* >    MGNALL;
 
   Int nMSFld; fldNames.shape(nMSFld);
 
@@ -6987,7 +6987,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
 
     // Check for missing reference fields
     if (Int(ntrue(refmask)) < nRef) {
-      ostringstream x;
+      std::ostringstream x;
       for (Int iRef=0; iRef<nRef; iRef++) {
         if ( !anyEQ(fldList,refField(iRef)) ) {
           if (refField(iRef)>-1 && refField(iRef) < nMSFld) x << fldNames(refField(iRef)) << " ";
@@ -7023,7 +7023,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
     } else {
       if ( !(nTran==nImplTran &&
              allEQ(tranField,implTranField)) ) {
-        ostringstream x;
+        std::ostringstream x;
         for (Int iTran=0; iTran<nTran; iTran++) {
           if ( !anyEQ(implTranField,tranField(iTran)) ) {
             if (tranField(iTran)>-1 && tranField(iTran) < nMSFld) x << fldNames(tranField(iTran)) << " ";
@@ -7031,7 +7031,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
           }
         }
         String noTranSol=x.str();
-        if (x!="") {
+        if (x.str()!="") {
 	logSink() << LogIO::WARN
 		  << " The following transfer fields have no solutions available: "
 		  << noTranSol
@@ -7115,7 +7115,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
     Vector<Int> deselAntList;
     Vector<Int> allAntList(nElem());
     indgen(allAntList);
-    vector<Int> tmpAllAntList(allAntList.begin(),allAntList.end());
+    std::vector<Int> tmpAllAntList(allAntList.begin(),allAntList.end());
     // 
     // Check if antenna specific time/scan selection is needed.
     // If so get selected time col for later use to flag the data. 
@@ -7123,13 +7123,13 @@ void SolvableVisJones::fluxscale(const String& outfile,
     Bool doPerAntSel(false);
     Vector<Double> selTime;
     if (antSel!="" ) {
-      if (antSel.contains(casacore::Regex("^!")) && (timerangeSel!="" || scanSel!="")) {
+      if (std::regex_search(antSel, casacore::Regex("^!")) && (timerangeSel!="" || scanSel!="")) {
         doPerAntSel = true;
       // if doPerAntSel time/scan sel only applied to deselected ant in antSel
       // so need to construct selected table based on that
         MSSelection msssub;
         String antsel=antSel;
-        antsel.ltrim('!');
+        casacore::LTrimInPlace(antsel, '!');
         msssub.setAntennaExpr(antsel);
         if (timerangeSel != "") msssub.setTimeExpr(timerangeSel);
         if (scanSel != "") msssub.setScanExpr(scanSel);
@@ -7150,7 +7150,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
       //String antSel("!ea25");
       //String antSel("0~26");
       //String antSel("");
-      mss.setFieldExpr(String::toString(iFld));     
+      mss.setFieldExpr(std::to_string(iFld));     
       if (antSel!="") {
         if (!doPerAntSel) {
           // applied selections globally 
@@ -7167,7 +7167,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
         //reset MSSelection
         mss.clear(MSSelection::SPW_EXPR);
         //mss.setFieldExpr(String::toString(iFld));     
-        mss.setSpwExpr(String::toString(iSpw));     
+        mss.setSpwExpr(std::to_string(iSpw));     
         try {
           TableExprNode ten=mss.toTableExprNode(&cti);
           getSelectedTable(selct,*ct_,ten,"");
@@ -7215,12 +7215,12 @@ void SolvableVisJones::fluxscale(const String& outfile,
             //cerr<<"selantlist.nelements()="<<selantlist.nelements()<<endl;
             String oMsg( "" );
             if ( doPerAntSel ) {
-              oMsg+="Selected data range for antenna(s): "+String::toString(deselAntList)+",";
+              oMsg+="Selected data range for antenna(s): "+casacore::ValueToString(deselAntList)+",";
               if ( timerangeSel!="") oMsg+= " time range:"+timerangeSel;
               if ( scanSel!="") oMsg+= " scan(s):"+scanSel;
             }
             else { 
-              oMsg+=" Selected antennas: "+String::toString(selAntList);
+              oMsg+=" Selected antennas: "+casacore::ValueToString(selAntList);
             }
             logSink() << oMsg << LogIO::POST;
             firstpass=false;
@@ -7229,8 +7229,8 @@ void SolvableVisJones::fluxscale(const String& outfile,
           //medianGains(iFld,iSpw)=median(subarr2);
           medianGains(iFld,iSpw)=median(moutparams);
           String oMsg( "" );
-          oMsg+="median(field="+String::toString(iFld)+",spw="+String::toString(iSpw)+")="+\
-             String::toString(medianGains(iFld,iSpw));
+          oMsg+="median(field="+std::to_string(iFld)+",spw="+std::to_string(iSpw)+")="+\
+             casacore::ValueToString(medianGains(iFld,iSpw));
           logSink() << LogIO::NORMAL3<< oMsg << LogIO::POST;
         } catch (...) {
          if (anyEQ(tranField,iFld)) validSels[iSpw]=false;
@@ -7238,14 +7238,14 @@ void SolvableVisJones::fluxscale(const String& outfile,
       }
       if (!ntrue(validSels)) 
             throw(AipsError("The input selections results in empy data selection for the transfer field="
-                  +String::toString(iFld)));
+                  +std::to_string(iFld)));
     } //for-iFld 
     NewCalTable selct2(*ct_);
     CTInterface cti2(*ct_);
     MSSelection mss2;
     String fieldstr;
     for (uInt iselfld=0; iselfld<allfields.size();iselfld++) {
-      fieldstr+=String::toString(allfields[iselfld]);
+      fieldstr+=std::to_string(allfields[iselfld]);
       if (iselfld!=allfields.size()-1) fieldstr+=',';
     } 
     mss2.setFieldExpr(fieldstr);
@@ -7310,10 +7310,10 @@ void SolvableVisJones::fluxscale(const String& outfile,
       if (testShape[2]!=1) {
         if (testShape[2]>1) { 
           // possible cause: append=true in gaincal
-          throw(AipsError("Found multiple gain solutions in a single timestamp for fieldid="+String::toString(iFld)+". Please check the input Caltable."));
+          throw(AipsError("Found multiple gain solutions in a single timestamp for fieldid="+std::to_string(iFld)+". Please check the input Caltable."));
         }
         else {
-          throw(AipsError("Found gain solution array shape, "+String::toString(testShape)+" while expected [2,1,1]. Please check the input Caltable."));
+          throw(AipsError("Found gain solution array shape, "+casacore::ValueToString(testShape)+" while expected [2,1,1]. Please check the input Caltable."));
         }
       } 
       //Vector<Float> amp(amplitude(ctiter.cparam())[0]);
@@ -7347,9 +7347,9 @@ void SolvableVisJones::fluxscale(const String& outfile,
           }
           else {
             String debugMsg( "" ); 
-            debugMsg+="Rejected field="+String::toString(iFld)+" spw="+String::toString(iSpw)+" antenna="+String::toString(iAnt)+
-                      "; gain(amp)="+String::toString(gn)+" is outside the accepted range:"+String::toString(lowbound*medianGains(iFld,iSpw))+
-                      " ~ "+String::toString((1.0 + inGainThres) * medianGains(iFld,iSpw));
+            debugMsg+="Rejected field="+std::to_string(iFld)+" spw="+std::to_string(iSpw)+" antenna="+std::to_string(iAnt)+
+                      "; gain(amp)="+casacore::ValueToString(gn)+" is outside the accepted range:"+casacore::ValueToString(lowbound*medianGains(iFld,iSpw))+
+                      " ~ "+casacore::ValueToString((1.0 + inGainThres) * medianGains(iFld,iSpw));
             logSink() << LogIO::DEBUG1 << debugMsg << LogIO::POST;
           }
           mgnall(ipar,iAnt,iSpw)++;
@@ -7363,7 +7363,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
     //for reporting only
     if (inGainThres>=0.0) {
       String oMsg( "" );
-      oMsg+=" Applying gain threshold="+String::toString(inGainThres);
+      oMsg+=" Applying gain threshold="+casacore::ValueToString(inGainThres);
       logSink() << oMsg << LogIO::POST;
       Bool hasFlaggedData(false);
       //for (Int iFld=0; iFld<nFld; iFld++) {
@@ -7388,7 +7388,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
               if ( sum(mgn(slicer))<sum(mgnall(slicer)) ) {
                 //cerr<<"iFld:"<<iFld<<" iAnt:"<<iAnt<<"  sum(mgn)="<<sum(mgn(slicer))<<" sum(mgnall(slicer))="<<sum(mgnall(slicer))<<endl;
                 Float frac=Float (sum(mgn(slicer)))/Float (sum(mgnall(slicer)));
-                ostringstream fracstream;
+                std::ostringstream fracstream;
                 fracstream.precision(3);
                 if (frac<1.0) {
                   // report a fraction flagged
@@ -7397,10 +7397,10 @@ void SolvableVisJones::fluxscale(const String& outfile,
                   //cerr<<"iFld="<<iFld<<" iAnt="<<iAnt<<": "<<frac*100.0<<"% of "<<sum(mgnall(slicer))<<" will be excluded"<<endl;
                   //oMsg+="  Field ID="+String::toString(tranField(iFld))+" Antenna ID="+String::toString(iAnt)+": ";
                   //oMsg+="  Field ID="+String::toString(allfields[idx])+" Antenna ID="+String::toString(iAnt)+": ";
-                  oMsg+="  "+fldNames(allfields[idx])+"(id="+String::toString(allfields[idx])+") Antenna:"+antNames(iAnt)+"(id="+String::toString(iAnt)+"): ";
+                  oMsg+="  "+fldNames(allfields[idx])+"(id="+std::to_string(allfields[idx])+") Antenna:"+antNames(iAnt)+"(id="+std::to_string(iAnt)+"): ";
                   oMsg+=fracstream.str()+" % of ";
                   //oMsg+=String::toString(sum(mgnall(slicer)) )+" solutions will be used";
-                  oMsg+=String::toString(sum(mgnall(slicer)) )+" solution(s) will be excluded";
+                  oMsg+=std::to_string(sum(mgnall(slicer)) )+" solution(s) will be excluded";
                   logSink() << oMsg << LogIO::POST;
                 }
                 hasFlaggedData=true;
@@ -7635,16 +7635,16 @@ void SolvableVisJones::fluxscale(const String& outfile,
 	// Form the mean gain ratio
 	Matrix<Double> mgTspw(mgT.xyPlane(ispw));
 	Matrix<Bool> mgokTspw(mgokT.xyPlane(ispw));
-	cout.precision(6);
-	cout.setf(ios::fixed,ios::floatfield);
+	std::cout.precision(6);
+	std::cout.setf(ios::fixed,ios::floatfield);
 	Int nPA=ntrue(mgokTspw);
 	if (nPA>0) {
 
           // for plotting
           if (report_p) {
             //cerr<<"plotting for each spw..."<<endl;
-            String hlab = "Fld:"+String::toString(tranidx)+" Spw:"+String::toString(ispw)+
-                          " median="+String::toString(medianGains(tranidx,ispw));
+            String hlab = "Fld:"+std::to_string(tranidx)+" Spw:"+std::to_string(ispw)+
+                          " median="+casacore::ValueToString(medianGains(tranidx,ispw));
             Vector<Double> tempvec;
             tempvec=mgTspw(mgokTspw).getCompressedArray();
             // determine nbins by Scott's rule
@@ -7687,29 +7687,29 @@ void SolvableVisJones::fluxscale(const String& outfile,
 	oMsg += " Flux density for ";
 	oMsg += fldNames(tranidx);
 	oMsg += " in SpW=";
-	oMsg += String::toString<Int>( ispw );
+	oMsg += std::to_string( ispw );
         if (scaleOK(ispw,tranidx)) {
           oMsg += " (freq=";
-          oMsg += String::toString<Double>(solFreq(ispw));
+          oMsg += casacore::ValueToString(solFreq(ispw));
           oMsg += " Hz)";
         }
 
 	if ( refSpw != ispw ) {
 	  oMsg += " (ref SpW=";
-	  oMsg += String::toString<Int>( refSpw );
+	  oMsg += std::to_string( refSpw );
 	  oMsg += ")";
 	}
 
 	oMsg += " is: ";
 
 	if ( scaleOK(ispw,tranidx) ) {
-	  oMsg += String::toString<Double>( fd(ispw,tranidx) );
+	  oMsg += casacore::ValueToString( fd(ispw,tranidx) );
 	  oMsg += " +/- ";
-	  oMsg += String::toString<Double>( fderr(ispw,tranidx) );
+	  oMsg += casacore::ValueToString( fderr(ispw,tranidx) );
 	  oMsg += " (SNR = ";
-	  oMsg += String::toString<Double>( fd(ispw,tranidx)/fderr(ispw,tranidx) );
+	  oMsg += casacore::ValueToString( fd(ispw,tranidx)/fderr(ispw,tranidx) );
 	  oMsg += ", N = ";
-	  oMsg += String::toString<Int>( nPA );
+	  oMsg += std::to_string( nPA );
 	  oMsg += ")";
 	} else {
 	  oMsg += " INSUFFICIENT DATA ";
@@ -7721,13 +7721,13 @@ void SolvableVisJones::fluxscale(const String& outfile,
 	// iterations, append the messages.
 
 	if ( oListFile != "" ) {
-	  ofstream oStream;
+	  std::ofstream oStream;
 	  if ( iTran == 0 && ispw == 0 ) {
-	    oStream.open( oListFile.chars(), ios::out|ios::trunc );
+	    oStream.open( oListFile.c_str(), ios::out|ios::trunc );
 	  } else {
-	    oStream.open( oListFile.chars(), ios::out|ios::app );
+	    oStream.open( oListFile.c_str(), ios::out|ios::app );
 	  }
-	  oStream << "#" << oMsg << endl << flush;
+	  oStream << "#" << oMsg << std::endl << flush;
 	  oStream.close();
 	}
 
@@ -7767,7 +7767,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
     Vector<Double> fitFluxD(nFld,0.0);
     Vector<Double> fitFluxDErr(nFld,0.0);
     Vector<Double> fitRefFreq(nFld,0.0); 
-    //PtrBlock<Matrix<Double> *> covarList(nFld);
+    //Block<Matrix<Double> *> covarList(nFld);
     Vector<Matrix<Double> > covarList(nFld);
     //Vector<Double> refFreq(nFld,0.0);
    
@@ -7862,22 +7862,22 @@ void SolvableVisJones::fluxscale(const String& outfile,
         covarList(tranidx) = covar;
         oFitMsg =" Fitted spectrum for ";
 	oFitMsg += fldNames(tranidx);
-        oFitMsg += " with fitorder="+String::toString<Int>(myfitorder)+": ";
+        oFitMsg += " with fitorder="+std::to_string(myfitorder)+": ";
 //	oFitMsg += "Flux density = "+String::toString<Double>(pow(10.0,(soln(0))));
-	oFitMsg += "Flux density = "+String::toString<Double>(fitFluxD(tranidx));
+	oFitMsg += "Flux density = "+casacore::ValueToString(fitFluxD(tranidx));
 //	Double ferr=(errs(0)>0.0 ? exp10(errs(0)) : 0.0);
 //      Double ferr=(errs(0)>0.0 ? pow(10.0,(errs(0))) : 0.0);
-	oFitMsg += " +/- "+String::toString<Double>(fitFluxDErr(tranidx)); 
+	oFitMsg += " +/- "+casacore::ValueToString(fitFluxDErr(tranidx)); 
 //	oFitMsg += " (freq="+String::toString<Double>(refFreq(tranidx)/1.0e9)+" GHz)";
 //	oFitMsg += " (freq="+String::toString<Double>(pow(10.0,meanLogFreq)/1.0e9)+" GHz)";
-	oFitMsg += " (freq="+String::toString<Double>(fitRefFreq(tranidx)/1.0e9)+" GHz)";
+	oFitMsg += " (freq="+casacore::ValueToString(fitRefFreq(tranidx)/1.0e9)+" GHz)";
         //oFitMsg += " soln.nelements="+String::toString<Int>(soln.nelements()); 
         oFitMsg += " spidx:";
         for (uInt j=1; j<soln.nelements();j++) {
-          String coefname=" a_"+String::toString<Int>(j);
+          String coefname=" a_"+std::to_string(j);
           if (j==1) coefname += " (spectral index) "; 
-          oFitMsg += coefname+"="+String::toString<Double>(soln(j)); 
-	  oFitMsg += " +/- "+String::toString<Double>(errs(j)); 
+          oFitMsg += coefname+"="+casacore::ValueToString(soln(j)); 
+	  oFitMsg += " +/- "+casacore::ValueToString(errs(j)); 
 	  //if (nValidFlux > (Int)(j+1)) {
 	  //    oFitMsg += " +/- "+String::toString<Double>(errs(j)); 
           //}
@@ -7891,14 +7891,14 @@ void SolvableVisJones::fluxscale(const String& outfile,
           oFitMsg += " covariance matrix for the fit: ";
           for (Int i=0;i<sh1; i++) {
             for (Int j=0;j<sh2; j++) {
-              oFitMsg += " covar("+String::toString(i)+","+String::toString(j)+")="+String::toString<Double>(covar(i,j));
+              oFitMsg += " covar("+std::to_string(i)+","+std::to_string(j)+")="+casacore::ValueToString(covar(i,j));
             }
          }
         }
         if ( oListFile != "" ) {
-          ofstream oStream;
-	  oStream.open( oListFile.chars(), ios::out|ios::app );
-	  oStream << "#" << oFitMsg << endl << flush;
+          std::ofstream oStream;
+	  oStream.open( oListFile.c_str(), ios::out|ios::app );
+	  oStream << "#" << oFitMsg << std::endl << flush;
 	  oStream.close();
         }
         logSink() << oFitMsg << LogIO::POST;
@@ -8144,10 +8144,10 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
 
   //  return;
 
-    if (typeName().contains("BPOLY") || typeName().contains("GSPLINE"))
+    if ((typeName().find("BPOLY") != std::string::npos) || (typeName().find("GSPLINE") != std::string::npos))
       throw(AipsError(typeName()+" not yet supported."));
 
-    char cfill = cout.fill(' '); // Set fill character for terminal output
+    char cfill = std::cout.fill(' '); // Set fill character for terminal output
     
     //Int uSpwID = uchanids(0,0);
     //Int chan = uchanids(0,1);
@@ -8165,8 +8165,8 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
     Int scrRows=0; // screen row counter, reset after continue prompt
     
     // Redirect cout to listfile
-    ofstream file;
-    streambuf* sbuf = cout.rdbuf();
+    std::ofstream file;
+    streambuf* sbuf = std::cout.rdbuf();
     if(listfile!="") { // non-interactive
         prompt = false;
         // Guard against trampling existing file
@@ -8177,11 +8177,11 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
             throw(AipsError(errmsg));
         }
         else
-            cout << "Writing output to file: " << listfile << endl;
+            std::cout << "Writing output to file: " << listfile << std::endl;
         logSink() << LogIO::NORMAL2 << "Redirecting output to "
                   << diskfile.path().originalName().data() << LogIO::POST;
         file.open(diskfile.path().originalName().data());
-        cout.rdbuf(file.rdbuf());
+        std::cout.rdbuf(file.rdbuf());
     } else { 
         logSink() << LogIO::DEBUG1 
                   << "Not redirecting output: cout remains untouched."
@@ -8260,22 +8260,22 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                 // All selected channels out of range
                 String errMsg = "None of the selected channels are present in cal table.";
                 logSink() << LogIO::SEVERE << errMsg
-                          << endl << "Selected channel range = [" 
-                          << msSelStartChan << "," << msSelStopChan << "]" << endl
+                          << std::endl << "Selected channel range = [" 
+                          << msSelStartChan << "," << msSelStopChan << "]" << std::endl
                           << "Cal table channel range = [" 
                           << msCalStartChan << "," << msCalStopChan << "]" << LogIO::POST;
                 throw(AipsError(errMsg));
             } 
             if (startChan < 0) {
                 logSink() << LogIO::NORMAL1 << "Start channel ( " << msSelStartChan
-                          << " ) below allowed range." << endl
+                          << " ) below allowed range." << std::endl
                           << "Increasing start channel to " << msCalStartChan
                           << LogIO::POST;
                 startChan = 0;
             }
             if (stopChan > (Int)nchan - 1) {
                 logSink() << LogIO::NORMAL1 << "Stop channel ( " << msSelStopChan
-                          << " ) above allowed range." << endl
+                          << " ) above allowed range." << std::endl
                           << "Decreasing stop channel to " << msCalStopChan
                           << LogIO::POST;
                 stopChan = (Int)nchan - 1;
@@ -8285,15 +8285,15 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
             if (numChans > Int(nchan)) {
                 logSink() << LogIO::NORMAL1 
                           << "More channels requested than are present in the cal table."
-                          << endl << "Cal table channels for this spw: "
+                          << std::endl << "Cal table channels for this spw: "
                           << msCalStartChan << " to " << msCalStopChan
                           << LogIO::POST;
             } 
             
-            logSink() << LogIO::DEBUG1 << "For spwID " << spwID << endl
-                      << "  startChan = " << startChan << endl
-                      << "  stopChan = " << stopChan << endl
-                      << "  stepChan = " << stepChan << endl
+            logSink() << LogIO::DEBUG1 << "For spwID " << spwID << std::endl
+                      << "  startChan = " << startChan << std::endl
+                      << "  stopChan = " << stopChan << std::endl
+                      << "  stepChan = " << stepChan << std::endl
                       << "  Number of channels to list: numChans = " << numChans
                       << LogIO::POST;
             
@@ -8318,9 +8318,9 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
 
             wChan_p = (uInt)max(3,(Int)rint(log10(nchan)+0.5));
             wPreAnt_p = wTime_p + 1 + wField_p + 1 + wChan_p; // do not count final pipe ("|")
-            logSink() << LogIO::DEBUG1 << "Column widths:" << endl
-                      << "  time = "    << wTime_p  << endl
-                      << "  field = "   << wField_p << endl
+            logSink() << LogIO::DEBUG1 << "Column widths:" << std::endl
+                      << "  time = "    << wTime_p  << std::endl
+                      << "  field = "   << wField_p << std::endl
                       << "  channel = " << wChan_p << LogIO::POST;
             
             // For multiple channels, I think I will need to write a method that 
@@ -8354,7 +8354,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
             
             logSink() << LogIO::DEBUG1 << "oAmp = " << oAmp 
                 << ", precAmp = " << precAmp 
-                << ", wAmp_p = " << wAmp_p << endl
+                << ", wAmp_p = " << wAmp_p << std::endl
                 << "oPhase = " << oPhase 
                 << ", precPhase = " << precPhase 
                 << ", wPhase_p = " << wPhase_p
@@ -8384,14 +8384,14 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
             String dateTimeStr0=MVTime(ctiter.thisTime()/C::day).string(MVTime::YMD,7);
             String dateStr0=dateTimeStr0.substr(0,10);
             
-            String headLine = "SpwID = " + String::toString(spwID) + ", "
+            String headLine = "SpwID = " + std::to_string(spwID) + ", "
                               "Date = " + dateStr0 + ",  " +
                               "CalTable = " + calTableName() + " (" + typeName() + "), " +
                               "MS name = " + msName();
-            cout.setf(ios::left,ios::adjustfield);
+            std::cout.setf(ios::left,ios::adjustfield);
 	    //            cout << setw(wTotal_p) << headLine << endl
-            cout << headLine << endl
-                 << replicate('-',wTotal_p) << endl;
+            std::cout << headLine << std::endl
+                 << replicate('-',wTotal_p) << std::endl;
             scrRows+=2;
             
             // labels for flagged solutions
@@ -8503,7 +8503,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                         if (ufldids.nelements()==0 || anyEQ(ufldids,fldid) ) {
                             
                             // Set i/o flags for writing data
-                            cout << setiosflags(ios::fixed) << setiosflags(ios::right);
+                            std::cout << setiosflags(ios::fixed) << setiosflags(ios::right);
                             
                             // Loop over channels
                             for (uInt iChan=startChan; iChan<=uInt(stopChan); iChan+=stepChan) {
@@ -8512,14 +8512,14 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                                 if (scrRows == 0 || header) {
                                     header=false;
                                     // Write Antenna line (put spaces over the time, field cols)
-                                    for(uInt k=0; k<(wPreAnt_p); k++) { cout<<" "; }
-                                    cout << "|";
+                                    for(uInt k=0; k<(wPreAnt_p); k++) { std::cout<<" "; }
+                                    std::cout << "|";
                                     for(uInt k=0; (k<numAntCols) and (iElem+k<=numAnts-1); k++) {
                                         String tAntName = " Ant = " + String(antname(pAntids(iElem+k)));
-                                        cout.setf(ios::left,ios::adjustfield);
-                                        cout << setw(wAntCol_p-1) << tAntName << "|";
+                                        std::cout.setf(ios::left,ios::adjustfield);
+                                        std::cout << std::setw(wAntCol_p-1) << tAntName << "|";
                                     }
-                                    cout << endl;    scrRows++;
+                                    std::cout << std::endl;    scrRows++;
                                     
                                     // Write part of header with no data
                                     scrRows += writeHeader(numAntCols, numAnts, iElem);
@@ -8528,9 +8528,9 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                                 
                                 gidx(1)=iChan;
                                 // Write the Time, Field, and Channel for each row
-                                cout << setw(wTime_p) << timeStr << " "
-                                     << setw(wField_p) << fldStr << " "
-                                     << setw(wChan_p) << msCalStartChan + iChan << "|";
+                                std::cout << std::setw(wTime_p) << timeStr << " "
+                                     << std::setw(wField_p) << fldStr << " "
+                                     << std::setw(wChan_p) << msCalStartChan + iChan << "|";
 
                                 // Write data for each antenna column
                                 for (uInt kelem=iElem; (kelem<iElem+numAntCols) and (kelem<=numAnts-1); 
@@ -8542,29 +8542,29 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                                         
                                         // WRITE THE DATA
                                              // amplitude
-                                        cout << setprecision(precAmp) << setw(wAmp_p) << v1(gidx) << " ";
+                                        std::cout << std::setprecision(precAmp) << std::setw(wAmp_p) << v1(gidx) << " ";
 
 					if (v2.nelements()>0)
                                              // phase
-					  cout<< setprecision(precPhase) << setw(wPhase_p) << v2(gidx) << " ";
+					  std::cout<< std::setprecision(precPhase) << std::setw(wPhase_p) << v2(gidx) << " ";
 					else
-					  cout<< setprecision(precPhase) << setw(wPhase_p) << replicate(" ",wPhase_p) << " ";
+					  std::cout<< std::setprecision(precPhase) << std::setw(wPhase_p) << replicate(" ",wPhase_p) << " ";
 					// flag
-					cout << flagstr(Int(vok(gidx))) << " ";
+					std::cout << flagstr(Int(vok(gidx))) << " ";
                                     } // end ipar loop
                                     
                                 } // end kelem loop
                                 
-                                cout << resetiosflags(ios::right) << endl;
+                                std::cout << resetiosflags(ios::right) << std::endl;
                                 isol=isol+numAntCols; scrRows++;
                                 
                                 // If at end of screen prompt user or new header
                                 if (maxScrRows>0 && (scrRows >= maxScrRows-1) ) { // scrRows counts from 0
                                     scrRows = 0; // signal a new page
                                     if (prompt) { // query the user, if we are interactive
-                                        string contStr;
-                                        cout << "Type Q to quit, A to list all, or RETURN to continue [continue]: ";
-                                        getline(cin,contStr);
+                                        std::string contStr;
+                                        std::cout << "Type Q to quit, A to list all, or RETURN to continue [continue]: ";
+                                        getline(std::cin,contStr);
                                         if ( (contStr.compare(0,1,"q") == 0) or 
                                              (contStr.compare(0,1,"Q") == 0) ) { endOutput=true; }
                                         if ( (contStr.compare(0,1,"a") == 0) or 
@@ -8595,12 +8595,12 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
       ctiter.next();
     } // ctiter
 
-    cout << endl
+    std::cout << std::endl
          << "Listed " << isol << " antenna solutions." 
-         << endl << endl;
+         << std::endl << std::endl;
          
-    if (listfile!="") cout.rdbuf(sbuf); // restore cout
-    cout.fill(cfill);
+    if (listfile!="") std::cout.rdbuf(sbuf); // restore cout
+    std::cout.fill(cfill);
 
 }// end function listCal
 
@@ -8609,17 +8609,17 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
                                   const uInt iElem) {
     uInt lineCount=0;
     // Write time and field headings (only once)
-    cout << setiosflags(ios::left)
-         << setw(wTime_p) << "Time"  << " "
-         << setw(wField_p) << "Field" << " "
-         << setw(wChan_p) << "Chn" << "|";
+    std::cout << setiosflags(ios::left)
+         << std::setw(wTime_p) << "Time"  << " "
+         << std::setw(wField_p) << "Field" << " "
+         << std::setw(wChan_p) << "Chn" << "|";
     
     // Write Amp and Phase headings for each antenna column
     Int nh(2);
     Vector<String> vh(nh);
     vh[0]="Amp ";
     vh[1]="Phs ";
-    if (this->typeName().contains("EVLAGAIN")) {
+    if (this->typeName().find("EVLAGAIN") != std::string::npos) {
       nh=8;
       vh.resize(nh);
       vh[0]=vh[4]="Gain";
@@ -8630,11 +8630,11 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
       vh[0]="Delay ";
       vh[1]=" ";
     }
-    else if (this->typeName().contains("Opac")) {
+    else if (this->typeName().find("Opac") != std::string::npos) {
       vh[0]="Opac ";
       vh[1]=" ";
     }
-    else if (this->typeName().contains("KAntPos")) {
+    else if (this->typeName().find("KAntPos") != std::string::npos) {
       nh=6;
       vh.resize(nh);
       vh[0]="dX m";
@@ -8642,7 +8642,7 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
       vh[4]="dZ m";
       vh[1]=vh[3]=vh[5]=" ";
     }
-    else if (this->typeName().contains("EGainCurve")) {
+    else if (this->typeName().find("EGainCurve") != std::string::npos) {
       nh=8;
       vh.resize(nh);
       vh[0]="c[0]";
@@ -8651,22 +8651,22 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
       vh[6]="c[3]";
       vh[1]=vh[3]=vh[5]=vh[7]=" ";
     }
-    else if (this->typeName().contains("TSYS")) {
+    else if (this->typeName().find("TSYS") != std::string::npos) {
       vh[0]="Tsys";
       vh[1]=" ";
     }
 
-    cout.setf(ios::right, ios::adjustfield);
+    std::cout.setf(ios::right, ios::adjustfield);
     for(uInt k=0; (k<numAntCols) and (iElem+k<=numAnts-1); k++) {
       for (Int ip=0;ip<nPar();++ip) {
-	if (ip>0) cout << " ";
-	cout << setw(wAmp_p)   << vh[(2*ip)%nh] << " " 
-	     << setw(wPhase_p) << vh[(2*ip+1)%nh] << " " 
+	if (ip>0) std::cout << " ";
+	std::cout << std::setw(wAmp_p)   << vh[(2*ip)%nh] << " " 
+	     << std::setw(wPhase_p) << vh[(2*ip+1)%nh] << " " 
 	     << "F";
       }
-      cout << "|";
+      std::cout << "|";
     }
-    cout << endl;    lineCount++;
+    std::cout << std::endl;    lineCount++;
     // Construct the horizontal separator
     String hSeparator=replicate('-',wTotal_p); 
     uInt colPos=0;
@@ -8679,7 +8679,7 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
         colPos++;
     }
     // Write horizontal separator
-    cout << hSeparator << endl;   lineCount++;
+    std::cout << hSeparator << std::endl;   lineCount++;
     return lineCount;
 } // end writeHeader
 
@@ -8690,10 +8690,10 @@ String calTableType(const String& tablename) {
 
   // Check existence...
   if (!Table::isReadable(tablename)) {
-    ostringstream o;
+    std::ostringstream o;
     o << "Table " << tablename
       << " does not exist.";
-    throw(AipsError(String(o)));
+    throw(AipsError(o.str()));
   }
 
   // Table exists...
@@ -8702,12 +8702,12 @@ String calTableType(const String& tablename) {
   
   // ...Check if Calibration table....
   if (ti.type()!="Calibration") {
-    ostringstream o;
+    std::ostringstream o;
     o << "Table " << tablename
       << " is not a valid Calibration table."
       << " (expected type = \"Calibration\"; type found = \""
       << ti.type() << "\")";
-    throw(AipsError(String(o)));
+    throw(AipsError(o.str()));
     
   }
   

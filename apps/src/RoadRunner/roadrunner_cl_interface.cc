@@ -45,21 +45,21 @@
 //#define RestartUI(Label)  {if(clIsInteractive()) {clRetry();goto Label;}}
 //
 void UI(Bool restart, int argc, char **argv, bool interactive, 
-	string& MSNBuf,
-	string& imageName, string& modelImageName,string& dataColumnName,
-	string& sowImageExt,
-	string& cmplxGridName, int& ImSize, int& nW,
-	float& cellSize, string& stokes, string& refFreqStr,
-	string& phaseCenter, string& weighting,
-	string& rmode, float& robust,
-	string& FTMName, string& CFCache, string& imagingMode,
-	Bool& WBAwp,string& fieldStr, string& spwStr,
-	string& uvDistStr,
+	std::string& MSNBuf,
+	std::string& imageName, std::string& modelImageName,std::string& dataColumnName,
+	std::string& sowImageExt,
+	std::string& cmplxGridName, int& ImSize, int& nW,
+	float& cellSize, std::string& stokes, std::string& refFreqStr,
+	std::string& phaseCenter, std::string& weighting,
+	std::string& rmode, float& robust,
+	std::string& FTMName, std::string& CFCache, std::string& imagingMode,
+	Bool& WBAwp,std::string& fieldStr, std::string& spwStr,
+	std::string& uvDistStr,
 	Bool& doPointing, Bool& normalize,
 	Bool& doPBCorr,
 	Bool& conjBeams,
 	Float& pbLimit,
-	vector<float> &posigdev,
+	std::vector<float> &posigdev,
 	Bool& doSPWDataIter)
 {
   clSetPrompt(interactive);
@@ -159,7 +159,7 @@ void UI(Bool restart, int argc, char **argv, bool interactive,
      EndCL();
 
      // do some input parameter checking now.
-     string mesgs;
+     std::string mesgs;
      auto si=std::find(imagingModeOpts.begin(), imagingModeOpts.end(),imagingMode);
      if ((si != imagingModeOpts.end()) && (imagingMode != "predict"))
        if (imageName == "")
@@ -204,9 +204,9 @@ void UI(Bool restart, int argc, char **argv, bool interactive,
 //-------------------------------------------------------------------------
 //
 #ifdef ROADRUNNER_USE_HPG
-static const string defaultFtmName = "awphpg";
+static const std::string defaultFtmName = "awphpg";
 #else // !ROADRUNNER_USE_HPG
-static const string defaultFtmName = "awproject";
+static const std::string defaultFtmName = "awproject";
 #endif // ROADRUNNER_USE_HPG
 
 #ifndef ROADRUNNER_LIBRARY_BUILD
@@ -216,7 +216,7 @@ int main(int argc, char **argv)
   // -------------------------------------- Just the UI -------------------------------------------------------------------
   //
   // The Factory Settings.
-  string MSNBuf,ftmName=defaultFtmName,
+  std::string MSNBuf,ftmName=defaultFtmName,
     cfCache, fieldStr="", spwStr="*", uvDistStr="", dataColumnName="",
     imageName, modelImageName,cmplxGridName="",phaseCenter, stokes="I",
     refFreqStr="mean", weighting="natural", sowImageExt, // set to mean here as it always gives the mean of the band
@@ -234,7 +234,7 @@ int main(int argc, char **argv)
   bool conjBeams= true;
   float pbLimit=1e-3;
   bool doSPWDataIter=false;
-  vector<float> posigdev = {300.0,300.0};
+  std::vector<float> posigdev = {300.0,300.0};
   bool interactive = true;
 
   try
@@ -258,18 +258,18 @@ int main(int argc, char **argv)
     }
   catch(clError& er)
     {
-      cerr << er.what() << endl;
+      std::cerr << er.what() << std::endl;
       if (er.Severity() <= CL_FATAL) return -er.Severity();
     }
   // Exit non-zero on failure.
   catch(AipsError& er)
     {
-      cerr << "###AipsError: " << er.what() << endl;
+      std::cerr << "###AipsError: " << er.what() << std::endl;
       return 1;
     }
   catch(std::exception& e)
     {
-      cerr << "###Error: " << e.what() << endl;
+      std::cerr << "###Error: " << e.what() << std::endl;
       return 1;
     }
 

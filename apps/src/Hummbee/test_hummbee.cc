@@ -56,9 +56,9 @@ TEST(HummbeeTest, UIFactory) {
   char arg1[] = "help=noprompt";
   char* argv[] = {arg0, arg1};
 
-  string imageName, modelImageName, deconvolver="hogbom", specmode="mfs";
+  std::string imageName, modelImageName, deconvolver="hogbom", specmode="mfs";
   bool restartUI=false;
-  vector<float> scales;
+  std::vector<float> scales;
   float largestscale = -1;
   float fusedthreshold = 0;
   int nterms=1;
@@ -67,10 +67,10 @@ TEST(HummbeeTest, UIFactory) {
   float nsigma=0.0;
   int cycleniter=-1;
   float cyclefactor=1.0;
-  vector<string> mask;
+  std::vector<std::string> mask;
   bool interactive = false;
   bool doPBCorr = false;
-  string imagingMode;
+  std::string imagingMode;
 
   UI(restartUI, argc, (char **)argv, interactive,
      imageName, modelImageName,
@@ -100,9 +100,9 @@ TEST(HummbeeTest, UIThrow) {
   char arg2[] = "nsigma=1.0";
   char* argv[] = {arg0, arg1, arg2};
 
-  string imageName="test", modelImageName, deconvolver="hogbom", specmode="mfs";
+  std::string imageName="test", modelImageName, deconvolver="hogbom", specmode="mfs";
   bool restartUI=false;
-  vector<float> scales;
+  std::vector<float> scales;
   float largestscale = -1;
   float fusedthreshold = 0;
   int nterms=1;
@@ -111,10 +111,10 @@ TEST(HummbeeTest, UIThrow) {
   float nsigma=1.0;
   int cycleniter=-1;
   float cyclefactor=1.0;
-  vector<string> mask;
+  std::vector<std::string> mask;
   bool interactive = false;
   bool doPBCorr = false;
-  string imagingMode;
+  std::string imagingMode;
 
   try {
     UI(restartUI, argc, (char **)argv, interactive,
@@ -147,7 +147,7 @@ TEST(HummbeeTest, CheckGoldStandardDirectory) {
 
 TEST(HummbeeTest, AppLevelCubeAsp) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -165,10 +165,10 @@ TEST(HummbeeTest, AppLevelCubeAsp) {
   current_path(testDir);
 
   // Check that the return value is true
-  string imageName = "unittest_hummbee";
-  string modelImageName = "unittest_hummbee.image";
-  string deconvolver="asp", specmode="cube";
-  vector<float> scales;
+  std::string imageName = "unittest_hummbee";
+  std::string modelImageName = "unittest_hummbee.image";
+  std::string deconvolver="asp", specmode="cube";
+  std::vector<float> scales;
   float largestscale = -1;
   float fusedthreshold = 0;
   int nterms=1;
@@ -177,11 +177,11 @@ TEST(HummbeeTest, AppLevelCubeAsp) {
   float nsigma=1.5;
   int cycleniter=10;
   float cyclefactor=1.0;
-  vector<string> mask;
+  std::vector<std::string> mask;
   mask.resize(1);
   mask[0] ="circle[[256pix,290pix],140pix]";
   bool doPBCorr = false;
-  string imagingMode="deconvolve";
+  std::string imagingMode="deconvolve";
 
   HBReturnType hbr = Hummbee(imageName, modelImageName,
                  deconvolver,
@@ -229,7 +229,7 @@ TEST(HummbeeTest, AppLevelCubeAsp) {
 TEST(HummbeeTest,  AppLevelMfsAsp) {
 
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -247,10 +247,10 @@ TEST(HummbeeTest,  AppLevelMfsAsp) {
   current_path(testDir);
 
    // Check that the return value is true
-  string imageName = "unittest_hummbee_mfs_revE";
-  string modelImageName = "unittest_hummbee_mfs_revE.image";
-  string deconvolver="asp", specmode="mfs";
-  vector<float> scales;
+  std::string imageName = "unittest_hummbee_mfs_revE";
+  std::string modelImageName = "unittest_hummbee_mfs_revE.image";
+  std::string deconvolver="asp", specmode="mfs";
+  std::vector<float> scales;
   float largestscale = -1;
   float fusedthreshold = 0.007;
   int nterms=1;
@@ -259,13 +259,13 @@ TEST(HummbeeTest,  AppLevelMfsAsp) {
   float nsigma=0.0;
   int cycleniter=3;
   float cyclefactor=1.0;
-  vector<string> mask;
+  std::vector<std::string> mask;
   mask.resize(3);
   mask[0] = "box[[890pix,1478pix],[1908pix,2131pix]]";
   mask[1] = "box[[1794pix,1828pix],[2225pix,2232pix]]";
   mask[2] = "box[[2077pix,1989pix],[3270pix,2616pix]]";
   bool doPBCorr = false;
-  string imagingMode="deconvolve";
+  std::string imagingMode="deconvolve";
 
   HBReturnType hbr = Hummbee(imageName, modelImageName,
                  deconvolver,
@@ -308,7 +308,7 @@ TEST(HummbeeTest,  AppLevelMfsAsp) {
 TEST(HummbeeTest,  AppLevelWAsp) {
 
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -335,10 +335,10 @@ TEST(HummbeeTest,  AppLevelWAsp) {
   current_path(testDir);
 
    // Check that the return value is true
-  string imageName = "wasp_jet";
-  string modelImageName = "wasp_jet.image";
-  string deconvolver="asp", specmode="mfs";
-  vector<float> scales;
+  std::string imageName = "wasp_jet";
+  std::string modelImageName = "wasp_jet.image";
+  std::string deconvolver="asp", specmode="mfs";
+  std::vector<float> scales;
   float largestscale = 5;
   float fusedthreshold = 0.05;
   int nterms=3;
@@ -348,8 +348,8 @@ TEST(HummbeeTest,  AppLevelWAsp) {
   int cycleniter=3;
   float cyclefactor=1.0;
   bool doPBCorr = false;
-  vector<string> mask;
-  string imagingMode="deconvolve";
+  std::vector<std::string> mask;
+  std::string imagingMode="deconvolve";
 
   HBReturnType hbr = Hummbee(imageName, modelImageName,
                  deconvolver,
@@ -384,7 +384,7 @@ TEST(HummbeeTest,  AppLevelWAsp) {
 TEST(HummbeeTest,  AppLevelMfsRestore) {
 
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
@@ -405,10 +405,10 @@ TEST(HummbeeTest,  AppLevelMfsRestore) {
   current_path(testDir);
 
    // Check that the return value is true
-  string imageName = "unittest_hummbee_mfs_revE_restore";
-  string modelImageName = "unittest_hummbee_mfs_revE_restore.image";
-  string deconvolver="asp", specmode="mfs";
-  vector<float> scales;
+  std::string imageName = "unittest_hummbee_mfs_revE_restore";
+  std::string modelImageName = "unittest_hummbee_mfs_revE_restore.image";
+  std::string deconvolver="asp", specmode="mfs";
+  std::vector<float> scales;
   float largestscale = -1;
   float fusedthreshold = 0.007;
   int nterms=1;
@@ -417,13 +417,13 @@ TEST(HummbeeTest,  AppLevelMfsRestore) {
   float nsigma=0.0;
   int cycleniter=3;
   float cyclefactor=1.0;
-  vector<string> mask;
+  std::vector<std::string> mask;
   mask.resize(3);
   mask[0] = "box[[890pix,1478pix],[1908pix,2131pix]]";
   mask[1] = "box[[1794pix,1828pix],[2225pix,2232pix]]";
   mask[2] = "box[[2077pix,1989pix],[3270pix,2616pix]]";
   bool doPBCorr = false;
-  string imagingMode="restore";
+  std::string imagingMode="restore";
 
 
   HBReturnType hbr = Hummbee(imageName, modelImageName,

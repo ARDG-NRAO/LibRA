@@ -54,9 +54,9 @@ Bool MSTransformRegridder::combineSpws(	LogIO& os,
 										const Vector<Int>& spwids,
 										Vector<Double>& newCHAN_FREQ,
 										Vector<Double>& newCHAN_WIDTH,
-										vector<vector<Int> >& averageWhichChan,
-										vector<vector<Int> >& averageWhichSPW,
-										vector<vector<Double> >& averageChanFrac,
+										std::vector<std::vector<Int> >& averageWhichChan,
+										std::vector<std::vector<Int> >& averageWhichSPW,
+										std::vector<std::vector<Double> >& averageChanFrac,
 										Bool verbose)
 {
 	MeasurementSet ms_p(msName, Table::Old);
@@ -74,9 +74,9 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 											const Vector<Int>& spwids,
 											Vector<Double>& newCHAN_FREQ,
 											Vector<Double>& newCHAN_WIDTH,
-											vector<vector<Int> >& averageWhichChan,
-											vector<vector<Int> >& averageWhichSPW,
-											vector<vector<Double> >& averageChanFrac,
+											std::vector<std::vector<Int> >& averageWhichChan,
+											std::vector<std::vector<Int> >& averageWhichSPW,
+											std::vector<std::vector<Double> >& averageChanFrac,
 											Bool verbose)
 {
 	// Analyze SPW Ids
@@ -91,7 +91,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 	MSSpectralWindow spwtable = ms_p.spectralWindow();
 	Int origNumSPWs = spwtable.nrow();
 
-	vector<Int> spwsToCombine;
+	std::vector<Int> spwsToCombine;
 	Vector<Bool> includeIt(origNumSPWs, false);
 
 	// jagonzal: This covers for the case when we want to combine all the input SPWs
@@ -153,7 +153,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 	ScalarColumn<Double> totalBandwidthColr = SPWColrs.totalBandwidth();
 
 	// Create a list of the SPW Ids sorted by first (lowest) channel frequency
-	vector<Int> spwsSorted(nSpwsToCombine);
+	std::vector<Int> spwsSorted(nSpwsToCombine);
 	Vector<Bool> isDescending(origNumSPWs, false);
 	Bool negChanWidthWarned = false;
 
@@ -234,7 +234,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 	Int newMEAS_FREQ_REF = measFreqRefColr(id0);
 	Vector<Double> newRESOLUTION(resolutionColr(id0));
 
-	vector<Int> averageN; // For each new channel store the number of old channels to average over
+	std::vector<Int> averageN; // For each new channel store the number of old channels to average over
 	//vector<vector<Int> > averageWhichSPW; // For each new channel store the (old) SPWs to average over
 	//vector<vector<Int> > averageWhichChan; // For each new channel store the channel numbers to av. over
 	//vector<vector<Double> > averageChanFrac; // For each new channel store the channel fraction for each old channel
@@ -243,7 +243,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 	for (uInt i = 0; i < newNUM_CHAN; i++)
 	{
 		averageN.push_back(1);
-		vector<Int> tv; // Just a temporary auxiliary vector
+		std::vector<Int> tv; // Just a temporary auxiliary vector
 		tv.push_back(id0);
 		averageWhichSPW.push_back(tv);
 		if (newIsDescending)
@@ -255,7 +255,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 			tv[0] = i;
 		}
 		averageWhichChan.push_back(tv);
-		vector<Double> tvd; // another one
+		std::vector<Double> tvd; // another one
 		tvd.push_back(1.);
 		averageChanFrac.push_back(tvd);
 	}
@@ -266,7 +266,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 			<< "Input SPWs sorted by first (lowest) channel frequency:"
 			<< LogIO::POST;
 
-		ostringstream oss; // needed for iomanip functions
+		std::ostringstream oss; // needed for iomanip functions
 		oss	<< "   SPW " << std::setw(3) << id0 << ": " << std::setw(5)
 			<< newNUM_CHAN << " channels, first channel = "
 			<< std::setprecision(9) << std::setw(14) << std::scientific
@@ -327,7 +327,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 
 		if (verbose)
 		{
-			ostringstream oss;
+			std::ostringstream oss;
 			oss << "   SPW " << std::setw(3) << idi << ": " << std::setw(5)
 				<< newNUM_CHANi << " channels, first channel = "
 				<< std::setprecision(9) << std::setw(14)
@@ -342,14 +342,14 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 			os << LogIO::NORMAL << oss.str() << LogIO::POST;
 		}
 
-		vector<Double> mergedChanFreq;
-		vector<Double> mergedChanWidth;
-		vector<Double> mergedEffBW;
-		vector<Double> mergedRes;
-		vector<Int> mergedAverageN;
-		vector<vector<Int> > mergedAverageWhichSPW;
-		vector<vector<Int> > mergedAverageWhichChan;
-		vector<vector<Double> > mergedAverageChanFrac;
+		std::vector<Double> mergedChanFreq;
+		std::vector<Double> mergedChanWidth;
+		std::vector<Double> mergedEffBW;
+		std::vector<Double> mergedRes;
+		std::vector<Int> mergedAverageN;
+		std::vector<std::vector<Int> > mergedAverageWhichSPW;
+		std::vector<std::vector<Int> > mergedAverageWhichChan;
+		std::vector<std::vector<Double> > mergedAverageChanFrac;
 
 		// check for compatibility
 		if (newMEAS_FREQ_REFi != newMEAS_FREQ_REF)
@@ -378,11 +378,11 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 				mergedAverageChanFrac.push_back(averageChanFrac[j]);
 			}
 
-			vector<Int> tv;
+			std::vector<Int> tv;
 			tv.push_back(idi); // Origin is SPW Id-i
-			vector<Int> tv2;
+			std::vector<Int> tv2;
 			tv2.push_back(0);
-			vector<Double> tvd;
+			std::vector<Double> tvd;
 			tvd.push_back(1.); // Fraction is 1.
 			for (uInt j = 0; j < newNUM_CHANi; j++)
 			{
@@ -408,11 +408,11 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 				newNUM_CHANi - 1) + newCHAN_WIDTHi(newNUM_CHANi - 1) / 2.)
 		{
 			// No overlap, need to prepend
-			vector<Int> tv;
+			std::vector<Int> tv;
 			tv.push_back(idi); // origin is SPW Id-i
-			vector<Int> tv2;
+			std::vector<Int> tv2;
 			tv2.push_back(0);
-			vector<Double> tvd;
+			std::vector<Double> tvd;
 			tvd.push_back(1.); // fraction is 1.
 			for (uInt j = 0; j < newNUM_CHANi; j++)
 			{
@@ -457,11 +457,11 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 
 
 				// Some utilities for the averaging info
-				vector<Int> tv; // temporary vector
+				std::vector<Int> tv; // temporary vector
 				tv.push_back(idi); // origin is spw idi
-				vector<Int> tv2;
+				std::vector<Int> tv2;
 				tv2.push_back(0);
-				vector<Double> tvd;
+				std::vector<Double> tvd;
 				tvd.push_back(1.); // fraction is 1.
 
 				// Find the first overlapping channel and prepend non-overlapping channels
@@ -641,11 +641,11 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 					{
 						Double newWidth = uboundk - uboundj;
 						Double newCenter = (uboundj + uboundk) / 2.;
-						vector<Int> tv;
+						std::vector<Int> tv;
 						tv.push_back(idi); // Origin is SPW Id-i
-						vector<Int> tv2;
+						std::vector<Int> tv2;
 						tv2.push_back(0);
-						vector<Double> tvd;
+						std::vector<Double> tvd;
 						tvd.push_back(1.); // Fraction is 1.
 						mergedChanFreq.push_back(newCenter);
 						mergedChanWidth.push_back(newWidth);
@@ -669,11 +669,11 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 				}
 
 				// Append the remaining channels
-				vector<Int> tv;
+				std::vector<Int> tv;
 				tv.push_back(idi); // Origin is SPW Id-i
-				vector<Int> tv2;
+				std::vector<Int> tv2;
 				tv2.push_back(0);
-				vector<Double> tvd;
+				std::vector<Double> tvd;
 				tvd.push_back(1.); // Fraction is 1.
 
 				for (uInt m = k; m < newNUM_CHANi; m++)
@@ -773,7 +773,7 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 	Bool doRadVelCorr = false;
 	MFrequency::Types theFrame;
 	String oframe = outframe;
-	oframe.upcase();
+	casacore::ToUpperCaseInPlace(oframe);
 
 	// No output reference frame given
 	if (outframe == "")
@@ -1203,7 +1203,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 												const Int width,
 												const Int startC)
 {
-	ostringstream oss;
+	std::ostringstream oss;
 
 	Vector<Double> transNewXin(transNewXinC);
 	Vector<Double> transCHAN_WIDTH(transCHAN_WIDTHC);
@@ -1337,13 +1337,13 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		if (regridCenterChan - regridBandwidthChan / 2 < 0)
 		{
 			regridBandwidthChan = 2 * regridCenterChan + 1;
-			oss << " *** Requested output SPW width too large." << endl;
+			oss << " *** Requested output SPW width too large." << std::endl;
 		}
 		// Center too close to upper edge
 		if (oldNUM_CHAN < regridCenterChan + regridBandwidthChan / 2)
 		{
 			regridBandwidthChan = 2 * (oldNUM_CHAN - regridCenterChan);
-			oss << " *** Requested output SPW width too large." << endl;
+			oss << " *** Requested output SPW width too large." << std::endl;
 		}
 
 		if (regridChanWidth < 1.)
@@ -1353,7 +1353,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		else if (regridChanWidth > Double(regridBandwidthChan))
 		{
 			regridChanWidthChan = regridBandwidthChan; // i.e. SPW = a single channel
-			oss << " *** Requested output channel width too large. Adjusted to maximum possible value." << endl;
+			oss << " *** Requested output channel width too large. Adjusted to maximum possible value." << std::endl;
 		}
 		// Valid input
 		else
@@ -1367,8 +1367,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 
 		if (regridBandwidthChan != floor(regridBandwidth))
 		{
-			oss << " *** Output SPW width set to " << regridBandwidthChan << " original channels" << endl;
-			oss << "     in an attempt to keep center of output SPW close to center of requested SPW." << endl;
+			oss << " *** Output SPW width set to " << regridBandwidthChan << " original channels" << std::endl;
+			oss << "     in an attempt to keep center of output SPW close to center of requested SPW." << std::endl;
 		}
 
 		// Calculate newChanLoBound and newChanHiBound from
@@ -1393,13 +1393,13 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			// Need to accommodate the possibility that the original channels are not contiguous!
 
 			// The numbers of the Channels from which the lower bounds will be taken for the new channels
-			vector<Int> loNCBup;
+			std::vector<Int> loNCBup;
 			// Starting from the central channel going up
-			vector<Int> hiNCBup; // The numbers of the Channels from which the high
+			std::vector<Int> hiNCBup; // The numbers of the Channels from which the high
 			// Bounds will be taken for the new channels starting from the central channel going up
-			vector<Int> loNCBdown; // The numbers of the Channels from which the
+			std::vector<Int> loNCBdown; // The numbers of the Channels from which the
 			// Lower bounds will be taken for the new channels starting from the central channel going down
-			vector<Int> hiNCBdown; 	// The numbers of the Channels from which the high bounds will be taken
+			std::vector<Int> hiNCBdown; 	// The numbers of the Channels from which the high bounds will be taken
 									// for the new channels starting from the central channel going down.
 									// Want to keep the center of the center channel at the center of the new center
 									// channel if the bandwidth is an odd multiple of the new channel width
@@ -1431,7 +1431,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 					oss		<< " *** Last channel at upper edge of new SPW made only "
 							<< bwUpperEndChan - i + 1
 							<< " original channels wide to fit given total bandwidth."
-							<< endl;
+							<< std::endl;
 					hiNCBup.push_back(bwUpperEndChan);
 				}
 			}
@@ -1451,7 +1451,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 					oss		<< " *** First channel at lower edge of new SPW made only "
 							<< i - bwLowerEndChan + 1
 							<< " original channels wide to fit given total bandwidth."
-							<< endl;
+							<< std::endl;
 					loNCBdown.push_back(bwLowerEndChan);
 				}
 			}
@@ -1478,19 +1478,19 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			}
 		} // end if
 
-		oss 	<< " New channels defined based on original channels" << endl
+		oss 	<< " New channels defined based on original channels" << std::endl
 				<< " Central channel contains original channel "
-				<< regridCenterChan << endl << " Channel width = "
-				<< regridChanWidthChan << " original channels" << endl
+				<< regridCenterChan << std::endl << " Channel width = "
+				<< regridChanWidthChan << " original channels" << std::endl
 				<< " Total width of SPW = " << regridBandwidthChan
 				<< " original channels == " << numNewChanDown + numNewChanUp
-				<< " new channels" << endl;
+				<< " new channels" << std::endl;
 
 		uInt nc = newChanLoBound.size();
 		oss << " Total width of SPW (in output frame) = "
-			<< newChanHiBound[nc- 1] - newChanLoBound[0] << " Hz" << endl;
+			<< newChanHiBound[nc- 1] - newChanLoBound[0] << " Hz" << std::endl;
 		oss << " Lower edge = " << std::setprecision(9) << newChanLoBound[0] << " Hz,"
-		    << " upper edge = " << std::setprecision(9) << newChanHiBound[nc - 1] << " Hz" << endl;
+		    << " upper edge = " << std::setprecision(9) << newChanHiBound[nc - 1] << " Hz" << std::endl;
 
 		if (isDescending)
 		{
@@ -1778,7 +1778,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				if (start >= (Int) transNewXin.size())
 				{
 					oss << " *** Parameter start exceeds total number of channels which is "
-						<< transNewXin.size() << ". Set to 0." << endl;
+						<< transNewXin.size() << ". Set to 0." << std::endl;
 					firstChan = 0;
 					startIsEnd = false;
 				}
@@ -2122,7 +2122,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			if ((theRegridCenterF + theRegridBWF / 2.) - (transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2.) > rangeTol)
 			{
 				oss	<< " *** Input spectral window exceeds upper end of original window. "
-						"Adjusting to max. possible value." << endl;
+						"Adjusting to max. possible value." << std::endl;
 				theRegridBWF = min(	(Double) fabs(transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2.- theRegridCenterF),
 									(Double) fabs(theRegridCenterF - transNewXin[0]+ transCHAN_WIDTH[0] / 2.)) * 2.;
 
@@ -2139,7 +2139,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			if ((theRegridCenterF - theRegridBWF / 2.) - (transNewXin[0] - transCHAN_WIDTH[0] / 2.) < -rangeTol)
 			{
 				oss << " *** Input spectral window exceeds lower end of original window. "
-						" Adjusting to max. possible value."<< endl;
+						" Adjusting to max. possible value."<< std::endl;
 
 				theRegridBWF = min( (Double) fabs(transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2. - theRegridCenterF),
 									(Double) fabs(theRegridCenterF - transNewXin[0] + transCHAN_WIDTH[0] / 2.)) * 2.;
@@ -2183,9 +2183,9 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				theCentralChanWidthF = theRegridBWF;
 				oss
 						<< " *** Requested new channel width exceeds defined SPW width."
-						<< endl
+						<< std::endl
 						<< "     Creating a single channel with the defined SPW width."
-						<< endl;
+						<< std::endl;
 			}
 			// Check if too small
 			else if (theCentralChanWidthF < transCHAN_WIDTH[0])
@@ -2206,8 +2206,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				if (theCentralChanWidthF < smallestChanWidth - 1.)
 				{
 					oss << " *** Requested new channel width (" << theCentralChanWidthF << " Hz) "
-					    << "is smaller than smallest original channel width" << endl;
-					oss << "     which is " << smallestChanWidth << " Hz" << endl;
+					    << "is smaller than smallest original channel width" << std::endl;
+					oss << "     which is " << smallestChanWidth << " Hz" << std::endl;
 
 					if (regridQuant == "vrad")
 					{
@@ -2235,7 +2235,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			}
 		}
 
-		oss << " Channels equidistant in " << regridQuant << endl
+		oss << " Channels equidistant in " << regridQuant << std::endl
 			<< " Central frequency (in output frame) = " << theRegridCenterF << " Hz";
 
 		if (regridQuant == "vrad")
@@ -2250,11 +2250,11 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		{
 			oss << " == " << lambda(theRegridCenterF) << " m wavelength";
 		}
-		oss << endl;
+		oss << std::endl;
 
 		if (isDescending)
 		{
-			oss << " Channel central frequency is decreasing with increasing channel number." << endl;
+			oss << " Channel central frequency is decreasing with increasing channel number." << std::endl;
 		}
 
 		oss << " Width of central channel (in output frame) = " << theCentralChanWidthF << " Hz";
@@ -2274,13 +2274,13 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			oss << " == " << lambda(theRegridCenterF - theCentralChanWidthF)
 					       - lambda(theRegridCenterF) << " m wavelength";
 		}
-		oss << endl;
+		oss << std::endl;
 
 		// Now calculate newChanLoBound, and newChanHiBound from theRegridCenterF, theRegridBWF, theCentralChanWidthF
-		vector<lDouble> loFBup; // The lower bounds for the new channels starting from the central channel going up
-		vector<lDouble> hiFBup; // The lower bounds for the new channels starting from the central channel going up
-		vector<lDouble> loFBdown; // The lower bounds for the new channels starting from the central channel going down
-		vector<lDouble> hiFBdown; // The lower bounds for the new channels starting from the central channel going down
+		std::vector<lDouble> loFBup; // The lower bounds for the new channels starting from the central channel going up
+		std::vector<lDouble> hiFBup; // The lower bounds for the new channels starting from the central channel going up
+		std::vector<lDouble> loFBdown; // The lower bounds for the new channels starting from the central channel going down
+		std::vector<lDouble> hiFBdown; // The lower bounds for the new channels starting from the central channel going down
 
 		lDouble edgeTolerance = theCentralChanWidthF * 0.01; // Needed to avoid numerical accuracy problems
 
@@ -2718,10 +2718,10 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		}
 
 		uInt nc = newChanLoBound.size();
-		oss << " Number of channels = " << nc << endl;
-		oss << " Total width of SPW (in output frame) = " << newChanHiBound[nc - 1] - newChanLoBound[0] << " Hz" << endl;
+		oss << " Number of channels = " << nc << std::endl;
+		oss << " Total width of SPW (in output frame) = " << newChanHiBound[nc - 1] - newChanLoBound[0] << " Hz" << std::endl;
 		oss << " Lower edge = " << newChanLoBound[0] << " Hz,"
-			<< " upper edge = " << newChanHiBound[nc - 1] << " Hz" << endl;
+			<< " upper edge = " << newChanHiBound[nc - 1] << " Hz" << std::endl;
 
 		// Original SPW was in reverse order, need to restore that
 		if (isDescending)

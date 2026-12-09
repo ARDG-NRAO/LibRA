@@ -46,7 +46,7 @@
 #include <casacore/tables/Tables/TableRecord.h>
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/iostream.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 using namespace casacore;
 
@@ -348,7 +348,7 @@ void MSIter2::construct2(const Block<Int>& sortColumns,
 
     if (!useIn && !useSorted) {
       // we have to resort the input
-      if (aips_debug) cout << "MSIter::construct - resorting table"<<endl;
+      if (aips_debug) std::cout << "MSIter::construct - resorting table"<<std::endl;
       sorted = bms_p[i].sort(columns, objComp, sortOrd, Sort::QuickSort);
     }
     
@@ -602,7 +602,7 @@ void MSIter2::discernEnforcedTimeBounds(Vector<Double>& timebounds,
   ScalarColumn<Int> fieldcol,scancol;
   std::map<Int,Double> timemap;
   Int nscan(0);
-  cout.precision(12);
+  std::cout.precision(12);
   for (size_t iMS=0; iMS<nMS_p; iMS++) {
     TableIterator ti(bms_p[iMS],cols);
     Int thisScan(-1),thisField(-1),lastScan(-1),lastField(-1);

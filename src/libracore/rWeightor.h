@@ -195,7 +195,7 @@ weightor(vi::VisibilityIterator2& vi_p,
 	//   //vi_p.useImagingWeight(nat);
 	//   if(rmode=="abs" && robust==0.0 && noise.getValue()==0.0)
 	//     throw(AipsError("Absolute Briggs formula does not allow for robust 0 and estimated noise per visibility 0"));
-	//   CountedPtr<refim::BriggsCubeWeightor> bwgt=new refim::BriggsCubeWeightor(wtype=="Uniform" ? "none" : rmode, noise, robust, npixels, multiField);
+	//   std::shared_ptr<refim::BriggsCubeWeightor> bwgt(new refim::BriggsCubeWeightor(wtype=="Uniform" ? "none" : rmode, noise, robust, npixels, multiField));
 	//   for (Int k=0; k < itsMappers.nMappers(); ++k){
 	//     itsMappers.getFTM2(k)->setBriggsCubeWeight(bwgt);
 	

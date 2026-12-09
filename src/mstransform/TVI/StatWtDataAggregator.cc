@@ -38,16 +38,16 @@ namespace vi {
 
 StatWtDataAggregator::StatWtDataAggregator(
     ViImplementation2 *const vii,
-    const map<Int, vector<StatWtTypes::ChanBin>>& chanBins,
-    std::shared_ptr<map<uInt, pair<uInt, uInt>>>& samples,
+    const std::map<Int, std::vector<StatWtTypes::ChanBin>>& chanBins,
+    std::shared_ptr<std::map<uInt, std::pair<uInt, uInt>>>& samples,
     StatWtTypes::Column column, Bool noModel,
-    const map<uInt, Cube<Bool>>& chanSelFlags,
+    const std::map<uInt, Cube<Bool>>& chanSelFlags,
     std::shared_ptr<
         casacore::ClassicalStatistics<casacore::Double,
         casacore::Array<casacore::Float>::const_iterator,
         casacore::Array<casacore::Bool>::const_iterator>
     >& wtStats,
-    shared_ptr<const pair<Double, Double>> wtrange,
+    shared_ptr<const std::pair<Double, Double>> wtrange,
     Bool combineCorr,
     shared_ptr<
         StatisticsAlgorithm<

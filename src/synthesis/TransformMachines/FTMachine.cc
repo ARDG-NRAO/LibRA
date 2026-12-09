@@ -95,11 +95,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     isIOnly=false;
     spwChanSelFlag_p=0;
     polInUse_p=0;
-    pop_p = new PolOuterProduct;
+    pop_p.reset(new PolOuterProduct);
     //    cerr << "Called FTMachine()" << endl;
   }
   
-  FTMachine::FTMachine(CountedPtr<CFCache>& cfcache,CountedPtr<ConvolutionFunction>& cf):
+  FTMachine::FTMachine(std::shared_ptr<CFCache>& cfcache,std::shared_ptr<ConvolutionFunction>& cf):
     isDryRun(false), image(0), uvwMachine_p(0), 
     tangentSpecified_p(false), fixMovingSource_p(false),
     distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), 
@@ -115,7 +115,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     isIOnly=false;
     spwChanSelFlag_p=0;
     polInUse_p=0;
-    pop_p = new PolOuterProduct;
+    pop_p.reset(new PolOuterProduct);
     //cerr << "Called FTMachine(CPT<CFCi>),...)" << endl;
   }
   
@@ -344,8 +344,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
     String observatory=vb.msColumns().observation().telescopeName()(0);
-    if(observatory.contains("ATCA") || observatory.contains("DRAO")
-       || observatory.contains("WSRT")){
+    if((observatory.find("ATCA") != std::string::npos) || (observatory.find("DRAO") != std::string::npos)
+       || (observatory.find("WSRT") != std::string::npos)){
       uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(phaseCenterTime_p), mFrame_p, 
 				  true, false);
     }
@@ -856,19 +856,19 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	String observatory=vb.msColumns().observation().telescopeName()(0);
 	if(uvwMachine_p) delete uvwMachine_p;
 	uvwMachine_p=0;
-	if(observatory.contains("ATCA") || observatory.contains("WSRT")){
+	if((observatory.find("ATCA") != std::string::npos) || (observatory.find("WSRT") != std::string::npos)){
 		//Tangent specified is being wrongly used...it should be for a
 	    	//Use the safest way  for now.
 	    uvwMachine_p=new UVWMachine(phasecenter, vb.phaseCenter(phaseCenterTime_p), mFrame_p,
 					true, false);
-	    phaseShifter_p=new UVWMachine(mImage_p, phasecenter, mFrame_p,
-					true, false);
+	    phaseShifter_p.reset(new UVWMachine(mImage_p, phasecenter, mFrame_p,
+					true, false));
 	}
 	else{
 	  uvwMachine_p=new UVWMachine(phasecenter, vb.phaseCenter(phaseCenterTime_p),  mFrame_p,
 				      false, false);
-	  phaseShifter_p=new UVWMachine(mImage_p, phasecenter,  mFrame_p,
-				      false, false);
+	  phaseShifter_p.reset(new UVWMachine(mImage_p, phasecenter,  mFrame_p,
+				      false, false));
 	}
       }
 
@@ -964,7 +964,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	String observatory=vb.msColumns().observation().telescopeName()(0);
 	if(uvwMachine_p) delete uvwMachine_p;
 	uvwMachine_p=0;
-	if(observatory.contains("ATCA") || observatory.contains("WSRT")){
+	if((observatory.find("ATCA") != std::string::npos) || (observatory.find("WSRT") != std::string::npos)){
 		//Tangent specified is being wrongly used...it should be for a
 	    	//Use the safest way  for now.
 	    uvwMachine_p=new UVWMachine(phasecenter, vb.phaseCenter(phaseCenterTime_p), mFrame_p,
@@ -1244,7 +1244,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     cmplxImage_p=NULL;
     inRecord.get("tovis", toVis_p);
     if(inRecord.isDefined("image")){
-      cmplxImage_p=new TempImage<Complex>();
+      cmplxImage_p.reset(new TempImage<Complex>());
       image=&(*cmplxImage_p);
       
       const Record rec=inRecord.asRecord("image");
@@ -1277,14 +1277,14 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	  if(!isExistant)
 	    throw(AipsError("Could not locate mage"));
 	}
-	cmplxImage_p=new PagedImage<Complex> (theDiskImage);
+	cmplxImage_p.reset(new PagedImage<Complex> (theDiskImage));
 	image=&(*cmplxImage_p);
       }
       catch(...){
 	throw(AipsError(String("Failure to load ")+theDiskImage+String(" image from disk")));
       }
     }
-    if(toVis_p && !cmplxImage_p.null()) {
+    if(toVis_p && !(cmplxImage_p == nullptr)) {
 	griddedData.resize(image->shape());
 	griddedData=image->get();
     }
@@ -1751,14 +1751,14 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   void FTMachine::setFreqInterpolation(const String& method){
     
     String meth=method;
-    meth.downcase();
-    if(meth.contains("linear")){
+    casacore::ToLowerCaseInPlace(meth);
+    if(meth.find("linear") != std::string::npos){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::linear;
     }
-    else if(meth.contains("splin")){
+    else if(meth.find("splin") != std::string::npos){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::spline;  
     }	    
-    else if(meth.contains("cub")){
+    else if(meth.find("cub") != std::string::npos){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::cubic;
     }
     else{
@@ -1842,7 +1842,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   
   void FTMachine::setPointingDirColumn(const String& column){
     pointingDirCol_p=column;
-    pointingDirCol_p.upcase();
+    casacore::ToUpperCaseInPlace(pointingDirCol_p);
     if( (pointingDirCol_p != "DIRECTION") &&(pointingDirCol_p != "TARGET") && (pointingDirCol_p != "ENCODER") && (pointingDirCol_p != "POINTING_OFFSET") && (pointingDirCol_p != "SOURCE_OFFSET")){
       
       //basically at this stage you don't know what you're doing...so you get the default
@@ -1898,10 +1898,10 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   //------------  Also, Correlation / Stokes conversions and gS/ggS normalizations.
  
   // Vectorized InitializeToVis
-  void FTMachine::initializeToVis(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec,
-				  PtrBlock<SubImage<Float> *> & modelImageVec, 
-				  PtrBlock<SubImage<Float> *>& weightImageVec, 
-				  PtrBlock<SubImage<Float> *>& fluxScaleVec, 
+  void FTMachine::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
+				  Block<SubImage<Float> *> & modelImageVec, 
+				  Block<SubImage<Float> *>& weightImageVec, 
+				  Block<SubImage<Float> *>& fluxScaleVec, 
 				  Block<Matrix<Float> >& weightsVec,
 				  const VisBuffer& vb)
   {
@@ -1927,7 +1927,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   // Vectorized finalizeToVis is not implemented because it does nothing and is never called.
   
   // Vectorized InitializeToSky
-  void FTMachine::initializeToSky(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec,
+  void FTMachine::initializeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
 				  Block<Matrix<Float> >& weightsVec, 
 				  const VisBuffer& vb, 
 				  const Bool /*dopsf*/)
@@ -1940,10 +1940,10 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   };
   
   // Vectorized finalizeToSky
-  void FTMachine::finalizeToSky(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec, 
-				PtrBlock<SubImage<Float> *> & resImageVec, 
-				PtrBlock<SubImage<Float> *>& weightImageVec, 
-				PtrBlock<SubImage<Float> *>& fluxScaleVec, 
+  void FTMachine::finalizeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, 
+				Block<SubImage<Float> *> & resImageVec, 
+				Block<SubImage<Float> *>& weightImageVec, 
+				Block<SubImage<Float> *>& fluxScaleVec, 
 				Bool dopsf, 
 				Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
   {
@@ -2003,12 +2003,12 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     return;
   };
   
-  void FTMachine::setSkyJones(Vector<CountedPtr<SkyJones> >& sj){
+  void FTMachine::setSkyJones(Vector<std::shared_ptr<SkyJones> >& sj){
     sj_p.resize();
     sj_p=sj;
     //    cout << "FTM : Set Sky Jones of length " << sj_p.nelements() << " and types ";
-    for( uInt i=0;i<sj_p.nelements();i++) cout << sj_p[i]->type() << " ";
-    cout << endl;
+    for( uInt i=0;i<sj_p.nelements();i++) std::cout << sj_p[i]->type() << " ";
+    std::cout << std::endl;
   }
   // Convert complex correlation planes to float Stokes planes
   void FTMachine::correlationToStokes(ImageInterface<Complex>& compImage, 
@@ -2077,7 +2077,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     // Not a clean solution.  // ForSB -- if you see a better way, go for it.
     if(sumOfWts.shape() != IPosition(2,npola,nchana))
       {
-	cout << "Empty SumWt.... resizing and filling with 1.0" << endl;
+	std::cout << "Empty SumWt.... resizing and filling with 1.0" << std::endl;
 	sumOfWts.resize(IPosition(2,npola,nchana));
 	sumOfWts=1.0;
       }
@@ -2155,7 +2155,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	      }
 	      break;
 	    default:
-	      throw(AipsError("Unrecognized norm-type in FTM::normalizeImage : "+String::toString(normtype)));
+	      throw(AipsError("Unrecognized norm-type in FTM::normalizeImage : "+std::to_string(normtype)));
 	    }
 	}
 	else{
@@ -2180,7 +2180,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 
   // Vectorized InitializeToVis
   void FTMachine::initializeToVisNew(const VisBuffer& vb,
-				     CountedPtr<SIImageStore> imstore)
+				     std::shared_ptr<SIImageStore> imstore)
   {
     AlwaysAssert(imstore->getNTaylorTerms(false)==1, AipsError);
 
@@ -2217,7 +2217,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   // Vectorized InitializeToSky
   void FTMachine::initializeToSkyNew(const Bool dopsf, 
 				     const VisBuffer& vb, 
-				     CountedPtr<SIImageStore> imstore)
+				     std::shared_ptr<SIImageStore> imstore)
     
   {
     AlwaysAssert(imstore->getNTaylorTerms(false)==1, AipsError);
@@ -2235,7 +2235,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   // Vectorized finalizeToSky
   void FTMachine::finalizeToSkyNew(Bool dopsf, 
 				   const VisBuffer& vb,
-				   CountedPtr<SIImageStore> imstore  )				   
+				   std::shared_ptr<SIImageStore> imstore  )				   
   {
     // Check vector lengths. 
     AlwaysAssert( imstore->getNTaylorTerms(false)==1, AipsError);
@@ -2339,8 +2339,8 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     if( sj_p.nelements()==0 ) 
       {throw(AipsError("Internal Error : Checking changedSkyJones, but it is not yet set."));}
 
-    CountedPtr<SkyJones> ej = sj_p[0];
-    if(ej.null())
+    std::shared_ptr<SkyJones> ej = sj_p[0];
+    if((ej == nullptr))
       return false;
     if(ej->changed(vb,0))
       firstRow=true;
@@ -2352,7 +2352,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   }
   
 
-  void FTMachine::setCFCache(CountedPtr<CFCache>& /*cfc*/, const Bool /*loadCFC*/) 
+  void FTMachine::setCFCache(std::shared_ptr<CFCache>& /*cfc*/, const Bool /*loadCFC*/) 
   {
     throw(AipsError("FTMachine::setCFCache() directly called!"));
   }

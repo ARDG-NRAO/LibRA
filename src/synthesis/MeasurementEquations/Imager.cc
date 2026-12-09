@@ -365,7 +365,7 @@ Imager::Imager(const Imager & other)
 
 Imager &Imager::operator=(const Imager & other)
 {
-  if (!ms_p.null() && this != &other) {
+  if (!(ms_p == nullptr) && this != &other) {
     *ms_p = *(other.ms_p);
   }
   if(this != &other){
@@ -387,7 +387,7 @@ Imager &Imager::operator=(const Imager & other)
     trackDir_p=other.trackDir_p;
     smallScaleBias_p=other.smallScaleBias_p;
     numMS_p=other.numMS_p;
-    if (!mssel_p.null() && this != &other) {
+    if (!(mssel_p == nullptr) && this != &other) {
       *mssel_p = *(other.mssel_p);
     }
     if (vs_p && this != &other) {
@@ -467,9 +467,9 @@ Imager::~Imager()
     //This is a bug for wproject and facet together...
     //somebody is erasing a TempLattice before desturctor.
     //will keep this in place till i figure it out...its benign
-    if(mess.contains("does not exist") && mess.contains("TempLattice")){
-      String rootpath="/"+String(mess.after("/")).before("TempLattice");
-      String pid=String(mess.after("TempLattice")).before("_");
+    if((mess.find("does not exist") != std::string::npos) && (mess.find("TempLattice") != std::string::npos)){
+      String rootpath="/"+std::string(casacore::GetStringUpToExcluding(String(mess.after("/")), "TempLattice"));
+      String pid=std::string(casacore::GetStringUpToExcluding(String(mess.after("TempLattice")), "_"));
       DirectoryIterator dir(rootpath, Regex(Regex::fromPattern("TempLattice"+pid+"*")));
       while(!dir.pastEnd()){
 	  Directory ledir(rootpath+"/"+dir.name());
@@ -496,11 +496,11 @@ Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
 
   LogIO os(LogOrigin("Imager", "open()", WHERE));
   
-  if (!ms_p.null()) {
+  if (!(ms_p == nullptr)) {
     *ms_p = theMs;
   } else {
-    ms_p = new MeasurementSet(theMs);
-    AlwaysAssert(!ms_p.null(), AipsError);
+    ms_p.reset(new MeasurementSet(theMs));
+    AlwaysAssert(!(ms_p == nullptr), AipsError);
   }
   
 
@@ -539,7 +539,7 @@ Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
     // Now open the selected MeasurementSet to be initially the
     // same as the original MeasurementSet
 
-    mssel_p=new MeasurementSet(*ms_p);
+    mssel_p.reset(new MeasurementSet(*ms_p));
     useModelCol_p=useModelCol;
     
     // Now create the VisSet
@@ -553,7 +553,7 @@ Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
 	polType(0)!="R" && polType(0)!="L") {
       this->unlock();
       os << LogIO::SEVERE << "Warning: Unknown stokes types in feed table: "
-	 << polType(0) << endl
+	 << polType(0) << std::endl
 	 << "Results open to question!" << LogIO::POST;
     }
     numMS_p=1;
@@ -637,7 +637,7 @@ Bool Imager::summary()
     MSSummary mss(*ms_p);
     mss.list(los, true);
     
-    los << endl << state() << LogIO::POST;
+    los << std::endl << state() << LogIO::POST;
     this->unlock();
     return true;
   } catch (AipsError &x) {
@@ -686,10 +686,10 @@ Bool Imager::setimage(const Int nx, const Int ny,
      << " spwids=" << spectralwindowids
      << " fieldid=" <<   fieldid << " facets=" << facets
      << " distance='" << distance.getValue() << distance.getUnit() <<"'";
-  ostringstream clicom;
+  std::ostringstream clicom;
   clicom << " phaseCenter='" << phaseCenter;
   clicom << "' mStart='" << mStart << "' mStep='" << mStep << "'";
-  os << String(clicom);
+  os << clicom.str();
   
   try {
     
@@ -750,7 +750,7 @@ Bool Imager::setimage(const Int nx, const Int ny,
     distance_p=distance;
     stokes_p=stokes;
     imageMode_p=mode;
-    imageMode_p.upcase();
+    casacore::ToUpperCaseInPlace(imageMode_p);
     imageNchan_p=nchan;
     imageStart_p=start;
     imageStep_p=step;
@@ -861,7 +861,7 @@ Bool Imager::defineImage(const Int nx, const Int ny,
      << " frame=" << mFreqFrame 
      << " distance='" << distance.getValue() << distance.getUnit() <<"'";
   os << LogIO::POST;
-  ostringstream clicom;
+  std::ostringstream clicom;
   clicom << " phaseCenter='"  ;
   if(fieldid < 0){
     MVAngle mvRA=phaseCenter.getAngle().getValue()(0);
@@ -874,7 +874,7 @@ Bool Imager::defineImage(const Int nx, const Int ny,
   }
   clicom << "' mStart='" << mStart << "' qStep='" << qStep << "'";
   clicom << "' mFreqStart='" << mFreqStart;
-  os << String(clicom);
+  os << clicom.str();
   os << LogIO::POST;
   
   try {
@@ -946,15 +946,15 @@ Bool Imager::defineImage(const Int nx, const Int ny,
     distance_p=distance;
     stokes_p=stokes;
     imageMode_p=mode;
-    imageMode_p.upcase();
+    casacore::ToUpperCaseInPlace(imageMode_p);
     imageNchan_p=nchan;
     imageStart_p=start;
     imageStep_p=step;
-    if(mode.contains("VEL")){
+    if(mode.find("VEL") != std::string::npos){
       mImageStart_p=mStart;
       mImageStep_p=MRadialVelocity(qStep);
     }
-    if(mode.contains("FREQ")){
+    if(mode.find("FREQ") != std::string::npos){
       mfImageStart_p=mFreqStart;
       mfImageStep_p=MFrequency(qStep);
     }
@@ -1121,7 +1121,7 @@ Bool Imager::advise(const Bool takeAdvice, const Float amplitudeLoss,
     }
     else {
       cell=Quantity(0.5/maxAbsUV, "rad").get("arcsec");
-      os << "Maximum uv distance = " << maxAbsUV << " wavelengths" << endl;
+      os << "Maximum uv distance = " << maxAbsUV << " wavelengths" << std::endl;
       os << "Recommended cell size < " << cell.get("arcsec").getValue()
 	 << " arcsec" << LogIO::POST;
     }
@@ -1133,7 +1133,7 @@ Bool Imager::advise(const Bool takeAdvice, const Float amplitudeLoss,
       pixels = (Int) (cn.nextLargerEven(pixels));
     }
     if(pixels < 64) pixels = 64;
-    os << "Recommended number of pixels = " << pixels << endl;
+    os << "Recommended number of pixels = " << pixels << std::endl;
 
       // Rough rule for number of facets:
       // For the specified facet size, the loss in amplitude
@@ -1149,7 +1149,7 @@ Bool Imager::advise(const Bool takeAdvice, const Float amplitudeLoss,
 	Double rmsUV  = sqrt((sumUU + sumVV)/sumWt);
 	Double rmsW = sqrt(sumWW/sumWt);
 	os << "Dispersion in uv, w distance = " << rmsUV << ", "<< rmsW
-	   << " wavelengths" << endl;
+	   << " wavelengths" << std::endl;
 	if(rmsW>0.0&&rmsUV>0.0&&amplitudeLoss>0.0) {
 	  worstCaseFacets =
 	    Int (pixels * (abs(cell.get("rad").getValue())*
@@ -1167,13 +1167,13 @@ Bool Imager::advise(const Bool takeAdvice, const Float amplitudeLoss,
 	  Double a = ( sumVV * sumUW - sumUV * sumVW)/Determinant;
 	  Double b = (-sumUV * sumUW + sumUU * sumVW)/Determinant;
 	  os << "Best fitting plane is w = " << a << " * u + "
-	     << b << " * v" << endl;
+	     << b << " * v" << std::endl;
 	  Double FittedWW =
 	    sumWW  + square(a) * sumUU + square(b) * sumVV +
 	    + 2.0 * a * b * sumUV - 2.0 * (a * sumUW + b * sumVW);
 	  rmsFittedW  = sqrt(FittedWW/sumWt);
 	  os << "Dispersion in fitted w = " << rmsFittedW
-	     << " wavelengths" << endl;
+	     << " wavelengths" << std::endl;
 	  facets = Int (pixels * (abs(cell.get("rad").getValue())*
 				  sqrt(M_PI*rmsFittedW/(sqrt(32.0*amplitudeLoss)))));
           if (facets<1) facets = 1;
@@ -1183,9 +1183,9 @@ Bool Imager::advise(const Bool takeAdvice, const Float amplitudeLoss,
 	}
 	if(worstCaseFacets<1) worstCaseFacets=1;
 	if(worstCaseFacets>1) {
-	  os << "imager recommends that you use the wide field clean" << endl
+	  os << "imager recommends that you use the wide field clean" << std::endl
 	     << "For accurate positions, use " << worstCaseFacets
-	     << " facets on each axis" << endl
+	     << " facets on each axis" << std::endl
 	     << "For accurate removal of sources, you only need "
 	     << facets << " facets on each axis" << LogIO::POST;
 	}
@@ -1288,7 +1288,7 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
   logSink_p.clearLocally();
   LogIO os(LogOrigin("imager", "data selection"), logSink_p);
 
-  if(ms_p.null()) {
+  if((ms_p == nullptr)) {
     os << LogIO::SEVERE << "Program logic error: MeasurementSet pointer ms_p not yet set"
        << LogIO::EXCEPTION;
     nullSelect_p=true;
@@ -1298,9 +1298,9 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
   os << (be_calm ? LogIO::NORMAL4 : LogIO::NORMAL)
      << "mode=" << mode << " nchan=" << nchan 
      <<  " start=" << start << " step=" << step;
-  ostringstream clicom;
+  std::ostringstream clicom;
   clicom <<  " mstart='" << mStart << "' mstep='" << mStep;
-  os << String(clicom) ;
+  os << clicom.str() ;
   os <<  "' spectralwindowids=" << spectralwindowids
      << " fieldids=" << fieldids << " msselect=" << msSelect;
 
@@ -1493,7 +1493,7 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
 	Vector<Int> sel = chansels.row(i);
 	Int spwid = sel[0];
 	if((sel[1] >= nchanvec[spwid]) || (sel[2] >=nchanvec[spwid]))
-	  throw(AipsError("Unexpected selection  in spw selection of spwid "+String::toString(spwid)));
+	  throw(AipsError("Unexpected selection  in spw selection of spwid "+std::to_string(spwid)));
 	if (spwid != prvspwid){
 	  nselspw++;
 	  selspw.resize(nselspw,true);
@@ -1595,21 +1595,21 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
       }
     }
     if(!(exprNode.isNull())){
-      mssel_p = new MeasurementSet((*ms_p)(exprNode), &* ms_p);
+      mssel_p.reset(new MeasurementSet((*ms_p)(exprNode), &* ms_p));
     }
     else{
       // Null take all the ms ...setdata() blank means that
-      mssel_p = new MeasurementSet(*ms_p);
+      mssel_p.reset(new MeasurementSet(*ms_p));
     }
 
-    AlwaysAssert(!mssel_p.null(), AipsError);
+    AlwaysAssert(!(mssel_p == nullptr), AipsError);
     if(mssel_p->nrow()==0) {
       //delete mssel_p; 
       mssel_p=0;
       os << (be_calm ? LogIO::NORMAL4 : LogIO::WARN)
          << "Selection is empty: reverting to sorted MeasurementSet"
 	 << LogIO::POST;
-      mssel_p=new MeasurementSet(*ms_p);
+      mssel_p.reset(new MeasurementSet(*ms_p));
       nullSelect_p=true;
     }
     else {
@@ -1894,7 +1894,7 @@ Bool Imager::setsdoptions(const Float scale, const Float weight,
   
   sdConvSupport_p=convsupport;
   pointingDirCol_p=pointCol;
-  pointingDirCol_p.upcase();
+  casacore::ToUpperCaseInPlace(pointingDirCol_p);
   if( (pointingDirCol_p != "DIRECTION") &&(pointingDirCol_p != "TARGET") && (pointingDirCol_p != "ENCODER") && (pointingDirCol_p != "POINTING_OFFSET") && (pointingDirCol_p != "SOURCE_OFFSET")){
     os << LogIO::SEVERE
        << "No such direction column as "<< pointingDirCol_p
@@ -1941,7 +1941,7 @@ Bool Imager::mask(const String& mask, const String& image,
     if(threshold.check(UnitVal(1.0, "Jy"))){
       os << LogIO::NORMAL // Loglevel INFO
          << "Making mask image " << maskName << ", applying threshold "
-         << threshold.get("Jy").getValue() << "Jy, " << endl
+         << threshold.get("Jy").getValue() << "Jy, " << std::endl
          << "to template image " << image << LogIO::POST;
     
       StokesImageUtil::MaskFrom(maskImage, imageImage, threshold);
@@ -1949,7 +1949,7 @@ Bool Imager::mask(const String& mask, const String& image,
     else{
       os << LogIO::NORMAL // Loglevel INFO
          << "Making mask image " << maskName << ", applying threshold "
-         << threshold.getValue() << " " << threshold.getUnit() << endl
+         << threshold.getValue() << " " << threshold.getUnit() << std::endl
          << "to template image " << image << LogIO::POST;
     
       StokesImageUtil::MaskFrom(maskImage, imageImage, threshold.getValue());
@@ -2043,7 +2043,7 @@ Bool Imager::boxmask(const String& mask, const Vector<Int>& blc,
       throw(AipsError("Need a list of 4 elements to define a box"));
     Int nrow=blctrcs.shape()(0);
     Vector<Int> absRel(2, RegionType::Abs); 
-    PtrBlock<const WCRegion *> lesbox(nrow);
+    Block<const WCRegion *> lesbox(nrow);
     for (Int k=0; k < nrow; ++k){
       blc(0) = blctrcs(k,0);
       blc(1) = blctrcs(k,1);
@@ -2637,16 +2637,16 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
       return false;
     }
     Vector<Double> freq;
-    ostringstream strUVmax, strUVmin, ostrInvLambda;
+    std::ostringstream strUVmax, strUVmin, ostrInvLambda;
 
     this->lock();
       
-    if(mssel_p.null()){ os << "Please setdata first before using uvrange " << LogIO::POST; return false; }
+    if((mssel_p == nullptr)){ os << "Please setdata first before using uvrange " << LogIO::POST; return false; }
 
 
      // use the average wavelength for the selected windows to convert
      // uv-distance from lambda to meters
-     ostringstream spwsel;
+     std::ostringstream spwsel;
      spwsel << "select from $1 where ROWID() IN [";
      for(uInt i=0; i < dataspectralwindowids_p.nelements(); ++i) {
 	 if (i > 0) spwsel << ", ";
@@ -2676,10 +2676,10 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
      if (nrows > 1 && imageMode_p=="MFS") {
  	 os << LogIO::WARN 
  	    << "When using mfs over a broad range of frequencies, It is more "
- 	    << "accurate to " << endl 
- 	    << "constrain uv-ranges using setdata(); try: " << endl 
+ 	    << "accurate to " << std::endl 
+ 	    << "constrain uv-ranges using setdata(); try: " << std::endl 
  	    << "  msselect='(SQUARE(UVW[1]) + SQUARE(UVW[2])) > uvmin && "
- 	    << "(SQUARE(UVW[1]) + SQUARE(UVW[2])) < uvmax'" << endl
+ 	    << "(SQUARE(UVW[1]) + SQUARE(UVW[2])) < uvmax'" << std::endl
  	    << "where [uvmin, uvmax] is the range given in meters." 
  	    << LogIO::POST;
      }
@@ -2690,11 +2690,11 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
      strUVmax << auvmax; 
      strUVmin << auvmin;
      ostrInvLambda << invLambda; 
-     String strInvLambda=ostrInvLambda;
+     String strInvLambda=ostrInvLambda.str();
      MeasurementSet* mssel_p2;
 
      // Apply the TAQL selection string, to remake the selected MS
-     String parseString="select from $1 where (SQUARE(UVW[1]) + SQUARE(UVW[2]))*" + (string) strInvLambda + " > " + strUVmin.str( ) + " &&  (SQUARE(UVW[1]) + SQUARE(UVW[2]))*" + (string) strInvLambda + " < " + strUVmax.str( );
+     String parseString="select from $1 where (SQUARE(UVW[1]) + SQUARE(UVW[2]))*" + (std::string) strInvLambda + " > " + strUVmin.str( ) + " &&  (SQUARE(UVW[1]) + SQUARE(UVW[2]))*" + (std::string) strInvLambda + " < " + strUVmax.str( );
 
      mssel_p2=new MeasurementSet(tableCommand(parseString,*mssel_p).table());
      AlwaysAssert(mssel_p2, AipsError);
@@ -2708,13 +2708,13 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
 	    << LogIO::POST;
 	 delete mssel_p2;
      } else {
-       if (!mssel_p.null()) {
+       if (!(mssel_p == nullptr)) {
 	     os << LogIO::NORMAL // Loglevel INFO
                 << "By UVRANGE selection previously selected number of rows "
                 << mssel_p->nrow() << "  are now reduced to "
                 << mssel_p2->nrow() << LogIO::POST; 
 	     //delete mssel_p; 
-	     mssel_p=mssel_p2;
+	     mssel_p.reset(mssel_p2);
 	     mssel_p->flush();
 	 }
      }
@@ -3117,7 +3117,7 @@ Bool Imager::makeimage(const String& type, const String& image,
 	  msunit = dataColDesc.keywordSet().asString("UNIT");
       }
     }
-    msunit.upcase();
+    casacore::ToUpperCaseInPlace(msunit);
     if (msunit == String("K"))
       imunit = "K";
     else
@@ -3296,7 +3296,7 @@ Bool Imager::updateresidual(const Vector<String>& model,
 	throw(AipsError("Could not do an updateresidual please use restore"));      
     addResiduals(residual);
     for (Int thismodel=0;thismodel<Int(residuals_p.nelements());++thismodel) {
-      if(!residuals_p[thismodel].null()) 
+      if(!(residuals_p[thismodel] == nullptr)) 
 	sm_p->addResidual(thismodel, *residuals_p[thismodel]);   
     }
     sm_p->solveResiduals(*se_p);
@@ -3442,7 +3442,7 @@ Bool Imager::approximatepsf(const String& psf)
     os << LogIO::NORMAL << "Approximate PSF  "  << ": size " // Loglevel INFO
        << elbeam.getMajor("arcsec") << " by "
        << elbeam.getMinor("arcsec") << " (arcsec) at pa "
-       << elbeam.getPA(Unit("deg")) << " (deg)" << endl
+       << elbeam.getPA(Unit("deg")) << " (deg)" << std::endl
        << "and volume = " << volume << " pixels " << LogIO::POST;
     
     
@@ -3665,7 +3665,7 @@ Record Imager::clean(const String& algorithm,
       }
       else{
 	for (Int k=0; k < nmodels ; ++k){
-	  if(!(images_p[k]->name().contains(modelNames[k]))) destroySkyEquation();
+	  if(!(images_p[k]->name().find(modelNames[k]) != std::string::npos)) destroySkyEquation();
 	}
       }
     }
@@ -3701,7 +3701,7 @@ Record Imager::clean(const String& algorithm,
       if(algorithm.substr(0,5)=="clark") {
 	// Support serial and parallel specializations
 	setClarkCleanImageSkyModel();
-	if(algorithm.contains("stokes"))
+	if(algorithm.find("stokes") != std::string::npos)
           sm_p->setJointStokesClean(false);
 	os << LogIO::NORMAL // Loglevel INFO.        Stating the algo is more for
            << "Using Clark clean" << LogIO::POST; // the logfile than the window.
@@ -3740,7 +3740,7 @@ Record Imager::clean(const String& algorithm,
       else if (algorithm.substr(0,7)=="mfclark" || algorithm=="mf") {
 	sm_p = new MFCleanImageSkyModel();
 	sm_p->setSubAlgorithm("clark");
-	if(algorithm.contains("stokes"))
+	if(algorithm.find("stokes") != std::string::npos)
           sm_p->setJointStokesClean(false);
 
 	doMultiFields_p = true;
@@ -3885,10 +3885,10 @@ Record Imager::clean(const String& algorithm,
     sm_p->setCycleSpeedup(cyclespeedup_p);
     sm_p->setCycleMaxPsfFraction(cyclemaxpsffraction_p);
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	  << threshold;
-      os << LogIO::NORMAL << String(oos) << LogIO::POST; // More for the
+      os << LogIO::NORMAL << oos.str() << LogIO::POST; // More for the
                                                          // logfile than the
                                                          // log window.
     }
@@ -4112,10 +4112,10 @@ Bool Imager::mem(const String& algorithm,
     sm_p->setCycleMaxPsfFraction(cyclemaxpsffraction_p); // used by mf algs
 
     {
-      ostringstream oos;
+      std::ostringstream oos;
       oos << "MEM algorithm = " <<algorithm<<", Niter = "<<niter<<", Sigma = "
 	  <<sigma << ", Target Flux = " << targetFlux;
-      os << LogIO::DEBUG1 << String(oos) << LogIO::POST;
+      os << LogIO::DEBUG1 << oos.str() << LogIO::POST;
     }
  
     //    if (!se_p)
@@ -4498,7 +4498,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 
 	// Create a component list containing this entry
 	String baseString=msname_p + "." + fieldName + ".spw" +
-	  String::toString(spwid);
+	  std::to_string(spwid);
 	tempCL=baseString + ".tempcl";
 
 	// Force a call to the ComponentList destructor
@@ -4621,7 +4621,7 @@ Record Imager::setjy(const Vector<Int>& /*fieldid*/,
     Vector<Int> selToRawSpwIds(mssel.getSpwList());
     // if intent is given try to do AND with fieldIds
     if (intentstr!="") {
-      mssel_p = new MeasurementSet((*ms_p)(exprNode), &(*ms_p));
+      mssel_p.reset(new MeasurementSet((*ms_p)(exprNode), &(*ms_p)));
       MSColumns tmpmsc(*mssel_p);
       Vector<Int> fldidv=tmpmsc.fieldId().getColumn();
       if (fldidv.nelements()==0) 
@@ -4916,7 +4916,7 @@ Record Imager::setjy(const Vector<Int>& /*fieldid*/,
              << " and spw=" << tmpspwstring
              << LogIO::POST;
 
-          String fldidstr = String::toString(fldid); 
+          String fldidstr = std::to_string(fldid); 
           // use field id due to possible MSSelection bug for handing field name with blanks
           //VisModelData::clearModel(*mssel_p, fieldName, spwstring)
           VisModelData::clearModel(*mssel_p, fldidstr, spwstring);
@@ -4958,11 +4958,11 @@ Record Imager::setjy(const Vector<Int>& /*fieldid*/,
         //       are corrrectly filled.
         //
         //retvalperField.defineRecord(String::toString(rawspwid),subrec);
-        retvalperField.defineRecord(String::toString(selToRawSpwIds[selspw]),subrec);
+        retvalperField.defineRecord(std::to_string(selToRawSpwIds[selspw]),subrec);
       }   // for selspw end **********************************************
       //retval.defineRecord(fieldName,retvalperField);
       retvalperField.define("fieldName",fieldName);
-      retval.defineRecord(String::toString(fldid),retvalperField);
+      retval.defineRecord(std::to_string(fldid),retvalperField);
 
       // cocatenate componentlists - not yet used....
       //if (tempCLs[0]!="") {
@@ -5583,7 +5583,7 @@ void Imager::sjy_makeComponentList(LogIO& os, Vector<String>& tempCLs,
                                                      mtime, fluxvalvec, point,
                                                      ms_p->tableName() +
                                                      "_setjy_spw" +
-                                                     String::toString(selspw) +
+                                                     std::to_string(selspw) +
                                                      "_");
     }
     else {
@@ -5606,7 +5606,7 @@ void Imager::sjy_makeComponentList(LogIO& os, Vector<String>& tempCLs,
     // jagonzal (CAS-4109): Specify table name to avoid clashing between different CASA engines when running vs a MMS
                                                      ms_p->tableName() +
                                                      "_setjy_spw" +
-                                                     String::toString(selspw) +
+                                                     std::to_string(selspw) +
                                                      "_");
     }
   }
@@ -5643,7 +5643,7 @@ TempImage<Float>* Imager::sjy_prepImage(LogIO& os, FluxStandard& fluxStd,
   String selSpwsStr;
   for (uInt ispw=0; ispw < rawspwids.nelements(); ispw++) {
     if (selSpwsStr!="") selSpwsStr += ", ";
-    selSpwsStr += String::toString(rawspwids(ispw));
+    selSpwsStr += std::to_string(rawspwids(ispw));
   }
   adviseChanSelex(freqMin, freqMax, 0.0, MFrequency::LSRK, dummy, dummy, dummy, msname, fieldId, true, selSpwsStr);
 
@@ -5877,7 +5877,7 @@ TempImage<Float>* Imager::sjy_prepImage(LogIO& os, FluxStandard& fluxStd,
         //IPosition trc = imshape - 1;
         os << LogIO::NORMAL
            //<< "Scaling spw " << selspw << "'s model image by channel to I = " 
-           << "Scaling spw(s) " << String::toString(rawspwids) << "'s model image by channel to  I = " 
+           << "Scaling spw(s) " << casacore::ValueToString(rawspwids) << "'s model image by channel to  I = " 
            << fluxUsedPerChan.row(0)(0)<<", "
            << fluxUsedPerChan.row(0)(midchan)<<", "
            << fluxUsedPerChan.row(0)(nchan-1)
@@ -5909,7 +5909,7 @@ TempImage<Float>* Imager::sjy_prepImage(LogIO& os, FluxStandard& fluxStd,
       tmodimage->copyData( (LatticeExpr<Float>)(*tmodimage * scale) );	
       os << LogIO::NORMAL
      //    << "Scaling spw " << selspw << "'s model image to I = "
-         << "Scaling spw(s) " << String::toString(rawspwids) << "'s model image to I = "
+         << "Scaling spw(s) " << casacore::ValueToString(rawspwids) << "'s model image to I = "
          << fluxUsed[0] // Loglevel INFO
          << " Jy @ "
          //<< mfreqs[0][0].getValue()
@@ -6187,7 +6187,7 @@ Bool Imager::fitpsf(const String& psf, ImageBeamSet& mbeam) {
     os << LogIO::NORMAL // Loglevel INFO
        << "  Beam fit: " << elbeam.getMajor("arcsec") << " by "
        << elbeam.getMinor("arcsec") << " (arcsec) at pa "
-       << elbeam.getPA(Unit("deg")) << " (deg) " << endl;
+       << elbeam.getPA(Unit("deg")) << " (deg) " << std::endl;
 
     this->unlock();
     
@@ -6328,7 +6328,7 @@ Bool Imager::plotuv(const Bool rotate)
     else {
       Quantity cell(0.5/maxAbsUV, "rad");
       os << LogIO::NORMAL // Loglevel INFO
-         << "Maximum uv distance = " << maxAbsUV << " wavelengths" << endl;
+         << "Maximum uv distance = " << maxAbsUV << " wavelengths" << std::endl;
       os << LogIO::NORMAL // Loglevel INFO
          << "Recommended cell size < " << cell.get("arcsec").getValue()
 	 << " arcsec" << LogIO::POST;
@@ -6428,10 +6428,10 @@ Bool Imager::plotvis(const String& type, const Int increment)
     
     if(increment>1) {
       os << LogIO::NORMAL << "For increment = " << increment << ", found " << nVis // Loglevel INFO
-	 << " points for plotting" << endl;
+	 << " points for plotting" << std::endl;
     }
     else {
-      os << LogIO::NORMAL << "Found " << nVis << " points for plotting" << endl; // Loglevel INFO
+      os << LogIO::NORMAL << "Found " << nVis << " points for plotting" << std::endl; // Loglevel INFO
     }
     Vector<Float> amp(nVis); amp=0.0;
     Vector<Float> correctedAmp(nVis); correctedAmp=0.0;
@@ -6537,16 +6537,16 @@ Bool Imager::plotvis(const String& type, const Int increment)
 
     Float Ymax(0.0);
 
-    if (type.contains("corrected") && hasCorrected)
+    if ((type.find("corrected") != std::string::npos) && hasCorrected)
       if(maxCorrectedAmp>Ymax) Ymax = maxCorrectedAmp;
 
-    if (type.contains("model") && hasModel)
+    if ((type.find("model") != std::string::npos) && hasModel)
       if(maxModelAmp>Ymax)     Ymax = maxModelAmp;
 
-    if (type.contains("residual") && (hasModel && hasCorrected))
+    if ((type.find("residual") != std::string::npos) && (hasModel && hasCorrected))
       if(maxResidualAmp>Ymax)  Ymax = maxResidualAmp;
 
-    if (type.contains("observed"))
+    if (type.find("observed") != std::string::npos)
       if(maxAmp>Ymax)          Ymax = maxAmp;
 
     if ((type=="all") || (type == ""))
@@ -6639,7 +6639,7 @@ Bool Imager::plotweights(const Bool gridded, const Int increment)
       }
       
       if(sumwt>0.0) {
-	os << LogIO::NORMAL << "Sum of weights = " << sumwt << endl; // Loglevel INFO
+	os << LogIO::NORMAL << "Sum of weights = " << sumwt << std::endl; // Loglevel INFO
       }
       else {
 	this->unlock();
@@ -6682,11 +6682,11 @@ Bool Imager::plotweights(const Bool gridded, const Int increment)
       if(increment>1) {
 	os << LogIO::NORMAL // Loglevel INFO
            << "For increment = " << increment << ", found " << nVis
-	   << " points for plotting" << endl;
+	   << " points for plotting" << std::endl;
       }
       else {
 	os << LogIO::NORMAL // Loglevel INFO
-           << "Found " << nVis << " points for plotting" << endl;
+           << "Found " << nVis << " points for plotting" << std::endl;
       }
       
       Float maxuvDistance=0.0;
@@ -6921,10 +6921,10 @@ Bool Imager::plotsummary()
 
 Bool Imager::detached() const
 {
-  if (ms_p.null()) {
+  if ((ms_p == nullptr)) {
     LogIO os(LogOrigin("imager", "detached()", WHERE));
     os << LogIO::SEVERE << 
-      "imager is detached - cannot perform operation." << endl <<
+      "imager is detached - cannot perform operation." << std::endl <<
       "Call imager.open('filename') to reattach." << LogIO::POST;
     return true;
   }
@@ -7147,7 +7147,7 @@ Int Imager::interactivemask(const String& image, const String& mask,
     logSink_p.clearLocally();
     LogIO os(LogOrigin("imager", "iClean()"), logSink_p);
 
-    if(!ms_p.null()) {
+    if(!(ms_p == nullptr)) {
       //try
        {
        
@@ -7188,9 +7188,9 @@ Int Imager::interactivemask(const String& image, const String& mask,
 	    nloop=niter/npercycle;
 	  Int continter=0;
 	  Int elniter=npercycle;
-	  ostringstream oos;
+	  std::ostringstream oos;
 	  threshold.print(oos);
-	  String thresh=String(oos);
+	  String thresh=oos.str();
 	  if(String(masktemplate) != String("")){
 	    continter=interactivemask(masktemplate, amask[0], 
 						 elniter, nloop, thresh);

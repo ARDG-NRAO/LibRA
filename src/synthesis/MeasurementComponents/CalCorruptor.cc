@@ -52,7 +52,7 @@ CalCorruptor::~CalCorruptor() {}
 
   Complex CalCorruptor::simPar(const VisIter& /*vi*/,VisCal::Type type, Int /*ipar*/){
   // per par (e.g. for D,G, nPar=2, could have diff gains for diff polns)
-  if (prtlev()>2) cout << "   Corruptor::simPar("<<VisCal::nameOfType(type)<<")" << endl;
+  if (prtlev()>2) std::cout << "   Corruptor::simPar("<<VisCal::nameOfType(type)<<")" << std::endl;
 
   if (type==VisCal::D) {
     return amp();
@@ -85,7 +85,7 @@ void CalCorruptor::setEvenSlots(const Double& dt) {
 
 
 void CalCorruptor::setCurrTime(const Double& time) {
-  if (prtlev()>4) cout<<"   CalCorruptor::setCurrTime()"<<endl;
+  if (prtlev()>4) std::cout<<"   CalCorruptor::setCurrTime()"<<std::endl;
 
   // if we need to invalidate aux parms e.g. airmass in atmcorr, override
   // this and do it here.
@@ -108,7 +108,7 @@ void CalCorruptor::setCurrTime(const Double& time) {
 
 
   Complex ANoiseCorruptor::simPar(const VisIter& /*vi*/, VisCal::Type type,Int /*ipar*/) {
-  if (prtlev()>5) cout << "AN::simPar(vi,type,ipar) ";
+  if (prtlev()>5) std::cout << "AN::simPar(vi,type,ipar) ";
   if (type==VisCal::ANoise) {
     if (currAnt() == currAnt2()){
       return (*nDist_p)()*amp(); // auto-correlation
@@ -123,7 +123,7 @@ void CalCorruptor::setCurrTime(const Double& time) {
 
 
 Complex ANoiseCorruptor::simPar() {
-  if (prtlev()>5) cout << "AN::simPar() ";
+  if (prtlev()>5) std::cout << "AN::simPar() ";
   if (currAnt() == currAnt2()){
     return (*nDist_p)()*amp(); // auto-correlation
   }else{
@@ -154,7 +154,7 @@ ANoiseCorruptor::~ANoiseCorruptor() {
     Double randR = (*nDist_p)();
     Double randI = (*nDist_p)();
     Complex g(randR*camp().real(),randI*camp().imag());
-    if (prtlev()>5) cout << "D::simPar ";
+    if (prtlev()>5) std::cout << "D::simPar ";
     if (ipar>0) {
       g += Complex(-offset().real(),offset().imag());
     } else {
@@ -213,7 +213,7 @@ AtmosCorruptor::~AtmosCorruptor() {
     delete screen_p;
     screen_p=0;
   }
-  if (prtlev()>2) cout << "AtmCorruptor::~AtmCorruptor()" << endl;
+  if (prtlev()>2) std::cout << "AtmCorruptor::~AtmCorruptor()" << std::endl;
 }
 
 
@@ -237,7 +237,7 @@ Float& AtmosCorruptor::pwv(const Int islot) {
 
 
 void AtmosCorruptor::setCurrTime(const Double& time) {
-  if (prtlev()>4) cout<<"   AtmosCorruptor::setCurrTime()"<<endl;
+  if (prtlev()>4) std::cout<<"   AtmosCorruptor::setCurrTime()"<<std::endl;
 
   // if we need to invalidate aux parms e.g. airmass in atmcorr, override
   // this and do it here:
@@ -265,7 +265,7 @@ void AtmosCorruptor::setCurrTime(const Double& time) {
     }
   }
 
-  if (prtlev()>4) cout<<"   ~AtmosCorruptor::setCurrTime()"<<endl;
+  if (prtlev()>4) std::cout<<"   ~AtmosCorruptor::setCurrTime()"<<std::endl;
 }
 
 
@@ -290,7 +290,7 @@ void AtmosCorruptor::setCurrTime(const Double& time) {
 
       // 20100824 getAngle() is very slow: cache airmass
       if (!airMassValid_) {
-	if (prtlev()>3) cout <<"     simPar recalc airMass_ .. ";
+	if (prtlev()>3) std::cout <<"     simPar recalc airMass_ .. ";
 
 	Vector<MDirection> antazel(vi.azel(curr_time()));
 	float el(0.);
@@ -306,7 +306,7 @@ void AtmosCorruptor::setCurrTime(const Double& time) {
 	airMassValid_=true;
 	airMassTime_=curr_time();
 
-	if (prtlev()>3) cout <<"done"<<endl;
+	if (prtlev()>3) std::cout <<"done"<<std::endl;
       }
 
       //cout << "Delta nu = " << deltaNu << "; amp=" << amp() << "; tint=" << tint << endl;
@@ -351,7 +351,7 @@ void AtmosCorruptor::setCurrTime(const Double& time) {
 	  Int ix(Int( antx()(currAnt()) ));
 	  Int iy(Int( anty()(currAnt()) ));
 	  if (prtlev()>5)
-	    cout << " getting gain for antenna ix,iy = " << ix << "," << iy << endl;
+	    std::cout << " getting gain for antenna ix,iy = " << ix << "," << iy << std::endl;
 	  return cphase(ix,iy,focusChan()); // init all elts of gain vector with scalar
 	} else
 	  throw(AipsError("AtmCorruptor: unknown corruptor mode "+mode()));
@@ -603,7 +603,7 @@ void AtmosCorruptor::initialize(const Int rxtype) {
       (*(pwv_p[ia]))(i) = (Float(i)/Float(nSim()) + Float(ia)/Float(nAnt()))*mean_pwv()*10;
   }
 
-  if (prtlev()>2) cout << "AtmCorruptor::init [test]" << endl;
+  if (prtlev()>2) std::cout << "AtmCorruptor::init [test]" << std::endl;
 }
 
 
@@ -615,7 +615,7 @@ void AtmosCorruptor::initialize(const Int rxtype) {
 
   LogIO os(LogOrigin("AtmCorr", "init(vi,par,type)", WHERE));
 
-  if (prtlev()>3) cout<<" AtmCorr::init(vi,par,type)"<<endl;
+  if (prtlev()>3) std::cout<<" AtmCorr::init(vi,par,type)"<<std::endl;
 
   // start with amp defined as something
   amp()=1.0;
@@ -627,7 +627,7 @@ void AtmosCorruptor::initialize(const Int rxtype) {
 
   if (mode()=="simple") {
     freqDepPar()=false;
-    if (prtlev()>2) cout << "AtmCorruptor::init [simple scale by " << amp() << "]" << endl;
+    if (prtlev()>2) std::cout << "AtmCorruptor::init [simple scale by " << amp() << "]" << std::endl;
 
   } else {
     antDiams = vi.msColumns().antenna().dishDiameter().getColumn();
@@ -659,7 +659,7 @@ void AtmosCorruptor::initialize(const Int rxtype) {
 
       if (freqDepPar()) {
 	tauscale()/=opac(focusChan());
-	os << "Using frequency scaling from ATM, but not absolute tau - not self-consistent" << endl; }
+	os << "Using frequency scaling from ATM, but not absolute tau - not self-consistent" << std::endl; }
       // if freqDepPar() then opac will be called in simPar and multiplied by tauscale
 
       // there is no check that Tatmos is consistent with the ATM model.
@@ -683,9 +683,9 @@ void AtmosCorruptor::initialize(const Int rxtype) {
        << " tground=" << tground() << " spillover=" << spilleff()
        << LogIO::POST;
     if (tsys(1.0)>1e6 or tsys(1.0)<=0) {
-      ostringstream o;
+      std::ostringstream o;
       o << "error in ATM setup - Tsys " << tsys(1.0) << " poorly defined - check inputs";
-      throw(AipsError(o));
+      throw(AipsError(o.str()));
       //      throw(AipsError("error in ATM setup - Tsys poorly defined - check inputs"));
     }
     if (freqDepPar())
@@ -705,7 +705,7 @@ void AtmosCorruptor::initialize(const Int rxtype) {
     os << LogIO::DEBUG1 << " noise ~ " << amp()*1000 << "*Tsys/D^2/sqrt(dnu dt)/Nant" << LogIO::POST;
   }
 
-  if (prtlev()>3) cout<<" ~AtmCorr::init(vi,par,type)"<<endl;
+  if (prtlev()>3) std::cout<<" ~AtmCorr::init(vi,par,type)"<<std::endl;
 
 }
 
@@ -811,8 +811,8 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
       rms = sqrt(mean( (*(pwv_p[iant])-pmean)*(*(pwv_p[iant])-pmean) ));
     } while (!isnormal(rms));
     if (prtlev()>3 and currAnt()<2) {
-      cout << "RMS fBM fluctuation for antenna " << iant
-	   << " = " << rms << " ( " << pmean << " ; beta = " << Beta << " ) " << endl;
+      std::cout << "RMS fBM fluctuation for antenna " << iant
+	   << " = " << rms << " ( " << pmean << " ; beta = " << Beta << " ) " << std::endl;
     }
     // scale is RELATIVE ie. pwv_p has rms=scale
     for (uInt islot=0;islot<nSim();++islot)
@@ -820,15 +820,15 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
     if (prtlev()>2 and currAnt()<5) {
       float pmean = mean(*(pwv_p[iant]));
       float rms = sqrt(mean( (*(pwv_p[iant])-pmean)*(*(pwv_p[iant])-pmean) ));
-      cout << "RMS fractional fluctuation for antenna " << iant
+      std::cout << "RMS fractional fluctuation for antenna " << iant
 	   << " = " << rms << " ( " << pmean << " ) "
 	// << " lscale = " << lscale
-	   << endl;
+	   << std::endl;
     }
     currAnt()=iant;
   }
 
-  if (prtlev()>2) cout << "AtmCorruptor::init [1d]" << endl;
+  if (prtlev()>2) std::cout << "AtmCorruptor::init [1d]" << std::endl;
 
 }
 
@@ -878,7 +878,7 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
   Float meanlat=mean(anty())/6371000.;
   antx()=antx()*cos(meanlat);
   if (prtlev()>5)
-    cout << antx() << endl << anty() << endl;
+    std::cout << antx() << std::endl << anty() << std::endl;
   Int buffer(2); // # pix border
   //antx()=antx()-mean(antx());
   //anty()=anty()-mean(anty());
@@ -896,18 +896,18 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
   const Float tracklength = stopTime()-startTime();
   const Float blowlength = windspeed()*tracklength*1.05; // 5% margin
   if (prtlev()>3)
-    cout << "blowlength: " << blowlength << " track time = " << tracklength << endl;
+    std::cout << "blowlength: " << blowlength << " track time = " << tracklength << std::endl;
 
   Int xsize(Int(ceil(max(antx())+buffer+blowlength/pixsize())));
 
   if (prtlev()>3)
-    cout << "xy screen size = " << xsize << "," << ysize <<
-      " pixels (" << pixsize() << "m)" << endl;
+    std::cout << "xy screen size = " << xsize << "," << ysize <<
+      " pixels (" << pixsize() << "m)" << std::endl;
   // if the array is too elongated, FFT sometimes gets upset;
   if (Float(xsize)/Float(ysize)>5) ysize=xsize/5;
 
   if (prtlev()>2)
-    cout << "creating new fBM of size " << xsize << "," << ysize << " (may take a few minutes) ... " << endl;
+    std::cout << "creating new fBM of size " << xsize << "," << ysize << " (may take a few minutes) ... " << std::endl;
   os << LogIO::POST << "creating new fBM of size " << xsize << "," << ysize << " (may take a few minutes) ... " << LogIO::POST;
 
   fBM* myfbm = new fBM(xsize,ysize);
@@ -917,7 +917,7 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
   do {
     myfbm->initialize(Seed,Beta);
     *screen_p=myfbm->data();
-    if (prtlev()>3) cout << " fBM created" << endl;
+    if (prtlev()>3) std::cout << " fBM created" << std::endl;
     pmean = mean(*screen_p);
     rms = sqrt(mean( ((*screen_p)-pmean)*((*screen_p)-pmean) ));
     ct++;
@@ -926,15 +926,15 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
   // if (prtlev()>4) cout << (*screen_p)[10] << endl;
   if (currAnt()<2) {
     if (prtlev()>3)
-      cout << "RMS screen fluctuation "
-	   << " = " << rms << " ( mean = " << pmean << " ; beta = " << Beta << " ) " << endl;
+      std::cout << "RMS screen fluctuation "
+	   << " = " << rms << " ( mean = " << pmean << " ; beta = " << Beta << " ) " << std::endl;
     os << "RMS screen fluctuation "
        << " = " << rms << " ( mean = " << pmean << " ; beta = " << Beta << " ; scale = " << scale << "  ) " << LogIO::DEBUG1;
   }
   // scale is RELATIVE i,e, screen has rms=scale
   *screen_p = myfbm->data() * scale/rms;
 
-  if (prtlev()>2) cout << "AtmCorruptor::init [2d] scale= " << scale << endl;
+  if (prtlev()>2) std::cout << "AtmCorruptor::init [2d] scale= " << scale << std::endl;
 
   // carefully delete this - screen_p should have a copy, not just a ref.
   delete myfbm;
@@ -952,18 +952,18 @@ Complex AtmosCorruptor::cphase(const Int ix, const Int iy, const Int ichan) {
 
   AlwaysAssert(mode()=="2d",AipsError);
   float delay;
-  ostringstream o;
+  std::ostringstream o;
 
   if (curr_slot()>=0 and static_cast<uInt>(curr_slot())<nSim()) {
     // blow
     Int blown(Int(floor( (slot_time(curr_slot())-slot_time(0)) *
 			 windspeed()/pixsize() )));
-    if (prtlev()>4 and currAnt()<2) cout << "blown " << blown << endl;
+    if (prtlev()>4 and currAnt()<2) std::cout << "blown " << blown << std::endl;
 
     if ((ix+blown)>(screen_p->shape())[0]) {
       o << "Delay screen blown out of range (" << ix << "+"
-	<< blown << "," << iy << ") (" << screen_p->shape() << ")" << endl;
-      throw(AipsError(o));
+	<< blown << "," << iy << ") (" << screen_p->shape() << ")" << std::endl;
+      throw(AipsError(o.str()));
     }
     // RI TODO Atmcorr::cphase  interpolate screen!
     //
@@ -979,8 +979,8 @@ Complex AtmosCorruptor::cphase(const Int ix, const Int iy, const Int ichan) {
 
     return Complex(cos(delay),sin(delay));
   } else {
-    o << "atmosCorruptor::cphase: slot " << curr_slot() << "out of range!" <<endl;
-    throw(AipsError(o));
+    o << "atmosCorruptor::cphase: slot " << curr_slot() << "out of range!" <<std::endl;
+    throw(AipsError(o.str()));
     return Complex(1.);
   }
 }
@@ -1010,7 +1010,7 @@ Complex AtmosCorruptor::cphase(const Int ichan) {
       throw(AipsError("AtmCorruptor internal error accessing pwv()"));
     return Complex(cos(delay),sin(delay));
   } else {
-    cout << "AtmCorruptor::cphase: slot " << curr_slot() << "out of range!" <<endl;
+    std::cout << "AtmCorruptor::cphase: slot " << curr_slot() << "out of range!" <<std::endl;
     return Complex(1.);
   }
 }
@@ -1198,7 +1198,7 @@ GJonesCorruptor::GJonesCorruptor(const Int nSim) :
 {}
 
 GJonesCorruptor::~GJonesCorruptor() {
-  if (prtlev()>2) cout << "GCorruptor::~GCorruptor()" << endl;
+  if (prtlev()>2) std::cout << "GCorruptor::~GCorruptor()" << std::endl;
 }
 
 
@@ -1212,7 +1212,7 @@ Matrix<Complex>* GJonesCorruptor::drift() {
 
 void GJonesCorruptor::initialize() {
   // for testing only
-  if (prtlev()>2) cout << "GCorruptor::init [test]" << endl;
+  if (prtlev()>2) std::cout << "GCorruptor::init [test]" << std::endl;
 }
 
 void GJonesCorruptor::initialize(const Int Seed, const Float Beta, const Float scale) {
@@ -1228,8 +1228,8 @@ void GJonesCorruptor::initialize(const Int Seed, const Float Beta, const Float s
       float pmean = mean(myfbm->data());
       float rms = sqrt(mean( ((myfbm->data())-pmean)*((myfbm->data())-pmean) ));
       if (prtlev()>3 and currAnt()<2) {
-	cout << "RMS fBM fluctuation for antenna " << iant
-	     << " = " << rms << " ( " << pmean << " ; beta = " << Beta << " ) " << endl;
+	std::cout << "RMS fBM fluctuation for antenna " << iant
+	     << " = " << rms << " ( " << pmean << " ; beta = " << Beta << " ) " << std::endl;
       }
       // amp
       Vector<Float> amp = (myfbm->data()) * scale/rms;
@@ -1250,7 +1250,7 @@ void GJonesCorruptor::initialize(const Int Seed, const Float Beta, const Float s
     }
   }
 
-  if (prtlev()>2) cout << "GCorruptor::init" << endl;
+  if (prtlev()>2) std::cout << "GCorruptor::init" << std::endl;
 
 }
 
@@ -1263,7 +1263,7 @@ Complex GJonesCorruptor::gain(const Int icorr,const Int /*ichan*/) {
     Complex delta = (*drift_p[currAnt()])(icorr,curr_slot());
     return delta;
   } else {
-    cout << "GCorruptor::gain: slot " << curr_slot() << "out of range!" <<endl;
+    std::cout << "GCorruptor::gain: slot " << curr_slot() << "out of range!" <<std::endl;
     return Complex(1.);
   }
 }

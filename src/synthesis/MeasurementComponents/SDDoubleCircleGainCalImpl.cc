@@ -231,7 +231,7 @@ void SDDoubleCircleGainCalImpl::calibrate(Cube<Float> const &data,
 
   if (num_gain < 100) {
     LOG << LogIO::WARN << "Probably not enough points for gain calibration: "
-        << num_gain << endl << "Skipping..." << POSTLOG;
+        << num_gain << std::endl << "Skipping..." << POSTLOG;
     gain_time.resize();
     gain.resize();
     return;
@@ -326,7 +326,7 @@ void SDDoubleCircleGainCalImpl::doCalibrate(Vector<Double> &gain_time,
 
   if (num_gain < 100) {
     LOG << LogIO::WARN << "Probably not enough points for gain calibration: "
-        << num_gain << endl << "Skipping..." << POSTLOG;
+        << num_gain << std::endl << "Skipping..." << POSTLOG;
     gain_time.resize();
     gain.resize();
     gain_flag.resize();
@@ -424,7 +424,7 @@ Double SDDoubleCircleGainCalImpl::getRadius() {
     radius = 0.5 * getPrimaryBeamSize();
   }
   if (radius <= 0.0) {
-    ostringstream ss;
+    std::ostringstream ss;
     ss << "Size of central region is not properly set: " << radius;
     LOG << LogIO::SEVERE << ss.str() << POSTLOG;
     throw AipsError(ss.str());

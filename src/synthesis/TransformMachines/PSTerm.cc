@@ -42,7 +42,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    const Vector<Double>& uvOffset,
 		    const Double& psScale)
   {
-    psCtor_p   = new ConvolveGridder<Double, Complex>(shape, uvScale, uvOffset, "SF");
+    psCtor_p.reset(new ConvolveGridder<Double, Complex>(shape, uvScale, uvOffset, "SF"));
     sampling_p = (*psCtor_p).cSupport();
     support_p  = (*psCtor_p).cSampling();
     psScale_p=psScale;
@@ -117,7 +117,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 						  "SF");
 
 
-    AlwaysAssert(psCtor_p.null()==false, SynthesisFTMachineError);
+    AlwaysAssert((psCtor_p == nullptr)==false, SynthesisFTMachineError);
 
     Int convSize = screen.shape()[0];
     //    Vector<Complex> correction(inner);

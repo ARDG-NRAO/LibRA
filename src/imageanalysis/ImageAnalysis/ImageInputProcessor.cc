@@ -88,10 +88,10 @@ String ImageInputProcessor::_stokesFromRecord(
 			Record blcRec = region.asRecord("blc");
 			Record trcRec = region.asRecord("trc");
 			stokesBegin = (Int)blcRec.asRecord(
-				String("*" + String::toString(polAxis - 1))
+				String("*" + std::to_string(polAxis - 1))
 			).asDouble("value");
 			stokesEnd = (Int)trcRec.asRecord(
-				String("*" + String::toString(polAxis - 1))
+				String("*" + std::to_string(polAxis - 1))
 			).asDouble("value");
 		}
 
@@ -117,7 +117,7 @@ void ImageInputProcessor::_setRegion(
 }
 
 String ImageInputProcessor::_pairsToString(const std::vector<uInt>& pairs) const {
-	ostringstream os;
+	std::ostringstream os;
 	uInt nPairs = pairs.size()/2;
 	for (uInt i=0; i<nPairs; i++) {
 		os << pairs[2*i] << " - " << pairs[2*i + 1];

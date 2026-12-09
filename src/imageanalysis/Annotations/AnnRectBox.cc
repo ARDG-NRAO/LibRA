@@ -83,7 +83,7 @@ AnnRectBox& AnnRectBox::operator= (
 	return *this;
 }
 
-ostream& AnnRectBox::print(ostream &os) const {
+std::ostream& AnnRectBox::print(std::ostream &os) const {
 	_printPrefix(os);
 	os << "box [["
 		<< _printDirection(_inputCorners[0].first, _inputCorners[0].second)

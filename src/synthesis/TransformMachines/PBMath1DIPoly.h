@@ -143,7 +143,7 @@ public:
   PBMath1DIPoly& operator=(const PBMath1DIPoly& other);
 
   // Clone the object
-  //  casacore::CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
 
   ~PBMath1DIPoly();  

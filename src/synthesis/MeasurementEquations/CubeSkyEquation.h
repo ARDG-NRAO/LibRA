@@ -86,7 +86,7 @@ class CubeSkyEquation : public SkyEquation {
   void isLargeCube(casacore::ImageInterface<casacore::Complex>& theIm, casacore::Int& nCubeSlice);
   //void makeApproxPSF(casacore::Int model, casacore::ImageInterface<casacore::Float>& psf);
   //virtual void makeApproxPSF(casacore::Int model, casacore::ImageInterface<casacore::Float>& psf); 
-  void makeApproxPSF(casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * >& psfs);
+  void makeApproxPSF(casacore::Block<casacore::ImageInterface<casacore::Float> * >& psfs);
 
   //Get the flux scale that the ftmachines have if they have
   virtual void getCoverageImage(casacore::Int model, casacore::ImageInterface<casacore::Float>& im);
@@ -103,18 +103,18 @@ class CubeSkyEquation : public SkyEquation {
   void configureAsyncIo (ROVisibilityIterator * & oldRvi, VisibilityIterator * & oldWvi);
 
   //Different versions of psf making
-  void makeSimplePSF(casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * >& psfs);
-  void makeMosaicPSF(casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * >& psfs);
+  void makeSimplePSF(casacore::Block<casacore::ImageInterface<casacore::Float> * >& psfs);
+  void makeMosaicPSF(casacore::Block<casacore::ImageInterface<casacore::Float> * >& psfs);
   virtual void fixImageScale();
-  casacore::Block<casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > >imGetSlice_p;
-  casacore::Block<casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > >imPutSlice_p;
+  casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > >imGetSlice_p;
+  casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > >imPutSlice_p;
   casacore::Block<casacore::Matrix<casacore::Float> >weightSlice_p;
   casacore::Slicer sl_p;
   casacore::Int nchanPerSlice_p;
   // Type of copy 
   // 0 => a independent image just with coordinates gotten from cImage
   // 1 => a subImage referencing cImage ...no image copy
-  void sliceCube(casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> >& slice,casacore::Int model, casacore::Int cubeSlice, casacore::Int nCubeSlice, casacore::Int typeOfCopy=0); 
+  void sliceCube(std::shared_ptr<casacore::ImageInterface<casacore::Complex> >& slice,casacore::Int model, casacore::Int cubeSlice, casacore::Int nCubeSlice, casacore::Int typeOfCopy=0); 
   void sliceCube(casacore::SubImage<casacore::Float>*& slice,casacore::ImageInterface<casacore::Float>& image, casacore::Int cubeSlice, casacore::Int nCubeSlice);
   //frequency range from image
   casacore::Bool getFreqRange(ROVisibilityIterator& vi, const casacore::CoordinateSystem& coords,
@@ -136,8 +136,8 @@ class CubeSkyEquation : public SkyEquation {
   casacore::Block< casacore::Vector<casacore::Int> >blockNumChanGroup_p, blockChanStart_p;
   casacore::Block< casacore::Vector<casacore::Int> > blockChanWidth_p, blockChanInc_p;
   casacore::Block<casacore::Vector<casacore::Int> > blockSpw_p;
-  casacore::Block<casacore::CountedPtr<FTMachine> > ftm_p;
-  casacore::Block<casacore::CountedPtr<FTMachine> > iftm_p;
+  casacore::Block<std::shared_ptr<FTMachine> > ftm_p;
+  casacore::Block<std::shared_ptr<FTMachine> > iftm_p;
 
   // DT aInitGrad, aGetChanSel, aCheckVisRows, aGetFreq, aOrigChunks, aVBInValid, aInitGetSlice, aInitPutSlice, aPutSlice, aFinalizeGetSlice, aFinalizePutSlice, aChangeStokes, aInitModel, aGetSlice, aSetModel, aGetRes, aExtra;
 

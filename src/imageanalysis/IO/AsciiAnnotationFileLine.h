@@ -31,7 +31,7 @@
 #include <casacore/casa/aips.h>
 #include <imageanalysis/Annotations/AnnotationBase.h>
 #include <casacore/measures/Measures/Stokes.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 namespace casa {
 
@@ -70,7 +70,7 @@ public:
 
 	AsciiAnnotationFileLine(const casacore::String& comment);
 
-	AsciiAnnotationFileLine(casacore::CountedPtr<const AnnotationBase> annotationBase);
+	AsciiAnnotationFileLine(std::shared_ptr<const AnnotationBase> annotationBase);
 
 	AsciiAnnotationFileLine(const std::map<AnnotationBase::Keyword, casacore::String>& globals);
 
@@ -80,7 +80,7 @@ public:
 
 	std::map<AnnotationBase::Keyword, casacore::String> getGloabalParams() const;
 
-	casacore::CountedPtr<const AnnotationBase> getAnnotationBase() const;
+	std::shared_ptr<const AnnotationBase> getAnnotationBase() const;
 
 	Type getType() const;
 
@@ -89,7 +89,7 @@ public:
 private:
 	Type _type;
 	casacore::String _comment;
-	casacore::CountedPtr<const AnnotationBase> _annotationBase;
+	std::shared_ptr<const AnnotationBase> _annotationBase;
 	std::map<AnnotationBase::Keyword, casacore::String> _globals;
 
 };

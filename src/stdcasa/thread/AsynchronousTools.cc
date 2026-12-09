@@ -34,6 +34,7 @@
 
 #include "AsynchronousTools.h"
 #include <stdcasa/UtilJ.h>
+#include <format>
 
 using namespace std;
 using namespace casacore;
@@ -274,7 +275,7 @@ Logger::log (const char * format, ...)
             threadNameText = String (" [") + (threadName->second) + "] : ";
         }
         else{
-            threadNameText = String::format (" [0x%08x] : ", tid);
+            threadNameText = std::format(" [0x{:08x}] : ", tid);
         }
     }
 
@@ -282,7 +283,7 @@ Logger::log (const char * format, ...)
 
     // Allocate a buffer to put into the queue
 
-    string outputText = prefix + buffer;
+    std::string outputText = prefix + buffer;
 
     va_end (vaList);
 
@@ -328,13 +329,13 @@ Logger::LoggerThread::~LoggerThread ()
 
     if (deleteStream_p)
     {
-        dynamic_cast<ofstream *> (logStream_p)->close();
+        dynamic_cast<std::ofstream *> (logStream_p)->close();
         delete logStream_p;
     }
 }
 
 void
-Logger::LoggerThread::log (const string & text)
+Logger::LoggerThread::log (const std::string & text)
 {
     MutexLocker m (mutex_p);
 
@@ -348,7 +349,7 @@ void *
 Logger::LoggerThread::run ()
 {
     LogIO logIo (LogOrigin ("Logger::LoggerThread"));
-   	logIo << "starting execution; tid=" << gettid() << endl << LogIO::POST;
+   	logIo << "starting execution; tid=" << gettid() << std::endl << LogIO::POST;
 
 
     try {
@@ -357,26 +358,26 @@ Logger::LoggerThread::run ()
         // use standard out.  Otherwise open the specified file and write to that.
 
         if (logFilename_p.empty () || logFilename_p == "cerr" || logFilename_p == "stderr"){
-            logStream_p = & cerr;
+            logStream_p = & std::cerr;
             deleteStream_p = false;
         }
         else if (logFilename_p == "cout" || logFilename_p == "stdout"){
-            logStream_p = & cout;
+            logStream_p = & std::cout;
             deleteStream_p = false;
         }
         else{
-            logStream_p = new ofstream (logFilename_p.c_str(), ios::out);
+            logStream_p = new std::ofstream (logFilename_p.c_str(), ios::out);
             deleteStream_p = true;
         }
 
-        * logStream_p << utilj::getTimestamp() << ": Logging started, tid=" << gettid() << endl;
+        * logStream_p << utilj::getTimestamp() << ": Logging started, tid=" << gettid() << std::endl;
 
         // Loop waiting on the drain semaphore.  This should be incremented once
         // every time users add a block of text to the queue.
 
         while (true){
 
-            string text;
+            std::string text;
 
             {
                 // Pop the front block of output off of the queue
@@ -404,7 +405,7 @@ Logger::LoggerThread::run ()
             logStream_p->flush();
         }
 
-        * logStream_p << "*** Logging terminated" << endl;
+        * logStream_p << "*** Logging terminated" << std::endl;
 
         logStream_p->flush();
 
@@ -414,12 +415,12 @@ Logger::LoggerThread::run ()
 
        const char * message = "*** Logging thread caught exception: ";
 
-       cerr <<  message << e.what() << endl;
-       cerr.flush();
+       std::cerr <<  message << e.what() << std::endl;
+       std::cerr.flush();
 
-       if (logStream_p != & cerr){
+       if (logStream_p != & std::cerr){
 
-           * logStream_p << message << e.what() << endl;
+           * logStream_p << message << e.what() << std::endl;
            logStream_p->flush();
        }
 
@@ -429,11 +430,11 @@ Logger::LoggerThread::run ()
 
        const char * message = "*** Logging thread caught unknown exception";
 
-       cerr <<  message << endl;
-       cerr.flush();
+       std::cerr <<  message << std::endl;
+       std::cerr.flush();
 
-       if (logStream_p != & cerr){
-           * logStream_p << message << endl;
+       if (logStream_p != & std::cerr){
+           * logStream_p << message << std::endl;
            logStream_p->flush();
        }
 
@@ -577,7 +578,7 @@ Semaphore::Semaphore (int initialValue)
 
         ++ i;
 
-        name_p = String::format ("/CasaAsync_%03d", i);
+        name_p = std::format("/CasaAsync_{:03}", i);
         impl_p->semaphore_p = sem_open (name_p.c_str(), O_CREAT | O_EXCL, 0700, initialValue);//new sem_t;
         code = (impl_p->semaphore_p == SEM_FAILED) ? errno : 0;
 
@@ -670,7 +671,7 @@ Semaphore::wait (int milliseconds)
     } else if (errno == ETIMEDOUT){
         gotSemaphore = false;
     } else {
-        ThrowIfError (errno, String::format ("Mutex::lock (%d)", milliseconds));
+        ThrowIfError (errno, std::format("Mutex::lock ({})", milliseconds));
     }
 
     return gotSemaphore;

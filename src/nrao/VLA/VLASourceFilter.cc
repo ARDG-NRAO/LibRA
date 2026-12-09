@@ -49,7 +49,7 @@ VLASourceFilter::VLASourceFilter(const String& sourceName,
    itsQual(sourceQual),
    itsKeepBlanks(keepblanks)
 {
-  itsSource.upcase();
+  casacore::ToUpperCaseInPlace(itsSource);
   DebugAssert(ok(), AipsError);
 }
 
@@ -81,9 +81,9 @@ Bool VLASourceFilter::passThru(const VLALogicalRecord& record) const {
 //        << "| \trequired source name: |" << itsSource << "|";
   String sourceName = record.SDA().sourceName();
   //cerr  << sourceName << " "<< itsSource.empty()  << " " << itsKeepBlanks << " " << sourceName.length() << " " << sourceName.matches(RXwhite) << endl;
-  if(!itsKeepBlanks && (sourceName.empty() || sourceName.matches(RXwhite))) 
+  if(!itsKeepBlanks && (sourceName.empty() || std::regex_match(sourceName, RXwhite))) 
     return false;
-  if (!itsSource.empty() && !record.SDA().sourceName().matches(itsSource)) {
+  if (!itsSource.empty() && !casacore::EqualStringsAndNotEmpty(record.SDA().sourceName(), itsSource)) {
     return false;
   }
 //     cerr << "source match" << endl;

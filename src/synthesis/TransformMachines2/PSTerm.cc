@@ -48,7 +48,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     uvOffset_p = uvOffset;
     psScale_p = psScale;
     
-    psCtor_p   = new ConvolveGridder<Double, Complex>(shape_p, uvScale_p, uvOffset_p, "SF");
+    psCtor_p.reset(new ConvolveGridder<Double, Complex>(shape_p, uvScale_p, uvOffset_p, "SF"));
     sampling_p = (*psCtor_p).cSupport();
     support_p  = (*psCtor_p).cSampling();
   }
@@ -62,7 +62,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (uvOffset.nelements() > 0) uvOffset_p = uvOffset;
     if (psScale > 0) psScale_p = psScale;
     
-    psCtor_p   = new ConvolveGridder<Double, Complex>(shape_p, uvScale_p, uvOffset_p, "SF");
+    psCtor_p.reset(new ConvolveGridder<Double, Complex>(shape_p, uvScale_p, uvOffset_p, "SF"));
     sampling_p = (*psCtor_p).cSupport();
     support_p  = (*psCtor_p).cSampling();
   }
@@ -136,7 +136,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 						  "SF");
 
 
-    AlwaysAssert(psCtor_p.null()==false, SynthesisFTMachineError);
+    AlwaysAssert((psCtor_p == nullptr)==false, SynthesisFTMachineError);
 
     Int convSize = screen.shape()[0];
     //    Vector<Complex> correction(inner);

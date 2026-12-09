@@ -348,7 +348,7 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
     //  we cannot identify spws that do not occur in the MS.)
     if (spwlist(0)>nSpw_-1)
       throw(casacore::AipsError("Caltable '"+file+"' contains spw = "+
-		      casacore::String::toString(spwlist(0))+
+		      std::to_string(spwlist(0))+
 		      " which does not occur in the MS.  Cannot proceed."));
 
     // In next few steps, need to watch for repeat spws in new cal descs!!

@@ -59,7 +59,7 @@ Time starttime;
 //if(msid==0)
 // msName="3C273XC1.ms";
 
-cout <<" In task() " << endl;  
+std::cout <<" In task() " << std::endl;  
 
 try{
     MeasurementSet ms(msName, TableLock(TableLock::UserNoReadLocking), Table::Update);
@@ -111,14 +111,14 @@ vi.origin();
   }*/
     // ms.unlock();
 
-    cout << "Doing a dummy uvw/weight read" << endl;
+    std::cout << "Doing a dummy uvw/weight read" << std::endl;
 
 
 }catch (AipsError &x) {
-    cout <<  "Exceptionally yours: " << x.getMesg() << endl;
+    std::cout <<  "Exceptionally yours: " << x.getMesg() << std::endl;
  } 
 
-cout << "seconds elapsed since start: " << starttime.age () << endl;
+std::cout << "seconds elapsed since start: " << starttime.age () << std::endl;
 };
 
 

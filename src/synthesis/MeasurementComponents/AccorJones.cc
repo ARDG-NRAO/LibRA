@@ -54,7 +54,7 @@ AccorJones::AccorJones(VisSet& vs) :
   VisMueller(vs),         // virtual base
   SolvableVisJones(vs)    // immediate parent
 {
-  if (prtlev()>2) cout << "Accor::Accor(vs)" << endl;
+  if (prtlev()>2) std::cout << "Accor::Accor(vs)" << std::endl;
 }
 
 AccorJones::AccorJones(String msname,Int MSnAnt,Int MSnSpw) :
@@ -62,7 +62,7 @@ AccorJones::AccorJones(String msname,Int MSnAnt,Int MSnSpw) :
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw)    // immediate parent
 {
-  if (prtlev()>2) cout << "Accor::Accor(msname,MSnAnt,MSnSpw)" << endl;
+  if (prtlev()>2) std::cout << "Accor::Accor(msname,MSnAnt,MSnSpw)" << std::endl;
 }
 
 AccorJones::AccorJones(const MSMetaInfoForCal& msmc) :
@@ -70,7 +70,7 @@ AccorJones::AccorJones(const MSMetaInfoForCal& msmc) :
   VisMueller(msmc),         // virtual base
   SolvableVisJones(msmc)    // immediate parent
 {
-  if (prtlev()>2) cout << "Accor::Accor(msmc)" << endl;
+  if (prtlev()>2) std::cout << "Accor::Accor(msmc)" << std::endl;
 }
 
 AccorJones::AccorJones(const Int& nAnt) :
@@ -78,11 +78,11 @@ AccorJones::AccorJones(const Int& nAnt) :
   VisMueller(nAnt),
   SolvableVisJones(nAnt)
 {
-  if (prtlev()>2) cout << "Accor::Accor(nAnt)" << endl;
+  if (prtlev()>2) std::cout << "Accor::Accor(nAnt)" << std::endl;
 }
 
 AccorJones::~AccorJones() {
-  if (prtlev()>2) cout << "Accor::~Accor()" << endl;
+  if (prtlev()>2) std::cout << "Accor::~Accor()" << std::endl;
 }
 
 void AccorJones::selfSolveOne(VisBuffGroupAcc&) {
@@ -166,7 +166,7 @@ void AccorJones::selfSolveOne(SDBList& sdbs) {
 // Fill the trivial DJ matrix elements
 void AccorJones::initTrivDJ() {
 
-  if (prtlev()>4) cout << "   Accor::initTrivDJ" << endl;
+  if (prtlev()>4) std::cout << "   Accor::initTrivDJ" << std::endl;
 
   // Must be trivial
   AlwaysAssert((trivialDJ()),AipsError);

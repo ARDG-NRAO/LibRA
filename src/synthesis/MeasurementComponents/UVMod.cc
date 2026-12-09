@@ -253,9 +253,9 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
 
   {
     LogMessage message(LogOrigin("UVMod", "solve"));
-    ostringstream o; o<<"Solving for single-component "
+    std::ostringstream o; o<<"Solving for single-component "
 		      << skycomp(0).shape().ident();
-    message.message(o);
+    message.message(o.str());
     logsink.post(message);
   }
 
@@ -368,7 +368,7 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
       
       // Don't get stuck
       if (iter>100) {
-	cout << "Exceeded maximum iteration limit!" << endl;
+	std::cout << "Exceeded maximum iteration limit!" << std::endl;
 	break;  
       }
 
@@ -388,25 +388,25 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
   solveGradHess(true);
 
   if (false) {
-  cout << "chiSq()   = " << chiSq() << endl;
-  cout << "sumWt()   = " << sumWt() << endl;
-  cout << "nWt()     = " << nWt() << endl;
+  std::cout << "chiSq()   = " << chiSq() << std::endl;
+  std::cout << "sumWt()   = " << sumWt() << std::endl;
+  std::cout << "nWt()     = " << nWt() << std::endl;
 
-  cout << "sumWt()/N = " << sumWt()/nWt() << endl;
-  cout << "<chiSq()> = " << chiSq()/(sumWt()) << endl;
+  std::cout << "sumWt()/N = " << sumWt()/nWt() << std::endl;
+  std::cout << "<chiSq()> = " << chiSq()/(sumWt()) << std::endl;
 
-  cout << "A         = " << A  << endl;
+  std::cout << "A         = " << A  << std::endl;
 
-  cout << "grad() = " << grad() << endl;
+  std::cout << "grad() = " << grad() << std::endl;
   //  cout << "hess() = " << hess() << endl;
 
   if (nPar()>3) {
     dpar()(5)*=(180.0/M_PI);
   }
 
-  cout << "dpar() = " << dpar() << endl;
+  std::cout << "dpar() = " << dpar() << std::endl;
 
-  cout << "cov()  = " << hess() << endl;
+  std::cout << "cov()  = " << hess() << std::endl;
 
   Matrix<Double> corr;
 
@@ -418,12 +418,12 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
     }
   }
 
-  cout << "corr    = " << corr << endl;
+  std::cout << "corr    = " << corr << std::endl;
   }
 
-  cout << "If data weights are arbitrarily scaled, the following formal errors" << endl
-       << " will be underestimated by at least a factor sqrt(reduced chi2). If " << endl
-       << " the fit is systematically poor, the errors are much worse."  << endl;
+  std::cout << "If data weights are arbitrarily scaled, the following formal errors" << std::endl
+       << " will be underestimated by at least a factor sqrt(reduced chi2). If " << std::endl
+       << " the fit is systematically poor, the errors are much worse."  << std::endl;
 
   Vector<Double> err(nPar(),0.0);
   for (Int ipar=0; ipar<nPar(); ipar++) 
@@ -431,13 +431,13 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
       err(ipar)=sqrt(hess()(ipar,ipar));
   
   
-  cout << "I = " << par()(0) << " +/- " << err(0) << endl;
-  cout << "x = " << par()(1) << " +/- " << err(1) << " arcsec" << endl;
-  cout << "y = " << par()(2) << " +/- " << err(2) << " arcsec" << endl;
+  std::cout << "I = " << par()(0) << " +/- " << err(0) << std::endl;
+  std::cout << "x = " << par()(1) << " +/- " << err(1) << " arcsec" << std::endl;
+  std::cout << "y = " << par()(2) << " +/- " << err(2) << " arcsec" << std::endl;
   if (nPar()>3) {
-    cout << "a = " << par()(3) << " +/- " << err(3) << " arcsec" << endl;
-    cout << "r = " << par()(4) << " +/- " << err(4) << endl;
-    cout << "p = " << par()(5)*180.0/M_PI << " +/- " << err(5)*180.0/M_PI << " deg" << endl;
+    std::cout << "a = " << par()(3) << " +/- " << err(3) << " arcsec" << std::endl;
+    std::cout << "r = " << par()(4) << " +/- " << err(4) << std::endl;
+    std::cout << "p = " << par()(5)*180.0/M_PI << " +/- " << err(5)*180.0/M_PI << " deg" << std::endl;
   }
 
   //  }  // (false)
@@ -456,9 +456,9 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
   // Export componentlist to file, if specified
   if (file.length()>0) {
     Path path(file);
-    cout << "Writing componentlist to file: "
+    std::cout << "Writing componentlist to file: "
 	 << path.absoluteName()
-	 << endl;
+	 << std::endl;
     cl().rename(path);
   }
 
@@ -915,7 +915,7 @@ Bool UVMod::setCompPar() {
     try {
       skycomp(0).shape().setParameters(gpar);
     } catch (AipsError &x) {
-      cout << " This should never happen now:  " << x.getMesg() << endl;
+      std::cout << " This should never happen now:  " << x.getMesg() << std::endl;
       return false;
     }
   }
@@ -934,35 +934,35 @@ void UVMod::printPar(const Int& iter) {
   skycomp(0).flux().value(f);
 
   if (iter==0) {
-    cout << "There are " 
+    std::cout << "There are " 
 	 << 2*nWt() << " - " 
 	 << nVary() << " = " 
 	 << 2*nWt()-nVary() << " degrees of freedom." 
-	 << endl;
+	 << std::endl;
   }
 
-  cout << " iter=" << iter << ":  ";
+  std::cout << " iter=" << iter << ":  ";
 
   //  cout << " lastchi2=" << lastChiSq() << " ";
 
-  if (iter>0 && (chiSq()-lastChiSq())>DBL_EPSILON ) cout << "(";
-  cout << " reduced chi2=" << chiSq()/Double(2*nWt()-nVary());
-  if (iter>0 && (chiSq()-lastChiSq())>DBL_EPSILON ) cout << ")";
+  if (iter>0 && (chiSq()-lastChiSq())>DBL_EPSILON ) std::cout << "(";
+  std::cout << " reduced chi2=" << chiSq()/Double(2*nWt()-nVary());
+  if (iter>0 && (chiSq()-lastChiSq())>DBL_EPSILON ) std::cout << ")";
 
   //  cout << "(" << lamb() << ")";
 
-  cout << ":  I=" <<  f(0)
+  std::cout << ":  I=" <<  f(0)
        << ",  dir=" 
        << skycomp(0).shape().refDirection().getAngle(Unit("arcsec"));
 
   if (skycomp(0).shape().nParameters()>0) {
     Vector<Double> gpar(skycomp(0).shape().parameters());  //  a, b, pa
-    cout << ",  shape=["
+    std::cout << ",  shape=["
 	 << gpar(0)*180.0*60.0*60.0/M_PI << ", "   // a (arcsec)
 	 << gpar(1)/gpar(0) << ", "                 // r
 	 << gpar(2)*180.0/M_PI << "]";             // pa (deg)
   }
-  cout << endl;
+  std::cout << std::endl;
     
 }
 

@@ -951,7 +951,7 @@ Bool AWVisResampler::reindex(const Vector<Int>& in, Vector<Int>& out,
   onGrid = ((out[0] >= 0) && (out[0] < size[0]) &&
 	    (out[1] >= 0) && (out[1] < size[1]));
   if (!onGrid)
-    cerr << "CF index out of range: " << out << " " << size << endl;
+    std::cerr << "CF index out of range: " << out << " " << size << std::endl;
   return onGrid;
 }
 

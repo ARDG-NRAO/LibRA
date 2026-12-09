@@ -90,8 +90,8 @@ void smooth(CalSet<Complex>& cs,
       }
 
       // Arrange to mask/index each field
-      PtrBlock<Vector<Bool>*> fldmask(nSlot,NULL);
-      PtrBlock<Vector<Int>*> fldidx(nSlot,NULL);
+      Block<Vector<Bool>*> fldmask(nSlot,NULL);
+      Block<Vector<Int>*> fldidx(nSlot,NULL);
       for (Int ifld=0;ifld<nFld;++ifld) {
 	fldmask[ifld] = new Vector<Bool>;
 	(*fldmask[ifld]) = (fields==selfields(ifld));

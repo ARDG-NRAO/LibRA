@@ -58,7 +58,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ~PointingOffsets() {};
     PointingOffsets& operator=(const PointingOffsets& other);
 
-    void setEPJones(SolvableVisJones* epJ) {epJ_p = epJ;};
+    void setEPJones(SolvableVisJones* epJ) {epJ_p.reset(epJ);};
     virtual casacore::Vector<casacore::Vector<casacore::Double> >
     findMosaicPointingOffset(const casacore::ImageInterface<casacore::Complex>& image,
 			     const vi::VisBuffer2& vb, const casacore::Bool& doPointing=false);
@@ -105,7 +105,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Unit timeUnit_p;
     casacore::MDirection direction1_p;
     casacore::MDirection direction2_p;
-    casacore::CountedPtr<SolvableVisJones> epJ_p;
+    std::shared_ptr<SolvableVisJones> epJ_p;
     bool doPointing_p;
     VisBufferUtil vbUtils_p;
     casacore::Vector<casacore::Vector<casacore::Double> > cachedAntGridPointingOffsets_p;

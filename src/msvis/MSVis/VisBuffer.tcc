@@ -39,8 +39,8 @@ void VisBuffer::chanAveVisCube(casacore::Cube<T>& data, casacore::Int nChanOut)
     // It's possible that data has already been averaged.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(casacore::AipsError("Can't average " + casacore::String(nChan0) + " channels to " +
-                    casacore::String(nChanOut) + " channels!"));
+    throw(casacore::AipsError("Can't average " + std::to_string(nChan0) + " channels to " +
+                    std::to_string(nChanOut) + " channels!"));
 
   csh(1) = nChanOut;
 
@@ -111,8 +111,8 @@ void VisBuffer::chanAccCube(casacore::Cube<T>& cube, casacore::Int nChanOut)
     // It's possible that cube has already been squeezed.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(casacore::AipsError("Can't accumulate " + casacore::String(nChan0) + " channels to " +
-                    casacore::String(nChanOut) + " channels!"));
+    throw(casacore::AipsError("Can't accumulate " + std::to_string(nChan0) + " channels to " +
+                    std::to_string(nChanOut) + " channels!"));
   if(nChan0 == nChanOut)
     return;                     // No-op.
 

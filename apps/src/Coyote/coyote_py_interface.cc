@@ -63,7 +63,7 @@ using namespace py::literals;  // to bring in the "_a" literal
 PYBIND11_MODULE(coyote2py, m) {
     register_libra_exceptions(m);
     m.doc() = "pybind11-based roadrunner python plugin"; // optional module docstring
-    std::vector<string> cfList(1); cfList[0] = "";;  
+    std::vector<std::string> cfList(1); cfList[0] = "";;  
     m.def("Coyote", &Coyote, "Coyote app pybind11 wrapper",
         "MSNBuf"_a,  // std::string
         "telescopeName"_a,  // std::string

@@ -133,23 +133,23 @@ Bool RegriddingTVI::parseConfiguration(const Record &configuration)
 	{
 		configuration.get (exists, interpolationMethodPar_p);
 
-		if (interpolationMethodPar_p.contains("nearest"))
+		if (interpolationMethodPar_p.find("nearest") != std::string::npos)
 		{
 			regriddingMethod_p = nearestNeighbour;
 		}
-		else if (interpolationMethodPar_p.contains("linear"))
+		else if (interpolationMethodPar_p.find("linear") != std::string::npos)
 		{
 			regriddingMethod_p = linear;
 		}
-		else if (interpolationMethodPar_p.contains("cubic"))
+		else if (interpolationMethodPar_p.find("cubic") != std::string::npos)
 		{
 			regriddingMethod_p = cubic;
 		}
-		else if (interpolationMethodPar_p.contains("spline"))
+		else if (interpolationMethodPar_p.find("spline") != std::string::npos)
 		{
 			regriddingMethod_p = spline;
 		}
-		else if (interpolationMethodPar_p.contains("fftshift"))
+		else if (interpolationMethodPar_p.find("fftshift") != std::string::npos)
 		{
 			regriddingMethod_p = fftshift;
 		}

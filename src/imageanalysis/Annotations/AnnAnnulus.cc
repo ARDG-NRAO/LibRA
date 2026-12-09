@@ -111,7 +111,7 @@ Vector<Quantity> AnnAnnulus::getRadii() const {
 	return _convertedRadii;
 }
 
-ostream& AnnAnnulus::print(ostream &os) const {
+std::ostream& AnnAnnulus::print(std::ostream &os) const {
 	_printPrefix(os);
 	os << "annulus [[" << _printDirection(_xcenter, _ycenter) << "], ["
 		<< _toArcsec(_innerRadius) << ", "

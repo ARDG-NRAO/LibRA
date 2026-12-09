@@ -37,17 +37,17 @@ namespace vi {
 StatWtClassicalDataAggregator::StatWtClassicalDataAggregator(
     ViImplementation2 *const vii,
     // shared_ptr<Bool>& mustComputeWtSp,
-    const map<Int, vector<StatWtTypes::ChanBin>>& chanBins,
-    std::shared_ptr<map<uInt, pair<uInt, uInt>>>& samples,
+    const std::map<Int, std::vector<StatWtTypes::ChanBin>>& chanBins,
+    std::shared_ptr<std::map<uInt, std::pair<uInt, uInt>>>& samples,
     StatWtTypes::Column column, Bool noModel,
-    const map<uInt, Cube<Bool>>& chanSelFlags,
+    const std::map<uInt, Cube<Bool>>& chanSelFlags,
     shared_ptr<
         ClassicalStatistics<
             Double, Array<Float>::const_iterator,
             Array<Bool>::const_iterator
         >
     >& wtStats,
-    shared_ptr<const pair<Double, Double>> wtrange, Bool combineCorr,
+    shared_ptr<const std::pair<Double, Double>> wtrange, Bool combineCorr,
     shared_ptr<
         StatisticsAlgorithm<
             Double, Array<Float>::const_iterator, Array<Bool>::const_iterator,
@@ -180,9 +180,9 @@ void StatWtClassicalDataAggregator::weightSingleChanBin(
 }
 
 void StatWtClassicalDataAggregator::_computeVariances(
-    const map<StatWtTypes::BaselineChanBin, Cube<Complex>>& data,
-    const map<StatWtTypes::BaselineChanBin, Cube<Bool>>& flags,
-    const map<StatWtTypes::BaselineChanBin, Vector<Double>>& exposures
+    const std::map<StatWtTypes::BaselineChanBin, Cube<Complex>>& data,
+    const std::map<StatWtTypes::BaselineChanBin, Cube<Bool>>& flags,
+    const std::map<StatWtTypes::BaselineChanBin, Vector<Double>>& exposures
 ) const {
     auto diter = data.cbegin();
     auto dend = data.cend();
@@ -190,7 +190,7 @@ void StatWtClassicalDataAggregator::_computeVariances(
     const auto ncorr = _combineCorr ? 1 : nActCorr;
     // spw will be the same for all members
     const auto& spw = data.begin()->first.spw;
-    vector<StatWtTypes::BaselineChanBin> keys(data.size());
+    std::vector<StatWtTypes::BaselineChanBin> keys(data.size());
     auto idx = 0;
     for (; diter!=dend; ++diter, ++idx) {
         const auto& blcb = diter->first;

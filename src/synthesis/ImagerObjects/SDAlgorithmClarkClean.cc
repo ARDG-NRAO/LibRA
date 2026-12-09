@@ -80,7 +80,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  }
 
   //  void SDAlgorithmClarkClean::initializeDeconvolver( Float &peakresidual, Float &modelflux )
-  Long SDAlgorithmClarkClean::estimateRAM(const vector<int>& imsize){
+  Long SDAlgorithmClarkClean::estimateRAM(const std::vector<int>& imsize){
     Long mem=0;
     if(itsImages)
     //Clark deconvolvers will have psf + residual + model + mask (1 plane at a time)
@@ -281,9 +281,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     AlwaysAssert( imshape.nelements()==4, AipsError );
     nchanchunks=imshape(3);  // Each channel should appear separately.
 
-    itsAlgorithmName.downcase();
+    casacore::ToLowerCaseInPlace(itsAlgorithmName);
 
-    if( itsAlgorithmName.matches("clarkstokes") )
+    if( itsAlgorithmName == "clarkstokes" )
       {
 	npolchunks=imshape(2); // Each pol should appear separately.
       }

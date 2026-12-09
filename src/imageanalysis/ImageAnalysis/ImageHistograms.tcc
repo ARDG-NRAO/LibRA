@@ -124,7 +124,7 @@ Bool ImageHistograms<T>::setNewImage(const casacore::ImageInterface<T>& image)
 template <class T>
 String ImageHistograms<T>::writeCoordinates(const casacore::IPosition& histPos) const
 {
-   ostringstream oss;
+   std::ostringstream oss;
    const casacore::Int nDisplayAxes = displayAxes_p.nelements();
    if (nDisplayAxes > 0) {
       casacore::Vector<casacore::String> sWorld(1);
@@ -156,7 +156,7 @@ String ImageHistograms<T>::writeCoordinates(const casacore::IPosition& histPos) 
       }
    }
 //
-   return casacore::String(oss);
+   return oss.str();
 }
 
 

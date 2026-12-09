@@ -34,11 +34,11 @@ namespace test{
 
 TEST(DaleTest, AppLevelPSF) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
-  string testdir = testDir.string();
+  std::string testdir = testDir.string();
 
   // create test dir 
   std::filesystem::create_directory(testDir);
@@ -52,8 +52,8 @@ TEST(DaleTest, AppLevelPSF) {
   std::filesystem::current_path(testDir);
   
   // note, workdir, psfcutoff and facets are actually not used un acme
-  string imageName="refim_point_wterm_vlad", normtype="flatnoise", imType="psf";
-  string wtImageName, sowImageName;
+  std::string imageName="refim_point_wterm_vlad", normtype="flatnoise", imType="psf";
+  std::string wtImageName, sowImageName;
   float pblimit=0.005, psfcutoff=0.35;
   bool computePB = true;
   bool normalize_weight = true;
@@ -92,11 +92,11 @@ TEST(DaleTest, AppLevelPSF) {
 
 TEST(DaleTest, AppLevelPSFWithAllNames) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
-  string testdir = testDir.string();
+  std::string testdir = testDir.string();
 
   // create test dir 
   std::filesystem::create_directory(testDir);
@@ -110,8 +110,8 @@ TEST(DaleTest, AppLevelPSFWithAllNames) {
   std::filesystem::current_path(testDir);
   
   // note, workdir, psfcutoff and facets are actually not used un acme
-  string imageName="refim_point_wterm_vlad.psf", normtype="flatnoise", imType="psf";
-  string wtImageName="refim_point_wterm_vlad.weight", sowImageName="refim_point_wterm_vlad.sumwt";
+  std::string imageName="refim_point_wterm_vlad.psf", normtype="flatnoise", imType="psf";
+  std::string wtImageName="refim_point_wterm_vlad.weight", sowImageName="refim_point_wterm_vlad.sumwt";
   float pblimit=0.005, psfcutoff=0.35;
   bool computePB = true;
   bool normalize_weight = true;
@@ -150,11 +150,11 @@ TEST(DaleTest, AppLevelPSFWithAllNames) {
 
 TEST(DaleTest, AppLevelResidual) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
-  string testdir = testDir.string();
+  std::string testdir = testDir.string();
   
   // create test dir 
   std::filesystem::create_directory(testDir);
@@ -173,9 +173,9 @@ TEST(DaleTest, AppLevelResidual) {
   //Step into test dir 
   std::filesystem::current_path(testDir);
   // note, workdir, psfcutoff and facets are actually not used un acme
-  string imageName="refim_point_wterm_vlad",
+  std::string imageName="refim_point_wterm_vlad",
     normtype="flatnoise", imType="residual";
-  string wtImageName, sowImageName;
+  std::string wtImageName, sowImageName;
   float pblimit=0.005, psfcutoff=0.35;
   bool computePB = false;
   bool normalize_weight = false;
@@ -202,11 +202,11 @@ TEST(DaleTest, AppLevelResidual) {
 
 TEST(DaleTest, AppLevelResWithNormWt) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
-  string testdir = testDir.string();
+  std::string testdir = testDir.string();
   
   // create test dir 
   std::filesystem::create_directory(testDir);
@@ -225,9 +225,9 @@ TEST(DaleTest, AppLevelResWithNormWt) {
   //Step into test dir 
   std::filesystem::current_path(testDir);
   // note, workdir, psfcutoff and facets are actually not used un acme
-  string imageName="refim_point_wterm_vlad",
+  std::string imageName="refim_point_wterm_vlad",
     normtype="flatnoise", imType="residual";
-  string wtImageName, sowImageName;
+  std::string wtImageName, sowImageName;
   float pblimit=0.005, psfcutoff=0.35;
   bool computePB = false;
   bool normalize_weight = false;
@@ -254,11 +254,11 @@ TEST(DaleTest, AppLevelResWithNormWt) {
 
 TEST(DaleTest, AppLevelModel) {
   // Get the test name
-  string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+  std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
 
   // Create a unique directory for this test case
   path testDir = current_path() / testName;
-  string testdir = testDir.string();
+  std::string testdir = testDir.string();
   
   // create test dir 
   std::filesystem::create_directory(testDir);
@@ -271,9 +271,9 @@ TEST(DaleTest, AppLevelModel) {
   //Step into test dir 
   std::filesystem::current_path(testDir);
   // note, workdir, psfcutoff and facets are actually not used un acme
-  string imageName="refim_point_wterm_vlad",
+  std::string imageName="refim_point_wterm_vlad",
     normtype="flatnoise", imType="model";
-  string wtImageName, sowImageName;
+  std::string wtImageName, sowImageName;
   
   float pblimit=0.005, psfcutoff=0.35;
   bool computePB = false;
@@ -306,14 +306,14 @@ TEST(DaleTest, UIFactory) {
   char arg2[] = "imagename=test";
   char* argv[] = {arg0, arg1, arg2};
 
-  string imageName="notEmpty", normtype="flatnoise", imType="psf";
-  string weightImageName, sowImageName;
+  std::string imageName="notEmpty", normtype="flatnoise", imType="psf";
+  std::string weightImageName, sowImageName;
   float pblimit=0.2, psfcutoff=0.35;
   bool computePB=false;
   bool normalize_weight=false;
   bool restartUI=false;;
   bool interactive = false;
-  string taylorWtName;
+  std::string taylorWtName;
 
   UI(restartUI, argc, argv, interactive,
      imageName, weightImageName, sowImageName,

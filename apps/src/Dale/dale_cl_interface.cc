@@ -43,7 +43,7 @@ void UI(bool restart, int argc, char **argv, bool interactive,
 	std::string& imageName, 
 	std::string& weightImageName, 
 	std::string& sowImageName, 
-        string& normtype, string& imType,
+        std::string& normtype, std::string& imType,
         float& pblimit, 
         //float& psfcutoff,
         bool& computePB,
@@ -88,7 +88,7 @@ void UI(bool restart, int argc, char **argv, bool interactive,
     }
   catch (clError x)
     {
-      x << x << endl;
+      x << x << std::endl;
       if (x.Severity() == CL_FATAL) {throw;} // Re-throw instead of exit - allows proper exception handling
     }
   if (imageName=="")
@@ -103,12 +103,12 @@ int main(int argc, char **argv)
   //
   //---------------------------------------------------
   //
-  string imageName="", normtype="flatnoise", imType="psf";
-  string wtImageName="", sowImageName="";
+  std::string imageName="", normtype="flatnoise", imType="psf";
+  std::string wtImageName="", sowImageName="";
   float pblimit=0.2, psfcutoff=0.35;
   bool computePB=false;
   // tt0 weight image (roadrunner's term-0 PSF peak); empty = ordinary path
-  string taylorWtName="";
+  std::string taylorWtName="";
   // Setting the default to false, in prep for removing it in the next commmit
   bool normalize_weight=false;
   bool restartUI=false;
@@ -138,7 +138,7 @@ int main(int argc, char **argv)
     }
   catch (clError& x)
     {
-      x << x.what() << endl;
+      x << x.what() << std::endl;
       restartUI=True;
     }
   //
@@ -149,7 +149,7 @@ int main(int argc, char **argv)
   //
   catch (AipsError& x)
     {
-      cerr << "###AipsError: " << x.getMesg() << endl;
+      std::cerr << "###AipsError: " << x.getMesg() << std::endl;
       restartUI=True;
       //      exit(0);
     }

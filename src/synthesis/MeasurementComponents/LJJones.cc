@@ -78,7 +78,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     maxTimePerSolution(0), minTimePerSolution(10000000), avgTimePerSolution(0),
     timer(), polMap_p(), tolerance_p(1e-12), gain_p(0.1), niter_p(500), modelImageName_p("")
   {
-    if (prtlev()>2) cout << "LJJ::LJJ(vs)" << endl;
+    if (prtlev()>2) std::cout << "LJJ::LJJ(vs)" << std::endl;
     pbwp_p = NULL;
     //   String msName = vs.msName();
     //   ms_p = new MeasurementSet(msName);
@@ -95,7 +95,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     maxTimePerSolution(0), minTimePerSolution(10000000), avgTimePerSolution(0),
     timer(), polMap_p(), tolerance_p(1e-12), gain_p(0.1), niter_p(500),modelImageName_p("")
   {
-    if (prtlev()>2) cout << "LJJ::LJJ(vs)" << endl;
+    if (prtlev()>2) std::cout << "LJJ::LJJ(vs)" << std::endl;
     pbwp_p = NULL;
     //   String msName = vs.msName();
     //   ms_p = new MeasurementSet(msName);
@@ -107,7 +107,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   LJJones::~LJJones() 
   {
-    if (prtlev()>2) cout << "LJJ::~LJJ()" << endl;
+    if (prtlev()>2) std::cout << "LJJ::~LJJ()" << std::endl;
   }
   //
   //-----------------------------------------------------------------------
@@ -292,7 +292,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Yet again, this assumes a complex CalSet!
     //    SolvableVisCal::setApply(applypar);
-    if (prtlev()>2) cout << "LJJones::setApply(apply)" << endl;
+    if (prtlev()>2) std::cout << "LJJones::setApply(apply)" << std::endl;
     
     // Call VisCal version for generic stuff
     // Sets the value returned by currSpw().
@@ -511,7 +511,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   void LJJones::keep(const Int& slot)
   {
-    if (prtlev()>4) cout << " SVC::keep(i)" << endl;
+    if (prtlev()>4) std::cout << " SVC::keep(i)" << std::endl;
     
     if (slot<cs().nTime(currSpw())) 
       {
@@ -552,7 +552,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void LJJones::setSolve() 
   {
-    if (prtlev()>2)  cout << "LJJ::setSolve()" << endl;
+    if (prtlev()>2)  std::cout << "LJJ::setSolve()" << std::endl;
     
     interval()=10.0;
     refant()=-1;
@@ -573,7 +573,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void LJJones::inflate(const Vector<Int>& nChan,const Vector<Int>& startChan,
 			const Vector<Int>& nSlot) 
   {
-    if (prtlev()>3) cout << "  LJJ::inflate(,,)" << endl;
+    if (prtlev()>3) std::cout << "  LJJ::inflate(,,)" << std::endl;
     //
     // Size up the CalSet
     //
@@ -585,7 +585,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void LJJones::initSolve(VisSet& vs) 
   {
-    if (prtlev()>2) cout << "LJJ::initSolve(vs)" << endl;
+    if (prtlev()>2) std::cout << "LJJ::initSolve(vs)" << std::endl;
     
     // Determine solving channelization according to VisSet & type
     setSolveChannelization(vs);
@@ -608,7 +608,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void LJJones::initSolvePar() 
   {
-    if (prtlev()>3) cout << " LJJ::initSolvePar()" << endl;
+    if (prtlev()>3) std::cout << " LJJ::initSolvePar()" << std::endl;
     
     for (Int ispw=0;ispw<nSpw();++ispw) 
       {
@@ -633,7 +633,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void LJJones::store() 
   {
-    if (prtlev()>3) cout << " LJJ::store()" << endl;
+    if (prtlev()>3) std::cout << " LJJ::store()" << std::endl;
     
     if (append())
       logSink() << "Appending solutions to table: " << calTableName()
@@ -649,7 +649,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void LJJones::store(const String& table,const Bool& append) 
   {
-    if (prtlev()>3) cout << " LJJ::store(table,append)" << endl;
+    if (prtlev()>3) std::cout << " LJJ::store(table,append)" << std::endl;
     
     // Override tablename
     calTableName()=table;
@@ -1101,11 +1101,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     Int n=solveRPar().shape()(2);
     for(Int i=0;i<n;i++)
-      cout << solveRPar()(0,0,i) << " "
+      std::cout << solveRPar()(0,0,i) << " "
 	   << solveRPar()(1,0,i) << " "
 	   << solveRPar()(2,0,i) << " "
 	   << solveRPar()(3,0,i) 
-	   << endl;
+	   << std::endl;
   }
   
   void LJJones::reformVisibilities(const VisBuffer& vb, const Int whichChan,
@@ -1192,7 +1192,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	avgXij.accumulate(accumVB);
 	n++;
       }
-    cerr << "No. of time-stamps average = " << n << endl;
+    std::cerr << "No. of time-stamps average = " << n << std::endl;
     avgXij.finalizeAverage();
     vb = avgXij.aveVisBuff();
   }

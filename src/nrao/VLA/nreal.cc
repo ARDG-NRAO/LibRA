@@ -192,7 +192,7 @@ int olopen_(int *unit_no, char *filename, int /*charCount*/)
 #ifdef __APPLE__
          fscanf(timeData, "%ld %ld %lld", &lastMJAD, &lastTick, &lastOffset);
 #else
-         fscanf(timeData, "%ld %ld %zd", &lastMJAD, &lastTick, &lastOffset);
+         { const int nread = fscanf(timeData, "%ld %ld %zd", &lastMJAD, &lastTick, &lastOffset); static_cast<void>(nread); }
 #endif
          MJAD = lastMJAD;
       }
@@ -291,7 +291,7 @@ int diskread_(int */*unit_no*/, char *buffer)
 #ifdef __APPLE__
       fscanf(timeData, "%ld %ld %lld", &MJAD, &lastTick, &lastOffset);
 #else
-      fscanf(timeData, "%ld %ld %zd", &MJAD, &lastTick, &lastOffset);
+      { const int nread = fscanf(timeData, "%ld %ld %zd", &MJAD, &lastTick, &lastOffset); static_cast<void>(nread); }
 #endif
    }
    if(hostLog){

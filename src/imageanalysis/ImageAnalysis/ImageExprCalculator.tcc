@@ -35,11 +35,11 @@ template<class T> SPIIT ImageExprCalculator<T>::compute() const {
     // Get casacore::LatticeExprNode (tree) from parser.  Substitute possible
     // object-id's by a sequence number, while creating a
     // casacore::LatticeExprNode for it.  Convert the GlishRecord containing
-    // regions to a casacore::PtrBlock<const casacore::ImageRegion*>.
+    // regions to a casacore::Block<const casacore::ImageRegion*>.
 
     casacore::Block<casacore::LatticeExprNode> temps;
     casacore::String exprName;
-    casacore::PtrBlock<const casacore::ImageRegion*> tempRegs;
+    casacore::Block<const casacore::ImageRegion*> tempRegs;
     _makeRegionBlock(tempRegs, regions);
     casacore::LatticeExprNode node = casacore::ImageExprParse::command(_expr, temps, tempRegs);
     // Delete the ImageRegions (by using an empty casacore::Record).
@@ -76,12 +76,12 @@ template<class T> void ImageExprCalculator<T>::compute2(
     ThrowIf(expr.empty(), "You must specify an expression");
     casacore::Record regions;
     casacore::Block<casacore::LatticeExprNode> temps;
-    casacore::PtrBlock<const casacore::ImageRegion*> tempRegs;
+    casacore::Block<const casacore::ImageRegion*> tempRegs;
     PixelValueManipulator<T>::makeRegionBlock(tempRegs, regions);
     auto node = casacore::ImageExprParse::command(expr, temps, tempRegs);
     auto type = node.dataType();
     casacore::Bool isReal = casacore::isReal(type);
-    ostringstream os;
+    std::ostringstream os;
     os << type;
     ThrowIf(
         ! isReal && ! isComplex(type),
@@ -114,7 +114,7 @@ template<class T> void ImageExprCalculator<T>::_calc(
     if (! node.isScalar() && ! image->shape().isEqual(node.shape())) {
         // const auto shapeOut = node.shape();
         //if (! image->shape().isEqual(shapeOut)) {
-            ostringstream os;
+            std::ostringstream os;
             os << "The shape of the expression does not conform "
                 << "with the shape of the output image"
                 << "Expression shape = " << node.shape()
@@ -145,8 +145,8 @@ template<class T> void ImageExprCalculator<T>::_calc(
                 // have conformed, just issue a warning
                 mylog << casacore::LogIO::WARN
                         << "The coordinates of the expression do not conform "
-                        << endl;
-                mylog << "with the coordinates of the output image" << endl;
+                        << std::endl;
+                mylog << "with the coordinates of the output image" << std::endl;
                 mylog << "Proceeding with output image coordinates"
                         << casacore::LogIO::POST;
             }
@@ -292,7 +292,7 @@ template<class T> SPIIT ImageExprCalculator<T>::_imagecalc(
 }
 
 template<class T> void ImageExprCalculator<T>::_makeRegionBlock(
-    casacore::PtrBlock<const casacore::ImageRegion*>& regions,
+    casacore::Block<const casacore::ImageRegion*>& regions,
     const casacore::Record& Regions
 ) {
     for (casacore::uInt j = 0; j < regions.nelements(); j++) {
@@ -320,7 +320,7 @@ template<class T> void ImageExprCalculator<T>::_checkImages() const {
     for (auto& image: images) {
         if (casacore::File(image).exists()) {
             try {
-                casacore::ImageProxy myImage(image, "", vector<casacore::ImageProxy>());
+                casacore::ImageProxy myImage(image, "", std::vector<casacore::ImageProxy>());
                 if (myImage.getLattice()) {
                     auto myUnit = myImage.unit();
                     if (unit) {
@@ -342,14 +342,14 @@ template<class T> void ImageExprCalculator<T>::_checkImages() const {
                     casacore::ImageBeamSet mybs = myImage.imageInfoObject().getBeamSet();
                     if (beamSet) {
                         if (mybs != *beamSet) {
-                            ostringstream oss;
+                            std::ostringstream oss;
                             if (mybs.shape() == beamSet->shape()) {
                                 String s0, s1;
                                 // figure out precision to present unequal beams, CAS-13081
                                 uInt i = 5;
                                 for (; i<100; i += 5) {
-                                    ostringstream os0;
-                                    ostringstream os1;
+                                    std::ostringstream os0;
+                                    std::ostringstream os1;
                                     os0 << std::setprecision(i) << mybs;
                                     os1 << std::setprecision(i) << *beamSet;
                                     s0 = os0.str();

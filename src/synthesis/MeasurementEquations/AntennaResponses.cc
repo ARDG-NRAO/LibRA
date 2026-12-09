@@ -231,7 +231,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     paths_p.resize(nPaths+1, true);
     String tempS = path;
-    while(tempS.lastchar()=='/' && tempS.size()>1){ // don't want trailing "/"
+    while(tempS.back()=='/' && tempS.size()>1){ // don't want trailing "/"
       tempS.erase(tempS.size()-1,1);
     }
     paths_p(nPaths) = path;
@@ -298,8 +298,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // loop over rows
     uInt i,j;
-    vector<uInt> rowV, subBandV;
-    vector<Quantity> timeV;
+    std::vector<uInt> rowV, subBandV;
+    std::vector<Quantity> timeV;
     for(i=0; i<numRows_p; i++){
       if(ObsName_p(i) == obsName
 	 && StartTime_p(i).get(uS) <= obsTime.get(uS)
@@ -432,9 +432,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     else{
       functionImageName = FuncName_p(row)(subBand);
-      if(functionImageName.firstchar()!='/'){ // need to prepend the path
+      if(functionImageName.front()!='/'){ // need to prepend the path
 	String tempS = paths_p(pathIndex_p(row));
-	string::size_type p = tempS.find_last_of('/',tempS.size());
+	std::string::size_type p = tempS.find_last_of('/',tempS.size());
 	functionImageName = tempS.substr(0,p) + "/" + functionImageName;
       }
       functionChannel = FuncChannel_p(row)(subBand);
@@ -474,9 +474,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     else{
       functionImageName = FuncName_p(row)(subBand);
-      if(functionImageName.firstchar()!='/'){ // need to prepend the path
+      if(functionImageName.front()!='/'){ // need to prepend the path
 	String tempS = paths_p(pathIndex_p(row));
-	string::size_type p = tempS.find_last_of('/',tempS.size());
+	std::string::size_type p = tempS.find_last_of('/',tempS.size());
 	functionImageName = tempS.substr(0,p) + "/" + functionImageName;
       }
       functionChannel = FuncChannel_p(row)(subBand);
@@ -517,9 +517,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // 	}
 //       }
       functionImageName = FuncName_p(row)(subBand);
-      if(functionImageName.firstchar()!='/'){ // need to prepend the path
+      if(functionImageName.front()!='/'){ // need to prepend the path
 	String tempS = paths_p(pathIndex_p(row));
-	string::size_type p = tempS.find_last_of('/',tempS.size());
+	std::string::size_type p = tempS.find_last_of('/',tempS.size());
 	functionImageName = tempS.substr(0,p) + "/" + functionImageName;
       }
       functionChannel = FuncChannel_p(row)(subBand);

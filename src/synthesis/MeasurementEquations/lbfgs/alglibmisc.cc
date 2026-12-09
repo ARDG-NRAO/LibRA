@@ -3552,7 +3552,7 @@ alglib::complex xdebugc1sum(const complex_1d_array &a, const xparams _xparams)
         ae_state_set_flags(&_alglib_env_state, _xparams.flags);
     alglib_impl::ae_complex result = alglib_impl::xdebugc1sum(const_cast<alglib_impl::ae_vector*>(a.c_ptr()), &_alglib_env_state);
     alglib_impl::ae_state_clear(&_alglib_env_state);
-    return *(reinterpret_cast<alglib::complex*>(&result));
+    return alglib::complex(result.x, result.y);
 }
 
 /*************************************************************************
@@ -4062,7 +4062,7 @@ alglib::complex xdebugc2sum(const complex_2d_array &a, const xparams _xparams)
         ae_state_set_flags(&_alglib_env_state, _xparams.flags);
     alglib_impl::ae_complex result = alglib_impl::xdebugc2sum(const_cast<alglib_impl::ae_matrix*>(a.c_ptr()), &_alglib_env_state);
     alglib_impl::ae_state_clear(&_alglib_env_state);
-    return *(reinterpret_cast<alglib::complex*>(&result));
+    return alglib::complex(result.x, result.y);
 }
 
 /*************************************************************************

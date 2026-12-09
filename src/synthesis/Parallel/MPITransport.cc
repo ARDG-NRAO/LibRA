@@ -52,7 +52,7 @@ MPITransport::MPITransport() : PTransport()
 MPITransport::MPITransport(Int argc, Char *argv[]) : PTransport()
 {
    if (debug_p) {
-       cerr << "constructing MPITransport" << std::endl;
+       std::cerr << "constructing MPITransport" << std::endl;
    }
 // Construct from argc, argv
 //

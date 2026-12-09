@@ -119,7 +119,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
         VisImagingWeight vWghtNat("natural");
 	vi.useImagingWeight(vWghtNat);
 	vi::VisBuffer2 *vb=vi.getVisBuffer();
-	std::vector<pair<Int, Int> > fieldsToUse;
+	std::vector<std::pair<Int, Int> > fieldsToUse;
         std::set<Int> msInUse;
 	rownr_t nrows=0;
 	String ephemtab("");
@@ -135,7 +135,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
             msInUse.insert(vb->msId());
 	if(multiField_p){
 		
-				pair<Int, Int> ms_field=make_pair(vb->msId(), vb->fieldId()[0]);
+				std::pair<Int, Int> ms_field=std::make_pair(vb->msId(), vb->fieldId()[0]);
 				if (std::find(fieldsToUse.begin(), fieldsToUse.end(), ms_field) == fieldsToUse.end()) {
 					fieldsToUse.push_back(ms_field);
 				}
@@ -147,7 +147,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
         Int tmpInt;
         inRec.get("freqinterpmethod", tmpInt);
         freqInterpMethod_p=static_cast<InterpolateArray1D<Double, Complex >::InterpolationMethod>(tmpInt);
-	ostringstream oss;
+	std::ostringstream oss;
 	oss << std::setprecision(12) << nrows << "_" << freqbeg << "_" << freqend << "_"<< rmode_p << "_" << robust_p << "_interp_"<< tmpInt ;
 
 	//cerr << "STRING " << oss.str() << endl;;
@@ -164,7 +164,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 	//cerr << "CREATING "<< wgtTab_p << endl;
 	vbrowms2wgtrow_p.clear();
 	if(fieldsToUse.size()==0)
-		fieldsToUse.push_back(make_pair(Int(-1),Int(-1)));
+		fieldsToUse.push_back(std::make_pair(Int(-1),Int(-1)));
 	//cerr << "FIELDs to use " << Vector<pair<Int,Int> >(fieldsToUse) << endl;
 
         Bool inOneGo=True;
@@ -205,7 +205,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 	  
 }
 
-  void BriggsCubeWeightor::fillImgWeightCol(vi::VisibilityIterator2& vi, const Record&  inRec, const Int msid, std::vector<pair<Int, Int> >& fieldsToUse, const uInt swingpad, const IPosition& origShp, CoordinateSystem csOrig){
+  void BriggsCubeWeightor::fillImgWeightCol(vi::VisibilityIterator2& vi, const Record&  inRec, const Int msid, std::vector<std::pair<Int, Int> >& fieldsToUse, const uInt swingpad, const IPosition& origShp, CoordinateSystem csOrig){
     vi::VisBuffer2 *vb=vi.getVisBuffer();
     for (uInt k=0; k < fieldsToUse.size(); ++k){
       vi.originChunks();
@@ -463,12 +463,12 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 
   }
   
-  String BriggsCubeWeightor::makeScratchImagingWeightTable(CountedPtr<Table>& weightTable, const String& filetag){
+  String BriggsCubeWeightor::makeScratchImagingWeightTable(std::shared_ptr<Table>& weightTable, const String& filetag){
 
     //String wgtname=File::newUniqueName(".", "IMAGING_WEIGHT").absoluteName();
     String wgtname=Path("IMAGING_WEIGHT_"+filetag).absoluteName();
     if(Table::isReadable(wgtname)){
-      weightTable=new Table(wgtname, Table::Update);
+      weightTable.reset(new Table(wgtname, Table::Update));
       if(weightTable->nrow() >0)
 	return wgtname;
       weightTable=nullptr;
@@ -490,7 +490,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 	newtab.bindColumn("ROWID", aipsStMan);
 	TiledShapeStMan tiledStMan("TiledImagingWeight",IPosition(2,50, 500));
 	newtab.bindColumn("IMAGING_WEIGHT",tiledStMan);
-	weightTable=new Table(newtab);
+	weightTable.reset(new Table(newtab));
 	//weightTable->markForDelete();
 	return wgtname;
  }
@@ -520,7 +520,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
   Int nIndices=0;
   for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     for (vi.origin(); vi.more(); vi.next()) {
-      String key=String::toString(vb->msId())+"_"+String::toString(vb->fieldId()(0));
+      String key=std::to_string(vb->msId())+"_"+std::to_string(vb->fieldId()(0));
       Int index=0;
       if(multiField_p){
     //find how many indices will be needed
@@ -539,7 +539,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
   //cerr << "nindices " << nIndices << endl;
   vi.originChunks();
   vi.origin();
-  String key=String::toString(vb->msId())+"_"+String::toString(vb->fieldId()(0));
+  String key=std::to_string(vb->msId())+"_"+std::to_string(vb->fieldId()(0));
   IPosition shp=templateimage.shape();
   nx_p=shp[0];
   ny_p=shp[1];
@@ -575,7 +575,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi.next()) {
     
-    key=String::toString(vb->msId())+"_"+String::toString(vb->fieldId()(0));
+    key=std::to_string(vb->msId())+"_"+std::to_string(vb->fieldId()(0));
       
     //cerr << "key and index "<< key << "   " << index << "   " << multiFieldMap_p[key] << endl;
     if(multiFieldMap_p[key]==index){
@@ -647,12 +647,12 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float>& imweight, const vi::VisBuf
     
     //cout << "BriggsCubeWeightor::weightUniform" << endl;
     
-	if(!wgtTab_p.null())
+	if(!(wgtTab_p == nullptr))
 		return readWeightColumn(imweight, vb);
     
     if(multiFieldMap_p.size()==0)
       throw(AipsError("BriggsCubeWeightor has not been initialized"));
-    String key=String::toString(vb.msId())+"_"+String::toString(vb.fieldId()(0));
+    String key=std::to_string(vb.msId())+"_"+std::to_string(vb.fieldId()(0));
     Int index=multiFieldMap_p[key];
     Vector<Int> chanMap=ft_p[0]->channelMap(vb);
     //cerr << "weightuniform chanmap " << chanMap << endl;
@@ -739,7 +739,7 @@ void BriggsCubeWeightor::readWeightColumn(casacore::Matrix<casacore::Float>& imw
 		Vector<rownr_t> msrowid(ScalarColumn<uInt>(*wgtTab_p,"ROWID").nrow());
                 convertArray(msrowid, ScalarColumn<uInt>(*wgtTab_p,"ROWID").getColumn());
 		for (uInt k=0; k < msids.nelements(); ++k){
-			vbrowms2wgtrow_p[make_pair(msids[k], msrowid[k])]=k;
+			vbrowms2wgtrow_p[std::make_pair(msids[k], msrowid[k])]=k;
 		}
 		//cerr << "Map size " << vbrowms2wgtrow_p.size() << " max size " << vbrowms2wgtrow_p.max_size() << endl;
 	}
@@ -748,7 +748,7 @@ void BriggsCubeWeightor::readWeightColumn(casacore::Matrix<casacore::Float>& imw
 	RowNumbers rowIds=vb.rowIds();
 	ArrayColumn<Float> imwgtcol(*wgtTab_p, "IMAGING_WEIGHT");
 	for (rownr_t k=0; k < (vb.nRows()); ++k){
-		rownr_t tabrow=vbrowms2wgtrow_p[make_pair(msidnow, rowIds[k])];
+		rownr_t tabrow=vbrowms2wgtrow_p[std::make_pair(msidnow, rowIds[k])];
 		//cerr << imwgtcol.get(tabrow).shape() << "   " << imweight.column(k).shape() << endl; 
 		imweight.column(k)=imwgtcol.get(tabrow);
 		
@@ -868,7 +868,7 @@ void BriggsCubeWeightor::initializeFTMachine(const uInt index, const ImageInterf
     f2_p[index]=Vector<Float>(nchan, 0.0);
     d2_p[index]=Vector<Float>(nchan, 0.0);
   }
-  ft_p[index]=new refim::GridFT(Long(1000000), Int(200), "BOX",1.0, true, false);
+  ft_p[index].reset(new refim::GridFT(Long(1000000), Int(200), "BOX",1.0, true, false));
   Int tmpInt;
   inRec.get("freqinterpmethod", tmpInt);
   freqInterpMethod_p=static_cast<InterpolateArray1D<Double, Complex >::InterpolationMethod>(tmpInt);
@@ -879,7 +879,7 @@ void BriggsCubeWeightor::initializeFTMachine(const uInt index, const ImageInterf
   if(!(ft_p[index]->recoverMovingSourceState(error, inRec)))
     throw(AipsError("BriggsCubeWeightor could not get the state of the ftmachine:" + error));
   //remember to make the stokes I
-  grids_p[index]=new TempImage<Float>(templateimage.shape(), templateimage.coordinates(), 0.0);
+  grids_p[index].reset(new TempImage<Float>(templateimage.shape(), templateimage.coordinates(), 0.0));
   
 }
 void BriggsCubeWeightor::cube2Matrix(const Cube<Bool>& fcube, Matrix<Bool>& fMat)
