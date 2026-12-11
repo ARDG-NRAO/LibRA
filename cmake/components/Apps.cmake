@@ -37,6 +37,18 @@ if(BUILD_TESTING)
   set(APPS_CMAKE_PREFIX_PATH ${APPS_CMAKE_PREFIX_PATH}:${INSTALL_DIR}/lib/cmake/GTest)
 endif()
 
+# Python for the pybind11 modules (*2py). Without this, pybind11 picks the newest
+# python3.N on PATH, which can differ from the Python the caller builds for.
+set(APPS_PYTHON ${PYTHON_EXECUTABLE})
+if(NOT APPS_PYTHON)
+  set(APPS_PYTHON ${Python_EXECUTABLE})
+endif()
+set(APPS_PYTHON_FLAGS "")
+if(APPS_PYTHON)
+  set(APPS_PYTHON_FLAGS -DPYTHON_EXECUTABLE=${APPS_PYTHON} -DPython_EXECUTABLE=${APPS_PYTHON})
+  message(STATUS "Apps.cmake: PYTHON_EXECUTABLE = ${APPS_PYTHON}")
+endif()
+
 # Debug output
 message(STATUS "Apps.cmake: WCSLIB_FOUND = ${WCSLIB_FOUND}")
 message(STATUS "Apps.cmake: WCSLIB_INCLUDE_DIRS = ${WCSLIB_INCLUDE_DIRS}")
@@ -66,6 +78,7 @@ ExternalProject_Add(
       -DWCSLIB_LIBRARIES=${WCSLIB_LIBRARIES}
       -DWCSLIB_FOUND=${WCSLIB_FOUND}
       ${KOKKOS_WRAPPER_FLAGS}
+      ${APPS_PYTHON_FLAGS}
       ${SPACK_FLAGS}
   BUILD_COMMAND   make -j${NCORES}
   INSTALL_COMMAND make install
