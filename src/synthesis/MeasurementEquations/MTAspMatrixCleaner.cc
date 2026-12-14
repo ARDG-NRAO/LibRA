@@ -978,6 +978,7 @@ Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPos
   //os << "cubeA_p[0](psfpeak_p) " << cubeA_p[0](psfpeak_p) << " (psfpeak_p) " << (psfpeak_p) << LogIO::POST;
 
   // Construct A, invA for each scale.
+  const IPosition hessianPeak = usePatch ? psfpeak_p : itsPositionPeakPsf;
   if (itsPositionPeakPsf != IPosition(2,(nx_p/2),(ny_p/2)))
     os << LogIO::WARN << "The PSF peak is not at the center of the image..." << LogIO::POST;
 
@@ -991,8 +992,8 @@ Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPos
       {
         matA_p[scale].resize(tgip, false);
         invMatA_p[scale].resize(tgip, false);
-        //cout << "taylor1 " << taylor1 << " taylor2 " << taylor2 << " scale " << scale << " psfpeak_p " << psfpeak_p << endl;
-        (matA_p[scale])(taylor1,taylor2) = (cubeA_p[IND4(taylor1,taylor2,scale,scale)])(psfpeak_p);
+        matA_p[scale](taylor1, taylor2) =
+            cubeA_p[IND4(taylor1, taylor2, scale, scale)](hessianPeak);
         // Check for exact zeros ON MAIN DIAGONAL. Usually indicative of error
         if (taylor1==taylor2 && fabs((matA_p[scale])(taylor1,taylor2)) == 0.0)
           stopnow = true;
