@@ -1213,6 +1213,13 @@ void AspMatrixCleaner::setInitScalePsfs()
 //Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float& maskThreshold) // casa6 version
 Bool AspMatrixCleaner::setInitScaleMasks(const casacore::Matrix<casacore::Float> & mask, const Float& maskThreshold)
 {
+  return setInitScaleMasks(mask, maskThreshold, false);
+}
+
+Bool AspMatrixCleaner::setInitScaleMasks(const Matrix<Float>& mask,
+                                        const Float& maskThreshold,
+                                        Bool shiftScaleCenterToOrigin)
+{
   LogIO os(LogOrigin("AspMatrixCleaner", "setInitScaleMasks()", WHERE));
 
   destroyMasks();
@@ -1248,7 +1255,7 @@ Bool AspMatrixCleaner::setInitScaleMasks(const casacore::Matrix<casacore::Float>
     itsInitScaleMasks[scale] = Matrix<Float>(itsMask->shape());
     cWork=((maskFT)*(itsInitScaleXfrs[scale]));
     fft.fft0(itsInitScaleMasks[scale], cWork, false);
-    fft.flip(itsInitScaleMasks[scale], false, false);
+    fft.flip(itsInitScaleMasks[scale], shiftScaleCenterToOrigin, false);
     for (Int j=0 ; j < (itsMask->shape())(1); ++j)
     {
       for (Int k =0 ; k < (itsMask->shape())(0); ++k)

@@ -184,6 +184,9 @@ protected:
   using MatrixCleaner::destroyMasks;
   casacore::Bool destroyInitMasks();
   casacore::Float computeThreshold() const;
+  casacore::Bool setInitScaleMasks(const casacore::Matrix<casacore::Float>& mask,
+                                  const casacore::Float& maskThreshold,
+                                  casacore::Bool shiftScaleCenterToOrigin);
 
   using MatrixCleaner::itsIgnoreCenterBox;
   using MatrixCleaner::itsStopAtLargeScaleNegative;

@@ -554,7 +554,8 @@ std::vector<Float> MTAspMatrixCleaner::getActiveSetAspen(const float peakres)
     itsDirtyConvInitScales[scale] = Matrix<Float>(psfShape_p);
     cWork=((dirtyFT)*(itsInitScaleXfrs[scale]));
     fft.fft0((itsDirtyConvInitScales[scale]), cWork, false);
-    fft.flip((itsDirtyConvInitScales[scale]), false, false);
+    // Undo the circular offset from the centered scale kernel.
+    fft.flip(itsDirtyConvInitScales[scale], true, false);
 
     //cout << "remake itsDirtyConvInitScales " << scale << " max itsInitScales[" << scale << "] = " << max(fabs(itsInitScales[scale])) << endl;
     //cout << " max itsInitScaleXfrs[" << scale << "] = " << max(fabs(itsInitScaleXfrs[scale])) << endl;
@@ -633,7 +634,8 @@ std::vector<Float> MTAspMatrixCleaner::getActiveSetAspen(const float peakres)
     itsXfr->assign(vecPsfFT_p[0]);*/
     if (ntaylor_p > 1)
       itsDirty->assign(vecDirty_p[0]); // update residual
-	  ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft);
+    ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft,
+                           /*shiftPsfCenterToOrigin=*/true);
     ptrParam = &optParam;
     //}
 
@@ -853,6 +855,13 @@ bool MTAspMatrixCleaner::setMTPsf(int order, Matrix<Float> & psf)
   return true;
 }
 
+Bool MTAspMatrixCleaner::setInitScaleMasks(const Matrix<Float>& mask,
+                                          const Float& maskThreshold)
+{
+  return AspMatrixCleaner::setInitScaleMasks(mask, maskThreshold,
+                                           /*shiftScaleCenterToOrigin=*/true);
+}
+
 Bool MTAspMatrixCleaner::setResidual(int order, Matrix<Float> & dirty)
 {
   AlwaysAssert((order >= (int)0 && order < (int)vecDirty_p.nelements()), AipsError);
@@ -922,6 +931,7 @@ Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPos
   LogIO os(LogOrigin("MTAspMatrixCleaner", "computeHessianPeak", WHERE));
   gip = IPosition(2, nx_p, ny_p);
   IPosition tgip(2, ntaylor_p, ntaylor_p);
+  const bool hasOddAxis = nx_p % 2 != 0 || ny_p % 2 != 0;
 
   // computePrincipalSolution only needs Hessian, invMatA, for 0 scale
   if (compPrinSol)
@@ -944,19 +954,25 @@ Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPos
           // CALC Hess : Calculate  PSF_(t1+t2)  * opt scale * opt scale
           cWork_p.assign((vecPsfFT_p[ttay1])*(vecScalesFT_p[scale1])*(vecScalesFT_p[scale2]));
 
-          if(usePatch)
-          {
-            cubeA_p[IND4(taylor1,taylor2,scale1,scale2)].resize(psfsupport_p, false); //mtmfs's
-            //cubeA_p[IND4(taylor1,taylor2,scale1,scale2)].resize(gip, false); // this fixes gip but has error at "I'm fine 2"
+          Matrix<Float>& hessian = cubeA_p[IND4(taylor1, taylor2, scale1, scale2)];
+          Matrix<Float>& convolution = usePatch ? vecWork_p[0] : hessian;
+          if (!usePatch)
+            convolution.resize(gip, false);
 
-            fft.fft0(vecWork_p[0], cWork_p, false);
-            Matrix<Float> psfpatch = (vecWork_p[0])(itsPositionPeakPsf-psfsupport_p/2,itsPositionPeakPsf+psfsupport_p/2-IPosition(2,1,1));
-            cubeA_p[IND4(taylor1,taylor2,scale1,scale2)] = psfpatch; //cout << "I'm fine 2" << endl;
-          }
-          else
+          fft.fft0(convolution, cWork_p, false);
+          if (hasOddAxis)
           {
-            cubeA_p[IND4(taylor1,taylor2,scale1,scale2)].resize(gip, false);
-            fft.fft0(cubeA_p[IND4(taylor1,taylor2,scale1,scale2)], cWork_p, false);
+            // Undo the center offset from each of the two scale transforms.
+            // Together they move the result by +1 pixel on each odd axis.
+            fft.flip(convolution, true, false);
+            fft.flip(convolution, true, false);
+          }
+
+          if (usePatch)
+          {
+            hessian.resize(psfsupport_p, false);
+            hessian.assign_conforming(convolution(itsPositionPeakPsf - psfsupport_p/2,
+                                                  itsPositionPeakPsf + psfsupport_p/2 - 1));
           }
         }
       }
@@ -1086,7 +1102,7 @@ Int MTAspMatrixCleaner::computeRHS()
     {
       cWork_p.assign((dirtyFT_p) * (vecScalesFT_p[scale]));
       fft.fft0(matR_p[IND2(taylor,scale)], cWork_p, false);
-      fft.flip(matR_p[IND2(taylor,scale)], false, false);
+      fft.flip(matR_p[IND2(taylor,scale)], true, false);
     }
   }
   //cout << "computeRHS: after compute matR_p[0](256,231) " << (matR_p[IND2(0,0)])(256,231) << endl;

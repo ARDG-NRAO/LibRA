@@ -33,6 +33,7 @@ private:
   casacore::Matrix<casacore::Float> dAspConvPsf;
   casacore::Matrix<casacore::Float> Asp;
   casacore::Matrix<casacore::Float> dAsp;
+  bool shiftPsfCenterToOrigin;
 
 public:
   casacore::FFTServer<casacore::Float,casacore::Complex> fft;
@@ -40,10 +41,12 @@ public:
   ParamAlglibObj(const casacore::Matrix<casacore::Float>& dirty,
     const casacore::Matrix<casacore::Complex>& psf,
     const std::vector<casacore::IPosition>& positionOptimum,
-    const casacore::FFTServer<casacore::Float,casacore::Complex>& fftin) :
+    const casacore::FFTServer<casacore::Float,casacore::Complex>& fftin,
+    bool shiftPsfCenterToOriginIn = false) :
     itsMatDirty(dirty),
     itsPsfFT(psf),
     center(positionOptimum),
+    shiftPsfCenterToOrigin(shiftPsfCenterToOriginIn),
     fft(fftin)
   {
     nX = itsMatDirty.shape()(0);
@@ -58,6 +61,7 @@ public:
 
   ~ParamAlglibObj() = default;
 
+  bool shiftsPsfCenterToOrigin() const { return shiftPsfCenterToOrigin; }
   casacore::Matrix<casacore::Float>  getterDirty() { return itsMatDirty; }
   casacore::Matrix<casacore::Complex> getterPsfFT() { return itsPsfFT; }
   std::vector<casacore::IPosition> getterCenter() {return center;}
@@ -160,7 +164,7 @@ inline void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib:
       casacore::Matrix<casacore::Complex> cWork;
       cWork = AspFT * itsPsfFT;
       MyP->fft.fft0(AspConvPsf, cWork, false);
-      MyP->fft.flip(AspConvPsf, false, false); //need this
+      MyP->fft.flip(AspConvPsf, MyP->shiftsPsfCenterToOrigin(), false);
 
       // gradient. 0: amplitude; 1: scale
       // returns the gradient evaluated on x
@@ -175,7 +179,7 @@ inline void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib:
       casacore::Matrix<casacore::Complex> dcWork;
       dcWork = dAspFT * itsPsfFT;
       MyP->fft.fft0(dAspConvPsf, dcWork, false);
-      MyP->fft.flip(dAspConvPsf, false, false); //need this
+      MyP->fft.flip(dAspConvPsf, MyP->shiftsPsfCenterToOrigin(), false);
     } // end get amp * AspenConvPsf
 
     // reset grad to 0. This is important to get the correct optimization.

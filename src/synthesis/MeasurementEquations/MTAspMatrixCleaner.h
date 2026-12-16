@@ -53,7 +53,8 @@ public:
   ////float getMTPsfGaussianWidth(casacore::ImageInterface<casacore::Float>& psf);
   using AspMatrixCleaner::defineAspScales;
   using AspMatrixCleaner::setInitScaleXfrs;
-  using AspMatrixCleaner::setInitScaleMasks;
+  casacore::Bool setInitScaleMasks(const casacore::Matrix<casacore::Float>& mask,
+                                  const casacore::Float& maskThreshold = 0.99f);
   using AspMatrixCleaner::setFusedThreshold;
   using AspMatrixCleaner::getterPeakResidual;
   using AspMatrixCleaner::getLargestScaleSize;

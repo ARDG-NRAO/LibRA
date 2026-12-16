@@ -21,12 +21,20 @@
 // #                        Socorro, NM - 87801, USA
 // #
 // # $Id$
-// #include <filesystem>
 #include <Hummbee/hummbee.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <synthesis/MeasurementEquations/MTAspMatrixCleaner.h>
 #include <gtest/gtest.h>
 #include <tests/test_utils.h>
 #include <tests/test_utils.h>
 #include <libracore/LibracoreUtils.h>
+
+#include <array>
+#include <cstdlib>
+#include <filesystem>
+#include <system_error>
+
 using namespace std;
 using namespace std::filesystem;
 using namespace libracore::utils;
@@ -380,6 +388,148 @@ TEST(HummbeeTest,  AppLevelWAsp) {
   remove_directory(testDir);
 }
 
+
+namespace {
+
+using casa::MTAspMatrixCleaner;
+using casacore::Float;
+using casacore::Int;
+using casacore::IPosition;
+using casacore::Matrix;
+using casacore::Quantity;
+namespace fs = std::filesystem;
+
+constexpr Int nterms = 2;
+constexpr std::array<Float, 2 * nterms - 1> hessian{1.0f, 0.2f, 0.5f};
+constexpr std::array<Float, nterms> flux{0.8f, 0.3f};
+constexpr std::array<Float, nterms> dirtyPeak{
+    hessian[0] * flux[0] + hessian[1] * flux[1],
+    hessian[1] * flux[0] + hessian[2] * flux[1],
+};
+constexpr Float tolerance = 2e-5f;
+
+Matrix<Float> pointResponse(const IPosition& shape, const IPosition& center)
+{
+    Matrix<Float> response(shape, 0.0f);
+    response(center - 1, center + 1) = 0.5f;
+    response(center) = 1.0f;
+    return response;
+}
+
+class WAspAlignmentTest : public ::testing::TestWithParam<IPosition> {
+protected:
+    const IPosition source_ = IPosition(2, 12, 21);
+
+    void SetUp() override
+    {
+        // WAsp reads and writes state.txt in the working directory.
+        originalDirectory_ = fs::current_path();
+        auto name = (fs::temp_directory_path() / "libra-wasp-alignment-XXXXXX").string();
+        const char* directory = ::mkdtemp(name.data());
+        ASSERT_NE(directory, nullptr);
+        testDirectory_ = directory;
+        fs::current_path(testDirectory_);
+    }
+
+    void TearDown() override
+    {
+        if (testDirectory_.empty()) {
+            return;
+        }
+        fs::current_path(originalDirectory_);
+        std::error_code error;
+        fs::remove_all(testDirectory_, error);
+        EXPECT_FALSE(error) << error.message();
+    }
+
+    void initializeCleaner(MTAspMatrixCleaner& cleaner, const Matrix<Float>& response)
+    {
+        const IPosition shape = response.shape();
+        const Matrix<Float> beam = pointResponse(shape, shape / 2);
+        ASSERT_TRUE(cleaner.setNTaylorTerms(nterms));
+        ASSERT_EQ(cleaner.allocateMemory(shape[0], shape[1]), 0);
+
+        for (Int term = 0; term < 2 * nterms - 1; ++term) {
+            Matrix<Float> psf(hessian[term] * beam);
+            ASSERT_TRUE(cleaner.setMTPsf(term, psf));
+        }
+
+        cleaner.setPsfWidth(1.0f);
+        cleaner.setUserLargestScale(1);
+        cleaner.setInitScaleXfrs(1.0f);
+
+        for (Int term = 0; term < nterms; ++term) {
+            Matrix<Float> residual(dirtyPeak[term] * response);
+            ASSERT_TRUE(cleaner.setResidual(term, residual));
+            Matrix<Float> model(shape, 0.0f);
+            ASSERT_TRUE(cleaner.setModel(term, model));
+        }
+    }
+
+private:
+    fs::path originalDirectory_;
+    fs::path testDirectory_;
+};
+
+TEST_P(WAspAlignmentTest, MinorCycleKeepsPointSourceAtItsPixel)
+{
+    const IPosition shape = GetParam();
+    const Matrix<Float> response = pointResponse(shape, source_);
+    MTAspMatrixCleaner cleaner;
+    ASSERT_NO_FATAL_FAILURE(initializeCleaner(cleaner, response));
+
+    Matrix<Float> mask(shape, 0.0f);
+    mask(source_) = 1.0f;
+    cleaner.ignoreCenterBox(true);
+    ASSERT_TRUE(cleaner.setInitScaleMasks(mask));
+
+    // Select a point component so one iteration has a known solution.
+    constexpr Float gain = 0.1f;
+    ASSERT_TRUE(cleaner.setaspcontrol(1, gain, Quantity(0.01, "Jy"), Quantity(0.0, "%")));
+    cleaner.setFusedThreshold(1.0f);
+    auto scales = cleaner.getActiveSetAspen(dirtyPeak[0]);
+    scales.push_back(0.0f);
+    cleaner.defineAspScales(scales);
+    ASSERT_GE(cleaner.mtaspclean(), 0);
+
+    for (Int term = 0; term < nterms; ++term) {
+        SCOPED_TRACE(term);
+        Matrix<Float> model(shape), residual(shape);
+        ASSERT_TRUE(cleaner.getModel(term, model));
+        ASSERT_TRUE(cleaner.getResidual(term, residual));
+
+        Matrix<Float> expectedModel(shape, 0.0f);
+        expectedModel(source_) = gain * flux[term];
+        EXPECT_NEAR(model(source_), expectedModel(source_), tolerance);
+        EXPECT_LT(casacore::max(casacore::abs(model - expectedModel)), tolerance);
+        EXPECT_LT(casacore::max(casacore::abs(residual - (1.0f - gain) * dirtyPeak[term] * response)),
+                  tolerance);
+    }
+}
+
+TEST_P(WAspAlignmentTest, FullImageHessianRecoversTaylorFlux)
+{
+    const IPosition shape = GetParam();
+    const Matrix<Float> response = pointResponse(shape, source_);
+    MTAspMatrixCleaner cleaner;
+    ASSERT_NO_FATAL_FAILURE(initializeCleaner(cleaner, response));
+
+    ASSERT_TRUE(cleaner.computePrincipalSolution());
+    for (Int term = 0; term < nterms; ++term) {
+        SCOPED_TRACE(term);
+        Matrix<Float> residual(shape);
+        ASSERT_TRUE(cleaner.getResidual(term, residual));
+        EXPECT_NEAR(residual(source_), flux[term], tolerance);
+        EXPECT_LT(casacore::max(casacore::abs(residual - flux[term] * response)), tolerance);
+    }
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    ImageShapes, WAspAlignmentTest,
+    ::testing::Values(IPosition(2, 64, 64), IPosition(2, 63, 63),
+                      IPosition(2, 63, 64), IPosition(2, 64, 63)));
+
+} // namespace
 
 TEST(HummbeeTest,  AppLevelMfsRestore) {
 
