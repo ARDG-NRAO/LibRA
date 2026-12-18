@@ -422,7 +422,6 @@ protected:
 
     void SetUp() override
     {
-        // WAsp reads and writes state.txt in the working directory.
         originalDirectory_ = fs::current_path();
         auto name = (fs::temp_directory_path() / "libra-wasp-alignment-XXXXXX").string();
         const char* directory = ::mkdtemp(name.data());
@@ -471,7 +470,7 @@ private:
     fs::path testDirectory_;
 };
 
-TEST_P(WAspAlignmentTest, MinorCycleKeepsPointSourceAtItsPixel)
+TEST_P(WAspAlignmentTest, PixelShiftFix)
 {
     const IPosition shape = GetParam();
     const Matrix<Float> response = pointResponse(shape, source_);
@@ -483,7 +482,7 @@ TEST_P(WAspAlignmentTest, MinorCycleKeepsPointSourceAtItsPixel)
     cleaner.ignoreCenterBox(true);
     ASSERT_TRUE(cleaner.setInitScaleMasks(mask));
 
-    // Select a point component so one iteration has a known solution.
+    // Use a point component for verification after one iter
     constexpr Float gain = 0.1f;
     ASSERT_TRUE(cleaner.setaspcontrol(1, gain, Quantity(0.01, "Jy"), Quantity(0.0, "%")));
     cleaner.setFusedThreshold(1.0f);
